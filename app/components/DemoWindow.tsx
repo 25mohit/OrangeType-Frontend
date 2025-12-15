@@ -29,9 +29,7 @@ export default function DemoWindow() {
               ].join(" ")}
             >
               {t}
-              {t === tab ? (
-                <span className="absolute -bottom-[13px] left-0 h-[2px] w-full rounded-full bg-white/40" />
-              ) : null}
+              
             </button>
           ))}
         </div>
