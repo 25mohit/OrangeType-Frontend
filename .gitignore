@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/nOrang-Type-Frontend.zip
 /.pnp
 .pnp.*
 .yarn/*
