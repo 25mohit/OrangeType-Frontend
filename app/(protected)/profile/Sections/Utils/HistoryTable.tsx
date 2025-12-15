@@ -43,15 +43,15 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
                     {
                         sampleData?.map((data, index) =>
                             <tr key={index}>
-                                <td className="border  border-[#3A3F3C] px-4 py-2 text-[12px]">{data.date}</td>
-                                <td className="border  border-[#3A3F3C] px-4 py-2 text-[12px]">{data.duration}</td>
-                                <td className="border  border-[#3A3F3C] px-4 py-2 text-[12px]">{data.wpm}</td>
-                                <td className="border  border-[#3A3F3C] px-4 py-2 text-[12px]">{data.accuracy}</td>
+                                <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.date}</td>
+                                <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.duration}</td>
+                                <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.wpm}</td>
+                                <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.accuracy}</td>
                                 {
                                     isSplit &&
                                     <>
-                                        <td className="border  border-[#3A3F3C] px-4 py-2 text-[12px]">{data.keyPressed}</td>
-                                        <td className="border  border-[#3A3F3C] px-4 py-2 text-[12px]">View</td>
+                                        <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.keyPressed}</td>
+                                        <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">View</td>
                                     </>
                                 }
                             </tr>
