@@ -160,7 +160,7 @@ const ProfileStatistics = () => {
             <h1 className='text-[24px]'>Test History</h1>
             
           </div>
-          <HistoryTable />
+          <HistoryTable isSplit={isSplit}/>
         </CardLayout>
       </div>
     </div>
