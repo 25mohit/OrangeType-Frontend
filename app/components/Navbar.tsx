@@ -1,61 +1,64 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { BellIcon, HeartIcon, TutorialIcon, UserIcon } from "./icons";
 
-export default function Navbar() {
+import {
+  BellIcon,
+  HeartIcon,
+  TutorialIcon,
+  SwordsIcon,
+  UserIcon,
+} from "./icons";
+
+type NavbarProps = {
+  username?: string;
+};
+
+export default function Navbar({ username = "Username" }: NavbarProps) {
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      <div className="h-[64px] w-full border-b border-white/10 bg-black/35 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-6">
-          {/* Left: Brand */}
-          <Link href="/" className="flex items-center gap-2">
-            <HeartIcon className="h-5 w-5 text-[#d58a3a]" />
-            <span className="text-[15px] font-medium tracking-wide text-[#d58a3a]">
-              Orange Type
-            </span>
-          </Link>
-
-          {/* Center */}
-          <div className="flex items-center gap-50">
-            <button
-              type="button"
-              className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#2a1c10] to-[#19110a] px-4 py-2 text-sm font-medium text-[#d58a3a] shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_10px_24px_rgba(0,0,0,0.45)] hover:brightness-110 active:translate-y-[1px]"
-            >
-              <Image
-                src="/sword.png"
-                alt="Sword"
-                width={16}
-                height={16}
-                className="opacity-90"
-                priority
-              />
-              <span>1v1 Battle</span>
-            </button>
+    <header className="sticky top-0 z-50 w-full">
+      <div className="relative w-full border-b border-white/5 bg-gradient-to-b from-black/35 via-black/15 to-transparent backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+          {/* Left */}
+          <div className="flex items-center gap-16">
+            <Link href="/" className="flex items-center gap-1">
+              <HeartIcon className="h-5 w-5 text-amber-500" />
+              <span className="text-base font-medium tracking-wide text-amber-500">
+                Orange Type
+              </span>
+            </Link>
 
             <Link
-              href="/tutorial"
-              className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white"
+              href="#"
+              className="inline-flex items-center gap-2 rounded-xl border border-amber-500/15 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-500 shadow-[0_0_0_1px_rgba(0,0,0,0.2)_inset] transition hover:bg-amber-500/15"
             >
-              <TutorialIcon className="h-5 w-5" />
-              <span>Tutorial</span>
+              <SwordsIcon className="h-4 w-4" />
+              1v1 Battle
             </Link>
           </div>
 
+          {/* Middle */}
+          <nav className="hidden items-center gap-8 text-sm md:flex">
+            <Link
+              href="#"
+              className="inline-flex items-center gap-2 text-white/70 transition hover:text-white"
+            >
+              <TutorialIcon className="h-4 w-4" />
+              Tutorial
+            </Link>
+          </nav>
+
           {/* Right */}
-          <div className="flex items-center gap-5 text-white/70">
+          <div className="flex items-center gap-5">
             <button
               type="button"
-              className="rounded-lg p-2 hover:bg-white/5 hover:text-white"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/5 hover:text-white"
               aria-label="Notifications"
             >
               <BellIcon className="h-5 w-5" />
             </button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 text-white/70">
               <UserIcon className="h-5 w-5" />
-              <span className="text-sm">Username</span>
+              <span className="text-sm">{username}</span>
             </div>
           </div>
         </div>
