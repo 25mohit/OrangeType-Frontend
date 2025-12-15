@@ -1,5 +1,3 @@
-import React from 'react'
-
 const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
     const sampleData = [
         { date: '13/12/2025', duration: '5 mins', wpm: '72', accuracy: '98%', keyPressed: 200 },
@@ -12,7 +10,6 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
         { date: '06/12/2025', duration: '5 mins', wpm: '78', accuracy: '99%', keyPressed: 200 },
         { date: '05/12/2025', duration: '20 mins', wpm: '62', accuracy: '93%', keyPressed: 200 },
         { date: '04/12/2025', duration: '9 mins', wpm: '71', accuracy: '97%', keyPressed: 200 },
-
         { date: '03/12/2025', duration: '14 mins', wpm: '65', accuracy: '95%', keyPressed: 200 },
         { date: '02/12/2025', duration: '6 mins', wpm: '74', accuracy: '98%', keyPressed: 200 },
         { date: '01/12/2025', duration: '11 mins', wpm: '69', accuracy: '96%', keyPressed: 200 },
