@@ -1,5 +1,5 @@
-import Navbar from "./components/Navbar";
-import DemoWindow from "./components/DemoWindow";
+import Navbar from "./components/Navbar/Navbar";
+import DemoWindow from "./components/ControllerSection";
 
 export default function Home() {
   return (
@@ -8,7 +8,7 @@ export default function Home() {
 
       <main className="px-6 pt-28">
         <div className="mx-auto max-w-6xl">
-          <div className="mt-20">
+          <div className="-mt-10">
             <DemoWindow />
           </div>
         </div>
