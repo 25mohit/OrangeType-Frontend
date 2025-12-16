@@ -66,10 +66,10 @@ export default function Navbar({ username = "Username" }: NavbarProps) {
                 <BellIcon className="h-5 w-5" />
               </button>
 
-              <div className="hidden items-center gap-2 text-white/70 md:flex">
+              <Link href="/profile" className="hidden items-center gap-2 text-white/70 md:flex">
                 <UserIcon className="h-5 w-5" />
                 <span className="text-sm">{username}</span>
-              </div>
+              </Link>
 
               {/* Hamburger Menu Button */}
               <button
