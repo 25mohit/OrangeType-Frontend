@@ -1,0 +1,13 @@
+import React, { ReactNode } from 'react'
+
+interface PageLayoutProps {
+  children: ReactNode;
+}
+
+const PageLayout: React.FC<PageLayoutProps> = ({ children }) => {
+  return (
+    <main className='mt-28 my-15 flex flex-col max-w-7xl mx-auto text-white'>{children}</main>
+  )
+}
+
+export default PageLayout
