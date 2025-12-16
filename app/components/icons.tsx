@@ -1,91 +1,10 @@
 import * as React from "react";
 
 type Props = React.SVGProps<SVGSVGElement>;
-
-export function HeartIcon(props: Props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path d="M12 21s-7.2-4.35-9.6-8.4C.75 9.75 2.25 6.6 5.4 5.7c1.8-.45 3.6.15 4.8 1.5 1.2-1.35 3-1.95 4.8-1.5 3.15.9 4.65 4.05 3 6.9C19.2 16.65 12 21 12 21z" />
-    </svg>
-  );
-}
-
-export function BellIcon(props: Props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <path
-        d="M18 16V11.2c0-3.3-2-6-6-6s-6 2.7-6 6V16l-1.6 1.6c-.5.5-.15 1.4.56 1.4h14.08c.71 0 1.06-.86.56-1.36L18 16Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-export function UserIcon(props: Props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <path
-        d="M4.5 20.2c1.7-4.2 13.3-4.2 15 0"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-export function TutorialIcon(props: Props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M4.5 6.5h15v10h-15z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M7.5 17.5h9"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M7.5 10h4.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function RefreshIcon(props: Props) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M20 12a8 8 0 1 1-2.35-5.65"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M20 5v5h-5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <path d="M18.7494 4.37527V8.12527C18.7494 8.29103 18.6836 8.45001 18.5664 8.56722C18.4492 8.68443 18.2902 8.75027 18.1244 8.75027H14.3744C14.2087 8.75027 14.0497 8.68443 13.9325 8.56722C13.8153 8.45001 13.7494 8.29103 13.7494 8.12527C13.7494 7.95951 13.8153 7.80054 13.9325 7.68333C14.0497 7.56612 14.2087 7.50027 14.3744 7.50027H16.5151L14.4377 5.59715L14.4182 5.5784C13.5495 4.71003 12.4442 4.11688 11.2403 3.87304C10.0365 3.62921 8.78749 3.7455 7.64935 4.20738C6.51122 4.66927 5.53441 5.45628 4.84095 6.47009C4.14749 7.4839 3.76814 8.67957 3.75027 9.90773C3.7324 11.1359 4.07681 12.3421 4.74048 13.3756C5.40415 14.4092 6.35765 15.2243 7.48186 15.7191C8.60608 16.2139 9.85117 16.3665 11.0616 16.1578C12.272 15.9491 13.3941 15.3883 14.2877 14.5456C14.4082 14.4316 14.569 14.3702 14.7348 14.3748C14.9006 14.3794 15.0577 14.4497 15.1717 14.5702C15.2857 14.6907 15.3471 14.8515 15.3425 15.0173C15.3379 15.1831 15.2676 15.3402 15.1471 15.4542C13.7576 16.7719 11.9144 17.5046 9.99944 17.5003H9.89631C8.66798 17.4834 7.46259 17.1652 6.38608 16.5734C5.30956 15.9816 4.39489 15.1345 3.72245 14.1064C3.05001 13.0784 2.64039 11.9009 2.52959 10.6774C2.4188 9.45399 2.61021 8.22206 3.08702 7.08993C3.56383 5.95779 4.31143 4.96011 5.26412 4.18457C6.2168 3.40902 7.3454 2.87936 8.55073 2.64214C9.75605 2.40492 11.0012 2.4674 12.1767 2.82409C13.3522 3.18078 14.4221 3.82076 15.2924 4.68777L17.4994 6.7034V4.37527C17.4994 4.20951 17.5653 4.05054 17.6825 3.93333C17.7997 3.81612 17.9587 3.75027 18.1244 3.75027C18.2902 3.75027 18.4492 3.81612 18.5664 3.93333C18.6836 4.05054 18.7494 4.20951 18.7494 4.37527Z" fill="#C4C2BD" />
     </svg>
   );
 }
