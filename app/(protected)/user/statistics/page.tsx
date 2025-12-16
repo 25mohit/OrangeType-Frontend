@@ -1,3 +1,4 @@
+'use client'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import Image from 'next/image'
 import React, { useState } from 'react'

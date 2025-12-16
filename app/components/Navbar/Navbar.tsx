@@ -25,7 +25,7 @@ export default function Navbar({ username = "Username" }: NavbarProps) {
     <>
       <header className="sticky top-0 z-50 w-full">
         <div className="relative w-full border-b border-white/5 bg-gradient-to-b from-black/35 via-black/15 to-transparent backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between">
             {/* Left */}
             <div className="flex items-center gap-8 lg:gap-16">
               <Link href="/" className="flex items-center gap-1">
@@ -66,7 +66,7 @@ export default function Navbar({ username = "Username" }: NavbarProps) {
                 <BellIcon className="h-5 w-5" />
               </button>
 
-              <Link href="/profile" className="hidden items-center gap-2 text-white/70 md:flex">
+              <Link href="/user" className="hidden items-center gap-2 text-white/70 md:flex">
                 <UserIcon className="h-5 w-5" />
                 <span className="text-sm">{username}</span>
               </Link>

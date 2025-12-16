@@ -20,7 +20,6 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
         { date: '29/11/2025', duration: '16 mins', wpm: '63', accuracy: '94%', keyPressed: 200 },
         { date: '28/11/2025', duration: '8 mins', wpm: '72', accuracy: '97%', keyPressed: 200 },
         { date: '27/11/2025', duration: '5 mins', wpm: '79', accuracy: '99%', keyPressed: 200 },
-        { date: '26/11/2025', duration: '13 mins', wpm: '67', accuracy: '95%', keyPressed: 200 },
     ]
 
     return (
@@ -62,7 +61,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
                     }
                 </tbody>
             </table>
-            <Link href="/stats-history" className="text-md flex items-center gap-3">View all history <RightArrow /></Link>
+            <Link href="/user/statistics/view-all" className="text-md flex items-center gap-3">View all history <RightArrow /></Link>
         </div>
     )
 }
