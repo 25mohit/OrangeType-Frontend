@@ -1,3 +1,6 @@
+import { RightArrow } from "@/app/icons"
+import Link from "next/link"
+
 const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
     const sampleData = [
         { date: '13/12/2025', duration: '5 mins', wpm: '72', accuracy: '98%', keyPressed: 200 },
@@ -21,7 +24,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
     ]
 
     return (
-        <div>
+        <div className="flex flex-col items-center gap-4">
             <table className="w-full border border-collapse table-fixed">
                 <thead>
                     <tr className="border-b ">
@@ -59,6 +62,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
                     }
                 </tbody>
             </table>
+            <Link href="/stats-history" className="text-md flex items-center gap-3">View all history <RightArrow /></Link>
         </div>
     )
 }
