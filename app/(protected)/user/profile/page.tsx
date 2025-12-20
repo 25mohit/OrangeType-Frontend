@@ -7,12 +7,28 @@ import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 import ProfileFriendsTable from './component/ProfileFriendsTable'
 import LockIcon from '@/app/icons/LockIcon'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/store/store'
+import { getUserProfile } from '@/slices/userSlice'
+import moment from 'moment'
+import AchivementsSection from './component/AchivementsSection'
+import Skeleton from '@/app/components/Utils/SkeltonLoader'
 
 const Profile = () => {
   const [value, setValue] = useState('')
 
   const isActive = value.length > 0
   const containerRef = useRef<HTMLDivElement | null>(null)
+
+  const dispatch = useDispatch<AppDispatch>();
+  const { isLoading, isError, userError, userProfile } = useSelector((state: RootState) => state.user);
+
+  useEffect(() => {
+    dispatch(getUserProfile('mohit'))
+  }, [])
+
+  console.log('as45d4as5da', isLoading, isError, userError, userProfile);
+
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -34,20 +50,17 @@ const Profile = () => {
   return (
     <div className='flex flex-col gap-[20]'>
       <section className='flex w-full gap-[20]'>
-        <CardLayout className='px-[42px] relative py-[31px] flex flex-col items-center gap-5 pb-6 w-1/2'>
+        <CardLayout className='px-10.5 relative py-7.75 flex flex-col items-center gap-5 pb-6 w-1/2'>
           {/* Logo */}
-          <div className="relative w-[122px] h-[122px] cursor-pointer group">
+          <div className="relative w-30.5 h-30.5 cursor-pointer group">
 
             {/* ANIMATED GRADIENT RING */}
             <div
-              className="
-      absolute inset-0 rounded-full
-      blur-[10px]
-    "
+              className=" absolute inset-0 rounded-full blur-lg"
               style={{
                 background:
-                  'conic-gradient(from 0deg, #22c55e, #fb923c, #ffffff, #22c55e)',
-                animation: 'spinGradient 6s linear infinite',
+                  'conic-gradient(from 0deg, #22c55e,#4292c6, #fb923c, #ffffff, #22c55e)',
+                animation: 'spinGradient 4s linear infinite',
               }}
             />
 
@@ -63,45 +76,66 @@ const Profile = () => {
             {/* EDIT ICON */}
             <EditPencilIcon
               style={{ fill: '#ffffff' }}
-              className="
-      h-5.5 w-3 px-[3px]
-      rounded-lg rotate-45
-      absolute bottom-1 right-4
-      bg-primary z-20
-    "
-            />
-
-           
+              className="h-5.5 w-3 px-0.75 rounded-lg rotate-45 absolute bottom-1 right-4 bg-primary z-20" />
           </div>
-
-
           <ShareIcon className='absolute right-4 top-4 cursor-pointer' style={{ fill: '#ffffff' }} />
           <div className='flex flex-col items-center'>
-            <h3 className='text-[16px] font-bold'>Prince-123</h3>
-            <span className='text-tertiary text-sm'>since Dec 2025</span>
+            {
+              userProfile?.username ?
+                <h3 className='text-lg font-bold'>{userProfile?.username}</h3>
+                : <Skeleton className='h-5 w-25 mb-2' />
+            }
+            <span className='text-tertiary text-sm'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
           </div>
-          <div className='flex item-center justify-between my-[20px] gap-[18px] w-full'>
-            <div className='flex w-full rounded-lg px-[13px] py-[12px] bg-background-black flex-col justify-center items-center'>
-              <p className='text-[16.5px] font-bold'>100</p>
+          <div className='flex item-center justify-between my-5 gap-4.5 w-full'>
+            <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+              {
+                !isLoading ?
+                  <p className='text-[16.5px] font-bold'>{userProfile?.counts.friends}</p>
+                  : <Skeleton className='h-4.5 w-10 mb-1' />
+              }
               <span className='text-[14.7px] text-tertiary'>Friends</span>
             </div>
-            <div className='flex w-full rounded-lg px-[13px] py-[12px] bg-background-black flex-col justify-center items-center'>
-              <p className='text-[16.5px] font-bold'>100</p>
+            <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+              {
+                !isLoading ?
+                  <p className='text-[16.5px] font-bold'>{userProfile?.counts.followers}</p>
+                  : <Skeleton className='h-4.5 w-10 mb-1' />
+              }
               <span className='text-[14.7px] text-tertiary'>Followers</span>
             </div>
-            <div className='flex w-full rounded-lg px-[13px] py-[12px] bg-background-black flex-col justify-center items-center'>
-              <p className='text-[16.5px] font-bold'>100</p>
+            <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+              {
+                !isLoading ?
+                  <p className='text-[16.5px] font-bold'>{userProfile?.counts.following}</p>
+                  : <Skeleton className='h-4.5 w-10 mb-1' />
+              }
               <span className='text-[14.7px] text-tertiary'>Following</span>
             </div>
-            <div className='flex w-full rounded-lg px-[13px] py-[12px] bg-background-black flex-col justify-center items-center'>
-              <p className='text-[16.5px] font-bold'>100</p>
+            <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+              {
+                !isLoading ?
+                  <p className='text-[16.5px] font-bold'>{userProfile?.counts.tests}</p>
+                  : <Skeleton className='h-4.5 w-10 mb-1' />
+              }
               <span className='text-[14.7px] text-tertiary'>Tests</span>
             </div>
           </div>
-          <div className='flex justify-center items-center gap-[32px] mb-2'>
-            <Link className='bg-background-black hover:bg-primary w-[43px] h-[43px] flex items-center justify-center rounded-lg cursor-pointer' href=''><XIcon /></Link>
-            <Link className='bg-background-black hover:bg-primary w-[43px] h-[43px] flex items-center justify-center rounded-lg cursor-pointer' href=''><FacebookIcon /></Link>
-            <Link className='bg-background-black hover:bg-primary w-[43px] h-[43px] flex items-center justify-center rounded-lg cursor-pointer' href=''><InstagramIcon /></Link>
+          <div className='flex justify-center items-center gap-8 mb-2'>
+            {
+              userProfile && Object.keys(userProfile?.socialLinks).length > 0 ?
+                <>
+                  <Link className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.x || ""}><XIcon /></Link>
+                  <Link className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link>
+                  <Link className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.instagram || ""}><InstagramIcon /></Link>
+                </>
+                :
+                isLoading ? <>
+                  <Skeleton className='h-10.75 w-10.75' />
+                  <Skeleton className='h-10.75 w-10.75' />
+                  <Skeleton className='h-10.75 w-10.75' />
+                </> : <></>
+            }
           </div>
         </CardLayout>
         <CardLayout className='py-2.5 flex flex-col pb-6 w-1/2'>
@@ -109,7 +143,7 @@ const Profile = () => {
             <h2 className='text-[18px] text-disabled'>Friends</h2>
             <div ref={containerRef} className={`${isActive ? 'px-4 bg-surface rounded-lg' : ''}`}>
               <div
-                className={`relative transition-all duration-300 ease-in-out ${isActive ? 'w-[320px]' : 'w-[200px]'}`}>
+                className={`relative transition-all duration-300 ease-in-out ${isActive ? 'w-[320px]' : 'w-50'}`}>
                 <div
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${isActive ? 'bg-[#2B2F2D99] shadow-xl' : 'bg-[#8A441529] shadow'}`}>
                   {/* Icon */}
@@ -141,38 +175,12 @@ const Profile = () => {
 
             </div>
           </div>
-          <ProfileFriendsTable />
+          <ProfileFriendsTable isFriends={userProfile?.counts.friends} />
         </CardLayout>
       </section>
       <section>
         <CardLayout className=' flex flex-col pb-6 w-full'>
-          <div className='p-6 py-4 border-b border-gray-500'>
-            <h2 className='text-[18px] text-disabled'>Achivements</h2>
-          </div>
-          <div className='flex flex-col px-4 py-8 gap-10'>
-            <div className='flex items-center justify-between px-3'>
-              <AchivementShield className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-            </div>
-            <div className='flex items-center justify-between px-3'>
-              <AchivementShield className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-              <AchivementBlank className='cursor-pointer' />
-            </div>
-          </div>
+          <AchivementsSection hasAchivement={userProfile?.counts?.achievements} />
         </CardLayout>
       </section>
     </div>
