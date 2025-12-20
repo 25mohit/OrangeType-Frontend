@@ -121,9 +121,9 @@ export default function Navbar() {
             </nav>
 
             {/* Right */}
-            {isLoggedIn ?
+            {(isLoggedIn && isLoggedInUser) ?
               < div className="flex items-center gap-5">
-                {isLoggedInUser?.user.username && <span className="text-gray-300 cursor-pointer" onClick={onLogoutClickHandler}>Logout</span>}
+                {isLoggedInUser?.username && <span className="text-gray-300 cursor-pointer" onClick={onLogoutClickHandler}>Logout</span>}
                 <button
                   type="button"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/5 hover:text-white"
@@ -133,9 +133,9 @@ export default function Navbar() {
                   <BellIcon className="h-5 w-5" />
                 </button>
 
-                <Link href={`${isLoggedInUser?.user.username ? '/user' : '/login'}`} className="hidden items-center gap-2 text-white/70 md:flex">
+                <Link href={`${isLoggedInUser?.username ? '/user' : '/login'}`} className="hidden items-center gap-2 text-white/70 md:flex">
                   <UserIcon className="h-5 w-5" />
-                  <span className="text-sm">{isLoggedInUser?.user.username}</span>
+                  <span className="text-sm">{isLoggedInUser.username}</span>
                 </Link>
 
                 {/* Hamburger Menu Button */}

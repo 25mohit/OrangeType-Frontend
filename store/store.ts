@@ -1,11 +1,12 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { setAxiosStore } from "@/lib/axios";
-import { authReducer, notificationReducer } from "../slices";
+import { authReducer, notificationReducer, userReducer } from "../slices";
 
 export const store = configureStore({
     reducer: {
         notification: notificationReducer,
-        auth: authReducer
+        auth: authReducer,
+        user: userReducer
 
     },
 });

@@ -41,7 +41,7 @@ const ProfileStatistics = () => {
                     r="45"
                     fill="none"
                     stroke="#1f2937"
-                    stroke-width="10"
+                    strokeWidth="10"
                   />
 
                   <circle
@@ -50,8 +50,8 @@ const ProfileStatistics = () => {
                     cy="50"
                     r="45"
                     fill="none"
-                    stroke-width="10"
-                    stroke-linecap="round"
+                    strokeWidth="10"
+                    strokeLinecap="round"
                     stroke-dasharray="283"
                     stroke-dashoffset="70"
                   />

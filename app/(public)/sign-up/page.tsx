@@ -13,6 +13,7 @@ import { redirect } from 'next/navigation'
 import { useRef } from 'react'
 import debounce from 'lodash/debounce'
 import UsernameInputField from '@/app/components/Utils/UsernameInputField'
+import { encryptData } from '@/lib/encryption.server'
 
 type FormErrors = {
     username: boolean
@@ -70,7 +71,7 @@ const SignUp = () => {
     const dispatch = useDispatch<AppDispatch>();
     const { isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName } = useSelector((state: RootState) => state.auth);
 
-    console.log("asdasd121asd", isLoading, isError, errorMessage, user);
+    console.log("asdasd121asd",signUpForm, errors, isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName);
 
     useEffect(() => {
         if (errorMessage && errorMessage?.length && errorMessage !== null) {
@@ -86,13 +87,13 @@ const SignUp = () => {
                 type: "success",
                 placement: "bottomRight",
             }))
+            const a =  encryptData({email: signUpForm.email});
+            sessionStorage.setItem('b', JSON.stringify(a));
             dispatch(clearAuthState())
-            redirect('/login')
+            redirect(`/login`)
         }
 
     }, [user, errorMessage])
-
-    console.log("asd45asd", checkUsernameLoading, isValidUserName);
 
     const validateForm = () => {
         const newErrors = {
@@ -104,7 +105,7 @@ const SignUp = () => {
         }
 
         // Username validation
-        if (!signUpForm.username || !isValidUserName?.avaiable) {
+        if (!signUpForm.username || !isValidUserName?.available) {
             newErrors.username = true
         }
 
@@ -136,10 +137,12 @@ const SignUp = () => {
     const onRegisterHandler = () => {
         const isValid = validateForm()
 
+        console.log('isValid', isValid);
+        
         if (!isValid) return
         dispatch(registerUser(signUpForm))
     }
-    
+
     const debouncedCheckUsername = useRef(
         debounce((username: string) => {
             if (username.trim().length >= 3) {
@@ -178,7 +181,7 @@ const SignUp = () => {
                     <div className="flex flex-col gap-6">
                         <UsernameInputField isValidUserName={isValidUserName} loading={checkUsernameLoading || false} disabled={isValidUserName?.available} error={errors.username} label="User name" value={signUpForm.username} onChange={onUsernameChange} />
                         <InputField error={errors.email} label="Email" type="email" value={signUpForm.email} onChange={(e) => setSignUpForm({ ...signUpForm, 'email': e.target.value })} />
-                        <InputField error={errors.mobile} label="Mobile (optional)" type="password" value={signUpForm.mobile} onChange={(e) => setSignUpForm({ ...signUpForm, 'mobile': e.target.value })} />
+                        <InputField error={errors.mobile} label="Mobile (optional)" type="number" value={signUpForm.mobile} onChange={(e) => setSignUpForm({ ...signUpForm, 'mobile': e.target.value })} />
                         <InputField error={errors.password} label="Password" type="password" value={signUpForm.password} onChange={(e) => setSignUpForm({ ...signUpForm, 'password': e.target.value })} />
                         <InputField error={errors.confirmPassword} label="Confirm Password" type="password" value={signUpForm.confirmPassword} onChange={(e) => setSignUpForm({ ...signUpForm, 'confirmPassword': e.target.value })} />
                         <div className="flex items-center justify-between text-[14px]">

@@ -134,7 +134,7 @@ const authSlice = createSlice({
         builder.addCase(loginUser.fulfilled, (state, action: PayloadAction<any>) => {
             state.isLoading = false;
             state.user = action.payload;
-            state.isLoggedInUser = action.payload;
+            state.isLoggedInUser = action.payload.user;
         });
         builder.addCase(loginUser.rejected, (state, action) => {
             state.isLoading = false;

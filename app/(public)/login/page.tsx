@@ -10,11 +10,16 @@ import { clearAuthState, loginUser } from "@/slices/authSlice"
 import { showNotification } from "@/slices/notificationSlice"
 import { redirect } from 'next/navigation'
 import ButtonField from "@/app/components/Utils/ButtonField"
+import { decryptData } from "@/lib/encryption.server"
 
 type LoginErrors = {
   email: boolean
   password: boolean
 }
+type DecryptedLoginData = {
+  email: string
+}
+
 const isValidEmail = (email: string) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
@@ -53,6 +58,24 @@ const Login = () => {
 
   const dispatch = useDispatch<AppDispatch>();
   const { isLoading, isError, errorMessage, user } = useSelector((state: RootState) => state.auth);
+
+  useEffect(() => {
+    const a = sessionStorage.getItem('b');
+    if (!a) return
+
+    const encryptedPayload = JSON.parse(a) as {
+      e: string
+      i: string
+      a: string
+    }
+
+    const d = decryptData<DecryptedLoginData>(encryptedPayload)
+
+    if (d?.email) {
+      setSignInForm((prev) => ({ ...prev, email: d.email }))
+      sessionStorage.removeItem('b');
+    }
+  }, [])
 
   useEffect(() => {
     if (errorMessage && errorMessage?.length && errorMessage !== null) {
@@ -101,6 +124,7 @@ const Login = () => {
     if (!isValid) return
 
     dispatch(loginUser(signInForm))
+    sessionStorage.removeItem('b');
   }
 
 

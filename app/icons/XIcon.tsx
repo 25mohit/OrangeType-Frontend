@@ -3,7 +3,7 @@ import React from 'react'
 const XIcon = (props: React.SVGProps<SVGSVGElement>) => {
     return (
         <svg {...props} xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <g clip-path="url(#clip0_764_4153)">
+            <g clipPath="url(#clip0_764_4153)">
                 <mask id="mask0_764_4153" maskUnits="userSpaceOnUse" x="0" y="0" width="14" height="14">
                     <path d="M0 0H14V14H0V0Z" fill="white" />
                 </mask>
