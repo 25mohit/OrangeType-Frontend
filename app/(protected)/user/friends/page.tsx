@@ -3,10 +3,10 @@
 import { AddFriend, SearchIcon } from '@/app/icons'
 import { useEffect, useRef, useState } from 'react'
 import FriendsTable from './FriendsTable'
-import { useDispatch } from 'react-redux'
-import { AppDispatch } from '@/store/store'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/store/store'
 import { debounce } from 'lodash'
-import { getFriendsList } from '@/slices/friendsSlice'
+import { getFriendsList, searchNewFriends } from '@/slices/friendsSlice'
 
 const Friends = () => {
   const existingRef = useRef<HTMLDivElement | null>(null)
@@ -19,7 +19,9 @@ const Friends = () => {
 
   const isExistingActive = existingSearch.length > 0
   const isAddFriendActive = addFriendSearch.length > 0
-
+  const { findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
+    (state: RootState) => state.friends
+  );
   /* 🔹 Debounced search */
   const debouncedSearch = debounce((value: string) => {
     dispatch(
@@ -30,12 +32,25 @@ const Friends = () => {
       })
     )
   }, 400)
+  /* 🔹 Debounced NEW FRIEND search */
+  const debouncedNewFriendSearch = debounce((value: string) => {
+    dispatch(searchNewFriends({ search: value }))
+  }, 400)
+
 
   /* 🔹 Trigger search */
   useEffect(() => {
     debouncedSearch(existingSearch)
     return () => debouncedSearch.cancel()
   }, [existingSearch])
+
+  useEffect(() => {
+    if (addFriendSearch.trim()) {
+      debouncedNewFriendSearch(addFriendSearch)
+    }
+
+    return () => debouncedNewFriendSearch.cancel()
+  }, [addFriendSearch])
 
   /* 🔹 Outside click handler */
   useEffect(() => {
@@ -154,25 +169,23 @@ const Friends = () => {
               placeholder:text-gray-300
             `}
               />
+              {isSearchFriendsLoading && <span className="h-4 w-4 absolute right-3 rounded-full border-2 border-gray-700 border-t-primary animate-spin" />}
+
             </div>
           </div>
           {
-            isAddFriendActive && (
+            findFriends?.length > 0 && (
               <section className='flex z-10 flex-col gap-4 pt-3 absolute bg-surface w-[320px] p-4 rounded-xl shadow-2xl'>
-                <div className='flex items-center justify-between text-sm'>
-                  <span>mohit123</span>
-                  <div className='flex items-center gap-4'>
-                    <span className='border border-[#C4C2BD] rounded-lg text-[12px] px-2 py-1 cursor-pointer'>Follow</span>
-                    <AddFriend className='cursor-pointer' style={{ fill: '#ffffff' }} />
-                  </div>
-                </div>
-                <div className='flex items-center justify-between text-sm'>
-                  <span>mohit123</span>
-                  <div className='flex items-center gap-4'>
-                    <span className='border border-disabled text-disabled rounded-lg text-[12px] px-2 py-1 cursor-pointer'>Following</span>
-                    <AddFriend className='cursor-pointer' style={{ fill: '#ffffff' }} />
-                  </div>
-                </div>
+                {
+                  findFriends?.map((friend: any, index: number) => (<div key={friend.id} className='flex items-center justify-between text-sm'>
+                    <span>{friend.username}</span>
+                    <div className='flex items-center gap-4'>
+                      <span className='border border-[#C4C2BD] rounded-lg text-[12px] px-2 py-1 cursor-pointer'>Follow</span>
+                      <AddFriend className='cursor-pointer' style={{ fill: '#ffffff' }} />
+                    </div>
+                  </div>))
+                }
+
               </section>
             )
           }

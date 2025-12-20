@@ -1,5 +1,6 @@
 'use client';
 
+import TypingLoader from '@/app/components/Loaders/TypingLoader';
 import {
     AngryIcon,
     ChallengeIcon,
@@ -33,9 +34,12 @@ const FriendsTable = () => {
     const [currentPage, setCurrentPage] = useState(1);
 
     const dispatch = useDispatch<AppDispatch>();
-    const { isFriendsLoading, friends } = useSelector(
+    const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
         (state: RootState) => state.friends
     );
+
+    console.log('a5a5a5', findFriends, isSearchFriendsLoading, searchFriendsError);
+    
 
     useEffect(() => {
         dispatch(getFriendsList({ page: currentPage, limit: 10 }));
@@ -51,6 +55,7 @@ const FriendsTable = () => {
         { key: '3', label: <ReportIcon /> },
     ];
 
+    console.log('as7das5d4', isFriendsLoading, friends)
     return (
         <div className="flex w-full flex-col items-center gap-5">
             {/* ================= TABLE ================= */}
@@ -102,9 +107,14 @@ const FriendsTable = () => {
 
             {/* ================= EMPTY STATE ================= */}
             {!isFriendsLoading && friends?.data?.length === 0 && (
-                <span className='h-full my-45 text-gray-300'>No Friends</span>
+                <span className='h-88 flex flex-col items-center justify-center text-gray-300'>No Friends</span>
             )}
 
+            {
+                isFriendsLoading && <span className='h-88 flex flex-col items-center justify-center'>
+                    <TypingLoader />
+                </span>
+            }
             {/* ================= PAGINATION ================= */}
             {friends?.pagination?.totalPages > 1 && (
                 <ReactPaginate

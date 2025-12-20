@@ -5,17 +5,23 @@ import { decryptData } from "@/lib/encryption.server";
 // Types
 
 interface UserState {
-    isFriendsLoading: boolean;
     isError: boolean;
+    isFriendsLoading: boolean;
     friendsError: string | null;
     friends: any | null;
+    isSearchFriendsLoading: boolean;
+    searchFriendsError: string | null;
+    findFriends: any | null;
 }
 
 const initialState: UserState = {
-    isFriendsLoading: false,
     isError: false,
+    isFriendsLoading: false,
     friendsError: null,
     friends: null,
+    isSearchFriendsLoading: false,
+    searchFriendsError: null,
+    findFriends: null,
 };
 
 // Get User Profile
@@ -37,6 +43,23 @@ export const getFriendsList = createAsyncThunk(
     }
 );
 
+// Get User Profile
+export const searchNewFriends = createAsyncThunk(
+    "user/searchNewFriends",
+    async ({ search = '' }: { search?: string },
+        thunkAPI
+    ) => {
+        try {
+            const res = await axiosInstance.get(`/api/friend/search-new-friends?search=${search}`);
+            console.log('res', res);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch friends");
+        }
+    }
+);
+
 
 // Slice
 const friendsSlice = createSlice({
@@ -45,7 +68,7 @@ const friendsSlice = createSlice({
     reducers: {},
     extraReducers: (builder) => {
 
-        // Friends Profile
+        // Get Friends List
         builder.addCase(getFriendsList.pending, (state) => {
             state.isFriendsLoading = true;
             state.isError = false;
@@ -58,6 +81,21 @@ const friendsSlice = createSlice({
             state.isFriendsLoading = false;
             state.isError = true;
             state.friendsError = action.payload as string;
+        });
+
+        // Search New Friends
+        builder.addCase(searchNewFriends.pending, (state) => {
+            state.isSearchFriendsLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(searchNewFriends.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isSearchFriendsLoading = false;
+            state.findFriends = action.payload.data;
+        });
+        builder.addCase(searchNewFriends.rejected, (state, action) => {
+            state.isSearchFriendsLoading = false;
+            state.isError = true;
+            state.searchFriendsError = action.payload as string;
         })
     }
 })
