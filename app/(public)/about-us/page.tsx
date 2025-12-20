@@ -1,0 +1,151 @@
+import PageLayout from '@/app/Layout/PageLayout'
+import React from 'react'
+
+const AboutUs = () => {
+  return (
+    <PageLayout>
+      <div className="w-full max-w-6xl mx-auto px-4 py-16 space-y-24">
+
+        {/* HERO SECTION */}
+        <section className="text-center space-y-6">
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-300">
+            About <span className="text-primary">OrangeType</span>
+          </h1>
+          <p className="max-w-3xl mx-auto text-lg text-gray-400">
+            OrangeType is a modern typing practice platform designed to help you
+            improve speed, accuracy, and confidence — one keystroke at a time.
+          </p>
+        </section>
+
+        {/* WHO WE ARE */}
+        <section className="grid md:grid-cols-2 gap-10 items-center">
+          <div className="space-y-4">
+            <h2 className="text-3xl font-semibold text-gray-300">
+              Who We Are
+            </h2>
+            <p className="text-gray-400">
+              We are passionate developers and productivity enthusiasts who
+              believe that typing is a foundational skill for the digital world.
+              Whether you're a student, professional, or creator, faster and
+              more accurate typing gives you a real edge.
+            </p>
+            <p className="text-gray-400">
+              OrangeType was built with a focus on clean design, meaningful
+              analytics, and distraction-free practice.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-gradient-to-br from-[#ff7a18]/10 to-transparent p-8">
+            <ul className="space-y-4 text-primary/80">
+              <li>⚡ Performance-focused experience</li>
+              <li>🎯 Accuracy-first training</li>
+              <li>📊 Insightful progress tracking</li>
+              <li>🧠 Designed for long-term improvement</li>
+            </ul>
+          </div>
+        </section>
+
+        {/* OUR MISSION */}
+        <section className="text-center space-y-6">
+          <h2 className="text-3xl font-semibold text-gray-300">
+            Our Mission
+          </h2>
+          <p className="max-w-4xl mx-auto text-gray-400">
+            Our mission is to make typing practice engaging, measurable, and
+            effective. We want to help millions of users build a habit of daily
+            practice that leads to real, lasting improvement.
+          </p>
+        </section>
+
+        {/* WHY ORANGETYPE */}
+        <section className="space-y-10">
+          <h2 className="text-3xl font-semibold text-gray-300 text-center">
+            Why Choose OrangeType?
+          </h2>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                title: 'Clean & Focused UI',
+                desc: 'Minimal distractions so you can focus purely on improving your typing.'
+              },
+              {
+                title: 'Real-Time Feedback',
+                desc: 'Instant WPM, accuracy, and error insights after every session.'
+              },
+              {
+                title: 'Built for Consistency',
+                desc: 'Designed to encourage daily practice and long-term growth.'
+              }
+            ].map((item, index) => (
+              <div
+                key={index}
+                className="rounded-xl border border-white/10 p-6 bg-white/5 hover:bg-white/10 transition"
+              >
+                <h3 className="text-xl font-medium text-primary">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-gray-400">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* OUR VALUES */}
+        <section className="space-y-8">
+          <h2 className="text-3xl font-semibold text-gray-300 text-center">
+            Our Core Values
+          </h2>
+
+          <div className="grid md:grid-cols-4 gap-6">
+            {[
+              'Simplicity',
+              'Consistency',
+              'Accuracy',
+              'User-First Design'
+            ].map((value, index) => (
+              <div
+                key={index}
+                className="text-center rounded-lg border border-white/10 p-6"
+              >
+                <p className="text-lg text-primary font-medium">
+                  {value}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* FUTURE ROADMAP */}
+        <section className="text-center space-y-6">
+          <h2 className="text-3xl font-semibold text-gray-300">
+            What’s Coming Next
+          </h2>
+          <p className="max-w-4xl mx-auto text-gray-400">
+            We’re actively working on advanced analytics, personalized practice
+            modes, leaderboards, and competitive challenges to make OrangeType
+            even more powerful and fun.
+          </p>
+        </section>
+
+        {/* CTA */}
+        <section className="text-center space-y-6">
+          <h2 className="text-3xl font-semibold text-gray-300">
+            Start Typing Smarter Today
+          </h2>
+          <p className="text-gray-400">
+            Join OrangeType and turn typing practice into a daily habit.
+          </p>
+          <button className="px-8 py-3 rounded-full bg-color-primary text-black font-semibold hover:opacity-90 transition">
+            Start Practicing
+          </button>
+        </section>
+
+      </div>
+    </PageLayout>
+  )
+}
+
+export default AboutUs
