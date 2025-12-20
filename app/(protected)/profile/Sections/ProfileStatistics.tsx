@@ -94,7 +94,7 @@ const ProfileStatistics = () => {
         <div className='grid grid-cols-3 gap-[20px]'>
           <CardLayout className='h-[128px]'>
             <div className='flex h-full items-center pl-[17px] gap-[16px]'>
-              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-[8px] shadow-lg'>12</div>
+              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>12</div>
               <div className='flex flex-col text-[17px] '>
                 <p>Highest</p>
                 <p> WPM</p>
@@ -103,7 +103,7 @@ const ProfileStatistics = () => {
           </CardLayout>
           <CardLayout className='h-[128px]'>
             <div className='flex h-full items-center pl-[17px] gap-[16px]'>
-              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-[8px] shadow-lg'>100%</div>
+              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>100%</div>
               <div className='flex flex-col text-[17px] '>
                 <p>Best</p>
                 <p>Accuracy</p>
@@ -112,7 +112,7 @@ const ProfileStatistics = () => {
           </CardLayout>
           <CardLayout className='h-[128px]'>
             <div className='flex h-full items-center pl-[17px] gap-[16px]'>
-              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-[8px] shadow-lg'>100</div>
+              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>100</div>
               <div className='flex flex-col text-[17px] '>
                 <p>Average</p>
                 <p>Keystrokes</p>
@@ -123,7 +123,7 @@ const ProfileStatistics = () => {
         <div className='grid grid-cols-3 gap-[20px]'>
           <CardLayout className='h-[128px]'>
             <div className='flex h-full items-center pl-[17px] gap-[16px]'>
-              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-[8px] shadow-lg'>50%</div>
+              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>50%</div>
               <div className='flex flex-col text-[17px] '>
                 <p>Backspace</p>
                 <p>Rate</p>
@@ -132,7 +132,7 @@ const ProfileStatistics = () => {
           </CardLayout>
           <CardLayout className='h-[128px]'>
             <div className='flex h-full items-center pl-[17px] gap-[16px]'>
-              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-[8px] shadow-lg'>12<span className='text-[13px] font-normal'>d</span>4<span className='text-[13px] font-normal'>h</span></div>
+              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>12<span className='text-[13px] font-normal'>d</span>4<span className='text-[13px] font-normal'>h</span></div>
               <div className='flex flex-col text-[17px] '>
                 <p>Time</p>
                 <p>Played</p>
@@ -141,7 +141,7 @@ const ProfileStatistics = () => {
           </CardLayout>
           <CardLayout className='h-[128px]'>
             <div className='flex h-full items-center pl-[17px] gap-[16px]'>
-              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-[8px] shadow-lg'>100%</div>
+              <div className='bg-[#121715] w-[56px] h-[56px] flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>100%</div>
               <div className='flex flex-col'>
                 <p>Consistency</p>
                 <p>Score</p>
@@ -151,7 +151,7 @@ const ProfileStatistics = () => {
         </div>
       </div>
       <div className={`
-          transition-all duration-500 ease-in-out rounded-[8px]
+          transition-all duration-500 ease-in-out rounded-lg
           ${isSplit ? 'w-1/2' : 'w-[30%]'}
         `}>
         <CardLayout className='p-4 flex flex-col gap-4'>

@@ -27,7 +27,7 @@ const InputField: React.FC<InputFieldProps> = ({
   const hasError = Boolean(error)
 
   return (
-    <div id={id} className={`h-11 shadow-lg rounded-[8px] relative ${className}`}>
+    <div id={id} className={`h-11 shadow-lg rounded-lg relative ${className}`}>
       {/* <span className='absolute text-black'>Email</span> */}
       <input id={id}
         type={type}
@@ -38,7 +38,7 @@ const InputField: React.FC<InputFieldProps> = ({
         className={`
           peer
           w-full h-full
-          rounded-[8px]
+          rounded-lg
           ${disabled || loading ? 'bg-gray-600 opacity-50 cursor-not-allowed' : 'bg-[#1c1f1d]'}
           px-3
           text-white
@@ -58,7 +58,7 @@ const InputField: React.FC<InputFieldProps> = ({
           left-3
           top-1/2
           -translate-y-1/2
-          ${disabled || loading ? 'text-gray-500' : 'text-[#C4C2BD]'}
+          ${disabled || loading ? 'text-gray-500' : 'text-secondary'}
           text-sm
           pointer-events-none
           transition-all
@@ -71,7 +71,7 @@ const InputField: React.FC<InputFieldProps> = ({
             ? 'text-error peer-focus:text-error'
             : disabled || loading
               ? 'text-gray-500'
-              : 'text-[#C4C2BD] peer-focus:text-orange-500'
+              : 'text-secondary peer-focus:text-orange-500'
           }
           peer-focus:-translate-y-0
           peer-not-placeholder-shown:-top-2

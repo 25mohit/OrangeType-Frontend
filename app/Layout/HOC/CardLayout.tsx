@@ -7,7 +7,7 @@ interface CardLayoutInterface {
 
 const CardLayout: React.FC<CardLayoutInterface> = ({ children, className }) => {
     return (
-        <div className={`rounded-[8px] bg-surface shadow-2xl ${className}`}>{children}</div>
+        <div className={`rounded-lg bg-surface shadow-2xl ${className}`}>{children}</div>
     )
 }
 

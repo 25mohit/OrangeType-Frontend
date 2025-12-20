@@ -12,6 +12,7 @@ import { showNotification } from '@/slices/notificationSlice'
 import { redirect } from 'next/navigation'
 import { useRef } from 'react'
 import debounce from 'lodash/debounce'
+import UsernameInputField from '@/app/components/Utils/UsernameInputField'
 
 type FormErrors = {
     username: boolean
@@ -175,7 +176,7 @@ const SignUp = () => {
                         <p className="text-gray-500">Let's get you all setup so you can access your account.</p>
                     </div>
                     <div className="flex flex-col gap-6">
-                        <InputField loading={checkUsernameLoading || false} disabled={isValidUserName?.available} error={errors.username} label="User name" value={`${isValidUserName?.available ? `${signUpForm.username} - [AVAILABLE]` : signUpForm.username}`} onChange={onUsernameChange} />
+                        <UsernameInputField isValidUserName={isValidUserName} loading={checkUsernameLoading || false} disabled={isValidUserName?.available} error={errors.username} label="User name" value={signUpForm.username} onChange={onUsernameChange} />
                         <InputField error={errors.email} label="Email" type="email" value={signUpForm.email} onChange={(e) => setSignUpForm({ ...signUpForm, 'email': e.target.value })} />
                         <InputField error={errors.mobile} label="Mobile (optional)" type="password" value={signUpForm.mobile} onChange={(e) => setSignUpForm({ ...signUpForm, 'mobile': e.target.value })} />
                         <InputField error={errors.password} label="Password" type="password" value={signUpForm.password} onChange={(e) => setSignUpForm({ ...signUpForm, 'password': e.target.value })} />
@@ -196,13 +197,13 @@ const SignUp = () => {
                         <span className="w-full h-[0.1px] bg-gray-700" />
                     </div>
                     <div className="flex w-full items-center gap-3">
-                        <div className="flex-1 justify-center flex rounded-[8px] h-11 items-center cursor-pointer border-gray-500 border">
+                        <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
                             <GoogleIcon />
                         </div>
-                        <div className="flex-1 justify-center flex rounded-[8px] h-11 items-center cursor-pointer border-gray-500 border">
+                        <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
                             <FacebookLogo />
                         </div>
-                        <div className="flex-1 justify-center flex rounded-[8px] h-11 items-center cursor-pointer border-gray-500 border">
+                        <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
                             <AppleLogo />
                         </div>
                     </div>

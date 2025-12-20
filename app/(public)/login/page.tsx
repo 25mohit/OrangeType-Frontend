@@ -11,10 +11,21 @@ import { showNotification } from "@/slices/notificationSlice"
 import { redirect } from 'next/navigation'
 import ButtonField from "@/app/components/Utils/ButtonField"
 
+type LoginErrors = {
+  email: boolean
+  password: boolean
+}
+const isValidEmail = (email: string) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+
 const Login = () => {
   const [signInForm, setSignInForm] = useState({
     email: '',
     password: ''
+  })
+  const [errors, setErrors] = useState<LoginErrors>({
+    email: false,
+    password: false,
   })
 
   const slides = [
@@ -66,9 +77,32 @@ const Login = () => {
 
   console.log("asdasdasd", isLoading, isError, errorMessage, user);
 
+  const validateLoginForm = () => {
+    const newErrors: LoginErrors = {
+      email: false,
+      password: false,
+    }
+
+    if (!isValidEmail(signInForm.email)) {
+      newErrors.email = true
+    }
+
+    if (!signInForm.password) {
+      newErrors.password = true
+    }
+
+    setErrors(newErrors)
+
+    return !Object.values(newErrors).some(Boolean)
+  }
+
   const onClickHandler = () => {
+    const isValid = validateLoginForm()
+    if (!isValid) return
+
     dispatch(loginUser(signInForm))
   }
+
 
   return (
     <section className='flex  pt-5 text-white max-w-7xl mx-auto gap-18'>
@@ -80,10 +114,10 @@ const Login = () => {
           </div>
           <div className="flex flex-col gap-6">
             <InputField label="Email"
-              value={signInForm.email}
+              value={signInForm.email} error={errors.email}
               onChange={(e) => setSignInForm({ ...signInForm, 'email': e.target.value })} />
             <InputField label="Password" type="password"
-              value={signInForm.password}
+              value={signInForm.password} error={errors.password}
               onChange={(e) => setSignInForm({ ...signInForm, 'password': e.target.value })} />
             <div className="flex items-center justify-between text-[14px]">
               <div className="flex gap-2 items-center">
@@ -94,7 +128,7 @@ const Login = () => {
             </div>
           </div>
           <div className="flex flex-col items-center gap-3">
-            <ButtonField loading={isLoading} onClick={onClickHandler} className="w-full" label="Login"/>
+            <ButtonField loading={isLoading} onClick={onClickHandler} className="w-full" label="Login" />
 
             <span className="text-[14px] font-semibold text-gray-200">Don't have an account? <Link href="sign-up" className="text-primary">Sign up</Link></span>
           </div>
@@ -103,13 +137,13 @@ const Login = () => {
             <span className="w-full h-[0.1px] bg-gray-700" />
           </div>
           <div className="flex w-full items-center gap-3">
-            <div className="flex-1 justify-center flex rounded-[8px] h-11 items-center cursor-pointer border-gray-500 border">
+            <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
               <GoogleIcon />
             </div>
-            <div className="flex-1 justify-center flex rounded-[8px] h-11 items-center cursor-pointer border-gray-500 border">
+            <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
               <FacebookLogo />
             </div>
-            <div className="flex-1 justify-center flex rounded-[8px] h-11 items-center cursor-pointer border-gray-500 border">
+            <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
               <AppleLogo />
             </div>
           </div>

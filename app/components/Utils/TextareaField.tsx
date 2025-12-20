@@ -20,7 +20,7 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
     const id = useId()
 
     return (
-        <div id={id} className={`shadow-lg rounded-[8px] relative ${className}`}>
+        <div id={id} className={`shadow-lg rounded-lg relative ${className}`}>
             <textarea
                 id={id}
                 value={value}
@@ -32,7 +32,7 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
           peer
           w-full h-full
           resize-none
-          rounded-[8px]
+          rounded-lg
           ${disabled ? 'bg-gray-600 opacity-50 cursor-not-allowed' : 'bg-[#1c1f1d]'}
           px-3 pt-4 pb-2
           text-white
@@ -49,7 +49,7 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
           absolute
           left-3
           top-3
-          ${disabled ? 'text-gray-500' : 'text-[#C4C2BD]'}
+          ${disabled ? 'text-gray-500' : 'text-secondary'}
           text-sm
           pointer-events-none
           transition-all

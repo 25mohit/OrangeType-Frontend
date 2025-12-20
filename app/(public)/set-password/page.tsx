@@ -56,20 +56,20 @@ const SetPassword = () => {
                             onChange={(e) => setSignInForm({ ...signInForm, 'rePassword': e.target.value })} />
                     </div>
                     <div className="flex flex-col items-center gap-3">
-                        <button className='h-11 w-full justify-center bg-primary rounded-[8px] gap-[8px] flex cursor-pointer shadow-lg font-[500] items-center'>Set password</button>
+                        <button className='h-11 w-full justify-center bg-primary rounded-lg gap-[8px] flex cursor-pointer shadow-lg font-[500] items-center'>Set password</button>
                     </div>
                     <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">
                         <span className="w-full h-[0.1px] bg-gray-700" />Or login with
                         <span className="w-full h-[0.1px] bg-gray-700" />
                     </div>
                     <div className="flex w-full items-center gap-3">
-                        <div className="flex-1 justify-center flex rounded-[8px] h-11 items-center cursor-pointer border-gray-500 border">
+                        <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
                             <GoogleIcon />
                         </div>
-                        <div className="flex-1 justify-center flex rounded-[8px] h-11 items-center cursor-pointer border-gray-500 border">
+                        <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
                             <FacebookLogo />
                         </div>
-                        <div className="flex-1 justify-center flex rounded-[8px] h-11 items-center cursor-pointer border-gray-500 border">
+                        <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
                             <AppleLogo />
                         </div>
                     </div>

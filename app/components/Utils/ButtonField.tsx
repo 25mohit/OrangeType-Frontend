@@ -32,7 +32,7 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
         h-11
         px-6
         flex items-center justify-center gap-2
-        rounded-[8px]
+        rounded-lg
         cursor-pointer
         ${ !danger ? 'bg-primary' : 'bg-error'}
         text-white
