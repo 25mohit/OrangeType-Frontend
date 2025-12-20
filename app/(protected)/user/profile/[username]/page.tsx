@@ -5,17 +5,24 @@ import PageLayout from '@/app/Layout/PageLayout'
 import Image from 'next/image'
 import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
-import ProfileFriendsTable from './component/ProfileFriendsTable'
+import ProfileFriendsTable from '../component/ProfileFriendsTable'
 import LockIcon from '@/app/icons/LockIcon'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { getUserProfile } from '@/slices/userSlice'
 import moment from 'moment'
-import AchivementsSection from './component/AchivementsSection'
+import AchivementsSection from '../component/AchivementsSection'
 import Skeleton from '@/app/components/Utils/SkeltonLoader'
 import { encryptData } from '@/lib/encryption.server'
+import { useParams } from 'next/navigation'
 
 const Profile = () => {
+  const params = useParams();
+  const username = params.username as string;
+
+  console.log("username", username);
+
+
   const [value, setValue] = useState('')
 
   const isActive = value.length > 0
@@ -25,13 +32,16 @@ const Profile = () => {
   const { isLoading, isError, userError, userProfile } = useSelector((state: RootState) => state.user);
 
   useEffect(() => {
-    dispatch(getUserProfile('mohit'))
+    dispatch(getUserProfile(username))
   }, [])
 
   useEffect(() => {
     if (userProfile && Object.keys(userProfile).length > 0) {
       sessionStorage.setItem('v', JSON.stringify(encryptData(userProfile.socialLinks)));
       sessionStorage.setItem('m', JSON.stringify(encryptData(userProfile.mobile)));
+      if (username) {
+        sessionStorage.setItem('u', JSON.stringify(encryptData({username})));
+      }
     }
   }, [userProfile])
   console.log('as45d4as5da', isLoading, isError, userError, userProfile);

@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store/store";
 import axiosInstance from "../lib/axios";
-import { decryptData } from "@/lib/encryption.server";
+import { decryptData, encryptData } from "@/lib/encryption.server";
 // Types
 
 interface UserState {
@@ -18,6 +18,10 @@ interface UserState {
     isMobileLoading: boolean;
     mobileError: string | null;
     mobileResponse: any | null;
+    isUserLoading: boolean;
+    usernameError: string | null;
+    mobileRes: any | null;
+    usernameRes: any | null;
 }
 
 const initialState: UserState = {
@@ -34,6 +38,10 @@ const initialState: UserState = {
     isMobileLoading: false,
     mobileError: null,
     mobileResponse: null,
+    isUserLoading: false,
+    usernameError: null,
+    mobileRes: null,
+    usernameRes: null,
 };
 
 
@@ -89,7 +97,7 @@ export const addSocialMedia = createAsyncThunk(
 // Add Mobile Number
 export const addMobileNumber = createAsyncThunk(
     "user/addMobileNumber",
-    async (mobile:{mobile: string}, thunkAPI) => {
+    async (mobile: { mobile: string }, thunkAPI) => {
         try {
             const res = await axiosInstance.put(`/api/user/mobile`, mobile);
             console.log('res', res);
@@ -101,11 +109,38 @@ export const addMobileNumber = createAsyncThunk(
     }
 );
 
+// Add Username
+export const addUserName = createAsyncThunk(
+    "user/addUserName",
+    async (username: { username: string }, thunkAPI) => {
+        try {
+            const res = await axiosInstance.put(`/api/user/username`, username);
+
+            const decrypt = await decryptData<{ success: boolean; user?: any }>(res.data)
+
+            if (decrypt?.success) {
+                sessionStorage.setItem(
+                    'u',
+                    JSON.stringify(
+                        encryptData({ username: username.username })
+                    )
+                );
+            }
+
+            return decrypt;
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to add username");
+        }
+    }
+);
+
 // Slice
 const userSlice = createSlice({
     name: "user",
     initialState,
-    reducers: {},
+    reducers: {
+        resetUserState: () => initialState,
+    },
     extraReducers: (builder) => {
 
         // User Profile
@@ -167,8 +202,25 @@ const userSlice = createSlice({
             state.isError = true;
             state.mobileError = action.payload as string;
         })
+
+        // Username
+        builder.addCase(addUserName.pending, (state) => {
+            state.isUserLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(addUserName.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isUserLoading = false;
+            state.usernameRes = action.payload;
+        });
+        builder.addCase(addUserName.rejected, (state, action) => {
+            state.isUserLoading = false;
+            state.isError = true;
+            state.usernameError = action.payload as string;
+        })
     }
 })
 
 export default userSlice.reducer;
+export const { resetUserState } = userSlice.actions;
+
 export const selectUser = (state: RootState) => state.user

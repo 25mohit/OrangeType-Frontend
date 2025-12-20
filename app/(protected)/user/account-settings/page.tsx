@@ -7,10 +7,14 @@ import UsernameInputField from '@/app/components/Utils/UsernameInputField'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import { decryptData } from '@/lib/encryption.server'
 import { showNotification } from '@/slices/notificationSlice'
-import { addMobileNumber, addSocialMedia } from '@/slices/userSlice'
+import { addMobileNumber, addSocialMedia, addUserName, resetUserState } from '@/slices/userSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+
+const isValidUsername = (value: string) => {
+  return /^[a-z0-9_]{3,20}$/.test(value);
+};
 
 const AccountSettings = () => {
   const [socialMediaLink, setSocialMediaLink] = useState({
@@ -23,9 +27,10 @@ const AccountSettings = () => {
     type: 'success' | 'error' | null
     text: string
   }>({ type: null, text: '' })
+  const [username, setUsername] = useState('');
 
   const dispatch = useDispatch<AppDispatch>()
-  const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse } = useSelector((state: RootState) => state.user);
+  const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes } = useSelector((state: RootState) => state.user);
 
   useEffect(() => {
     if (socialResponse && Object.keys(socialResponse).length > 0 && socialResponse.success) {
@@ -42,19 +47,57 @@ const AccountSettings = () => {
         placement: "bottomRight",
       }))
     }
+    if (mobileRes && Object.keys(mobileRes).length > 0 && mobileRes.success) {
+      dispatch(showNotification({
+        message: mobileRes.message || 'Success',
+        type: "success",
+        placement: "bottomRight",
+      }))
+    }
+    if (usernameRes && Object.keys(usernameRes).length > 0 && usernameRes.success) {
+      dispatch(showNotification({
+        message: usernameRes.message || 'Success',
+        type: "success",
+        placement: "bottomRight",
+      }))
+    }
+    if (usernameError && usernameError.length) {
+      dispatch(showNotification({
+        message: usernameError || 'Error',
+        type: "error",
+        placement: "bottomRight",
+      }))
+    }
+    if (usernameError && usernameError.length) {
+      dispatch(showNotification({
+        message: usernameError || 'Error',
+        type: "error",
+        placement: "bottomRight",
+      }))
+    }
+    dispatch(resetUserState());
 
-  }, [socialResponse, mobileResponse])
+  }, [socialResponse, mobileResponse, mobileRes, usernameRes, usernameError])
+
+  console.log("as4d5a4sd", isUserLoading, mobileRes, usernameError);
+
 
   useEffect(() => {
     const v = sessionStorage.getItem('v');
     const m = sessionStorage.getItem('m');
+    const u = sessionStorage.getItem('u');
 
-    if (!v || !m) return;
+    if (!v || !m || !u) return;
 
     const mo = JSON.parse(m);
-    
+    const us = JSON.parse(u);
+
     const d = decryptData(JSON.parse(v)) as { facebook?: string; instagram?: string; twitter?: string };
     const d2 = decryptData(mo) as any
+    const d3 = decryptData(us) as { username: string }
+
+    console.log('d3', d3);
+
     if (d2 && d2.length > 0) {
       setMobile(d2);
     }
@@ -65,6 +108,10 @@ const AccountSettings = () => {
         twitter: d.twitter || '',
       })
     }
+
+    if (d3 && Object.keys(d3).length > 0 && d3.username) {
+      setUsername(d3.username);
+    }
   }, [])
 
   const handleAddSocial = async (
@@ -72,10 +119,10 @@ const AccountSettings = () => {
   ) => {
     const value = socialMediaLink[type]
 
-    if (!value.trim()) {
-      setStatus({ type: 'error', text: 'Please enter a value' })
-      return
-    }
+    // if (!value.trim()) {
+    //   setStatus({ type: 'error', text: 'Please enter a value' })
+    //   return
+    // }
 
     const res = await dispatch(addSocialMedia({ [type]: value }))
 
@@ -102,6 +149,28 @@ const AccountSettings = () => {
     dispatch(addMobileNumber({ mobile }));
   }
 
+  const onUsernameUpdate = () => {
+    if (!username.trim()) {
+      dispatch(showNotification({
+        message: 'Username is required',
+        type: 'error',
+        placement: 'bottomLeft',
+      }));
+      return;
+    }
+
+    if (!isValidUsername(username)) {
+      dispatch(showNotification({
+        message: 'Username must be 3–20 chars, lowercase, numbers or _',
+        type: 'error',
+        placement: 'bottomLeft',
+      }));
+      return;
+    }
+
+    dispatch(addUserName({ username }));
+  };
+
   return (
     <section className='mb-26'>
       <div className='flex gap-5'>
@@ -117,8 +186,8 @@ const AccountSettings = () => {
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Change Username</h3>
-            <UsernameInputField label='Enter new username'/>
-            <ButtonField label='Update' />
+            <UsernameInputField loading={isUserLoading} value={username} onChange={(e) => setUsername(e.target.value)} label='Enter new username' />
+            <ButtonField loading={isUserLoading} onClick={onUsernameUpdate} label='Update' />
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Want to logout ?</h3>

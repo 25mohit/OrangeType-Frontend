@@ -65,6 +65,8 @@ export const logoutUser = createAsyncThunk(
         try {
             const res = await axiosInstance.get("/api/auth/logout");
             sessionStorage.removeItem('a')
+            sessionStorage.removeItem('m')
+            sessionStorage.removeItem('v')
             const decr = await decryptData(res.data)
             console.log('decr', decr);
 

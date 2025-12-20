@@ -133,7 +133,7 @@ export default function Navbar() {
                   <BellIcon className="h-5 w-5" />
                 </button>
 
-                <Link href={`${isLoggedInUser?.username ? '/user' : '/login'}`} className="hidden items-center gap-2 text-white/70 md:flex">
+                <Link href={`${isLoggedInUser?.username ? `/user/profile/${isLoggedInUser.username}` : '/login'}`} className="hidden items-center gap-2 text-white/70 md:flex">
                   <UserIcon className="h-5 w-5" />
                   <span className="text-sm">{isLoggedInUser.username}</span>
                 </Link>

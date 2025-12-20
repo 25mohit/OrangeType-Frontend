@@ -1,6 +1,7 @@
 import { AccountSettingIcon, StatsIcon, UserGroupIcon, UserIcon } from '@/app/icons'
+import { decryptData } from '@/lib/encryption.server'
 import Link from 'next/link'
-import React, { ComponentType, SVGProps } from 'react'
+import React, { ComponentType, SVGProps, useEffect, useState } from 'react'
 
 /** Single breadcrumb item */
 interface BreadcrumbOption {
@@ -18,22 +19,36 @@ interface BreadcrumpProps {
 
 const Breadcrump: React.FC<BreadcrumpProps> = ({ activeTab, setActiveTab }) => {
 
+    const [username, setUsername] = useState('')
+
+    useEffect(() => {
+        const u = sessionStorage.getItem('u');
+        if (!u) return;
+
+        const d = JSON.parse(u || '{}');
+        const de = decryptData(d) as { username: string }
+        if (de && Object.keys(de).length > 0) {
+            setUsername(de.username)
+        }
+        console.log('de78787', de, d, u)
+    }, [activeTab])
+
     const options: BreadcrumbOption[] = [
-        { key:'pf', label: 'Profile', icon: UserIcon, link: '/user/profile' },
-        { key:'st', label: 'Statistics', icon: StatsIcon, link: '/user/statistics' },
-        { key:'fr', label: 'Friends', icon: UserGroupIcon, link: '/user/friends' },
-        { key:'as', label: 'Account Settings', icon: AccountSettingIcon, link: '/user/account-settings' },
+        { key: 'pf', label: 'Profile', icon: UserIcon, link: `/user/profile/${username}` },
+        { key: 'st', label: 'Statistics', icon: StatsIcon, link: '/user/statistics' },
+        { key: 'fr', label: 'Friends', icon: UserGroupIcon, link: '/user/friends' },
+        { key: 'as', label: 'Account Settings', icon: AccountSettingIcon, link: '/user/account-settings' },
     ]
 
     return (
         <div className='border-b border-disabled pb-6 mb-6'>
-            <section className='flex gap-[32px]'>
+            <section className='flex gap-8'>
                 {
                     options?.map((option, index) => {
                         const Icon = option.icon
                         return (
                             <Link href={option.link} onClick={() => setActiveTab(option.key)} key={index} className={`flex items-center font-semibold gap-2 cursor-pointer ${option.key === activeTab ? 'text-[#B65D1D]' : 'text-secondary hover:text-white'}`}>
-                                {Icon && <Icon style={{ fill: option.key === activeTab ? '#B65D1D' : 'currentColor' }}/>}
+                                {Icon && <Icon style={{ fill: option.key === activeTab ? '#B65D1D' : 'currentColor' }} />}
                                 <p>{option.label}</p>
                             </Link>
                         );
