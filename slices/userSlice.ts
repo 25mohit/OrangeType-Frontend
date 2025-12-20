@@ -1,8 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store/store";
 import axiosInstance from "../lib/axios";
-import Cookies from "js-cookie";
-import { decryptData, encryptData } from "@/lib/encryption.server";
+import { decryptData } from "@/lib/encryption.server";
 // Types
 
 interface UserState {

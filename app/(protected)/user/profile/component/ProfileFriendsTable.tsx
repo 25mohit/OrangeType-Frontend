@@ -1,16 +1,19 @@
 import { ChallengeIcon, RightArrow } from '@/app/icons'
+import { getFriendsList } from '@/slices/friendsSlice'
+import { AppDispatch, RootState } from '@/store/store'
 import Link from 'next/link'
-import React from 'react'
+import React, { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 
 const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
-    const sampleData = [
-        { name: 'Mohit-123', matches: 12, win: '40%', challenge: <ChallengeIcon className='cursor-pointer' style={{ fill: '#B65D1D' }} /> },
-        { name: 'Mohit-123', matches: 12, win: '40%', challenge: <ChallengeIcon className='cursor-pointer' style={{ fill: '#B65D1D' }} /> },
-        { name: 'Mohit-123', matches: 12, win: '40%', challenge: <ChallengeIcon className='cursor-pointer' style={{ fill: '#B65D1D' }} /> },
-        { name: 'Mohit-123', matches: 12, win: '40%', challenge: <ChallengeIcon className='cursor-pointer' style={{ fill: '#B65D1D' }} /> },
-        { name: 'Mohit-123', matches: 12, win: '    40%', challenge: <ChallengeIcon className='cursor-pointer' style={{ fill: '#B65D1D' }} /> },
-        { name: 'Mohit-123', matches: 12, win: '40%', challenge: <ChallengeIcon className='cursor-pointer' style={{ fill: '#B65D1D' }} /> },
-    ]
+
+    const dispatch = useDispatch<AppDispatch>();
+    const { isFriendsLoading, isError, friendsError, friends } = useSelector((state: RootState) => state.friends);
+
+    useEffect(() => {
+        dispatch(getFriendsList({ page: 1, limit: 10 }));
+    }, [])
+
     return (
         <div className='px-6 flex flex-col items-center'>
             <table className='w-full border-separate border-spacing-y-3'>
@@ -24,7 +27,7 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
                 </thead>
                 <tbody>
                     {
-                        isFriends > 0 && sampleData?.map((data, index) => <tr key={index}>
+                        isFriends > 0 && friends.data?.map((data: any, index: number) => <tr key={index}>
                             <td className='py-2'>{data.name}</td>
                             <td className='py-2'>{data.matches}</td>
                             <td className='py-2'>{data.win}</td>
