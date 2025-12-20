@@ -11,7 +11,7 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
     const { isFriendsLoading, isError, friendsError, friends } = useSelector((state: RootState) => state.friends);
 
     useEffect(() => {
-        dispatch(getFriendsList({ page: 1, limit: 10 }));
+        isFriends > 0 && dispatch(getFriendsList({ page: 1, limit: 10 }));
     }, [])
 
     return (

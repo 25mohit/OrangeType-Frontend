@@ -141,9 +141,9 @@ const Profile = () => {
             {
               userProfile && Object.keys(userProfile?.socialLinks).length > 0 ?
                 <>
-                  <Link className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.x || ""}><XIcon /></Link>
-                  <Link className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link>
-                  <Link className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.instagram || ""}><InstagramIcon /></Link>
+                  { userProfile?.socialLinks?.twitter && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.twitter || ""}><XIcon /></Link> }
+                  { userProfile?.socialLinks?.facebook && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link> }
+                  { userProfile?.socialLinks?.instagram && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.instagram || ""}><InstagramIcon /></Link> }
                 </>
                 :
                 isLoading ? <>

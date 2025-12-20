@@ -6,10 +6,12 @@ import InputField from '@/app/components/Utils/InputField'
 import UsernameInputField from '@/app/components/Utils/UsernameInputField'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import { decryptData } from '@/lib/encryption.server'
+import { checkCurrentPasswordForUpdate, clearAuthState, updateCurrentPassword } from '@/slices/authSlice'
 import { showNotification } from '@/slices/notificationSlice'
 import { addMobileNumber, addSocialMedia, addUserName, resetUserState } from '@/slices/userSlice'
 import { AppDispatch, RootState } from '@/store/store'
-import React, { useEffect, useState } from 'react'
+import { debounce } from 'lodash'
+import React, { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
 const isValidUsername = (value: string) => {
@@ -28,9 +30,16 @@ const AccountSettings = () => {
     text: string
   }>({ type: null, text: '' })
   const [username, setUsername] = useState('');
+  const [passwordForm, setPasswordForm] = useState({
+    old: '',
+    new: '',
+    confirm: '',
+  })
+  const [country, setCountry] = useState('')
 
   const dispatch = useDispatch<AppDispatch>()
   const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes } = useSelector((state: RootState) => state.user);
+  const { checkPassLoading, isValidPassRes, passError, isUpdateRes, updatePassErr, updatePassLoad } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
     if (socialResponse && Object.keys(socialResponse).length > 0 && socialResponse.success) {
@@ -61,6 +70,22 @@ const AccountSettings = () => {
         placement: "bottomRight",
       }))
     }
+    if (isValidPassRes && Object.keys(isValidPassRes).length > 0 && isValidPassRes.success) {
+      dispatch(showNotification({
+        message: isValidPassRes.message || 'Success',
+        type: "success",
+        placement: "bottomRight",
+      }))
+    }
+    if (isUpdateRes && Object.keys(isUpdateRes).length > 0 && isUpdateRes.success) {
+      dispatch(showNotification({
+        message: isUpdateRes.message || 'Success',
+        type: "success",
+        placement: "bottomRight",
+      }))
+      setPasswordForm({ old: '', new: '', confirm: '' })
+      dispatch(clearAuthState())
+    }
     if (usernameError && usernameError.length) {
       dispatch(showNotification({
         message: usernameError || 'Error',
@@ -71,15 +96,30 @@ const AccountSettings = () => {
     if (usernameError && usernameError.length) {
       dispatch(showNotification({
         message: usernameError || 'Error',
+        type: "error",
+        placement: "bottomRight",
+      }))
+    }
+    if (passError && passError.length) {
+      dispatch(showNotification({
+        message: passError || 'Error',
+        type: "error",
+        placement: "bottomRight",
+      }))
+      dispatch(clearAuthState())
+    }
+    if (updatePassErr && updatePassErr.length) {
+      dispatch(showNotification({
+        message: updatePassErr || 'Error',
         type: "error",
         placement: "bottomRight",
       }))
     }
     dispatch(resetUserState());
 
-  }, [socialResponse, mobileResponse, mobileRes, usernameRes, usernameError])
+  }, [socialResponse, mobileResponse, mobileRes, usernameRes, usernameError,isValidPassRes, passError, updatePassErr, isUpdateRes])
 
-  console.log("as4d5a4sd", isUserLoading, mobileRes, usernameError);
+  console.log("as4d5a4sd", isUpdateRes, updatePassErr);
 
 
   useEffect(() => {
@@ -113,6 +153,30 @@ const AccountSettings = () => {
       setUsername(d3.username);
     }
   }, [])
+
+  const debouncedCheck = useRef(
+    debounce((value: string) => {
+      dispatch(
+        checkCurrentPasswordForUpdate({
+          currentPassword: value,
+        })
+      )
+    }, 600)
+  ).current
+
+  const handlePasswordChange = (
+    key: 'old' | 'new' | 'confirm',
+    value: string
+  ) => {
+    setPasswordForm((prev) => ({
+      ...prev,
+      [key]: value,
+    }))
+
+    if (key === 'old' && value.trim()) {
+      debouncedCheck(value)
+    }
+  }
 
   const handleAddSocial = async (
     type: 'instagram' | 'facebook' | 'twitter'
@@ -178,10 +242,14 @@ const AccountSettings = () => {
           <CardLayout className='p-4 flex flex-col gap-5 pb-6'>
             <h3 className='text-xl font-semibold'>Change Password</h3>
             <div className='flex flex-col gap-4'>
-              <InputField label='Enter your old Password' type="password" />
-              <InputField disabled label='Enter your new Password' type="password" />
-              <InputField disabled label='Confirm your new Password' type="password" />
-              <ButtonField label='Update Password' />
+              <UsernameInputField value={passwordForm.old} onChange={(e) => handlePasswordChange('old', e.target.value)}
+                loading={checkPassLoading || false} label='Enter your old Password' />
+              <InputField value={passwordForm.new} onChange={(e) => handlePasswordChange('new', e.target.value)} disabled={!isValidPassRes?.success} label='Enter your new Password' type="password" />
+              <InputField value={passwordForm.confirm} onChange={(e) => handlePasswordChange('confirm', e.target.value)} disabled={!isValidPassRes?.success} label='Confirm your new Password' type="password" />
+              <ButtonField loading={updatePassLoad} onClick={() => dispatch(updateCurrentPassword({newPassword: passwordForm.new}))} disabled={
+                passwordForm.new !== passwordForm.confirm ||
+                !passwordForm.new
+              } label='Update Password' />
             </div>
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
@@ -202,8 +270,8 @@ const AccountSettings = () => {
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Select Coutry</h3>
-            <InputField label='Enter your mobile' type="number" />
-            <ButtonField label='Change' />
+            <InputField disabled label='Enter your mobile' type="number" />
+            <ButtonField disabled label='Change' />
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Add Social handle</h3>

@@ -16,6 +16,12 @@ interface AuthState {
     isLoggedInUser: any | null;
     isValidUserName: any | null;
     checkUsernameLoading: boolean | null;
+    checkPassLoading: boolean | null;
+    isValidPassRes: any | null;
+    passError: string | null;
+    updatePassLoad: boolean;
+    isUpdateRes: any | null;
+    updatePassErr: string | null;
 }
 
 const initialState: AuthState = {
@@ -29,7 +35,13 @@ const initialState: AuthState = {
     logoutResponse: null,
     isLoggedInUser: null,
     isValidUserName: null,
-    checkUsernameLoading: false
+    checkUsernameLoading: false,
+    checkPassLoading: false,
+    isValidPassRes: null,
+    passError: null,
+    updatePassLoad: false,
+    isUpdateRes: null,
+    updatePassErr: null,
 };
 
 // Async Thunks
@@ -82,13 +94,33 @@ export const checkUserName = createAsyncThunk(
     async (param: string, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/auth/check-username/${param}`);
-            // sessionStorage.removeItem('a')
-            // const decr = await decryptData(res.data)
-            // console.log('decr', decr);
-
             return res.data;
         } catch (error: any) {
             return thunkAPI.rejectWithValue(error.response?.data?.message || "logout failed");
+        }
+    }
+);
+
+export const checkCurrentPasswordForUpdate = createAsyncThunk(
+    "auth/check-password",
+    async (data: any, thunkAPI) => {
+        try {
+            const res = await axiosInstance.post(`/api/user/check-password`, data);
+            return res.data;
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "check pass failed");
+        }
+    }
+);
+
+export const updateCurrentPassword = createAsyncThunk(
+    "auth/update-password",
+    async (data: any, thunkAPI) => {
+        try {
+            const res = await axiosInstance.put(`/api/user/update-password`, data);
+            return res.data;
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "update pass failed");
         }
     }
 );
@@ -173,6 +205,36 @@ const authSlice = createSlice({
             state.checkUsernameLoading = false;
             state.isError = true;
             state.errorMessage = action.payload as string;
+        });
+
+        // Check current password for Update
+        builder.addCase(checkCurrentPasswordForUpdate.pending, (state) => {
+            state.checkPassLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(checkCurrentPasswordForUpdate.fulfilled, (state, action: PayloadAction<any>) => {
+            state.checkPassLoading = false;
+            state.isValidPassRes = action.payload;
+        });
+        builder.addCase(checkCurrentPasswordForUpdate.rejected, (state, action) => {
+            state.checkPassLoading = false;
+            state.isError = true;
+            state.passError = action.payload as string;
+        });
+
+        // Update Password
+        builder.addCase(updateCurrentPassword.pending, (state) => {
+            state.updatePassLoad = true;
+            state.isError = false;
+        });
+        builder.addCase(updateCurrentPassword.fulfilled, (state, action: PayloadAction<any>) => {
+            state.updatePassLoad = false;
+            state.isUpdateRes = action.payload;
+        });
+        builder.addCase(updateCurrentPassword.rejected, (state, action) => {
+            state.updatePassLoad = false;
+            state.isError = true;
+            state.updatePassErr = action.payload as string;
         });
 
     },

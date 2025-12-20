@@ -22,6 +22,9 @@ interface UserState {
     usernameError: string | null;
     mobileRes: any | null;
     usernameRes: any | null;
+    countryRes: any | null;
+    countryErr: string | null;
+    isCountryLoading: boolean;
 }
 
 const initialState: UserState = {
@@ -42,6 +45,9 @@ const initialState: UserState = {
     usernameError: null,
     mobileRes: null,
     usernameRes: null,
+    countryRes: null,
+    countryErr: null,
+    isCountryLoading: false
 };
 
 
@@ -134,6 +140,20 @@ export const addUserName = createAsyncThunk(
     }
 );
 
+// Add Country
+export const addCountry = createAsyncThunk(
+    "user/addCountry",
+    async (country: { country: string }, thunkAPI) => {
+        try {
+            const res = await axiosInstance.put(`/api/user/update-country`, country);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to add country");
+        }
+    }
+);
+
 // Slice
 const userSlice = createSlice({
     name: "user",
@@ -216,6 +236,21 @@ const userSlice = createSlice({
             state.isUserLoading = false;
             state.isError = true;
             state.usernameError = action.payload as string;
+        })
+
+        // Add Country
+        builder.addCase(addCountry.pending, (state) => {
+            state.isCountryLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(addCountry.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isCountryLoading = false;
+            state.countryRes = action.payload;
+        });
+        builder.addCase(addCountry.rejected, (state, action) => {
+            state.isCountryLoading = false;
+            state.isError = true;
+            state.countryErr = action.payload as string;
         })
     }
 })
