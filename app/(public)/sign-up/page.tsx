@@ -22,6 +22,8 @@ type FormErrors = {
     password: boolean
     confirmPassword: boolean
 }
+export const isValidMobile = (mobile: string) =>
+    /^\d{10}$/.test(mobile)
 
 const SignUp = () => {
 
@@ -65,13 +67,10 @@ const SignUp = () => {
     const isValidEmail = (email: string) =>
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
-    const isValidMobile = (mobile: string) =>
-        /^\d{10}$/.test(mobile)
-
     const dispatch = useDispatch<AppDispatch>();
     const { isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName } = useSelector((state: RootState) => state.auth);
 
-    console.log("asdasd121asd",signUpForm, errors, isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName);
+    console.log("asdasd121asd", signUpForm, errors, isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName);
 
     useEffect(() => {
         if (errorMessage && errorMessage?.length && errorMessage !== null) {
@@ -87,7 +86,7 @@ const SignUp = () => {
                 type: "success",
                 placement: "bottomRight",
             }))
-            const a =  encryptData({email: signUpForm.email});
+            const a = encryptData({ email: signUpForm.email });
             sessionStorage.setItem('b', JSON.stringify(a));
             dispatch(clearAuthState())
             redirect(`/login`)
@@ -138,7 +137,7 @@ const SignUp = () => {
         const isValid = validateForm()
 
         console.log('isValid', isValid);
-        
+
         if (!isValid) return
         dispatch(registerUser(signUpForm))
     }

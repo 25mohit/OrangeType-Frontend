@@ -13,6 +13,7 @@ import { getUserProfile } from '@/slices/userSlice'
 import moment from 'moment'
 import AchivementsSection from './component/AchivementsSection'
 import Skeleton from '@/app/components/Utils/SkeltonLoader'
+import { encryptData } from '@/lib/encryption.server'
 
 const Profile = () => {
   const [value, setValue] = useState('')
@@ -27,8 +28,13 @@ const Profile = () => {
     dispatch(getUserProfile('mohit'))
   }, [])
 
+  useEffect(() => {
+    if (userProfile && Object.keys(userProfile).length > 0) {
+      sessionStorage.setItem('v', JSON.stringify(encryptData(userProfile.socialLinks)));
+      sessionStorage.setItem('m', JSON.stringify(encryptData(userProfile.mobile)));
+    }
+  }, [userProfile])
   console.log('as45d4as5da', isLoading, isError, userError, userProfile);
-
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

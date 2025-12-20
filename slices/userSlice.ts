@@ -12,6 +12,12 @@ interface UserState {
     userProfile: any | null;
     userAchiveError: string | null;
     userAchivements: any | null;
+    isSocialLoading: boolean;
+    socialError: string | null;
+    socialResponse: any | null;
+    isMobileLoading: boolean;
+    mobileError: string | null;
+    mobileResponse: any | null;
 }
 
 const initialState: UserState = {
@@ -22,6 +28,12 @@ const initialState: UserState = {
     userProfile: null,
     userAchiveError: null,
     userAchivements: null,
+    isSocialLoading: false,
+    socialError: null,
+    socialResponse: null,
+    isMobileLoading: false,
+    mobileError: null,
+    mobileResponse: null,
 };
 
 
@@ -32,7 +44,7 @@ export const getUserProfile = createAsyncThunk(
         try {
             const res = await axiosInstance.get(`/api/profile/${username}`);
             console.log('res', res);
-            
+
             return await decryptData(res.data);
         } catch (error: any) {
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch user profile");
@@ -47,10 +59,44 @@ export const getUserAchivements = createAsyncThunk(
         try {
             const res = await axiosInstance.get(`/api/profile/${username}/achievements`);
             console.log('res', res);
-            
+
             return await decryptData(res.data);
         } catch (error: any) {
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch user profile");
+        }
+    }
+);
+
+// Add Social Media Links
+export const addSocialMedia = createAsyncThunk(
+    "user/addSocialMedia",
+    async (payload: {
+        twitter?: string
+        facebook?: string
+        instagram?: string
+    }, thunkAPI) => {
+        try {
+            const res = await axiosInstance.put(`/api/user/social-links`, payload);
+            console.log('res', res);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to add");
+        }
+    }
+);
+
+// Add Mobile Number
+export const addMobileNumber = createAsyncThunk(
+    "user/addMobileNumber",
+    async (mobile:{mobile: string}, thunkAPI) => {
+        try {
+            const res = await axiosInstance.put(`/api/user/mobile`, mobile);
+            console.log('res', res);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to add mobile no");
         }
     }
 );
@@ -90,6 +136,36 @@ const userSlice = createSlice({
             state.isAchiveLoading = false;
             state.isError = true;
             state.userAchiveError = action.payload as string;
+        })
+
+        // Social Media Links
+        builder.addCase(addSocialMedia.pending, (state) => {
+            state.isSocialLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(addSocialMedia.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isSocialLoading = false;
+            state.socialResponse = action.payload;
+        });
+        builder.addCase(addSocialMedia.rejected, (state, action) => {
+            state.isSocialLoading = false;
+            state.isError = true;
+            state.socialError = action.payload as string;
+        })
+
+        // Mobile
+        builder.addCase(addMobileNumber.pending, (state) => {
+            state.isMobileLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(addMobileNumber.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isMobileLoading = false;
+            state.mobileResponse = action.payload;
+        });
+        builder.addCase(addMobileNumber.rejected, (state, action) => {
+            state.isMobileLoading = false;
+            state.isError = true;
+            state.mobileError = action.payload as string;
         })
     }
 })
