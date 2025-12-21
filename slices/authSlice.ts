@@ -22,6 +22,12 @@ interface AuthState {
     updatePassLoad: boolean;
     isUpdateRes: any | null;
     updatePassErr: string | null;
+    forgotLoading: boolean;
+    forgotRes: any | null;
+    forgotErr: string | null;
+    resetLoading: boolean;
+    resetRes: any | null;
+    resetErr: string | null;
 }
 
 const initialState: AuthState = {
@@ -42,6 +48,12 @@ const initialState: AuthState = {
     updatePassLoad: false,
     isUpdateRes: null,
     updatePassErr: null,
+    forgotLoading: false,
+    forgotRes: null,
+    forgotErr: null,
+    resetLoading: false,
+    resetRes: null,
+    resetErr: null,
 };
 
 // Async Thunks
@@ -121,6 +133,38 @@ export const updateCurrentPassword = createAsyncThunk(
             return res.data;
         } catch (error: any) {
             return thunkAPI.rejectWithValue(error.response?.data?.message || "update pass failed");
+        }
+    }
+);
+
+export const forgotPassword = createAsyncThunk(
+    "auth/forgot-password",
+    async (email: any, thunkAPI) => {
+        console.log("asd", email);
+        
+        try {
+            const res = await axiosInstance.post(`/api/auth/forgot-password`, email);
+            return await decryptData(res.data);
+        } catch (error: any) {
+            const dec = await decryptData(error.response?.data);
+            console.log("as5d45as4d5asd", error, dec);
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to process forgot password");
+        }
+    }
+);
+
+export const resetPassword = createAsyncThunk(
+    "auth/reset-password",
+    async ({token, password}:{token: string, password: string}, thunkAPI) => {
+        console.log("asd", token);
+        
+        try {
+            const res = await axiosInstance.post(`/api/auth/reset-password/${token}`, {password});
+            return await decryptData(res.data);
+        } catch (error: any) {
+            const dec = await decryptData(error.response?.data);
+            console.log("as5d45as4d5asd", error, dec);
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to process forgot password");
         }
     }
 );
@@ -235,6 +279,36 @@ const authSlice = createSlice({
             state.updatePassLoad = false;
             state.isError = true;
             state.updatePassErr = action.payload as string;
+        });
+
+        // Update Password
+        builder.addCase(forgotPassword.pending, (state) => {
+            state.forgotLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(forgotPassword.fulfilled, (state, action: PayloadAction<any>) => {
+            state.forgotLoading = false;
+            state.forgotRes = action.payload;
+        });
+        builder.addCase(forgotPassword.rejected, (state, action) => {
+            state.forgotLoading = false;
+            state.isError = true;
+            state.forgotErr = action.payload as string;
+        });
+
+        // Reset Password
+        builder.addCase(resetPassword.pending, (state) => {
+            state.resetLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(resetPassword.fulfilled, (state, action: PayloadAction<any>) => {
+            state.resetLoading = false;
+            state.resetRes = action.payload;
+        });
+        builder.addCase(resetPassword.rejected, (state, action) => {
+            state.resetLoading = false;
+            state.isError = true;
+            state.resetErr = action.payload as string;
         });
 
     },

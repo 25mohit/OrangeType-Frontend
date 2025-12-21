@@ -117,7 +117,7 @@ const AccountSettings = () => {
     }
     dispatch(resetUserState());
 
-  }, [socialResponse, mobileResponse, mobileRes, usernameRes, usernameError,isValidPassRes, passError, updatePassErr, isUpdateRes])
+  }, [socialResponse, mobileResponse, mobileRes, usernameRes, usernameError, isValidPassRes, passError, updatePassErr, isUpdateRes])
 
   console.log("as4d5a4sd", isUpdateRes, updatePassErr);
 
@@ -246,7 +246,7 @@ const AccountSettings = () => {
                 loading={checkPassLoading || false} label='Enter your old Password' />
               <InputField value={passwordForm.new} onChange={(e) => handlePasswordChange('new', e.target.value)} disabled={!isValidPassRes?.success} label='Enter your new Password' type="password" />
               <InputField value={passwordForm.confirm} onChange={(e) => handlePasswordChange('confirm', e.target.value)} disabled={!isValidPassRes?.success} label='Confirm your new Password' type="password" />
-              <ButtonField loading={updatePassLoad} onClick={() => dispatch(updateCurrentPassword({newPassword: passwordForm.new}))} disabled={
+              <ButtonField loading={updatePassLoad} onClick={() => dispatch(updateCurrentPassword({ newPassword: passwordForm.new }))} disabled={
                 passwordForm.new !== passwordForm.confirm ||
                 !passwordForm.new
               } label='Update Password' />

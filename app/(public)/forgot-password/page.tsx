@@ -1,49 +1,85 @@
 'use client'
 import InputField from "@/app/components/Utils/InputField"
 import { AppleLogo, FacebookLogo, GoogleIcon } from "@/app/icons"
-import Link from "next/link"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import ImageSlider from "../login/component/ImageSlider"
-import { useRouter } from 'next/navigation'
+import { useDispatch, useSelector } from "react-redux"
+import { AppDispatch, RootState } from "@/store/store"
+import { clearAuthState, forgotPassword } from "@/slices/authSlice"
+import ButtonField from "@/app/components/Utils/ButtonField"
+import { showNotification } from "@/slices/notificationSlice"
+
+const slides = [
+    {
+        id: 1,
+        src: 'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?q=80&w=900',
+        alt: 'Secure login and password protection',
+    },
+    {
+        id: 2,
+        src: 'https://images.unsplash.com/photo-1614064642639-e398cf05badb?q=80&w=900',
+        alt: 'Password authentication on mobile',
+    },
+    {
+        id: 3,
+        src: 'https://images.unsplash.com/photo-1639322537228-f710d846310a?q=80&w=900',
+        alt: 'Cyber security and password safety',
+    },
+    {
+        id: 4,
+        src: 'https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=900',
+        alt: 'Secure system login and encryption',
+    },
+    {
+        id: 5,
+        src: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=900',
+        alt: 'Digital privacy and password lock',
+    },
+]
 
 const ForgotPassword = () => {
-    const router = useRouter()
 
     const [signInForm, setSignInForm] = useState({
         email: '',
     })
 
-    const slides = [
-        {
-            id: 1,
-            src: 'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?q=80&w=900',
-            alt: 'Secure login and password protection',
-        },
-        {
-            id: 2,
-            src: 'https://images.unsplash.com/photo-1614064642639-e398cf05badb?q=80&w=900',
-            alt: 'Password authentication on mobile',
-        },
-        {
-            id: 3,
-            src: 'https://images.unsplash.com/photo-1639322537228-f710d846310a?q=80&w=900',
-            alt: 'Cyber security and password safety',
-        },
-        {
-            id: 4,
-            src: 'https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=900',
-            alt: 'Secure system login and encryption',
-        },
-        {
-            id: 5,
-            src: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=900',
-            alt: 'Digital privacy and password lock',
-        },
-    ]
+    const dispatch = useDispatch<AppDispatch>();
+    const { forgotLoading, forgotRes, forgotErr } = useSelector((state: RootState) => state.auth);
+
+    console.log('45q5wq', forgotLoading, forgotRes, forgotErr);
+
+
+    useEffect(() => {
+        if (forgotRes && Object.keys(forgotRes).length > 0) {
+            if (!forgotRes.success) {
+                dispatch(showNotification({
+                    message: forgotRes.message || 'Error',
+                    type: "error",
+                    placement: "bottomRight",
+                }))
+            } else {
+                dispatch(showNotification({
+                    message: forgotRes.message || 'Success',
+                    type: "success",
+                    placement: "bottomRight",
+                }))
+            }
+            dispatch(clearAuthState())
+        }
+        if (forgotErr && forgotErr?.length && forgotErr !== null) {
+            dispatch(showNotification({
+                message: forgotErr || 'Error',
+                type: "error",
+                placement: "bottomRight",
+            }))
+            dispatch(clearAuthState())
+        }
+
+    }, [forgotErr, forgotRes])
+
     const handleSubmit = () => {
         // (Optional) validate email here
-
-        router.push('/set-password')
+        dispatch(forgotPassword({ email: signInForm.email }));
     }
     return (
         <section className='flex pt-5 text-white max-w-7xl mx-auto gap-18'>
@@ -59,7 +95,7 @@ const ForgotPassword = () => {
                             onChange={(e) => setSignInForm({ ...signInForm, 'email': e.target.value })} />
                     </div>
                     <div className="flex flex-col items-center gap-3">
-                        <button onClick={handleSubmit} className='h-11 w-full justify-center bg-primary rounded-lg gap-[8px] flex cursor-pointer shadow-lg font-[500] items-center'>Submit</button>
+                        <ButtonField loading={forgotLoading} onClick={handleSubmit} label="Submit" className="w-full" />
                     </div>
                     <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">
                         <span className="w-full h-[0.1px] bg-gray-700" />Or login with

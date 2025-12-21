@@ -35,7 +35,7 @@ export const decryptData = <T>(payload: {
     decipher.setAuthTag(Buffer.from(a, "base64"));
 
     let decrypted = decipher.update(e, "base64", "utf8");
-    decrypted += decipher.final("utf8");
+    decrypted += decipher?.final("utf8");
 
     return JSON.parse(decrypted) as T;
 };
