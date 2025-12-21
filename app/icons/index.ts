@@ -1,3 +1,4 @@
+import { RefreshIcon } from "../components/icons";
 import AccountSettingIcon from "./AccountSettingIcon";
 import AchivementBlank from "./AchivementBlank";
 import AchivementShield from "./AchivementShield";
@@ -35,5 +36,6 @@ export {
     CrossIcon, ReportIcon, AddFriend,
     TeamsIcon, InfoIcon, MessageIcon,
     FacebookIcon, InstagramIcon, XIcon,
-    EditPencilIcon, AchivementShield, AchivementBlank
+    EditPencilIcon, AchivementShield, AchivementBlank,
+    RefreshIcon
 }
