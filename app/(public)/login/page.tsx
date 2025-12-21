@@ -61,12 +61,9 @@ const Login = () => {
   >(null)
   const { data: session, status } = useSession()
 
-  // console.log('session', session, status);
-
   const dispatch = useDispatch<AppDispatch>();
   const { isLoading, isError, errorMessage, user, socialRes, socialErr, socialLoading: soLoading } = useSelector((state: RootState) => state.auth);
-// 
-  console.log("a4sd5a4sd", socialRes, socialErr, soLoading)
+
   useEffect(() => {
     if (session && Object.keys(session).length > 0 && session.expires !== null) {
       const payload = {
@@ -129,10 +126,17 @@ const Login = () => {
       redirect('/')
       // dispatch(clearAuthState())
     }
+    if (socialRes && Object.keys(socialRes).length > 0) {
+      dispatch(showNotification({
+        message: socialRes.message,
+        type: "success",
+        placement: "bottomRight",
+      }))
+      redirect('/')
+      // dispatch(clearAuthState())
+    }
 
-  }, [user, errorMessage, socialErr])
-
-  // console.log("asdasdasd", isLoading, isError, errorMessage, user);
+  }, [user, errorMessage, socialErr, socialRes])
 
   const validateLoginForm = () => {
     const newErrors: LoginErrors = {

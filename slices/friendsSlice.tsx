@@ -34,7 +34,6 @@ export const getFriendsList = createAsyncThunk(
             const res = await axiosInstance.get(`/api/friend`, {
                 params: { page, limit, ...(search && { search }) },
             });
-            console.log('res', res);
 
             return await decryptData(res.data);
         } catch (error: any) {
@@ -51,7 +50,6 @@ export const searchNewFriends = createAsyncThunk(
     ) => {
         try {
             const res = await axiosInstance.get(`/api/friend/search-new-friends?search=${search}`);
-            console.log('res', res);
 
             return await decryptData(res.data);
         } catch (error: any) {

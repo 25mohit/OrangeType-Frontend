@@ -57,7 +57,6 @@ export const getUserProfile = createAsyncThunk(
     async (username: string, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/profile/${username}`);
-            console.log('res', res);
 
             return await decryptData(res.data);
         } catch (error: any) {
@@ -72,7 +71,6 @@ export const getUserAchivements = createAsyncThunk(
     async (username: string, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/profile/${username}/achievements`);
-            console.log('res', res);
 
             return await decryptData(res.data);
         } catch (error: any) {
@@ -91,7 +89,6 @@ export const addSocialMedia = createAsyncThunk(
     }, thunkAPI) => {
         try {
             const res = await axiosInstance.put(`/api/user/social-links`, payload);
-            console.log('res', res);
 
             return await decryptData(res.data);
         } catch (error: any) {
@@ -106,7 +103,6 @@ export const addMobileNumber = createAsyncThunk(
     async (mobile: { mobile: string }, thunkAPI) => {
         try {
             const res = await axiosInstance.put(`/api/user/mobile`, mobile);
-            console.log('res', res);
 
             return await decryptData(res.data);
         } catch (error: any) {

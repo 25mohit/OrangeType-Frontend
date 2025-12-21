@@ -6,11 +6,12 @@ import InputField from '@/app/components/Utils/InputField'
 import UsernameInputField from '@/app/components/Utils/UsernameInputField'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import { decryptData } from '@/lib/encryption.server'
-import { checkCurrentPasswordForUpdate, clearAuthState, updateCurrentPassword } from '@/slices/authSlice'
+import { checkCurrentPasswordForUpdate, clearAuthState, logoutUser, updateCurrentPassword } from '@/slices/authSlice'
 import { showNotification } from '@/slices/notificationSlice'
 import { addMobileNumber, addSocialMedia, addUserName, resetUserState } from '@/slices/userSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import { debounce } from 'lodash'
+import { signOut } from 'next-auth/react'
 import React, { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -119,9 +120,6 @@ const AccountSettings = () => {
 
   }, [socialResponse, mobileResponse, mobileRes, usernameRes, usernameError, isValidPassRes, passError, updatePassErr, isUpdateRes])
 
-  console.log("as4d5a4sd", isUpdateRes, updatePassErr);
-
-
   useEffect(() => {
     const v = sessionStorage.getItem('v');
     const m = sessionStorage.getItem('m');
@@ -132,11 +130,9 @@ const AccountSettings = () => {
     const mo = JSON.parse(m);
     const us = JSON.parse(u);
 
-    const d = decryptData(JSON.parse(v)) as { facebook?: string; instagram?: string; twitter?: string };
-    const d2 = decryptData(mo) as any
-    const d3 = decryptData(us) as { username: string }
-
-    console.log('d3', d3);
+    const d = v !== 'null' && decryptData(JSON.parse(v)) as { facebook?: string; instagram?: string; twitter?: string };
+    const d2 = m !== 'null' && decryptData(mo) as any
+    const d3 = u !== 'null' && decryptData(us) as { username: string }
 
     if (d2 && d2.length > 0) {
       setMobile(d2);
@@ -235,6 +231,10 @@ const AccountSettings = () => {
     dispatch(addUserName({ username }));
   };
 
+  const onLogoutClickHandler = () => {
+    dispatch(logoutUser())
+    signOut({ redirect: true, callbackUrl: '/login' })
+  }
   return (
     <section className='mb-26'>
       <div className='flex gap-5'>
@@ -259,7 +259,7 @@ const AccountSettings = () => {
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Want to logout ?</h3>
-            <ButtonField danger label='Logout' />
+            <ButtonField onClick={onLogoutClickHandler} danger label='Logout' />
           </CardLayout>
         </div>
         <div className='w-1/2 flex flex-col gap-5'>

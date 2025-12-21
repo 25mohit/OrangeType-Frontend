@@ -89,6 +89,23 @@ export const loginUser = createAsyncThunk(
     }
 );
 
+export const socialMediaLogin = createAsyncThunk(
+    "auth/socialMediaLogin",
+    async ({payload}:{payload:any}, thunkAPI) => {
+        
+        try {
+            const res = await axiosInstance.post("/api/auth/social-login", payload);
+
+            sessionStorage.setItem('a', JSON.stringify(res.data))
+            return await decryptData(res.data);
+        } catch (error: any) {
+            const dec = await decryptData(error.response?.data);
+
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to process social login");
+        }
+    }
+);
+
 export const logoutUser = createAsyncThunk(
     "auth/logout",
     async (_, thunkAPI) => {
@@ -96,9 +113,9 @@ export const logoutUser = createAsyncThunk(
             const res = await axiosInstance.get("/api/auth/logout");
             sessionStorage.removeItem('a')
             sessionStorage.removeItem('m')
+            sessionStorage.removeItem('u')
             sessionStorage.removeItem('v')
             const decr = await decryptData(res.data)
-            console.log('decr', decr);
 
             return res.data;
         } catch (error: any) {
@@ -146,14 +163,13 @@ export const updateCurrentPassword = createAsyncThunk(
 export const forgotPassword = createAsyncThunk(
     "auth/forgot-password",
     async (email: any, thunkAPI) => {
-        console.log("asd", email);
         
         try {
             const res = await axiosInstance.post(`/api/auth/forgot-password`, email);
             return await decryptData(res.data);
         } catch (error: any) {
             const dec = await decryptData(error.response?.data);
-            console.log("as5d45as4d5asd", error, dec);
+
             return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to process forgot password");
         }
     }
@@ -161,33 +177,14 @@ export const forgotPassword = createAsyncThunk(
 
 export const resetPassword = createAsyncThunk(
     "auth/reset-password",
-    async ({token, password}:{token: string, password: string}, thunkAPI) => {
-        console.log("asd", token);
-        
+    async ({token, password}:{token: string, password: string}, thunkAPI) => {        
         try {
             const res = await axiosInstance.post(`/api/auth/reset-password/${token}`, {password});
             return await decryptData(res.data);
         } catch (error: any) {
             const dec = await decryptData(error.response?.data);
-            console.log("as5d45as4d5asd", error, dec);
-            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to process forgot password");
-        }
-    }
-);
 
-export const socialMediaLogin = createAsyncThunk(
-    "auth/socialMediaLogin",
-    async ({payload}:{payload:any}, thunkAPI) => {
-        console.log("asd-89898", payload);
-        
-        try {
-            const res = await axiosInstance.post("/api/auth/social-login", payload);
-            console.log('res-89898', res);
-            return await decryptData(res.data);
-        } catch (error: any) {
-            const dec = await decryptData(error.response?.data);
-            console.log("as5d45as4d5asd", error, dec);
-            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to process social login");
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to process forgot password");
         }
     }
 );
@@ -342,6 +339,7 @@ const authSlice = createSlice({
         builder.addCase(socialMediaLogin.fulfilled, (state, action: PayloadAction<any>) => {
             state.socialLoading = false;
             state.socialRes = action.payload;
+            state.isLoggedInUser = action.payload.user;
         });
         builder.addCase(socialMediaLogin.rejected, (state, action) => {
             state.socialLoading = false;

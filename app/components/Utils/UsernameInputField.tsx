@@ -37,7 +37,7 @@ const UsernameInputField: React.FC<UsernameInputFieldProps> = ({
             setIsEditable(false)
         }
     }, [isValidUserName])
-    console.log('isValidUserName', isValidUserName);
+
     const onUpdateHandler = () => {
         setIsEditable(true)
     }

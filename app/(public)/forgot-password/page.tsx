@@ -46,9 +46,6 @@ const ForgotPassword = () => {
     const dispatch = useDispatch<AppDispatch>();
     const { forgotLoading, forgotRes, forgotErr } = useSelector((state: RootState) => state.auth);
 
-    console.log('45q5wq', forgotLoading, forgotRes, forgotErr);
-
-
     useEffect(() => {
         if (forgotRes && Object.keys(forgotRes).length > 0) {
             if (!forgotRes.success) {
@@ -97,7 +94,7 @@ const ForgotPassword = () => {
                     <div className="flex flex-col items-center gap-3">
                         <ButtonField loading={forgotLoading} onClick={handleSubmit} label="Submit" className="w-full" />
                     </div>
-                    <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">
+                    {/* <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">
                         <span className="w-full h-[0.1px] bg-gray-700" />Or login with
                         <span className="w-full h-[0.1px] bg-gray-700" />
                     </div>
@@ -111,7 +108,7 @@ const ForgotPassword = () => {
                         <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
                             <AppleLogo />
                         </div>
-                    </div>
+                    </div> */}
                 </section>
             </div>
             <div className='w-1/2'>

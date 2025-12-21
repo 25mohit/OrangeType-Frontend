@@ -30,7 +30,6 @@ const Breadcrump: React.FC<BreadcrumpProps> = ({ activeTab, setActiveTab }) => {
         if (de && Object.keys(de).length > 0) {
             setUsername(de.username)
         }
-        console.log('de78787', de, d, u)
     }, [activeTab])
 
     const options: BreadcrumbOption[] = [

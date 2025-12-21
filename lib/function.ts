@@ -15,12 +15,10 @@ export interface LoginStatus {
 
 export const checkLoginStatus = async (): Promise<LoginStatus> => {
     const a = sessionStorage.getItem('a')
+    
     const js = JSON.parse(a || '')
     
-    console.log('js', js);
     return await decryptData(js)
-    // console.log('a', a, js, d);
-
 }
 export const isJwtExpired = (token: string): boolean => {
     try {

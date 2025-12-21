@@ -71,8 +71,6 @@ const SignUp = () => {
     const dispatch = useDispatch<AppDispatch>();
     const { isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName } = useSelector((state: RootState) => state.auth);
 
-    console.log("asdasd121asd", signUpForm, errors, isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName);
-
     useEffect(() => {
         if (errorMessage && errorMessage?.length && errorMessage !== null) {
             dispatch(showNotification({
@@ -137,8 +135,6 @@ const SignUp = () => {
     const onRegisterHandler = () => {
         const isValid = validateForm()
 
-        console.log('isValid', isValid);
-
         if (!isValid) return
         dispatch(registerUser(signUpForm))
     }
@@ -195,7 +191,7 @@ const SignUp = () => {
                         <ButtonField loading={isLoading} className='w-full' onClick={onRegisterHandler} label='Create account' />
                         <span className="text-[14px] font-semibold text-gray-200">Already have an account? <Link href="login" className="text-primary">Login</Link></span>
                     </div>
-                    <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">
+                    {/* <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">
                         <span className="w-full h-[0.1px] bg-gray-700" />Or Sign up with
                         <span className="w-full h-[0.1px] bg-gray-700" />
                     </div>
@@ -209,7 +205,7 @@ const SignUp = () => {
                         <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
                             <AppleLogo />
                         </div>
-                    </div>
+                    </div> */}
                 </section>
             </div>
         </section>

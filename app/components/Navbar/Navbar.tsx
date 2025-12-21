@@ -31,13 +31,9 @@ export default function Navbar() {
     (state: RootState) => state.auth
   );
 
-  console.log("asd89as8d9as8d", isLoading, isError, errorMessage, logoutResponse, isLoggedInUser);
-
   useEffect(() => {
     const checkAuth = async () => {
       const data = await checkLoginStatus()
-
-      console.log('data', data);
 
       if (!data.token) {
         setIsLoggedIn(false)
@@ -45,7 +41,7 @@ export default function Navbar() {
       }
 
       const expired = isJwtExpired(data.token)
-
+      
       if (expired) {
         dispatch(logoutUser())
         setIsLoggedIn(false)
@@ -60,15 +56,9 @@ export default function Navbar() {
       // ✅ token valid
       setIsLoggedIn(true)
 
-      // setLoggedInUser(data.user)
-
-      console.log("data", data)
     }
-
-
     checkAuth()
-
-  }, [])
+  }, [])  
 
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
@@ -84,10 +74,10 @@ export default function Navbar() {
     }
   }, [logoutResponse])
 
-  const onLogoutClickHandler = () => {
-    dispatch(logoutUser())
-    signOut()
-  }
+  // const onLogoutClickHandler = () => {
+  //   dispatch(logoutUser())
+  //   signOut({redirect: true, callbackUrl: '/login'})
+  // }
   return (
     <>
       <header className="sticky top-0 z-50 w-full">
@@ -125,7 +115,7 @@ export default function Navbar() {
             {/* Right */}
             {(isLoggedIn && isLoggedInUser) ?
               < div className="flex items-center gap-5">
-                {isLoggedInUser?.username && <span className="text-gray-300 cursor-pointer" onClick={onLogoutClickHandler}>Logout</span>}
+                {/* {isLoggedInUser?.username && <span className="text-gray-300 cursor-pointer" onClick={onLogoutClickHandler}>Logout</span>} */}
                 <button
                   type="button"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/5 hover:text-white"

@@ -36,10 +36,7 @@ const FriendsTable = () => {
     const dispatch = useDispatch<AppDispatch>();
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
         (state: RootState) => state.friends
-    );
-
-    console.log('a5a5a5', findFriends, isSearchFriendsLoading, searchFriendsError);
-    
+    );    
 
     useEffect(() => {
         dispatch(getFriendsList({ page: currentPage, limit: 10 }));
@@ -55,7 +52,6 @@ const FriendsTable = () => {
         { key: '3', label: <ReportIcon /> },
     ];
 
-    console.log('as7das5d4', isFriendsLoading, friends)
     return (
         <div className="flex w-full flex-col items-center gap-5">
             {/* ================= TABLE ================= */}

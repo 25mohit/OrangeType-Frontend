@@ -3,8 +3,9 @@ import crypto from "crypto";
 const SECRET_KEY = Buffer.from(process.env.NEXT_PUBLIC_SECRET_KEY!, "hex");
 
 export const encryptData = <T extends Record<string, unknown>>(data: T) => {
+    if(data == undefined) return null;
     const jsonData = JSON.stringify(data);
-
+    
     // Generate a new IV each time (required for AES-GCM)
     const iv = crypto.randomBytes(16);
 
@@ -29,7 +30,10 @@ export const decryptData = <T>(payload: {
     a: string;
 }): T => {
     const { e, i, a } = payload;
-
+    
+    if(!e || !i || !a) {
+        throw new Error("Invalid payload for decryption");
+    }
     const realIV = Buffer.from(i, "base64");
     const decipher = crypto.createDecipheriv("aes-256-gcm", SECRET_KEY, realIV);
     decipher.setAuthTag(Buffer.from(a, "base64"));

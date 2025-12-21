@@ -20,9 +20,6 @@ const Profile = () => {
   const params = useParams();
   const username = params.username as string;
 
-  console.log("username", username);
-
-
   const [value, setValue] = useState('')
 
   const isActive = value.length > 0
@@ -44,7 +41,6 @@ const Profile = () => {
       }
     }
   }, [userProfile])
-  console.log('as45d4as5da', isLoading, isError, userError, userProfile);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
