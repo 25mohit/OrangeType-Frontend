@@ -6,11 +6,35 @@ import { useEffect, useState } from "react"
 import ImageSlider from "./component/ImageSlider"
 import { useDispatch, useSelector } from "react-redux"
 import { AppDispatch, RootState } from "@/store/store"
-import { clearAuthState, loginUser } from "@/slices/authSlice"
+import { clearAuthState, loginUser, socialMediaLogin } from "@/slices/authSlice"
 import { showNotification } from "@/slices/notificationSlice"
 import { redirect } from 'next/navigation'
 import ButtonField from "@/app/components/Utils/ButtonField"
 import { decryptData } from "@/lib/encryption.server"
+import { signIn, useSession, signOut } from "next-auth/react"
+
+const slides = [
+  {
+    id: 2,
+    src: 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=900',
+    alt: 'Mechanical keyboard typing',
+  },
+  {
+    id: 3,
+    src: 'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=900',
+    alt: 'Coding and typing practice',
+  },
+  {
+    id: 4,
+    src: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=900',
+    alt: 'Fast typing and programming',
+  },
+  {
+    id: 5,
+    src: 'https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?q=80&w=900',
+    alt: 'Hands typing on keyboard',
+  },
+]
 
 type LoginErrors = {
   email: boolean
@@ -32,32 +56,33 @@ const Login = () => {
     email: false,
     password: false,
   })
+  const [socialLoading, setSocialLoading] = useState<
+    "google" | "github" | "facebook" | "apple" | null
+  >(null)
+  const { data: session, status } = useSession()
 
-  const slides = [
-    {
-      id: 2,
-      src: 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=900',
-      alt: 'Mechanical keyboard typing',
-    },
-    {
-      id: 3,
-      src: 'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=900',
-      alt: 'Coding and typing practice',
-    },
-    {
-      id: 4,
-      src: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=900',
-      alt: 'Fast typing and programming',
-    },
-    {
-      id: 5,
-      src: 'https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?q=80&w=900',
-      alt: 'Hands typing on keyboard',
-    },
-  ]
+  // console.log('session', session, status);
 
   const dispatch = useDispatch<AppDispatch>();
-  const { isLoading, isError, errorMessage, user } = useSelector((state: RootState) => state.auth);
+  const { isLoading, isError, errorMessage, user, socialRes, socialErr, socialLoading: soLoading } = useSelector((state: RootState) => state.auth);
+// 
+  console.log("a4sd5a4sd", socialRes, socialErr, soLoading)
+  useEffect(() => {
+    if (session && Object.keys(session).length > 0 && session.expires !== null) {
+      const payload = {
+        email: session?.user?.email,
+        provider: session?.user?.provider,
+        name: session?.user?.name,
+        avatar: session?.user?.image,
+        providerId: session?.user?.providerId,
+        //  provider, providerId, name 
+      }
+      dispatch(socialMediaLogin({ payload }))
+    }
+
+    // signOut()
+
+  }, [session, status])
 
   useEffect(() => {
     const a = sessionStorage.getItem('b');
@@ -86,6 +111,15 @@ const Login = () => {
       }))
       dispatch(clearAuthState())
     }
+    if (socialErr && socialErr?.length && socialErr !== null) {
+      dispatch(showNotification({
+        message: socialErr || 'Error',
+        type: "error",
+        placement: "bottomRight",
+      }))
+      signOut({redirect: false})
+      dispatch(clearAuthState())
+    }
     if (user && Object.keys(user).length > 0) {
       dispatch(showNotification({
         message: user.message,
@@ -96,9 +130,9 @@ const Login = () => {
       // dispatch(clearAuthState())
     }
 
-  }, [user, errorMessage])
+  }, [user, errorMessage, socialErr])
 
-  console.log("asdasdasd", isLoading, isError, errorMessage, user);
+  // console.log("asdasdasd", isLoading, isError, errorMessage, user);
 
   const validateLoginForm = () => {
     const newErrors: LoginErrors = {
@@ -127,6 +161,27 @@ const Login = () => {
     sessionStorage.removeItem('b');
   }
 
+  const handleSocialLogin = async (
+    provider: "google" | "github" | "facebook" | "apple"
+  ) => {
+    try {
+      setSocialLoading(provider)
+
+      await signIn(provider, {
+        redirect: false, // 🔑 prevents auto redirect
+      })
+    } catch (err) {
+      dispatch(
+        showNotification({
+          message: "Social login failed",
+          type: "error",
+          placement: "bottomRight",
+        })
+      )
+    } finally {
+      setSocialLoading(null)
+    }
+  }
 
   return (
     <section className='flex  pt-5 text-white max-w-7xl mx-auto gap-18'>
@@ -161,15 +216,18 @@ const Login = () => {
             <span className="w-full h-[0.1px] bg-gray-700" />
           </div>
           <div className="flex w-full items-center gap-3">
-            <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
+            <div onClick={() => handleSocialLogin('google')} className={`${socialLoading === 'google' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
               <GoogleIcon />
             </div>
-            <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
+            {/* <div onClick={() => handleSocialLogin('facebook')} className={`${socialLoading === 'facebook' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
               <FacebookLogo />
             </div>
-            <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
+            <div onClick={() => handleSocialLogin('github')} className={`${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
               <AppleLogo />
             </div>
+            <div onClick={() => handleSocialLogin('apple')} className={`${socialLoading === 'apple' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+              <AppleLogo />
+            </div> */}
           </div>
         </section>
       </div>

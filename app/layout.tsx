@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
 import ReduxProvider from "@/providers/ReduxProvider";
 import NotificationProvider from "@/lib/NotificationProvider";
+import SessionProvider from "@/providers/SessionProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,12 +32,14 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased !bg-[#0b0e0e]`}
       >
-        <ReduxProvider>
-          <NotificationProvider />
-          <Navbar />
-          {children}
-          <Footer />
-        </ReduxProvider>
+        <SessionProvider>
+          <ReduxProvider>
+            <NotificationProvider />
+            <Navbar />
+            {children}
+            <Footer />
+          </ReduxProvider>
+        </SessionProvider>
       </body>
     </html>
   );

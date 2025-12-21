@@ -28,6 +28,9 @@ interface AuthState {
     resetLoading: boolean;
     resetRes: any | null;
     resetErr: string | null;
+    socialLoading: boolean;
+    socialRes: any | null;
+    socialErr: string | null;
 }
 
 const initialState: AuthState = {
@@ -54,6 +57,9 @@ const initialState: AuthState = {
     resetLoading: false,
     resetRes: null,
     resetErr: null,
+    socialLoading: false,
+    socialRes: null,
+    socialErr: null,
 };
 
 // Async Thunks
@@ -165,6 +171,23 @@ export const resetPassword = createAsyncThunk(
             const dec = await decryptData(error.response?.data);
             console.log("as5d45as4d5asd", error, dec);
             return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to process forgot password");
+        }
+    }
+);
+
+export const socialMediaLogin = createAsyncThunk(
+    "auth/socialMediaLogin",
+    async ({payload}:{payload:any}, thunkAPI) => {
+        console.log("asd-89898", payload);
+        
+        try {
+            const res = await axiosInstance.post("/api/auth/social-login", payload);
+            console.log('res-89898', res);
+            return await decryptData(res.data);
+        } catch (error: any) {
+            const dec = await decryptData(error.response?.data);
+            console.log("as5d45as4d5asd", error, dec);
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to process social login");
         }
     }
 );
@@ -309,6 +332,21 @@ const authSlice = createSlice({
             state.resetLoading = false;
             state.isError = true;
             state.resetErr = action.payload as string;
+        });
+
+        // Social Login
+        builder.addCase(socialMediaLogin.pending, (state) => {
+            state.socialLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(socialMediaLogin.fulfilled, (state, action: PayloadAction<any>) => {
+            state.socialLoading = false;
+            state.socialRes = action.payload;
+        });
+        builder.addCase(socialMediaLogin.rejected, (state, action) => {
+            state.socialLoading = false;
+            state.isError = true;
+            state.socialErr = action.payload as string;
         });
 
     },

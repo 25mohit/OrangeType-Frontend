@@ -18,6 +18,7 @@ import { logout, logoutUser, setAuthFromStorage } from "@/slices/authSlice";
 import { showNotification } from "@/slices/notificationSlice";
 import { redirect } from "next/navigation";
 import { checkLoginStatus, isJwtExpired, LoggedInUser } from "@/lib/function";
+import { signOut } from "next-auth/react"
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -85,6 +86,7 @@ export default function Navbar() {
 
   const onLogoutClickHandler = () => {
     dispatch(logoutUser())
+    signOut()
   }
   return (
     <>

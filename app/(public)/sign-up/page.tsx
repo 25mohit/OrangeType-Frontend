@@ -32,7 +32,8 @@ const SignUp = () => {
         email: '',
         mobile: '',
         password: '',
-        confirmPassword: ''
+        confirmPassword: '',
+        type: 'web'
     })
     const [errors, setErrors] = useState<FormErrors>({
         email: false,
