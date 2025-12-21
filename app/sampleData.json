@@ -1,0 +1,82 @@
+[
+    {
+        "id": "s1",
+        "text": "Practice typing daily to improve speed and accuracy.",
+        "category": "Normal",
+        "hasNumbers": false,
+        "hasCaps": false,
+        "hasPunctuation": true
+    },
+    {
+        "id": "s2",
+        "text": "The COMPANY achieved a 25 percent growth in revenue.",
+        "category": "Corporate",
+        "hasNumbers": true,
+        "hasCaps": true,
+        "hasPunctuation": true
+    },
+    {
+        "id": "s3",
+        "text": "Applicants must submit FORM 16 before 30 June.",
+        "category": "Govt.Jobs",
+        "hasNumbers": true,
+        "hasCaps": true,
+        "hasPunctuation": true
+    },
+    {
+        "id": "s4",
+        "text": "const sum = (a, b) => a + b;",
+        "category": "Coding",
+        "hasNumbers": false,
+        "hasCaps": false,
+        "hasPunctuation": true
+    },
+    {
+        "id": "s5",
+        "text": "Typing fast requires focus patience and consistency",
+        "category": "Normal",
+        "hasNumbers": false,
+        "hasCaps": false,
+        "hasPunctuation": false
+    },
+    {
+        "id": "s6",
+        "text": "PLEASE READ ALL INSTRUCTIONS CAREFULLY.",
+        "category": "Govt.Jobs",
+        "hasNumbers": false,
+        "hasCaps": true,
+        "hasPunctuation": true
+    },
+    {
+        "id": "s7",
+        "text": "Revenue for Q4 increased by 18 percent year over year.",
+        "category": "Corporate",
+        "hasNumbers": true,
+        "hasCaps": false,
+        "hasPunctuation": true
+    },
+    {
+        "id": "s8",
+        "text": "if (count > 10) { console.log(\"LIMIT REACHED\"); }",
+        "category": "Coding",
+        "hasNumbers": true,
+        "hasCaps": true,
+        "hasPunctuation": true
+    },
+    {
+        "id": "s9",
+        "text": "Government exams require discipline and preparation",
+        "category": "Govt.Jobs",
+        "hasNumbers": false,
+        "hasCaps": false,
+        "hasPunctuation": false
+    },
+    {
+        "id": "s10",
+        "text": "Meetings should start at 9 AM sharp.",
+        "category": "Corporate",
+        "hasNumbers": true,
+        "hasCaps": true,
+        "hasPunctuation": true
+    }
+]

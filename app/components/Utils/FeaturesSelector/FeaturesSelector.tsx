@@ -13,6 +13,10 @@ import {
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 
+export type MenuKey = 'time' | 'content' | 'category' | 'custom'
+
+export type SelectedOptions = Partial<Record<MenuKey, string>>
+
 const FeaturesSelector = () => {
   const dispatch = useDispatch()
   const { activeMenu, selected } = useSelector((state: RootState) => state.features)
