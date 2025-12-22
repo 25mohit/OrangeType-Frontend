@@ -1,4 +1,5 @@
 import ApiWaitLoader from "@/app/components/Loaders/ApiWaitLoader";
+import NoDataFound from "@/app/components/NoDataFound";
 import { RightArrow } from "@/app/icons"
 import { getTestResults } from "@/slices/testSlice";
 import { AppDispatch, RootState } from "@/store/store";
@@ -20,7 +21,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
         <div className="flex flex-col items-center gap-4">
             {
                 resultsLoading ? <ApiWaitLoader />
-                    :
+                    : testResults?.length > 0 ?
                     <>
                         <table className="w-full border border-collapse table-fixed">
                             <thead>
@@ -60,7 +61,8 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
                             </tbody>
                         </table>
                         <Link href="/user/statistics/view-all" className="text-sm flex items-center gap-3">View all history <RightArrow /></Link>
-                    </>
+                    </> : 
+                    <NoDataFound />
             }
         </div>
     )
