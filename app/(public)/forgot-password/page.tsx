@@ -8,32 +8,48 @@ import { AppDispatch, RootState } from "@/store/store"
 import { clearAuthState, forgotPassword } from "@/slices/authSlice"
 import ButtonField from "@/app/components/Utils/ButtonField"
 import { showNotification } from "@/slices/notificationSlice"
+import Lottie from "lottie-react"
+import password4 from "@/app/assets/lotties/password4.json";
+import password3 from "@/app/assets/lotties/password3.json";
+import password2 from "@/app/assets/lotties/password2.json";
+import password1 from "@/app/assets/lotties/password1.json";
 
 const slides = [
     {
         id: 1,
-        src: 'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?q=80&w=900',
-        alt: 'Secure login and password protection',
+        asset: <Lottie
+            animationData={password1}
+            loop
+            autoplay
+            className="w-100 h-100"
+        />
     },
     {
         id: 2,
-        src: 'https://images.unsplash.com/photo-1614064642639-e398cf05badb?q=80&w=900',
-        alt: 'Password authentication on mobile',
+        asset: <Lottie
+            animationData={password2}
+            loop
+            autoplay
+            className="w-100 h-100"
+        />
     },
     {
         id: 3,
-        src: 'https://images.unsplash.com/photo-1639322537228-f710d846310a?q=80&w=900',
-        alt: 'Cyber security and password safety',
+        asset: <Lottie
+            animationData={password3}
+            loop
+            autoplay
+            className="w-100 h-100"
+        />
     },
     {
         id: 4,
-        src: 'https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=900',
-        alt: 'Secure system login and encryption',
-    },
-    {
-        id: 5,
-        src: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=900',
-        alt: 'Digital privacy and password lock',
+        asset: <Lottie
+            animationData={password4}
+            loop
+            autoplay
+            className="w-100 h-100"
+        />
     },
 ]
 

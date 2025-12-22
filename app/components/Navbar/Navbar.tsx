@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import Sidebar from "./Sidebar"; // ✅ add
+import Sidebar from "./NotificationBar"; // ✅ add
 
 import {
   BellIcon,
@@ -75,10 +75,6 @@ export default function Navbar() {
     }
   }, [logoutResponse])
 
-  // const onLogoutClickHandler = () => {
-  //   dispatch(logoutUser())
-  //   signOut({redirect: true, callbackUrl: '/login'})
-  // }
   return (
     <>
       <header className="sticky top-0 z-50 w-full">

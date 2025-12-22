@@ -7,7 +7,7 @@ import {
   FriendRequest,
   TextIcon,
   AnnouncementIcon,
-//   UserIcon,
+  //   UserIcon,
 } from "./icons";
 
 type SidebarProps = {
@@ -56,7 +56,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           {/* Friend Requests */}
           <div className="mt-6">
             <div className="flex items-center gap-2 text-md text-white/70">
-                          <FriendRequest className="h-5 w-5" />
+              <FriendRequest className="h-5 w-5" />
               <span>Friend Requests</span>
             </div>
 
@@ -66,22 +66,22 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                   <span className="text-white/70">{name}</span>
 
                   {/* <div className="flex items-center gap-4"> */}
-                    <button
-                      type="button"
-                      className="text-white/70 hover:text-white"
-                      aria-label="Accept"
-                      onClick={() => {}}
-                    >
-                      ✓
-                    </button>
-                    <button
-                      type="button"
-                      className="text-white/70 hover:text-white"
-                      aria-label="Reject"
-                      onClick={() => {}}
-                    >
-                      ×
-                    </button>
+                  <button
+                    type="button"
+                    className="text-white/70 hover:text-white"
+                    aria-label="Accept"
+                    onClick={() => { }}
+                  >
+                    ✓
+                  </button>
+                  <button
+                    type="button"
+                    className="text-white/70 hover:text-white"
+                    aria-label="Reject"
+                    onClick={() => { }}
+                  >
+                    ×
+                  </button>
                   {/* </div> */}
                 </div>
               ))}
@@ -93,7 +93,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
           {/* Notifications block */}
           <div className="flex items-center gap-2 text-md text-white/70">
-                        <TextIcon className="h-4 w-4" />
+            <TextIcon className="h-4 w-4" />
             <span>Notifications</span>
           </div>
 

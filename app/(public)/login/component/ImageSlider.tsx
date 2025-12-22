@@ -5,8 +5,7 @@ import Image from 'next/image'
 
 type Slide = {
   id: number
-  src: string
-  alt?: string
+  asset?: any
 }
 
 type ImageSliderProps = {
@@ -41,7 +40,7 @@ const ImageSlider: React.FC<ImageSliderProps> = ({
 
   return (
     <div
-      className="relative border border-gray-700 shadow-3xl min-h-[820px] rounded-3xl bg-[#F6F6F6] overflow-hidden flex items-center justify-center"
+      className="relative border border-gray-700 shadow-3xl min-h-[820px] rounded-3xl bg-orange-100 overflow-hidden flex items-center justify-center"
       onMouseEnter={stopAutoPlay}
       onMouseLeave={startAutoPlay}
     >
@@ -51,19 +50,20 @@ const ImageSlider: React.FC<ImageSliderProps> = ({
           key={slide.id}
           className={`
             absolute inset-0
-            transition-all duration-700 ease-in-out
+            transition-all duration-700 ease-in-out flex items-center justify-center
             ${index === activeIndex
               ? 'opacity-100 scale-100'
               : 'opacity-0 scale-95'}
           `}
         >
-          <Image
+          {/* <Image
             src={slide.src}
             alt={slide.alt || 'slide'}
             fill
             className="object-cover"
             priority={index === 0}
-          />
+          /> */}
+          {slide?.asset}
         </div>
       ))}
 

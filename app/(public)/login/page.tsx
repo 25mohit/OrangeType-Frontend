@@ -12,27 +12,47 @@ import { redirect } from 'next/navigation'
 import ButtonField from "@/app/components/Utils/ButtonField"
 import { decryptData } from "@/lib/encryption.server"
 import { signIn, useSession, signOut } from "next-auth/react"
+import Lottie from "lottie-react"
+import signin1 from "@/app/assets/lotties/signin1.json";
+import signin2 from "@/app/assets/lotties/signin2.json";
+import signin3 from "@/app/assets/lotties/signin3.json";
 
 const slides = [
   {
     id: 2,
-    src: 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=900',
-    alt: 'Mechanical keyboard typing',
+    asset: <Lottie
+      animationData={signin1}
+      loop
+      autoplay
+      className="w-100 h-100"
+    />
   },
   {
     id: 3,
-    src: 'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=900',
-    alt: 'Coding and typing practice',
+    asset: <Lottie
+      animationData={signin2}
+      loop
+      autoplay
+      className="w-100 h-100"
+    />
   },
   {
     id: 4,
-    src: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=900',
-    alt: 'Fast typing and programming',
+    asset: <Lottie
+      animationData={signin3}
+      loop
+      autoplay
+      className="w-100 h-100"
+    />
   },
   {
     id: 5,
-    src: 'https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?q=80&w=900',
-    alt: 'Hands typing on keyboard',
+    asset: <Lottie
+      animationData={signin1}
+      loop
+      autoplay
+      className="w-100 h-100"
+    />
   },
 ]
 
@@ -114,7 +134,7 @@ const Login = () => {
         type: "error",
         placement: "bottomRight",
       }))
-      signOut({redirect: false})
+      signOut({ redirect: false })
       dispatch(clearAuthState())
     }
     if (user && Object.keys(user).length > 0) {

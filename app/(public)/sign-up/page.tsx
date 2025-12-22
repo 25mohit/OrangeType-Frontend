@@ -14,6 +14,10 @@ import { useRef } from 'react'
 import debounce from 'lodash/debounce'
 import UsernameInputField from '@/app/components/Utils/UsernameInputField'
 import { encryptData } from '@/lib/encryption.server'
+import Lottie from "lottie-react"
+import register1 from "@/app/assets/lotties/register1.json";
+import register2 from "@/app/assets/lotties/register2.json";
+import register3 from "@/app/assets/lotties/register3.json";
 
 type FormErrors = {
     username: boolean
@@ -25,6 +29,44 @@ type FormErrors = {
 export const isValidMobile = (mobile: string) =>
     /^\d{10}$/.test(mobile)
 
+const slides = [
+    {
+        id: 2,
+        asset: <Lottie
+            animationData={register3}
+            loop
+            autoplay
+            className="w-250 h-250"
+        />
+    },
+    {
+        id: 3,
+        asset: <Lottie
+            animationData={register2}
+            loop
+            autoplay
+            className="w-100 h-100"
+        />
+    },
+    {
+        id: 4,
+        asset: <Lottie
+            animationData={register1}
+            loop
+            autoplay
+            className="w-100 h-100"
+        />
+    },
+    {
+        id: 5,
+        asset: <Lottie
+            animationData={register3}
+            loop
+            autoplay
+            className="w-100 h-100"
+        />
+    },
+]
 const SignUp = () => {
 
     const [signUpForm, setSignUpForm] = useState({
@@ -43,28 +85,6 @@ const SignUp = () => {
         username: false,
     })
 
-    const slides = [
-        {
-            id: 2,
-            src: 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=900',
-            alt: 'Mechanical keyboard typing',
-        },
-        {
-            id: 3,
-            src: 'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=900',
-            alt: 'Coding and typing practice',
-        },
-        {
-            id: 4,
-            src: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=900',
-            alt: 'Fast typing and programming',
-        },
-        {
-            id: 5,
-            src: 'https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?q=80&w=900',
-            alt: 'Hands typing on keyboard',
-        },
-    ]
     const isValidEmail = (email: string) =>
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
