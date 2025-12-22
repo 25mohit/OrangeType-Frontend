@@ -89,12 +89,12 @@ export default function Navbar() {
                 </span>
               </Link>
 
-              <Link
+              {/* <Link
                 href="#"
                 className={`transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'} hidden items-center gap-2 rounded-xl border border-amber-500/15 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-500 shadow-[0_0_0_1px_rgba(0,0,0,0.2)_inset] transition hover:bg-amber-500/15 md:inline-flex`}>
                 <SwordsIcon className="h-4 w-4" />
                 1v1 Battle
-              </Link>
+              </Link> */}
             </div>
 
             {/* Middle */}

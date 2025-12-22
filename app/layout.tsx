@@ -30,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased !bg-[#0b0e0e]`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased !bg-[#0b0e0e] font-mono`}
       >
         <SessionProvider>
           <ReduxProvider>

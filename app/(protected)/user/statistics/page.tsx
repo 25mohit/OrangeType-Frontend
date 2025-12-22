@@ -82,9 +82,9 @@ const ProfileStatistics = () => {
             <div className='flex items-center justify-between p-[12px]'>
               <h1 className='text-[20px] font-bold'>Typing Performance</h1>
               <div className='flex items-center gap-[24px]'>
-                <span className={`font-[500] cursor-pointer ${activeTimeStamp === 'daily' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('daily')}>Daily</span>
-                <span className={`font-[500] cursor-pointer ${activeTimeStamp === 'weekly' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('weekly')}>Weekly</span>
-                <span className={`font-[500] cursor-pointer ${activeTimeStamp === 'monthly' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('monthly')}>Monthly</span>
+                <span className={`font-[500] cursor-pointer text-sm ${activeTimeStamp === 'daily' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('daily')}>Daily</span>
+                <span className={`font-[500] cursor-pointer text-sm ${activeTimeStamp === 'weekly' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('weekly')}>Weekly</span>
+                <span className={`font-[500] cursor-pointer text-sm ${activeTimeStamp === 'monthly' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('monthly')}>Monthly</span>
               </div>
             </div>
             <div className='pb-1'>

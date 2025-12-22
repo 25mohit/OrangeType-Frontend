@@ -13,7 +13,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
     const { testResults, resultsLoading } = useSelector((state: RootState) => state.test);
 
     useEffect(() => {
-        dispatch(getTestResults({ page: 1, limit: 20 }))
+        dispatch(getTestResults({ page: 1, limit: 12 }))
     }, [dispatch])
 
     return (

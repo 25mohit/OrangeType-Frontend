@@ -110,14 +110,14 @@ const Profile = () => {
                   <h3 className='text-lg font-bold'>{userProfile?.username}</h3>
                   : <Skeleton className='h-5 w-25 mb-2' />
               }
-              <span className='text-tertiary text-sm'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
+              <span className='text-tertiary text-[12px]'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
             </div>
             <div className='flex item-center justify-between my-5 gap-4.5 w-full'>
               <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                 {
                   !isLoading ?
                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.friends}</p>
-                    : <Skeleton className='h-4.5 w-10 mb-1' />
+                    : <Skeleton className='h-5 w-10 mb-1' />
                 }
                 <span className='text-[14.7px] text-tertiary'>Friends</span>
               </div>
@@ -125,7 +125,7 @@ const Profile = () => {
                 {
                   !isLoading ?
                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.followers}</p>
-                    : <Skeleton className='h-4.5 w-10 mb-1' />
+                    : <Skeleton className='h-5 w-10 mb-1' />
                 }
                 <span className='text-[14.7px] text-tertiary'>Followers</span>
               </div>
@@ -133,7 +133,7 @@ const Profile = () => {
                 {
                   !isLoading ?
                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.following}</p>
-                    : <Skeleton className='h-4.5 w-10 mb-1' />
+                    : <Skeleton className='h-5 w-10 mb-1' />
                 }
                 <span className='text-[14.7px] text-tertiary'>Following</span>
               </div>
@@ -141,7 +141,7 @@ const Profile = () => {
                 {
                   !isLoading ?
                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.tests}</p>
-                    : <Skeleton className='h-4.5 w-10 mb-1' />
+                    : <Skeleton className='h-5 w-10 mb-1' />
                 }
                 <span className='text-[14.7px] text-tertiary'>Tests</span>
               </div>
