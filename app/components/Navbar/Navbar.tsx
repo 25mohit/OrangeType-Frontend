@@ -85,7 +85,7 @@ export default function Navbar() {
               <Link href="/" className="flex items-center gap-1">
                 <HeartIcon className="h-5 w-5 text-amber-500" />
                 <span className="text-base font-medium tracking-wide text-amber-500">
-                  Orange Type
+                  OrangeType
                 </span>
               </Link>
 

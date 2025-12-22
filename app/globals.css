@@ -9,6 +9,8 @@
   --color-error: #E53935;
   --color-tertiary: #9D9C97;
   --color-success: #4CAF50;
+  --color-warning: #F2C037;
+  --color-information: #64B5F6;
 }
 
 :root {

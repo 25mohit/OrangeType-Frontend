@@ -23,6 +23,7 @@ interface TestState {
     wrongChars: number
     correctWords: number
     totalKeyPresses: number
+    isCompleted: boolean
 
     rawWPM: number
     netWPM: number
@@ -45,6 +46,7 @@ const initialState: TestState = {
     startedAt: null,
     duration: 30, // ✅ default 30s
     isRunning: false,
+    isCompleted: false,
 
     totalCharsServed: 0,
     correctChars: 0,
@@ -112,6 +114,7 @@ const testSlice = createSlice({
             state.startedAt = Date.now()
             state.duration = action.payload
             state.isRunning = true
+            state.isCompleted = false
             state.totalCharsServed = 0
             state.correctChars = 0
             state.wrongChars = 0
@@ -119,6 +122,7 @@ const testSlice = createSlice({
         },
         stopTest(state) {
             state.isRunning = false
+            // state.isCompleted = false
         },
         recordChar(state, action: PayloadAction<'correct' | 'wrong'>) {
             state.totalCharsServed++
@@ -134,7 +138,7 @@ const testSlice = createSlice({
         resetTest(state) {
             state.startedAt = null
             state.isRunning = false
-
+            state.isCompleted = false
             state.totalCharsServed = 0
             state.correctChars = 0
             state.wrongChars = 0
@@ -149,6 +153,11 @@ const testSlice = createSlice({
             state.saveError = null
             state.isError = false
         },
+        completeTest(state) {
+            state.isRunning = false
+            state.isCompleted = true   // ✅ ONLY when timer ends
+        },
+
         calculateResult(state) {
             const minutes = state.duration / 60
 
@@ -220,7 +229,8 @@ export const {
     setDuration,
     recordKeyPress,
     resetTest,
-    calculateResult
+    calculateResult,
+    completeTest
 } = testSlice.actions
 
 export default testSlice.reducer

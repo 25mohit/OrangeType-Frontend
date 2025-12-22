@@ -12,9 +12,11 @@ import {
     resetTest,
     calculateResult,
     recordKeyPress,
+    completeTest,
 } from '@/slices/testSlice'
 import { RefreshIcon } from '../icons'
 import { Tooltip } from 'antd'
+import { encryptData } from '@/lib/encryption.server'
 
 interface TypedChar {
     char: string
@@ -62,6 +64,7 @@ const TypingPractice = () => {
 
     const currentLine = lines[0]
 
+    console.log("selected", selected, test)
     /* Init typed chars */
     useEffect(() => {
         if (!currentLine) return
@@ -168,8 +171,14 @@ const TypingPractice = () => {
             setRemainingTime(remaining)
 
             if (remaining <= 0) {
+                dispatch(completeTest())
                 dispatch(calculateResult())
+                // alert("Hello")
                 dispatch(stopTest())
+                if(test && typeof(test) !== 'object'){
+                    const enc = encryptData(test)
+                    sessionStorage.setItem('r', JSON.stringify(enc))
+                }
             }
         }, 200)
 
