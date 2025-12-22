@@ -1,3 +1,4 @@
+import ApiWaitLoader from '@/app/components/Loaders/ApiWaitLoader';
 import { AchivementBlank, AchivementShield } from '@/app/icons'
 import { getUserAchivements } from '@/slices/userSlice';
 import { AppDispatch, RootState } from '@/store/store';
@@ -29,20 +30,25 @@ const AchivementsSection = ({ hasAchivement }: { hasAchivement: number }) => {
             <div className='p-6 py-4 border-b border-gray-500'>
                 <h2 className='text-[18px] text-disabled'>Achivements</h2>
             </div>
-
-            <div className="px-4 py-8">
-                <div className="grid grid-cols-9 gap-y-8 gap-x-4 place-items-center">
-                    {gridData.map((item, index) => (
-                        <div key={index} className="cursor-pointer">
-                            {item.type === 'filled' ? (
-                                <AchivementShield />
-                            ) : (
-                                <AchivementBlank />
-                            )}
+            {
+                isAchiveLoading ?
+                    <div className='w-full flex justify-center'>
+                        <ApiWaitLoader />
+                    </div> :
+                    <div className="px-4 py-8">
+                        <div className="grid grid-cols-9 gap-y-8 gap-x-4 place-items-center">
+                            {gridData.map((item, index) => (
+                                <div key={index} className="cursor-pointer">
+                                    {item.type === 'filled' ? (
+                                        <AchivementShield />
+                                    ) : (
+                                        <AchivementBlank />
+                                    )}
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
-            </div>
+                    </div>
+            }
         </>
     )
 }

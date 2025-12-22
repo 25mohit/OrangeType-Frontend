@@ -12,6 +12,7 @@ import {
 } from '@/slices/featuresSelectorSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
+import { Tooltip } from 'antd'
 
 export type MenuKey = 'time' | 'content' | 'category' | 'custom'
 
@@ -68,8 +69,9 @@ const FeaturesSelector = () => {
               <span className={`relative z-10 ${activeMenu === opt.key ? 'text-primary' : ''}`}>{opt.label}</span>
             </button>)
         })}
-
-        <RefreshIcon onClick={() => dispatch(resetAll())} className="cursor-pointer" />
+        <Tooltip title="Reset" placement='top'>
+          <RefreshIcon onClick={() => dispatch(resetAll())} className="cursor-pointer" />
+        </Tooltip>
       </div>
 
       {/* CONTENT (AUTO HEIGHT + SMOOTH) */}

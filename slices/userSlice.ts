@@ -25,6 +25,9 @@ interface UserState {
     countryRes: any | null;
     countryErr: string | null;
     isCountryLoading: boolean;
+    queryRes: any | null;
+    queryError: string | null;
+    queryLoading: boolean;
 }
 
 const initialState: UserState = {
@@ -47,7 +50,10 @@ const initialState: UserState = {
     usernameRes: null,
     countryRes: null,
     countryErr: null,
-    isCountryLoading: false
+    isCountryLoading: false,
+    queryRes: null,
+    queryError: null,
+    queryLoading: false
 };
 
 
@@ -142,6 +148,20 @@ export const addCountry = createAsyncThunk(
     async (country: { country: string }, thunkAPI) => {
         try {
             const res = await axiosInstance.put(`/api/user/update-country`, country);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to add country");
+        }
+    }
+);
+
+// Send query
+export const sendUserQuery = createAsyncThunk(
+    "user/sendUserQuery",
+    async (queryForm: { queryForm: any }, thunkAPI) => {
+        try {
+            const res = await axiosInstance.post(`/api/write-to-us`, queryForm);
 
             return await decryptData(res.data);
         } catch (error: any) {
@@ -247,6 +267,21 @@ const userSlice = createSlice({
             state.isCountryLoading = false;
             state.isError = true;
             state.countryErr = action.payload as string;
+        })
+
+        // Send Query
+        builder.addCase(sendUserQuery.pending, (state) => {
+            state.queryLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(sendUserQuery.fulfilled, (state, action: PayloadAction<any>) => {
+            state.queryLoading = false;
+            state.queryRes = action.payload;
+        });
+        builder.addCase(sendUserQuery.rejected, (state, action) => {
+            state.queryLoading = false;
+            state.isError = true;
+            state.queryError = action.payload as string;
         })
     }
 })

@@ -15,12 +15,16 @@ import AchivementsSection from '../component/AchivementsSection'
 import Skeleton from '@/app/components/Utils/SkeltonLoader'
 import { encryptData } from '@/lib/encryption.server'
 import { useParams } from 'next/navigation'
+import { Image as ANTDImage, Tooltip } from 'antd';
+import ProfileUpdate from './component/ProfileUpdate'
 
 const Profile = () => {
   const params = useParams();
   const username = params.username as string;
 
   const [value, setValue] = useState('')
+  const [profieView, setProfieView] = useState(false)
+  const [profileUpdateView, setProfileUpdateView] = useState(false)
 
   const isActive = value.length > 0
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -37,7 +41,7 @@ const Profile = () => {
       sessionStorage.setItem('v', JSON.stringify(encryptData(userProfile.socialLinks)));
       sessionStorage.setItem('m', JSON.stringify(encryptData(userProfile.mobile)));
       if (username) {
-        sessionStorage.setItem('u', JSON.stringify(encryptData({username})));
+        sessionStorage.setItem('u', JSON.stringify(encryptData({ username })));
       }
     }
   }, [userProfile])
@@ -60,142 +64,152 @@ const Profile = () => {
   }, [isActive])
 
   return (
-    <div className='flex flex-col gap-[20]'>
-      <section className='flex w-full gap-[20]'>
-        <CardLayout className='px-10.5 relative py-7.75 flex flex-col items-center gap-5 pb-6 w-1/2'>
-          {/* Logo */}
-          <div className="relative w-30.5 h-30.5 cursor-pointer group">
+    <>
+      <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView}/>
+      <div className='flex flex-col gap-[20]'>
+        <section className='flex w-full gap-[20]'>
+          <CardLayout className='px-10.5 relative py-7.75 flex flex-col items-center gap-5 pb-6 w-1/2'>
+            {/* Logo */}
+            <div className="relative w-30.5 h-30.5 cursor-pointer group">
 
-            {/* ANIMATED GRADIENT RING */}
-            <div
-              className=" absolute inset-0 rounded-full blur-lg"
-              style={{
-                background:
-                  'conic-gradient(from 0deg, #22c55e,#4292c6, #fb923c, #ffffff, #22c55e)',
-                animation: 'spinGradient 4s linear infinite',
-              }}
-            />
-
-            {/* INNER CONTAINER */}
-            <div className="relative z-10 w-full h-full rounded-full bg-black">
-              <img
-                src="https://plus.unsplash.com/premium_photo-1739538279172-9bd4d900e60e?q=80&w=1074&auto=format&fit=crop"
-                alt="User Profile Logo"
-                className="w-full h-full object-cover rounded-full"
-              />
-            </div>
-
-            {/* EDIT ICON */}
-            <EditPencilIcon
-              style={{ fill: '#ffffff' }}
-              className="h-5.5 w-3 px-0.75 rounded-lg rotate-45 absolute bottom-1 right-4 bg-primary z-20" />
-          </div>
-          <ShareIcon className='absolute right-4 top-4 cursor-pointer' style={{ fill: '#ffffff' }} />
-          <div className='flex flex-col items-center'>
-            {
-              userProfile?.username ?
-                <h3 className='text-lg font-bold'>{userProfile?.username}</h3>
-                : <Skeleton className='h-5 w-25 mb-2' />
-            }
-            <span className='text-tertiary text-sm'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
-          </div>
-          <div className='flex item-center justify-between my-5 gap-4.5 w-full'>
-            <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
-              {
-                !isLoading ?
-                  <p className='text-[16.5px] font-bold'>{userProfile?.counts.friends}</p>
-                  : <Skeleton className='h-4.5 w-10 mb-1' />
-              }
-              <span className='text-[14.7px] text-tertiary'>Friends</span>
-            </div>
-            <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
-              {
-                !isLoading ?
-                  <p className='text-[16.5px] font-bold'>{userProfile?.counts.followers}</p>
-                  : <Skeleton className='h-4.5 w-10 mb-1' />
-              }
-              <span className='text-[14.7px] text-tertiary'>Followers</span>
-            </div>
-            <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
-              {
-                !isLoading ?
-                  <p className='text-[16.5px] font-bold'>{userProfile?.counts.following}</p>
-                  : <Skeleton className='h-4.5 w-10 mb-1' />
-              }
-              <span className='text-[14.7px] text-tertiary'>Following</span>
-            </div>
-            <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
-              {
-                !isLoading ?
-                  <p className='text-[16.5px] font-bold'>{userProfile?.counts.tests}</p>
-                  : <Skeleton className='h-4.5 w-10 mb-1' />
-              }
-              <span className='text-[14.7px] text-tertiary'>Tests</span>
-            </div>
-          </div>
-          <div className='flex justify-center items-center gap-8 mb-2'>
-            {
-              userProfile && Object.keys(userProfile?.socialLinks).length > 0 ?
-                <>
-                  { userProfile?.socialLinks?.twitter && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.twitter || ""}><XIcon /></Link> }
-                  { userProfile?.socialLinks?.facebook && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link> }
-                  { userProfile?.socialLinks?.instagram && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.instagram || ""}><InstagramIcon /></Link> }
-                </>
-                :
-                isLoading ? <>
-                  <Skeleton className='h-10.75 w-10.75' />
-                  <Skeleton className='h-10.75 w-10.75' />
-                  <Skeleton className='h-10.75 w-10.75' />
-                </> : <></>
-            }
-          </div>
-        </CardLayout>
-        <CardLayout className='py-2.5 flex flex-col pb-6 w-1/2'>
-          <div className='flex px-6 pb-2.5 items-center justify-between border-b border-gray-500'>
-            <h2 className='text-[18px] text-disabled'>Friends</h2>
-            <div ref={containerRef} className={`${isActive ? 'px-4 bg-surface rounded-lg' : ''}`}>
+              {/* ANIMATED GRADIENT RING */}
               <div
-                className={`relative transition-all duration-300 ease-in-out ${isActive ? 'w-[320px]' : 'w-50'}`}>
-                <div
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${isActive ? 'bg-[#2B2F2D99] shadow-xl' : 'bg-[#8A441529] shadow'}`}>
-                  {/* Icon */}
-                  <SearchIcon
-                    className={`transition-colors duration-300${isActive ? 'text-white' : 'text-primary'}`}
-                    style={{ fill: isActive ? 'white' : '#B65D1D' }} />
+                className=" absolute inset-0 rounded-full blur-lg"
+                style={{
+                  background:
+                    'conic-gradient(from 0deg, #22c55e,#4292c6, #fb923c, #ffffff, #22c55e)',
+                  animation: 'spinGradient 4s linear infinite',
+                }}
+              />
 
-                  {/* Input */}
-                  <input
-                    type="text"
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    placeholder="Search Friends"
-                    className="w-full bg-transparent outline-none text-sm text-white placeholder:text-primary " />
-                </div>
+              {/* INNER CONTAINER */}
+              <div className="relative bg-red-100 z-10 w-full h-full rounded-full bg-black" onClick={() => setProfieView(true)}>
+                <ANTDImage
+                  src="https://plus.unsplash.com/premium_photo-1739538279172-9bd4d900e60e?q=80&w=1074&auto=format&fit=crop"
+                  alt="User Profile Logo"
+                  className="object-cover rounded-full"
+                  height="100%"
+
+                />
               </div>
-              {
-                isActive && (
-                  <section className='flex z-10 flex-col gap-4 pt-3 absolute bg-surface w-[320px] p-4 rounded-xl shadow-2xl'>
-                    <div className='flex items-center justify-between text-sm'>
-                      <span>mohit123</span>
-                    </div>
-                    <div className='flex items-center justify-between text-sm'>
-                      <span>mohit123</span>
-                    </div>
-                  </section>
-                )
-              }
 
+              {/* EDIT ICON */}
+              <Tooltip title="Edit Image" placement='right'>
+
+                <EditPencilIcon onClick={() => setProfileUpdateView(true)}
+                  style={{ fill: '#ffffff' }}
+                  className="h-5.5 w-3 px-0.75 rounded-lg rotate-45 absolute bottom-1 right-4 bg-primary z-20" />
+              </Tooltip>
             </div>
-          </div>
-          <ProfileFriendsTable isFriends={userProfile?.counts.friends} />
-        </CardLayout>
-      </section>
-      <section>
-        <CardLayout className=' flex flex-col pb-6 w-full'>
-          <AchivementsSection hasAchivement={userProfile?.counts?.achievements} />
-        </CardLayout>
-      </section>
-    </div>
+            <Tooltip title="Share Profile" placement='left'>
+              <ShareIcon className='absolute right-4 top-4 cursor-pointer' style={{ fill: '#ffffff' }} />
+            </Tooltip>
+            <div className='flex flex-col items-center'>
+              {
+                userProfile?.username ?
+                  <h3 className='text-lg font-bold'>{userProfile?.username}</h3>
+                  : <Skeleton className='h-5 w-25 mb-2' />
+              }
+              <span className='text-tertiary text-sm'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
+            </div>
+            <div className='flex item-center justify-between my-5 gap-4.5 w-full'>
+              <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+                {
+                  !isLoading ?
+                    <p className='text-[16.5px] font-bold'>{userProfile?.counts.friends}</p>
+                    : <Skeleton className='h-4.5 w-10 mb-1' />
+                }
+                <span className='text-[14.7px] text-tertiary'>Friends</span>
+              </div>
+              <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+                {
+                  !isLoading ?
+                    <p className='text-[16.5px] font-bold'>{userProfile?.counts.followers}</p>
+                    : <Skeleton className='h-4.5 w-10 mb-1' />
+                }
+                <span className='text-[14.7px] text-tertiary'>Followers</span>
+              </div>
+              <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+                {
+                  !isLoading ?
+                    <p className='text-[16.5px] font-bold'>{userProfile?.counts.following}</p>
+                    : <Skeleton className='h-4.5 w-10 mb-1' />
+                }
+                <span className='text-[14.7px] text-tertiary'>Following</span>
+              </div>
+              <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+                {
+                  !isLoading ?
+                    <p className='text-[16.5px] font-bold'>{userProfile?.counts.tests}</p>
+                    : <Skeleton className='h-4.5 w-10 mb-1' />
+                }
+                <span className='text-[14.7px] text-tertiary'>Tests</span>
+              </div>
+            </div>
+            <div className='flex justify-center items-center gap-8 mb-2'>
+              {
+                userProfile && Object.keys(userProfile?.socialLinks).length > 0 ?
+                  <>
+                    {userProfile?.socialLinks?.twitter && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.twitter || ""}><XIcon /></Link>}
+                    {userProfile?.socialLinks?.facebook && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link>}
+                    {userProfile?.socialLinks?.instagram && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.instagram || ""}><InstagramIcon /></Link>}
+                  </>
+                  :
+                  isLoading ? <>
+                    <Skeleton className='h-10.75 w-10.75' />
+                    <Skeleton className='h-10.75 w-10.75' />
+                    <Skeleton className='h-10.75 w-10.75' />
+                  </> : <></>
+              }
+            </div>
+          </CardLayout>
+          <CardLayout className='py-2.5 flex flex-col pb-6 w-1/2'>
+            <div className='flex px-6 pb-2.5 items-center justify-between border-b border-gray-500'>
+              <h2 className='text-[18px] text-disabled'>Friends</h2>
+              <div ref={containerRef} className={`${isActive ? 'px-4 bg-surface rounded-lg' : ''}`}>
+                <div
+                  className={`relative transition-all duration-300 ease-in-out ${isActive ? 'w-[320px]' : 'w-50'}`}>
+                  <div
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${isActive ? 'bg-[#2B2F2D99] shadow-xl' : 'bg-[#8A441529] shadow'}`}>
+                    {/* Icon */}
+                    <SearchIcon
+                      className={`transition-colors duration-300${isActive ? 'text-white' : 'text-primary'}`}
+                      style={{ fill: isActive ? 'white' : '#B65D1D' }} />
+
+                    {/* Input */}
+                    <input
+                      type="text"
+                      value={value}
+                      onChange={(e) => setValue(e.target.value)}
+                      placeholder="Search Friends"
+                      className="w-full bg-transparent outline-none text-sm text-white placeholder:text-primary " />
+                  </div>
+                </div>
+                {
+                  isActive && (
+                    <section className='flex z-10 flex-col gap-4 pt-3 absolute bg-surface w-[320px] p-4 rounded-xl shadow-2xl'>
+                      <div className='flex items-center justify-between text-sm'>
+                        <span>mohit123</span>
+                      </div>
+                      <div className='flex items-center justify-between text-sm'>
+                        <span>mohit123</span>
+                      </div>
+                    </section>
+                  )
+                }
+
+              </div>
+            </div>
+            <ProfileFriendsTable isFriends={userProfile?.counts.friends} />
+          </CardLayout>
+        </section>
+        <section>
+          <CardLayout className=' flex flex-col pb-6 w-full'>
+            <AchivementsSection hasAchivement={userProfile?.counts?.achievements} />
+          </CardLayout>
+        </section>
+      </div>
+    </>
   )
 }
 

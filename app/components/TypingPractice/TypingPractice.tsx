@@ -14,6 +14,7 @@ import {
     recordKeyPress,
 } from '@/slices/testSlice'
 import { RefreshIcon } from '../icons'
+import { Tooltip } from 'antd'
 
 interface TypedChar {
     char: string
@@ -76,6 +77,14 @@ const TypingPractice = () => {
     /* Keyboard handler */
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            // ⛔ Stop test on ESC if already started
+            if (e.key === 'Escape' && test.isRunning) {
+                dispatch(calculateResult())
+                dispatch(stopTest())
+                hasStartedRef.current = true // prevent auto-restart
+                return
+            }
+
             // ❌ Block input after test ends
             if (!test.isRunning && hasStartedRef.current) return
 
@@ -242,7 +251,9 @@ const TypingPractice = () => {
                         </div>
                     </div>
                 </div>
-                <RefreshIcon onClick={handleReset} className="cursor-pointer mx-auto mt-10" />
+                <Tooltip title="Reset Test" placement='top'>
+                    <RefreshIcon onClick={handleReset} className="cursor-pointer mx-auto mt-10" />
+                </Tooltip>
             </div>
         </section>
     )

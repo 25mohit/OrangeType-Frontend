@@ -54,7 +54,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           </div>
 
           {/* Friend Requests */}
-          <div className="mt-6">
+          {/* <div className="mt-6">
             <div className="flex items-center gap-2 text-md text-white/70">
               <FriendRequest className="h-5 w-5" />
               <span>Friend Requests</span>
@@ -65,7 +65,6 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 <div key={i} className="flex items-center justify-between text-md max-w-2/3">
                   <span className="text-white/70">{name}</span>
 
-                  {/* <div className="flex items-center gap-4"> */}
                   <button
                     type="button"
                     className="text-white/70 hover:text-white"
@@ -82,20 +81,19 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                   >
                     ×
                   </button>
-                  {/* </div> */}
                 </div>
               ))}
             </div>
-          </div>
+          </div> */}
 
           {/* Divider */}
           <div className="my-6 border-t border-dashed border-white/15" />
 
           {/* Notifications block */}
-          <div className="flex items-center gap-2 text-md text-white/70">
+          {/* <div className="flex items-center gap-2 text-md text-white/70">
             <TextIcon className="h-4 w-4" />
             <span>Notifications</span>
-          </div>
+          </div> */}
 
           <div className="py-6 text-center text-md text-white/40">
             Nothing to show here
@@ -105,7 +103,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           <div className="my-6 border-t border-dashed border-white/15" />
 
           {/* Announcements */}
-          <div className="flex items-center gap-2 text-md text-white/70">
+          {/* <div className="flex items-center gap-2 text-md text-white/70">
             <AnnouncementIcon className="h-4 w-4" />
             <span>Announcements</span>
           </div>
@@ -119,7 +117,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
               <span className="mt-[6px] h-[4px] w-[4px] rounded-full bg-white/60" />
               <span>You can challenge you friends</span>
             </li>
-          </ul>
+          </ul> */}
         </div>
       </aside>
     </>

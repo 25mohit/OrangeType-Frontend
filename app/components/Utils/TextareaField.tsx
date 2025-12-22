@@ -7,6 +7,8 @@ type TextareaFieldProps = {
     className?: string
     disabled?: boolean
     rows?: number
+    error?: boolean | string
+
 }
 
 const TextareaField: React.FC<TextareaFieldProps> = ({
@@ -16,8 +18,10 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
     className = '',
     disabled,
     rows = 3,
+    error
 }) => {
     const id = useId()
+    const hasError = Boolean(error)
 
     return (
         <div id={id} className={`shadow-lg rounded-lg relative ${className}`}>
@@ -38,8 +42,12 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
           text-white
           text-sm
           outline-none
-          border border-[#3A3F3C]
+          border
           focus:border-orange-500
+          ${hasError
+                        ? 'border-error focus:border-error'
+                        : 'border-[#3A3F3C] focus:border-orange-500'
+                    }
         `}
             />
 

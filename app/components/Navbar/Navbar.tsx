@@ -31,7 +31,7 @@ export default function Navbar() {
     (state: RootState) => state.auth
   );
   const { isRunning } = useSelector((state: RootState) => state.test)
-  
+
   useEffect(() => {
     const checkAuth = async () => {
       const data = await checkLoginStatus()
