@@ -30,7 +30,8 @@ export default function Navbar() {
   const { isLoading, isError, errorMessage, logoutResponse, isLoggedInUser } = useSelector(
     (state: RootState) => state.auth
   );
-
+  const { isRunning } = useSelector((state: RootState) => state.test)
+  
   useEffect(() => {
     const checkAuth = async () => {
       const data = await checkLoginStatus()
@@ -41,7 +42,7 @@ export default function Navbar() {
       }
 
       const expired = isJwtExpired(data.token)
-      
+
       if (expired) {
         dispatch(logoutUser())
         setIsLoggedIn(false)
@@ -58,7 +59,7 @@ export default function Navbar() {
 
     }
     checkAuth()
-  }, [])  
+  }, [])
 
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
@@ -94,15 +95,14 @@ export default function Navbar() {
 
               <Link
                 href="#"
-                className="hidden items-center gap-2 rounded-xl border border-amber-500/15 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-500 shadow-[0_0_0_1px_rgba(0,0,0,0.2)_inset] transition hover:bg-amber-500/15 md:inline-flex"
-              >
+                className={`transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'} hidden items-center gap-2 rounded-xl border border-amber-500/15 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-500 shadow-[0_0_0_1px_rgba(0,0,0,0.2)_inset] transition hover:bg-amber-500/15 md:inline-flex`}>
                 <SwordsIcon className="h-4 w-4" />
                 1v1 Battle
               </Link>
             </div>
 
             {/* Middle */}
-            <nav className="hidden items-center gap-8 text-sm md:flex">
+            {/* <nav className="hidden items-center gap-8 text-sm md:flex">
               <Link
                 href="#"
                 className="inline-flex items-center gap-2 text-white/70 transition hover:text-white"
@@ -110,11 +110,11 @@ export default function Navbar() {
                 <TutorialIcon className="h-4 w-4" />
                 Tutorial
               </Link>
-            </nav>
+            </nav> */}
 
             {/* Right */}
             {(isLoggedIn && isLoggedInUser) ?
-              < div className="flex items-center gap-5">
+              < div className={`flex items-center gap-5 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
                 {/* {isLoggedInUser?.username && <span className="text-gray-300 cursor-pointer" onClick={onLogoutClickHandler}>Logout</span>} */}
                 <button
                   type="button"
@@ -154,7 +154,7 @@ export default function Navbar() {
                   </svg>
                 </button>
               </div> :
-              <Link href='/login'>
+              <Link className={`transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} href='/login'>
                 <UserIcon className="h-5 w-5" />
               </Link>}
 

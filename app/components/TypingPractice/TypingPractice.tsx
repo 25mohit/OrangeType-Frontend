@@ -1,48 +1,100 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { SENTENCES } from './sentenses'
+import { useEffect, useRef, useState } from 'react'
+import { Sentence, SENTENCES } from './data/sentenses'
+import { useDispatch, useSelector } from 'react-redux'
+import { RootState } from '@/store/store'
+import {
+    startTest,
+    stopTest,
+    recordChar,
+    recordWord,
+    resetTest,
+    calculateResult,
+    recordKeyPress,
+} from '@/slices/testSlice'
+import { RefreshIcon } from '../icons'
 
 interface TypedChar {
     char: string
     status: 'correct' | 'wrong' | 'pending'
 }
 
-const LINES_TO_SHOW = 2
+const filterSentences = (sentences: Sentence[], filters: any) => {
+    return sentences.filter((s) => {
+        if (filters.category && s.category !== filters.category) return false
+        if (filters.numbers && !s.hasNumbers) return false
+        if (filters.caps && !s.hasCaps) return false
+        if (filters.punctuation && !s.hasPunctuation) return false
+        return true
+    })
+}
+
+const getRandomSentence = (pool: Sentence[], exclude?: string) => {
+    const filtered = pool.filter((s) => s.text !== exclude)
+    return filtered[Math.floor(Math.random() * filtered.length)]
+}
+
+const LINE_HEIGHT = 40
 
 const TypingPractice = () => {
-    const [sentenceIndex, setSentenceIndex] = useState(0)
+    const dispatch = useDispatch()
+    const hasStartedRef = useRef(false)
+
+    const { selected } = useSelector((state: RootState) => state.features)
+    const test = useSelector((state: RootState) => state.test)
+
+    const sentencePool = filterSentences(SENTENCES, selected)
+
+    const [lines, setLines] = useState<string[]>(() => {
+        if (sentencePool.length < 2) return ['', '']
+        const first = getRandomSentence(sentencePool)
+        const second = getRandomSentence(sentencePool, first.text)
+        return [first.text, second.text]
+    })
+
     const [typedChars, setTypedChars] = useState<TypedChar[]>([])
     const [charIndex, setCharIndex] = useState(0)
+    const [isAnimating, setIsAnimating] = useState(false)
+    const [offsetY, setOffsetY] = useState(0)
+    const [remainingTime, setRemainingTime] = useState<number>(test.duration)
 
-    const visibleSentences = SENTENCES.slice(
-        sentenceIndex,
-        sentenceIndex + LINES_TO_SHOW
-    )
+    const currentLine = lines[0]
 
-    const fullText = visibleSentences.join(' ')
-
-    // Initialize typed characters
+    /* Init typed chars */
     useEffect(() => {
+        if (!currentLine) return
         setTypedChars(
-            fullText.split('').map((char) => ({
+            currentLine.split('').map((char) => ({
                 char,
                 status: 'pending',
             }))
         )
         setCharIndex(0)
-    }, [sentenceIndex])
+    }, [currentLine])
 
-    // Keyboard handling
+    /* Keyboard handler */
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            // ❌ Block input after test ends
+            if (!test.isRunning && hasStartedRef.current) return
+
+            // ✅ Start test only once
+            if (!test.isRunning && !hasStartedRef.current) {
+                dispatch(startTest(test.duration))
+                setRemainingTime(test.duration)
+                hasStartedRef.current = true
+            }
+
+            dispatch(recordKeyPress())
+            if (isAnimating) return
+
             if (e.key === 'Backspace') {
                 if (charIndex === 0) return
-
                 setTypedChars((prev) => {
-                    const updated = [...prev]
-                    updated[charIndex - 1].status = 'pending'
-                    return updated
+                    const copy = [...prev]
+                    copy[charIndex - 1].status = 'pending'
+                    return copy
                 })
                 setCharIndex((prev) => prev - 1)
                 return
@@ -51,56 +103,148 @@ const TypingPractice = () => {
             if (e.key.length !== 1) return
             if (charIndex >= typedChars.length) return
 
-            const expectedChar = typedChars[charIndex].char
+            const expected = typedChars[charIndex].char
+            const isCorrect = e.key === expected
 
             setTypedChars((prev) => {
-                const updated = [...prev]
-                updated[charIndex].status =
-                    e.key === expectedChar ? 'correct' : 'wrong'
-                return updated
+                const copy = [...prev]
+                copy[charIndex].status = isCorrect ? 'correct' : 'wrong'
+                return copy
             })
 
-            setCharIndex((prev) => prev + 1)
+            dispatch(recordChar(isCorrect ? 'correct' : 'wrong'))
 
-            // Load next sentences when reaching end
-            if (charIndex + 1 >= typedChars.length) {
+            const nextIndex = charIndex + 1
+            setCharIndex(nextIndex)
+
+            /* Line completed */
+            if (nextIndex === typedChars.length) {
+                dispatch(recordWord())
+
+                setIsAnimating(true)
+                setOffsetY(-LINE_HEIGHT)
+
                 setTimeout(() => {
-                    setSentenceIndex((prev) => prev + 1)
-                }, 300)
+                    setLines((prev) => {
+                        const next = getRandomSentence(sentencePool, prev[1])
+                        return [prev[1], next.text]
+                    })
+                    setOffsetY(0)
+                    setIsAnimating(false)
+                }, 400)
             }
         }
 
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [charIndex, typedChars])
+    }, [
+        charIndex,
+        typedChars,
+        isAnimating,
+        sentencePool,
+        selected.time,
+        dispatch,
+        test.isRunning,
+    ])
+
+    /* Timer */
+    useEffect(() => {
+        if (!test.isRunning || !test.startedAt) return
+        const startedAt = test.startedAt // 👈 capture once
+
+        const interval = setInterval(() => {
+            const elapsed = (Date.now() - startedAt) / 1000
+            const remaining = Math.max(test.duration - elapsed, 0)
+
+            setRemainingTime(remaining)
+
+            if (remaining <= 0) {
+                dispatch(calculateResult())
+                dispatch(stopTest())
+            }
+        }, 200)
+
+        return () => clearInterval(interval)
+    }, [test.isRunning, test.startedAt, test.duration, dispatch])
+
+    useEffect(() => {
+        if (!test.isRunning) {
+            setRemainingTime(test.duration)
+        }
+    }, [test.duration, test.isRunning])
+
+    if (sentencePool.length === 0) {
+        return (
+            <div className="text-red-500">
+                No sentences available for selected filters
+            </div>
+        )
+    }
+
+    const handleReset = () => {
+        dispatch(resetTest())
+
+        hasStartedRef.current = false
+        setTypedChars([])
+        setRemainingTime(0)
+        setCharIndex(0)
+        setIsAnimating(false)
+        setOffsetY(0)
+
+        if (sentencePool.length >= 2) {
+            const first = getRandomSentence(sentencePool)
+            const second = getRandomSentence(sentencePool, first.text)
+            setLines([first.text, second.text])
+        }
+    }
 
     return (
-        <div className="max-w-3xl mx-auto mt-16 p-6 bg-black rounded-xl">
-            <div className="text-xl font-mono leading-relaxed flex flex-wrap">
-                {typedChars.map((item, index) => {
-                    let colorClass = 'text-gray-500'
+        <section className="min-h-[50vh] flex flex-col justify-center">
+            {/* <h1 className='text-white text-2xl'>{test.isRunning ? 'Running' : 'Stoped'}</h1>
+            <h1 className="text-white text-2xl">
+                {test.duration} &nbsp;
+                {test.isRunning ? `Time Left: ${remainingTime}s` : 'Test Finished'}
+            </h1> */}
+            <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-[200] text-[25px] ml-1'>s</span></h1>
+            <div className={`w-[1260px] overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.2]' : 'scale-100'}`}>
+                <div className="relative h-[75px] ">
+                    <div
+                        className="absolute left-0 top-0 transition-transform duration-300"
+                        style={{
+                            transform: `translateY(${offsetY}px)`,
+                            transition: isAnimating
+                                ? 'transform 300ms ease-in-out'
+                                : 'none',
+                        }}
+                    >
+                        {/* CURRENT LINE */}
+                        <div className="h-[40px] w-fit justify-center flex flex-wrap text-xl font-mono">
+                            {typedChars.map((item, index) => {
+                                let color = 'text-gray-500 mb-2'
+                                if (item.status === 'correct') color = 'text-white'
+                                if (item.status === 'wrong') color = 'text-red-500'
 
-                    if (item.status === 'correct') colorClass = 'text-white'
-                    if (item.status === 'wrong') colorClass = 'text-red-500'
+                                return (
+                                    <span
+                                        key={index}
+                                        className={`${color} ${index === charIndex ? 'border-b border-white' : ''
+                                            }`}
+                                    >
+                                        {item.char === ' ' ? '\u00A0' : item.char}
+                                    </span>
+                                )
+                            })}
+                        </div>
 
-                    return (
-                        <span
-                            key={index}
-                            className={`${colorClass} ${index === charIndex
-                                ? 'border-b border-white'
-                                : ''
-                                }`}
-                        >
-                            {item.char === ' ' ? '\u00A0' : item.char}
-                        </span>
-                    )
-                })}
+                        {/* NEXT LINE */}
+                        <div className="h-[40px] text-center text-xl font-mono text-gray-500">
+                            {lines[1]}
+                        </div>
+                    </div>
+                </div>
+                <RefreshIcon onClick={handleReset} className="cursor-pointer mx-auto mt-10" />
             </div>
-
-            <p className="mt-4 text-sm text-gray-400">
-                ⌨️ Start typing… Backspace is supported
-            </p>
-        </div>
+        </section>
     )
 }
 

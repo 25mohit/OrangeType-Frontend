@@ -64,8 +64,6 @@ const SetPassword = () => {
 
                 const dec = decryptData(data) as { valid: any; hashedToken: string } // This now returns T | null
 
-                console.log("4a5sd54asd", dec);
-
                 if (dec && dec.valid) {
                     setValidToken(dec.hashedToken);
                     setIsValid(true);
@@ -73,7 +71,6 @@ const SetPassword = () => {
                     setIsValid(false); // Link is invalid or tampered
                 }
             } catch (err) {
-                console.error("Parsing error", err);
                 setIsValid(false);
             } finally {
                 setChecking(false) // ✅ validation finished

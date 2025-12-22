@@ -20,10 +20,11 @@ export type SelectedOptions = Partial<Record<MenuKey, string>>
 const FeaturesSelector = () => {
   const dispatch = useDispatch()
   const { activeMenu, selected } = useSelector((state: RootState) => state.features)
+  const { isRunning } = useSelector((state: RootState) => state.test)
 
   const options = [
     { key: 'time', label: `Time ${selected.time ? `| ${selected.time}` : ''}` },
-    { key: 'content', label: 'Content' },
+    { key: 'content', label: `Content ${selected.content ? ` | ${selected.content}` : ''}` },
     { key: 'category', label: 'Category' },
     { key: 'custom', label: 'Custom' },
   ] as const
@@ -44,7 +45,7 @@ const FeaturesSelector = () => {
   }
 
   return (
-    <div className="bg-surface rounded-lg shadow-xl p-8 my-20">
+    <div className={`bg-surface rounded-lg shadow-xl p-8 my-20 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
       {/* OPTIONS */}
       <div className="relative flex gap-6 text-[16px] items-center">
         {options.map(opt => {
@@ -60,11 +61,11 @@ const FeaturesSelector = () => {
               {activeMenu === opt.key && (
                 <motion.div
                   layoutId="active-pill"
-                  className="absolute inset-0 rounded-md text-white"
+                  className="absolute inset-0 rounded-md"
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}
-              <span className="relative z-10">{opt.label}</span>
+              <span className={`relative z-10 ${activeMenu === opt.key ? 'text-primary' : ''}`}>{opt.label}</span>
             </button>)
         })}
 
