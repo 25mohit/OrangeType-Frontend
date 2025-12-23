@@ -35,7 +35,11 @@ export default function Navbar() {
   useEffect(() => {
     const checkAuth = async () => {
       const data = await checkLoginStatus()
-
+      // ✅ HANDLE NULL FIRST
+      if (!data) {
+        setIsLoggedIn(false)
+        return
+      }
       if (!data.token) {
         setIsLoggedIn(false)
         return
