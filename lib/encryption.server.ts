@@ -28,7 +28,8 @@ export const decryptData = <T>(payload: {
     e: string;
     i: string;
     a: string;
-}): T => {
+}): T | null => {
+    if(payload == undefined) return null;
     const { e, i, a } = payload;
     
     if(!e || !i || !a) {
