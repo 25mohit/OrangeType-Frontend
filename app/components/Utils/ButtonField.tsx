@@ -11,6 +11,7 @@ interface ButtonFieldProps {
     fullWidth?: boolean
     className?: string
     danger?: boolean
+    small?: boolean
 }
 
 const ButtonField: React.FC<ButtonFieldProps> = ({
@@ -21,7 +22,8 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
     loading = false,
     fullWidth = true,
     className = '',
-    danger
+    danger,
+    small=false
 }) => {
     return (
         <button
@@ -29,8 +31,9 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
             onClick={onClick}
             disabled={disabled || loading}
             className={`
-        h-11
-        px-6
+        ${small ? 'h-7' : 'h-11'}
+        ${small ? 'px-3' : 'px-6'}
+        ${small ? 'text-[12px]' : 'text-md'}
         flex items-center justify-center gap-2
         rounded-lg
         cursor-pointer

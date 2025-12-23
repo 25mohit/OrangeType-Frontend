@@ -86,7 +86,7 @@ export default function Navbar() {
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between">
             {/* Left */}
             <div className="flex items-center ">
-              <OrangeTypeLogo onClick={() => redirect('/')} className="w-40 cursor-pointer" />
+              <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
             </div>
 
             {/* Middle */}

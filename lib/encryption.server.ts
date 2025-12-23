@@ -2,7 +2,7 @@ import crypto from "crypto";
 
 // const SECRET_KEY = Buffer.from(process.env.SECRET_KEY!, "hex");
 function getSecretKey(): Buffer {
-    const key = process.env.SECRET_KEY
+    const key = process.env.NEXT_PUBLIC_SECRET_KEY
 
     if (!key) {
         throw new Error('SECRET_KEY is not defined')

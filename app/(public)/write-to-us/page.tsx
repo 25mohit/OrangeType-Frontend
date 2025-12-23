@@ -74,7 +74,9 @@ const WriteUs = () => {
       return
     }
 
-    dispatch(sendUserQuery({ queryForm }));
+    console.log("queryForm", queryForm);
+    
+    dispatch(sendUserQuery(queryForm));
   }
   return (
     <PageLayout>

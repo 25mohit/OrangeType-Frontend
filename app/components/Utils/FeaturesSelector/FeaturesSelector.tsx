@@ -25,7 +25,12 @@ const FeaturesSelector = () => {
 
   const options = [
     { key: 'time', label: `Time ${selected.time ? `| ${selected.time}` : ''}` },
-    { key: 'content', label: `Content ${selected.content ? ` | ${selected.content}` : ''}` },
+    {
+      key: 'content', label: `Content${selected.content.length
+          ? ` | ${selected.content.join(', ')}`
+          : ''
+        }`
+    },
     { key: 'category', label: 'Category' },
     { key: 'custom', label: 'Custom' },
   ] as const
@@ -50,7 +55,11 @@ const FeaturesSelector = () => {
       {/* OPTIONS */}
       <div className="relative flex gap-4 text-[16px] items-center">
         {options.map(opt => {
-          const hasSelection = !!selected[opt.key as keyof typeof selected]
+          const hasSelection =
+            opt.key === 'content'
+              ? selected.content.length > 0
+              : !!selected[opt.key as keyof typeof selected]
+
           return (
             <button
               key={opt.key}
@@ -66,7 +75,7 @@ const FeaturesSelector = () => {
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}
-              <span className={`relative z-10 ${activeMenu === opt.key ? 'text-primary' : ''}`}>{opt.label}</span>
+              <span className={`relative z-10 whitespace-nowrap ${activeMenu === opt.key ? 'text-primary' : ''}`}>{opt.label}</span>
             </button>)
         })}
         <Tooltip title="Reset" placement='top'>
