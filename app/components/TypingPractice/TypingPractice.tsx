@@ -255,7 +255,7 @@ const TypingPractice = () => {
                         </div>
 
                         {/* NEXT LINE */}
-                        <div className="h-[40px] text-center text-xl font-mono text-gray-500">
+                        <div className="h-[40px] text-xl font-mono text-gray-500">
                             {lines[1]}
                         </div>
                     </div>

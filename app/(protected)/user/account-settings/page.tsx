@@ -121,6 +121,7 @@ const AccountSettings = () => {
   }, [socialResponse, mobileResponse, mobileRes, usernameRes, usernameError, isValidPassRes, passError, updatePassErr, isUpdateRes])
 
   useEffect(() => {
+
     const v = sessionStorage.getItem('v');
     const m = sessionStorage.getItem('m');
     const u = sessionStorage.getItem('u');
