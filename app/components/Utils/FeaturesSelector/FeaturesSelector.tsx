@@ -13,6 +13,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 import { Tooltip } from 'antd'
+import { useEffect, useRef } from 'react'
 
 export type MenuKey = 'time' | 'content' | 'category' | 'custom'
 
@@ -20,15 +21,32 @@ export type SelectedOptions = Partial<Record<MenuKey, string>>
 
 const FeaturesSelector = () => {
   const dispatch = useDispatch()
+  const containerRef = useRef<HTMLDivElement>(null)
+
   const { activeMenu, selected } = useSelector((state: RootState) => state.features)
   const { isRunning } = useSelector((state: RootState) => state.test)
+
+  /* 🔹 CLICK OUTSIDE HANDLER */
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        dispatch(setActiveMenu(null))
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [dispatch])
 
   const options = [
     { key: 'time', label: `Time ${selected.time ? `| ${selected.time}` : ''}` },
     {
       key: 'content', label: `Content${selected.content.length
-          ? ` | ${selected.content.join(', ')}`
-          : ''
+        ? ` | ${selected.content.join(', ')}`
+        : ''
         }`
     },
     { key: 'category', label: 'Category' },
@@ -51,7 +69,7 @@ const FeaturesSelector = () => {
   }
 
   return (
-    <div className={`bg-surface fixed w-fit left-1/2 -translate-x-1/2 mx-auto rounded-lg shadow-xl px-8 py-4 my-20 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+    <div ref={containerRef} className={`bg-surface fixed w-fit left-1/2 -translate-x-1/2 mx-auto rounded-lg shadow-xl px-8 py-4 my-20 transition-opacity z-100 duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
       {/* OPTIONS */}
       <div className="relative flex gap-4 text-[16px] items-center">
         {options.map(opt => {
