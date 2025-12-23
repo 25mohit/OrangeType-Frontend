@@ -13,11 +13,12 @@ export interface LoginStatus {
 
 }
 
-export const checkLoginStatus = async (): Promise<LoginStatus> => {
+export const checkLoginStatus = async (): Promise<LoginStatus | null> => {
+    if (typeof window === 'undefined') return null
     const a = sessionStorage.getItem('a')
-    
+
     const js = JSON.parse(a || '')
-    
+
     return await decryptData(js)
 }
 export const isJwtExpired = (token: string): boolean => {
