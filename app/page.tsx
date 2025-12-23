@@ -1,4 +1,3 @@
-'use client'
 import SuccessScreen from "./components/TypingPractice/components/SuccessScreen";
 import TypingPractice from "./components/TypingPractice/TypingPractice";
 import FeaturesSelector from "./components/Utils/FeaturesSelector/FeaturesSelector";

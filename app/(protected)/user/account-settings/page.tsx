@@ -1,6 +1,6 @@
 'use client'
 
-import { isValidMobile } from '@/app/(public)/sign-up/page'
+import { isValidMobile } from '@/app/(public)/sign-up/component/SignUpUI'
 import ButtonField from '@/app/components/Utils/ButtonField'
 import InputField from '@/app/components/Utils/InputField'
 import UsernameInputField from '@/app/components/Utils/UsernameInputField'
