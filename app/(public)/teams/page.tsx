@@ -6,7 +6,7 @@ import React from 'react'
 import founder from "@/app/assets/founders/mohit_agarwal.png";
 import prince from "@/app/assets/founders/prince.jpeg";
 import bhavana from "@/app/assets/founders/bhavana.png";
-import mohini from "@/app/assets/founders/mohini.png";
+import mohini from "@/app/assets/founders/mohini.jpeg";
 
 const Teams = () => {
   return (
