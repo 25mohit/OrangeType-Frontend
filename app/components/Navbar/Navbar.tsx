@@ -19,6 +19,7 @@ import { showNotification } from "@/slices/notificationSlice";
 import { redirect } from "next/navigation";
 import { checkLoginStatus, isJwtExpired, LoggedInUser } from "@/lib/function";
 import { signOut } from "next-auth/react"
+import { OrangeTypeLogo } from "@/app/icons";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -82,12 +83,13 @@ export default function Navbar() {
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between">
             {/* Left */}
             <div className="flex items-center gap-8 lg:gap-16">
-              <Link href="/" className="flex items-center gap-1">
+              <OrangeTypeLogo className="w-40" />
+              {/* <Link href="/" className="flex items-center gap-1">
                 <HeartIcon className="h-5 w-5 text-amber-500" />
                 <span className="text-base font-medium tracking-wide text-amber-500">
                   OrangeType
                 </span>
-              </Link>
+              </Link> */}
 
               {/* <Link
                 href="#"
