@@ -18,7 +18,6 @@ import { logout, logoutUser, setAuthFromStorage } from "@/slices/authSlice";
 import { showNotification } from "@/slices/notificationSlice";
 import { redirect } from "next/navigation";
 import { checkLoginStatus, isJwtExpired, LoggedInUser } from "@/lib/function";
-import { signOut } from "next-auth/react"
 import { OrangeTypeLogo } from "@/app/icons";
 
 export default function Navbar() {
@@ -82,21 +81,8 @@ export default function Navbar() {
         <div className="relative w-full backdrop-blur">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between">
             {/* Left */}
-            <div className="flex items-center gap-8 lg:gap-16">
-              <OrangeTypeLogo className="w-40" />
-              {/* <Link href="/" className="flex items-center gap-1">
-                <HeartIcon className="h-5 w-5 text-amber-500" />
-                <span className="text-base font-medium tracking-wide text-amber-500">
-                  OrangeType
-                </span>
-              </Link> */}
-
-              {/* <Link
-                href="#"
-                className={`transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'} hidden items-center gap-2 rounded-xl border border-amber-500/15 bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-500 shadow-[0_0_0_1px_rgba(0,0,0,0.2)_inset] transition hover:bg-amber-500/15 md:inline-flex`}>
-                <SwordsIcon className="h-4 w-4" />
-                1v1 Battle
-              </Link> */}
+            <div className="flex items-center ">
+              <OrangeTypeLogo onClick={() => redirect('/')} className="w-40 cursor-pointer" />
             </div>
 
             {/* Middle */}

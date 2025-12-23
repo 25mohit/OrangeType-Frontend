@@ -217,7 +217,7 @@ const TypingPractice = () => {
     }
 
     return (
-        <section className="h-full flex flex-col justify-center">
+        <section className="h-full pt-20 flex flex-col justify-center">
             {/* <h1 className='text-white text-2xl'>{test.isRunning ? 'Running' : 'Stoped'}</h1>
             <h1 className="text-white text-2xl">
                 {test.duration} &nbsp;
