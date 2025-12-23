@@ -3,7 +3,7 @@ import { setDuration } from '@/slices/testSlice'
 import { RootState } from '@/store/store'
 import { useDispatch, useSelector } from 'react-redux'
 
-const times = ['15s', '30s', '1m']
+const times = ['15s', '30s', '1m', '2m', '3m', '5m']
 
 const TimeSection = () => {
   const dispatch = useDispatch()

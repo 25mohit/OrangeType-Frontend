@@ -159,7 +159,7 @@ export const addCountry = createAsyncThunk(
 // Send query
 export const sendUserQuery = createAsyncThunk(
     "user/sendUserQuery",
-    async (queryForm: { queryForm: any }, thunkAPI) => {
+    async (queryForm: { email: string, mobile?: string, message: string, reason: string }, thunkAPI) => {
         try {
             const res = await axiosInstance.post(`/api/write-to-us`, queryForm);
 

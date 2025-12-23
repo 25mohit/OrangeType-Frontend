@@ -84,6 +84,7 @@ const Login = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { isLoading, isError, errorMessage, user, socialRes, socialErr, socialLoading: soLoading } = useSelector((state: RootState) => state.auth);
 
+  console.log('user', user, isLoading, errorMessage)
   useEffect(() => {
     if (session && Object.keys(session).length > 0 && session.expires !== null) {
       const payload = {

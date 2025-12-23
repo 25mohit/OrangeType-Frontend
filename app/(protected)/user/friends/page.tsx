@@ -87,7 +87,7 @@ const Friends = () => {
             className={`
           relative
           transition-all duration-300 ease-in-out
-          ${isExistingActive ? 'w-[320px]' : 'w-[200px]'}
+          ${isExistingActive ? 'w-[320px]' : 'w-[250px]'}
         `}
           >
             <div
