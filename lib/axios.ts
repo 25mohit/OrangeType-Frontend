@@ -19,7 +19,7 @@ const requireStore = () => {
 };
 
 const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL, // ✅ set base URL
+  baseURL: process.env.API_URL, // ✅ set base URL
   headers: {
     "Content-Type": "application/json",
   },

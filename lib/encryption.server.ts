@@ -1,6 +1,6 @@
 import crypto from "crypto";
 
-const SECRET_KEY = Buffer.from(process.env.NEXT_PUBLIC_SECRET_KEY!, "hex");
+const SECRET_KEY = Buffer.from(process.env.SECRET_KEY!, "hex");
 
 export const encryptData = <T extends Record<string, unknown>>(data: T) => {
     if(data == undefined) return null;
