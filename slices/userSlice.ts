@@ -28,6 +28,9 @@ interface UserState {
     queryRes: any | null;
     queryError: string | null;
     queryLoading: boolean;
+    avatarRes: any | null;
+    avatarError: string | null;
+    avatarLoading: boolean;
 }
 
 const initialState: UserState = {
@@ -51,9 +54,12 @@ const initialState: UserState = {
     countryRes: null,
     countryErr: null,
     isCountryLoading: false,
-    queryRes: null,
-    queryError: null,
-    queryLoading: false
+    queryLoading: false,
+    avatarLoading: false,
+    avatarRes: null,
+    avatarError: null,
+    queryRes: undefined,
+    queryError: null
 };
 
 
@@ -170,6 +176,20 @@ export const sendUserQuery = createAsyncThunk(
     }
 );
 
+// Update Avatar
+export const updateProfilePicture = createAsyncThunk(
+    "user/updateProfilePicture",
+    async (avatarUrl: { avatarUrl: string }, thunkAPI) => {
+        try {
+            const res = await axiosInstance.put(`/api/profile/avatar`, avatarUrl);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to Update Avatar");
+        }
+    }
+);
+
 // Slice
 const userSlice = createSlice({
     name: "user",
@@ -282,6 +302,21 @@ const userSlice = createSlice({
             state.queryLoading = false;
             state.isError = true;
             state.queryError = action.payload as string;
+        })
+
+        // Update Avatar
+        builder.addCase(updateProfilePicture.pending, (state) => {
+            state.avatarLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(updateProfilePicture.fulfilled, (state, action: PayloadAction<any>) => {
+            state.avatarLoading = false;
+            state.avatarRes = action.payload;
+        });
+        builder.addCase(updateProfilePicture.rejected, (state, action) => {
+            state.avatarLoading = false;
+            state.isError = true;
+            state.avatarError = action.payload as string;
         })
     }
 })

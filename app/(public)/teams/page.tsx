@@ -32,10 +32,10 @@ const Teams = () => {
             {/* OVERLAY */}
             <div
               className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 gap-2 flex flex-col">
-              <h4 className="text-white font-semibold text-sm">
+              <h4 className="text-white whitespace-nowrap font-semibold text-sm">
                 Mohit Agarwal
               </h4>
-              <p className="text-gray-300 text-xs">
+              <p className="text-gray-300 whitespace-nowrap text-xs">
                 Founder & Frontend Engineer
               </p>
               <div className='flex items-center gap-3'>
@@ -43,6 +43,80 @@ const Teams = () => {
                 <Link href=""><FacebookIcon /></Link>
                 <Link href=""><InstagramIcon /></Link>
               </div>
+            </div>
+          </div>
+          <div
+            className="group relative flex-1 overflow-hidden rounded-xl transition-all duration-500 ease-out hover:flex-[1.4]">
+            {/* IMAGE */}
+            <Image
+              src="https://plus.unsplash.com/premium_photo-1689570350306-3aa2bc42189e?q=80&w=1170&auto=format&fit=crop"
+              alt="Founder"
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+
+            {/* OVERLAY */}
+            <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4">
+              <h4 className="text-white font-semibold text-sm">
+                Mohit Agarwal
+              </h4>
+              <p className="text-gray-300 text-xs">
+                Founder & Frontend Engineer
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className='text-center mt-10'>
+        <h2 className='text-7xl font-bold mb-2'>OUR CORE TEAM</h2>
+        <p className='text-gray-300'>Meet the dedicated team behind OrangeType, where passion meets performance. Each member brings unique skills and a shared commitment to delivering exceptional typing experiences.</p>
+        <div className="flex h-[420px] gap-6 mt-10">
+
+          {/* IMAGE 1 */}
+          <div
+            className="group relative flex-1 overflow-hidden rounded-xl transition-all duration-500 ease-out hover:flex-[1.4]">
+            {/* IMAGE */}
+            <Image
+              src="https://plus.unsplash.com/premium_photo-1689570350306-3aa2bc42189e?q=80&w=1170&auto=format&fit=crop"
+              alt="Founder"
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+
+            {/* OVERLAY */}
+            <div
+              className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 gap-2 flex flex-col">
+              <h4 className="text-white whitespace-nowrap font-semibold text-sm">
+                Mohit Agarwal
+              </h4>
+              <p className="text-gray-300 whitespace-nowrap text-xs">
+                Founder & Frontend Engineer
+              </p>
+              <div className='flex items-center gap-3'>
+                <Link href=""><XIcon /></Link>
+                <Link href=""><FacebookIcon /></Link>
+                <Link href=""><InstagramIcon /></Link>
+              </div>
+            </div>
+          </div>
+          <div
+            className="group relative flex-1 overflow-hidden rounded-xl transition-all duration-500 ease-out hover:flex-[1.4]">
+            {/* IMAGE */}
+            <Image
+              src="https://plus.unsplash.com/premium_photo-1689570350306-3aa2bc42189e?q=80&w=1170&auto=format&fit=crop"
+              alt="Founder"
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+
+            {/* OVERLAY */}
+            <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4">
+              <h4 className="text-white font-semibold text-sm">
+                Mohit Agarwal
+              </h4>
+              <p className="text-gray-300 text-xs">
+                Founder & Frontend Engineer
+              </p>
             </div>
           </div>
           <div

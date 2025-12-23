@@ -259,7 +259,7 @@ const TypingPractice = () => {
             setRemainingTime(test.duration)
         }
     }, [test.duration, test.isRunning])
-    
+
     useEffect(() => {
         if (!customText) return
 
@@ -327,7 +327,7 @@ const TypingPractice = () => {
                         }}
                     >
                         {/* CURRENT LINE */}
-                        <div className="h-[40px] justify-center flex flex-wrap text-3xl font-mono">
+                        <div className="h-[40px] justify-center flex flex-wrap text-2xl font-mono">
                             {typedChars.map((item, index) => {
                                 let color = 'text-gray-500 mb-2'
                                 if (item.status === 'correct') color = 'text-white'
@@ -346,7 +346,7 @@ const TypingPractice = () => {
                         </div>
 
                         {/* NEXT LINE */}
-                        <div className="h-[40px] text-center font-[500] text-3xl font-mono text-gray-500">
+                        <div className="h-[40px] text-center font-[500] text-2xl font-mono text-gray-500">
                             {lines[1]}
                         </div>
                     </div>
