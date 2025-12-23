@@ -1,11 +1,20 @@
 import crypto from "crypto";
 
-const SECRET_KEY = Buffer.from(process.env.SECRET_KEY!, "hex");
+// const SECRET_KEY = Buffer.from(process.env.SECRET_KEY!, "hex");
+function getSecretKey(): Buffer {
+    const key = process.env.SECRET_KEY
 
+    if (!key) {
+        throw new Error('SECRET_KEY is not defined')
+    }
+
+    return Buffer.from(key, 'hex')
+}
 export const encryptData = <T extends Record<string, unknown>>(data: T) => {
-    if(data == undefined) return null;
+    if (data == undefined) return null;
+    const SECRET_KEY = getSecretKey()
     const jsonData = JSON.stringify(data);
-    
+
     // Generate a new IV each time (required for AES-GCM)
     const iv = crypto.randomBytes(16);
 
@@ -29,10 +38,12 @@ export const decryptData = <T>(payload: {
     i: string;
     a: string;
 }): T | null => {
-    if(payload == undefined) return null;
+    if (payload == undefined) return null;
+    const SECRET_KEY = getSecretKey()
+
     const { e, i, a } = payload;
-    
-    if(!e || !i || !a) {
+
+    if (!e || !i || !a) {
         throw new Error("Invalid payload for decryption");
     }
     const realIV = Buffer.from(i, "base64");
