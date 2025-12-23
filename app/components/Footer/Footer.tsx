@@ -10,20 +10,18 @@ const Footer = () => {
   const { isRunning } = useSelector((state: RootState) => state.test)
 
   return (
-    <PageLayout>
-      <footer className={`
-    flex justify-center flex-col items-center gap-4
+    <footer className={`
+  flex justify-center h-24 flex-col items-center gap-4
     transition-opacity duration-300 ease-in-out
     ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}
   `}>
-        <div className='flex items-center gap-14'>
-          <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md gap-1' href="/write-to-us"><MessageIcon /> Write us</Link>
-          <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md gap-1' href="/about-us"><InfoIcon /> About</Link>
-          <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md gap-1' href="/teams"><TeamsIcon /> Team</Link>
-        </div>
-        <span className='text-sm text-disabled select-none'>© 2025 OrangeType. All rights reserved.</span>
-      </footer>
-    </PageLayout>
+      <div className='flex items-center gap-14'>
+        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md gap-1' href="/write-to-us"><MessageIcon /> Write us</Link>
+        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md gap-1' href="/about-us"><InfoIcon /> About</Link>
+        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md gap-1' href="/teams"><TeamsIcon /> Team</Link>
+      </div>
+      <span className='text-sm text-disabled select-none'>© 2025 OrangeType. All rights reserved.</span>
+    </footer>
   )
 }
 

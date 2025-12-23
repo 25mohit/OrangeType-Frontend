@@ -46,7 +46,7 @@ const FeaturesSelector = () => {
   }
 
   return (
-    <div className={`bg-surface rounded-lg shadow-xl px-8 py-4 my-20 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+    <div className={`bg-surface fixed w-fit left-1/2 -translate-x-1/2 mx-auto rounded-lg shadow-xl px-8 py-4 my-20 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
       {/* OPTIONS */}
       <div className="relative flex gap-4 text-[16px] items-center">
         {options.map(opt => {

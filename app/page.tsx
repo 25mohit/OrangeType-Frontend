@@ -6,10 +6,10 @@ import FeaturesSelector from "./components/Utils/FeaturesSelector/FeaturesSelect
 export default function Home() {
  
   return (
-    <div>
-      {/* <FeaturesSelector />
-      <TypingPractice /> */}
-      <SuccessScreen />
+    <div className="h-[calc(100vh-10rem)]">
+      <FeaturesSelector />
+      <TypingPractice />
+      {/* <SuccessScreen /> */}
     </div>
   );
 }

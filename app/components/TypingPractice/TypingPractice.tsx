@@ -175,7 +175,7 @@ const TypingPractice = () => {
                 dispatch(calculateResult())
                 // alert("Hello")
                 dispatch(stopTest())
-                if(test && typeof(test) !== 'object'){
+                if (test && typeof (test) !== 'object') {
                     const enc = encryptData(test)
                     sessionStorage.setItem('r', JSON.stringify(enc))
                 }
@@ -217,19 +217,19 @@ const TypingPractice = () => {
     }
 
     return (
-        <section className="min-h-[50vh] flex flex-col justify-center">
+        <section className="h-full flex flex-col justify-center">
             {/* <h1 className='text-white text-2xl'>{test.isRunning ? 'Running' : 'Stoped'}</h1>
             <h1 className="text-white text-2xl">
                 {test.duration} &nbsp;
                 {test.isRunning ? `Time Left: ${remainingTime}s` : 'Test Finished'}
             </h1> */}
-            <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-[200] text-[25px] ml-1'>s</span></h1>
-            <div className={`w-[1260px] overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.2]' : 'scale-100'}`}>
+            <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
+            <div className={`w-[1260px] mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
                 <div className="relative h-[75px] ">
                     <div
-                        className="absolute left-0 top-0 transition-transform duration-300"
+                        className="absolute w-full left-1/2 top-0 transition-transform duration-300"
                         style={{
-                            transform: `translateY(${offsetY}px)`,
+                            transform: `translate(-50%, ${offsetY}px)`,
                             transition: isAnimating
                                 ? 'transform 300ms ease-in-out'
                                 : 'none',

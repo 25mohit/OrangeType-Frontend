@@ -78,7 +78,7 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full">
-        <div className="relative w-full  bg-gradient-to-b from-black/35 via-black/15 to-transparent backdrop-blur">
+        <div className="relative w-full backdrop-blur">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between">
             {/* Left */}
             <div className="flex items-center gap-8 lg:gap-16">
