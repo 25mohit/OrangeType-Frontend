@@ -1,5 +1,19 @@
 import PageLayout from '@/app/Layout/PageLayout'
 import React from 'react'
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Terms & Conditions",
+  description:
+    "Read the terms and conditions governing the use of OrangeType typing practice platform.",
+  openGraph: {
+    title: "OrangeType Terms & Conditions",
+    description:
+      "Terms and conditions for using the OrangeType website and services.",
+    url: "https://orangetype.in/terms-and-conditions",
+    siteName: "OrangeType",
+  },
+};
 
 const TermsAndConditions = () => {
     return (

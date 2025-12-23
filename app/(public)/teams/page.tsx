@@ -1,3 +1,4 @@
+import { Metadata } from "next";
 import { FacebookIcon, InstagramIcon, LinkedinIcon, XIcon } from '@/app/icons'
 import PageLayout from '@/app/Layout/PageLayout'
 import Image from 'next/image'
@@ -6,7 +7,20 @@ import React from 'react'
 import founder from "@/app/assets/founders/mohit_agarwal.png";
 import prince from "@/app/assets/founders/prince.jpeg";
 import bhavana from "@/app/assets/founders/bhavana.png";
-import mohini from "@/app/assets/founders/mohini.png";
+import mohini from "@/app/assets/founders/mohini.jpeg";
+
+export const metadata: Metadata = {
+  title: "Our Team",
+  description:
+    "Meet the founders and team members behind OrangeType, a modern typing practice platform.",
+  openGraph: {
+    title: "OrangeType Team",
+    description:
+      "Get to know the founders and people building OrangeType.",
+    url: "https://orangetype.in/team",
+    siteName: "OrangeType",
+  },
+};
 
 const Teams = () => {
   return (
@@ -75,7 +89,7 @@ const Teams = () => {
               </div>
             </div>
           </div>
-          
+
         </div>
       </section>
       <section className='text-center mt-10'>

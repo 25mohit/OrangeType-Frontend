@@ -1,10 +1,38 @@
-'use client'
 import SuccessScreen from "./components/TypingPractice/components/SuccessScreen";
 import TypingPractice from "./components/TypingPractice/TypingPractice";
 import FeaturesSelector from "./components/Utils/FeaturesSelector/FeaturesSelector";
+import { Metadata } from "next";
 
+export const metadata: Metadata = {
+  title: "OrangeType – Free Typing Practice & Speed Test",
+  description:
+    "OrangeType is a free online typing practice platform to improve typing speed, accuracy and WPM with real-time typing tests.",
+  keywords: [
+    "typing practice",
+    "typing speed test",
+    "wpm test",
+    "online typing test",
+    "free typing practice",
+  ],
+  openGraph: {
+    title: "OrangeType – Free Typing Practice & Speed Test",
+    description:
+      "Practice typing online and improve your speed, accuracy and WPM with OrangeType.",
+    url: "https://orangetype.in",
+    siteName: "OrangeType",
+    images: [
+      {
+        url: "https://orangetype.in/og/home.png",
+        width: 1200,
+        height: 630,
+        alt: "OrangeType Typing Practice",
+      },
+    ],
+    type: "website",
+  },
+};
 export default function Home() {
- 
+
   return (
     <div className="h-[calc(100vh-10rem)]">
       <FeaturesSelector />

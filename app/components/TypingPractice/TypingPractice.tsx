@@ -101,7 +101,6 @@ const TypingPractice = () => {
 
     const currentLine = lines[0]
 
-    console.log("selected", selected, test)
     /* Init typed chars */
     useEffect(() => {
         if (!currentLine) return
@@ -316,7 +315,7 @@ const TypingPractice = () => {
             </h1> */}
             <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
             <div className={`w-[1460px] mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
-                <div className="p-2 h-[75px] ">
+                <div className="p-2 h-18.75">
                     <div
                         className="w-full duration-300"
                         style={{
@@ -327,7 +326,7 @@ const TypingPractice = () => {
                         }}
                     >
                         {/* CURRENT LINE */}
-                        <div className="h-[40px] justify-center flex flex-wrap text-2xl font-mono">
+                        <div className="h-10 justify-center flex flex-wrap text-2xl font-mono">
                             {typedChars.map((item, index) => {
                                 let color = 'text-gray-500 mb-2'
                                 if (item.status === 'correct') color = 'text-white'
@@ -346,7 +345,7 @@ const TypingPractice = () => {
                         </div>
 
                         {/* NEXT LINE */}
-                        <div className="h-[40px] text-center font-[500] text-2xl font-mono text-gray-500">
+                        <div className="h-10 text-center font-medium text-2xl font-mono text-gray-500">
                             {lines[1]}
                         </div>
                     </div>
