@@ -1,0 +1,48 @@
+// src/slices/notificationSlice.ts
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+
+interface NotificationState {
+  message: string;
+  description?: string;
+  type: "success" | "error" | "info" | "warning";
+  placement: "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
+  visible: boolean;
+}
+
+const initialState: NotificationState = {
+  message: "",
+  description: "",
+  type: "info",
+  placement: "topRight",
+  visible: false,
+};
+
+const notificationSlice = createSlice({
+  name: "notification",
+  initialState,
+  reducers: {
+    showNotification: (
+      state,
+      action: PayloadAction<{
+        message: string;
+        description?: string;
+        type?: NotificationState["type"];
+        placement?: NotificationState["placement"];
+      }>
+    ) => {
+      state.message = action.payload.message;
+      state.description = action.payload.description || "";
+      state.type = action.payload.type || "info";
+      state.placement = action.payload.placement || "topRight";
+      state.visible = true;
+    },
+    clearNotification: (state) => {
+      state.visible = false;
+      state.message = "";
+      state.description = "";
+    },
+  },
+});
+
+export const { showNotification, clearNotification } = notificationSlice.actions;
+export default notificationSlice.reducer;

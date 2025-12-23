@@ -1,11 +1,15 @@
-import DemoWindow from "./components/ControllerSection";
-import TutorialFlow from "./Layout/TutorialFlow/TutorialFlow";
+'use client'
+import SuccessScreen from "./components/TypingPractice/components/SuccessScreen";
+import TypingPractice from "./components/TypingPractice/TypingPractice";
+import FeaturesSelector from "./components/Utils/FeaturesSelector/FeaturesSelector";
 
 export default function Home() {
+ 
   return (
-    <div className="mt-48">
-      {/* <TutorialFlow /> */}
-      <DemoWindow />
+    <div className="h-[calc(100vh-10rem)]">
+      <FeaturesSelector />
+      <TypingPractice />
+      {/* <SuccessScreen /> */}
     </div>
   );
 }

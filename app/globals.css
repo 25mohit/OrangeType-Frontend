@@ -5,6 +5,12 @@
   --color-secondary: #C4C2BD;
   --color-disabled: #6F6E69;
   --color-surface: #202623;
+  --color-background-black: #121715;
+  --color-error: #E53935;
+  --color-tertiary: #9D9C97;
+  --color-success: #4CAF50;
+  --color-warning: #F2C037;
+  --color-information: #64B5F6;
 }
 
 :root {
@@ -29,7 +35,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* font-family: var(--font-geist-sans); */
 }
 
 .progress-low .progress {
@@ -46,4 +52,13 @@ body {
   stroke: #22c55e;
 }
 
-/* green */
+
+@keyframes spinGradient {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
