@@ -28,7 +28,7 @@ const SuccessScreen = () => {
     ]
     return (
         <PageLayout>
-            <div className='text-white flex flex-col justify-between p-2 gap-10'>
+            <div className='text-white flex flex-col justify-between p-2 gap-20'>
                 <div className='h-full flex min-w-4xl gap-10 mx-auto'>
                     <div className='flex flex-col items-center w-full'>
                         <h4 className='text-disabled font-extrabold text-2xl'>WPM</h4>
