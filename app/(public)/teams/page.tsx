@@ -1,8 +1,12 @@
-import { FacebookIcon, InstagramIcon, XIcon } from '@/app/icons'
+import { FacebookIcon, InstagramIcon, LinkedinIcon, XIcon } from '@/app/icons'
 import PageLayout from '@/app/Layout/PageLayout'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
+import founder from "@/app/assets/founders/mohit_agarwal.png";
+import prince from "@/app/assets/founders/prince.jpeg";
+import bhavana from "@/app/assets/founders/bhavana.png";
+import mohini from "@/app/assets/founders/mohini.png";
 
 const Teams = () => {
   return (
@@ -23,7 +27,7 @@ const Teams = () => {
             className="group relative flex-1 overflow-hidden rounded-xl transition-all duration-500 ease-out hover:flex-[1.4]">
             {/* IMAGE */}
             <Image
-              src="https://plus.unsplash.com/premium_photo-1689570350306-3aa2bc42189e?q=80&w=1170&auto=format&fit=crop"
+              src={founder}
               alt="Founder"
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -32,16 +36,16 @@ const Teams = () => {
             {/* OVERLAY */}
             <div
               className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 gap-2 flex flex-col">
-              <h4 className="text-white font-semibold text-sm">
+              <h4 className="text-white whitespace-nowrap font-semibold text-sm">
                 Mohit Agarwal
               </h4>
-              <p className="text-gray-300 text-xs">
-                Founder & Frontend Engineer
+              <p className="text-gray-300 whitespace-nowrap text-xs">
+                Founder & CTO
               </p>
               <div className='flex items-center gap-3'>
-                <Link href=""><XIcon /></Link>
-                <Link href=""><FacebookIcon /></Link>
-                <Link href=""><InstagramIcon /></Link>
+                <Link href="https://x.com/memohithun" target='_blank'><XIcon /></Link>
+                <Link href="https://www.linkedin.com/in/agarwal24/" target='_blank'><LinkedinIcon /></Link>
+                <Link href="https://www.instagram.com/memohithun/" target='_blank'><InstagramIcon /></Link>
               </div>
             </div>
           </div>
@@ -49,20 +53,105 @@ const Teams = () => {
             className="group relative flex-1 overflow-hidden rounded-xl transition-all duration-500 ease-out hover:flex-[1.4]">
             {/* IMAGE */}
             <Image
-              src="https://plus.unsplash.com/premium_photo-1689570350306-3aa2bc42189e?q=80&w=1170&auto=format&fit=crop"
+              src={prince}
               alt="Founder"
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
 
             {/* OVERLAY */}
-            <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4">
-              <h4 className="text-white font-semibold text-sm">
-                Mohit Agarwal
+            <div
+              className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 gap-2 flex flex-col">
+              <h4 className="text-white whitespace-nowrap font-semibold text-sm">
+                Prince Yaduwanshi
               </h4>
-              <p className="text-gray-300 text-xs">
-                Founder & Frontend Engineer
+              <p className="text-gray-300 whitespace-nowrap text-xs">
+                Co-Founder & Design Architect
               </p>
+              <div className='flex items-center gap-3'>
+                <Link href="https://x.com/Prince_x108" target='_blank'><XIcon /></Link>
+                <Link href="" target='_blank'><LinkedinIcon /></Link>
+                <Link href="https://www.instagram.com/prince.108x?igsh=MXJqbWVkNHp3bXV6Zw==" target='_blank'><InstagramIcon /></Link>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+      <section className='text-center mt-10'>
+        <h2 className='text-7xl font-bold mb-2'>OUR CORE TEAM</h2>
+        <p className='text-gray-300'>Meet the dedicated team behind OrangeType, where passion meets performance. Each member brings unique skills and a shared commitment to delivering exceptional typing experiences.</p>
+        <div className="flex h-[420px] gap-6 mt-10">
+
+          {/* IMAGE 1 */}
+          <div
+            className="group relative flex-1 overflow-hidden rounded-xl transition-all duration-500 ease-out hover:flex-[1.4]">
+            {/* IMAGE */}
+            <Image
+              src={bhavana}
+              alt="Founder"
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+
+            {/* OVERLAY */}
+            <div
+              className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 gap-2 flex flex-col">
+              <h4 className="text-white whitespace-nowrap font-semibold text-sm">
+                Bhavana Khatri
+              </h4>
+              <p className="text-gray-300 whitespace-nowrap text-xs">
+                AI-ML Developer & Technical Support
+              </p>
+              <div className='flex items-center gap-3 justify-center'>
+                <Link target='_blank' href="https://www.linkedin.com/in/bhavana-khatri-1a7030221/"><LinkedinIcon /></Link>
+              </div>
+            </div>
+          </div>
+          <div
+            className="group relative flex-1 overflow-hidden rounded-xl transition-all duration-500 ease-out hover:flex-[1.4]">
+            {/* IMAGE */}
+            <Image
+              src={mohini}
+              alt="Founder"
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+
+            {/* OVERLAY */}
+            <div
+              className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 gap-2 flex flex-col">
+              <h4 className="text-white whitespace-nowrap font-semibold text-sm">
+                Mohini Magar
+              </h4>
+              <p className="text-gray-300 whitespace-nowrap text-xs">Senior QA Tester</p>
+              <div className='flex items-center gap-3 justify-center'>
+                <Link target='_blank' href="https://www.linkedin.com/in/mohini-magar-506064298/"><LinkedinIcon /></Link>
+              </div>
+            </div>
+          </div>
+          <div
+            className="group relative flex-1 overflow-hidden rounded-xl transition-all duration-500 ease-out hover:flex-[1.4]">
+            {/* IMAGE */}
+            <Image
+              src={bhavana}
+              alt="Founder"
+              fill
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+
+            {/* OVERLAY */}
+            <div
+              className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 gap-2 flex flex-col">
+              <h4 className="text-white whitespace-nowrap font-semibold text-sm">
+                Bhavana Khatri
+              </h4>
+              <p className="text-gray-300 whitespace-nowrap text-xs">
+                AI-ML Developer & Technical Support
+              </p>
+              <div className='flex items-center gap-3 justify-center'>
+                <Link target='_blank' href="https://www.linkedin.com/in/bhavana-khatri-1a7030221/"><LinkedinIcon /></Link>
+              </div>
             </div>
           </div>
         </div>

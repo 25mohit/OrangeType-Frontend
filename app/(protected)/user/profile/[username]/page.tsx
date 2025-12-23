@@ -23,7 +23,7 @@ const Profile = () => {
   const username = params.username as string;
 
   const [value, setValue] = useState('')
-  const [profieView, setProfieView] = useState(false)
+  const [profieImg, setProfieImg] = useState<string>('')
   const [profileUpdateView, setProfileUpdateView] = useState(false)
 
   const isActive = value.length > 0
@@ -40,6 +40,7 @@ const Profile = () => {
     if (userProfile && Object.keys(userProfile).length > 0) {
       sessionStorage.setItem('v', JSON.stringify(encryptData(userProfile.socialLinks)));
       sessionStorage.setItem('m', JSON.stringify(encryptData(userProfile.mobile)));
+      setProfieImg(userProfile?.avatar)
       if (username) {
         sessionStorage.setItem('u', JSON.stringify(encryptData({ username })));
       }
@@ -63,9 +64,11 @@ const Profile = () => {
     }
   }, [isActive])
 
+  console.log('userProfile', userProfile);
+
   return (
     <>
-      <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView}/>
+      <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />
       <div className='flex flex-col gap-[20]'>
         <section className='flex w-full gap-[20]'>
           <CardLayout className='px-10.5 relative py-7.75 flex flex-col items-center gap-5 pb-6 w-1/2'>
@@ -83,14 +86,14 @@ const Profile = () => {
               />
 
               {/* INNER CONTAINER */}
-              <div className="relative bg-red-100 z-10 w-full h-full rounded-full bg-black" onClick={() => setProfieView(true)}>
-                <ANTDImage
-                  src="https://plus.unsplash.com/premium_photo-1739538279172-9bd4d900e60e?q=80&w=1074&auto=format&fit=crop"
+              <div className="relative bg-red-100 z-10 w-full h-full rounded-full bg-black">
+                {profieImg !== '' ? <ANTDImage
+                  src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${profieImg}`}
                   alt="User Profile Logo"
                   className="object-cover rounded-full"
                   height="100%"
 
-                />
+                /> : <div></div>}
               </div>
 
               {/* EDIT ICON */}

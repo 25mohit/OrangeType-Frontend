@@ -16,6 +16,7 @@ import UserGroupIcon from "./FriendsIcon";
 import GoogleIcon from "./GoogleIcon";
 import InfoIcon from "./InfoIcon";
 import InstagramIcon from "./InstagramIcon";
+import LinkedinIcon from "./LinkedinIcon";
 import MessageIcon from "./MessageIcon";
 import OrangeTypeLogo from "./OrangeTypeLogo";
 import ReportIcon from "./ReportIcon";
@@ -38,5 +39,5 @@ export {
     TeamsIcon, InfoIcon, MessageIcon,
     FacebookIcon, InstagramIcon, XIcon,
     EditPencilIcon, AchivementShield, AchivementBlank,
-    RefreshIcon, OrangeTypeLogo
+    RefreshIcon, OrangeTypeLogo, LinkedinIcon
 }

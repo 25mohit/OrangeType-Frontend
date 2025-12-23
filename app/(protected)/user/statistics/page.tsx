@@ -22,8 +22,8 @@ const ProfileStatistics = () => {
           >
             <div className='h-full flex flex-col items-center justify-center gap-1 relative'>
               <img src="/images/assets/graph.svg" className='w-full h-full absolute object-cover top-0 left-0' alt='' />
-              <h2 className=' text-[32px] font-bold italic'>50</h2>
-              <p className=' text-[24px]'>WPM</p>
+              <h2 className='z-10 text-[32px] font-bold italic'>50</h2>
+              <p className='z-10 text-[24px]'>WPM</p>
             </div>
           </CardLayout>
           <CardLayout
@@ -69,9 +69,9 @@ const ProfileStatistics = () => {
               "
           >
             <div className='h-full flex flex-col items-center justify-center gap-1 relative'>
-              <h1 className='text-[40px] italic font-bold'>100</h1>
-              <span className='text-[24px]'>Total Tests</span>
-              <img src="/images/assets/keyboard.svg" className='w-full h-full absolute object-cover top-0 left-0' alt='' />
+              <img src="/images/assets/keyboard.svg" className='opacity-50 w-full h-full absolute object-cover top-0 left-0' alt='' />
+              <h1 className='z-10 text-[40px] italic font-bold'>100</h1>
+              <span className='z-10 text-[24px]'>Total Tests</span>
 
             </div>
           </CardLayout>
