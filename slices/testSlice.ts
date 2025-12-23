@@ -96,7 +96,15 @@ export const getTestResults = createAsyncThunk<TestResultsResponse, { page?: num
                 params: { page, limit },
             })
 
-            return await decryptData(res.data)
+
+            const data = decryptData<TestResultsResponse>(res.data)
+
+            // ✅ IMPORTANT GUARD
+            if (!data) {
+                return thunkAPI.rejectWithValue('Invalid response from server')
+            }
+
+            return data
         } catch (error: any) {
             return thunkAPI.rejectWithValue(
                 error.response?.data?.message || 'Failed to fetch test results'
