@@ -18,6 +18,7 @@ import { RefreshIcon } from '../icons'
 import { Tooltip } from 'antd'
 import { encryptData } from '@/lib/encryption.server'
 import { ContentFilter } from '@/slices/featuresSelectorSlice'
+import { redirect } from 'next/navigation'
 
 interface TypedChar {
     char: string
@@ -79,6 +80,7 @@ const TypingPractice = () => {
 
     const test = useSelector((state: RootState) => state.test)
 
+    console.log('test', test)
     const sentencePool = filterSentences(SENTENCES, selected)
 
     const [lines, setLines] = useState<string[]>(() => {
@@ -132,6 +134,7 @@ const TypingPractice = () => {
             if (!test.isRunning && !hasStartedRef.current && isAlphabetKey(e.key)
             ) {
                 dispatch(startTest(test.duration))
+                sessionStorage.removeItem('r')
                 setRemainingTime(test.duration)
                 hasStartedRef.current = true
             }
@@ -241,12 +244,11 @@ const TypingPractice = () => {
             if (remaining <= 0) {
                 dispatch(completeTest())
                 dispatch(calculateResult())
-                // alert("Hello")
+                alert("Hello")
                 dispatch(stopTest())
-                if (test && typeof (test) !== 'object') {
-                    const enc = encryptData(test)
-                    sessionStorage.setItem('r', JSON.stringify(enc))
-                }
+                const enc = encryptData(test as any)
+                sessionStorage.setItem('r', JSON.stringify(enc))
+                redirect('/test-result')
             }
         }, 200)
 
