@@ -18,6 +18,30 @@ import Lottie from "lottie-react"
 import register1 from "@/app/assets/lotties/register1.json";
 import register2 from "@/app/assets/lotties/register2.json";
 import register3 from "@/app/assets/lotties/register3.json";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Sign Up for OrangeType – Free Typing Practice",
+    description:
+        "Create a free OrangeType account to practice typing, track WPM, accuracy and improve your typing skills.",
+    keywords: [
+        "orangetype signup",
+        "orangetype register",
+        "create orangetype account",
+    ],
+    robots: {
+        index: true,
+        follow: true,
+    },
+    openGraph: {
+        title: "Sign Up for OrangeType",
+        description:
+            "Join OrangeType for free and start improving your typing speed and accuracy today.",
+        url: "https://orangetype.in/signup",
+        siteName: "OrangeType",
+        type: "website",
+    },
+};
 
 type FormErrors = {
     username: boolean

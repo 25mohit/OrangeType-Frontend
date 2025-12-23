@@ -1,5 +1,11 @@
 import PageLayout from '@/app/Layout/PageLayout'
-import React from 'react'
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About OrangeType",
+  description:
+    "Learn about OrangeType, our mission to help people improve typing speed and accuracy through modern practice tools.",
+}
 
 const AboutUs = () => {
   return (

@@ -1,5 +1,19 @@
 import PageLayout from '@/app/Layout/PageLayout'
 import React from 'react'
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Privacy Policy",
+    description:
+        "Learn how OrangeType collects, uses and protects your personal data.",
+    openGraph: {
+        title: "OrangeType Privacy Policy",
+        description:
+            "Privacy policy explaining how OrangeType handles user data.",
+        url: "https://orangetype.in/privacy-policy",
+        siteName: "OrangeType",
+    },
+};
 
 const PrivacyPolicy = () => {
     return (

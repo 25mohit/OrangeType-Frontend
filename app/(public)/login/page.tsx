@@ -16,7 +16,30 @@ import Lottie from "lottie-react"
 import signin1 from "@/app/assets/lotties/signin1.json";
 import signin2 from "@/app/assets/lotties/signin2.json";
 import signin3 from "@/app/assets/lotties/signin3.json";
+import { Metadata } from "next";
 
+export const metadata: Metadata = {
+  title: "Sign In to OrangeType",
+  description:
+    "Sign in to your OrangeType account to continue typing practice, track progress, and improve your speed.",
+  keywords: [
+    "orangetype login",
+    "orangetype sign in",
+    "orangetype account login",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: "Sign In to OrangeType",
+    description:
+      "Access your OrangeType account and continue improving your typing speed.",
+    url: "https://orangetype.in/signin",
+    siteName: "OrangeType",
+    type: "website",
+  },
+};
 const slides = [
   {
     id: 2,
