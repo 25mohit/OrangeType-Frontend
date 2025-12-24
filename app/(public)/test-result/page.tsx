@@ -1,7 +1,7 @@
 'use client'
 import PageLayout from '@/app/Layout/PageLayout'
 import { RefreshIcon } from '../../icons'
-import { Tooltip } from 'antd'
+import { Dropdown, Tooltip } from 'antd'
 import TimelineBar from '@/app/components/TypingPractice/components/TimelineBar'
 import { useEffect, useState } from 'react'
 import { decryptData } from '@/lib/encryption.server'
@@ -44,6 +44,34 @@ const TestResult = () => {
         }
     }, [])
 
+    const correctWordItems =
+        result?.correctWords?.map((w, index) => ({
+            key: index.toString(),
+            label: (
+                <div className='flex justify-between w-35'>
+                    <span className="text-gray-800 font-medium">
+                        {w.word}
+                    </span>
+                    -
+                    <span>{w.typedAt.toFixed(1)}s</span>
+                </div>
+            ),
+        })) || []
+
+    const keystrokesWords =
+        result?.keystrokes?.map((k, index) => ({
+            key: index.toString(),
+            label: (
+                <div className='flex justify-between w-25'>
+                    <span className="text-gray-800 font-medium">
+                        {k.key}
+                    </span>
+                    -
+                    <span>{k.time.toFixed(1)}s</span>
+                </div>
+            ),
+        })) || []
+
     return (
         <PageLayout>
             {/* <MainLoading /> */}
@@ -72,10 +100,10 @@ const TestResult = () => {
                             <span className='w-4 h-4 bg-warning rounded-full' />
                             <p className='text-lg'>Backspace | {result?.backspaceCount}</p>
                         </div>
-                        <div className='flex items-center gap-3'>
+                        {/* <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-information rounded-full' />
                             <p className='text-lg'>Missed | 3</p>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
                 <div className='h-full flex flex-col gap-8'>
@@ -93,11 +121,20 @@ const TestResult = () => {
                         </div>
                         <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Correct Word</h5>
-                            <p className='text-primary text-xl font-extrabold'>{result?.correctWords?.length}</p>
+                            <Dropdown menu={{ items: correctWordItems }}>
+                                <p className='text-primary text-xl cursor-pointer font-extrabold'>{result?.correctWords?.length}</p>
+                            </Dropdown>
                         </div>
                         <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Keystrokes</h5>
-                            <p className='text-primary text-xl font-extrabold'>{result?.keystrokes?.length}</p>
+                            <Dropdown menu={{
+                                items: keystrokesWords, style: {
+                                    maxHeight: 550,       // 👈 height limit
+                                    overflowY: 'auto',    // 👈 scroll
+                                },
+                            }}>
+                                <p className='text-primary text-xl cursor-pointer font-extrabold'>{result?.keystrokes?.length}</p>
+                            </Dropdown>
                         </div>
                     </div>
                 </div>
