@@ -7,6 +7,7 @@ import founder from "@/app/assets/founders/mohit_agarwal.png";
 import prince from "@/app/assets/founders/prince.jpeg";
 import bhavana from "@/app/assets/founders/bhavana.png";
 import mohini from "@/app/assets/founders/mohini.jpeg";
+import manish from "@/app/assets/founders/manish.jpg";
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 
@@ -79,6 +80,11 @@ const founders = [
 ]
 const coreTeams = [
   {
+    name: 'Manish',
+    image: manish,
+    role: 'Frontend Developer',
+  },
+  {
     name: 'Bhavana Khatri',
     image: bhavana,
     role: 'AI-ML Developer & Technical Support',
@@ -90,7 +96,7 @@ const coreTeams = [
     role: 'Senior QA Tester',
     linkedin: 'https://www.linkedin.com/in/mohini-magar-506064298/'
   },
-  
+
 ]
 const Teams = () => {
   return (
@@ -160,7 +166,7 @@ const Teams = () => {
                   <h4 className="text-white whitespace-nowrap font-semibold text-sm">{team.name}</h4>
                   <p className="text-gray-300 whitespace-nowrap text-xs">{team.role}</p>
                   <div className='flex items-center gap-3 justify-center'>
-                    <Link target='_blank' href={team.linkedin}><LinkedinIcon /></Link>
+                    {team.linkedin && <Link target='_blank' href={team.linkedin}><LinkedinIcon /></Link>}
                   </div>
                 </div>
               </div>

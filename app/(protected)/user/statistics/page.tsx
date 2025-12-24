@@ -10,6 +10,11 @@ const ProfileStatistics = () => {
   const [isSplit, setIsSplit] = useState(false)
   const [activeTimeStamp, setActiveTimeStamp] = useState('daily')
 
+  const CommingSoon = () => {
+    return (
+      <span className='text-white bg-primary z-10 text-[10px] text-center rounded px-1'>Comming Soon</span>
+    )
+  }
   return (
     <div className='flex w-full gap-[20px]'>
       <div className={`
@@ -24,6 +29,7 @@ const ProfileStatistics = () => {
               <img src="/images/assets/graph.svg" className='w-full h-full absolute object-cover top-0 left-0' alt='' />
               <h2 className='z-10 text-[32px] font-bold italic'>50</h2>
               <p className='z-10 text-[24px]'>WPM</p>
+              {CommingSoon()}
             </div>
           </CardLayout>
           <CardLayout
@@ -72,7 +78,7 @@ const ProfileStatistics = () => {
               <img src="/images/assets/keyboard.svg" className='opacity-50 w-full h-full absolute object-cover top-0 left-0' alt='' />
               <h1 className='z-10 text-[40px] italic font-bold'>100</h1>
               <span className='z-10 text-[24px]'>Total Tests</span>
-
+{CommingSoon()}
             </div>
           </CardLayout>
 
@@ -100,6 +106,7 @@ const ProfileStatistics = () => {
                 <p>Highest</p>
                 <p> WPM</p>
               </div>
+              {CommingSoon()}
             </div>
           </CardLayout>
           <CardLayout className='h-[128px]'>
@@ -109,6 +116,7 @@ const ProfileStatistics = () => {
                 <p>Best</p>
                 <p>Accuracy</p>
               </div>
+              {CommingSoon()}
             </div>
           </CardLayout>
           <CardLayout className='h-[128px]'>
@@ -118,6 +126,7 @@ const ProfileStatistics = () => {
                 <p>Average</p>
                 <p>Keystrokes</p>
               </div>
+              {CommingSoon()}
             </div>
           </CardLayout>
         </div>
@@ -129,6 +138,7 @@ const ProfileStatistics = () => {
                 <p>Backspace</p>
                 <p>Rate</p>
               </div>
+              {CommingSoon()}
             </div>
           </CardLayout>
           <CardLayout className='h-[128px]'>
@@ -138,6 +148,7 @@ const ProfileStatistics = () => {
                 <p>Time</p>
                 <p>Played</p>
               </div>
+              {CommingSoon()}
             </div>
           </CardLayout>
           <CardLayout className='h-[128px]'>
@@ -147,6 +158,7 @@ const ProfileStatistics = () => {
                 <p>Consistency</p>
                 <p>Score</p>
               </div>
+              {CommingSoon()}
             </div>
           </CardLayout>
         </div>

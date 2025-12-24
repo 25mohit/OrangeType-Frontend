@@ -44,9 +44,6 @@ const TestResult = () => {
         }
     }, [])
 
-    console.log('result', result);
-
-
     return (
         <PageLayout>
             {/* <MainLoading /> */}
