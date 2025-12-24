@@ -2,8 +2,35 @@ import axiosInstance from '@/lib/axios'
 import { decryptData } from '@/lib/encryption.server'
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
 
+// slices/testSlice.ts
 
-interface TestState {
+export interface Keystroke {
+    key: string
+    type: 'char' | 'backspace' | 'other'
+    correct?: boolean
+    index?: number
+    time: number
+}
+interface CorrectWord {
+    word: string           // actual word text
+    startIndex: number     // char index where word started
+    endIndex: number       // char index where word ended
+    typedAt: number        // seconds since test start
+}
+interface WrongLetter {
+    index: number       // index inside the word
+    expected: string
+    typed: string
+}
+
+interface WrongWord {
+    word: string
+    startIndex: number
+    endIndex: number
+    wrongLetters: WrongLetter[]
+    typedAt: number
+}
+export interface TestState {
     /* test run */
     startedAt: number | null
     duration: number
@@ -12,9 +39,14 @@ interface TestState {
     totalCharsServed: number
     correctChars: number
     wrongChars: number
-    correctWords: number
+    backspaceCount: number
+    completedLines: number
+    // correctWords: number
     totalKeyPresses: number
     isCompleted: boolean
+    keystrokes: Keystroke[]
+    correctWords: CorrectWord[]
+    wrongWords: WrongWord[]
 
     rawWPM: number
     netWPM: number
@@ -30,12 +62,17 @@ const initialState: TestState = {
     totalCharsServed: 0,
     correctChars: 0,
     wrongChars: 0,
-    correctWords: 0,
+    completedLines: 0,
     totalKeyPresses: 0,
+    backspaceCount: 0,
+    correctWords: [],
+    wrongWords: [],
 
     rawWPM: 0,
     netWPM: 0,
     accuracy: 0,
+
+    keystrokes: [],
 }
 
 const testSlice = createSlice({
@@ -50,7 +87,7 @@ const testSlice = createSlice({
             state.totalCharsServed = 0
             state.correctChars = 0
             state.wrongChars = 0
-            state.correctWords = 0
+            state.completedLines = 0
         },
         stopTest(state) {
             state.isRunning = false
@@ -58,11 +95,13 @@ const testSlice = createSlice({
         },
         recordChar(state, action: PayloadAction<'correct' | 'wrong'>) {
             state.totalCharsServed++
+            console.log('chars:', state.totalCharsServed)
+
             if (action.payload === 'correct') state.correctChars++
             if (action.payload === 'wrong') state.wrongChars++
         },
-        recordWord(state) {
-            state.correctWords++
+        completedLine(state) {
+            state.completedLines++
         },
         setDuration(state, action: PayloadAction<number>) {
             state.duration = action.payload
@@ -74,36 +113,63 @@ const testSlice = createSlice({
             state.totalCharsServed = 0
             state.correctChars = 0
             state.wrongChars = 0
-            state.correctWords = 0
+            state.completedLines = 0
             state.totalKeyPresses = 0   // ✅ reset
 
             state.rawWPM = 0
             state.netWPM = 0
             state.accuracy = 0
+            state.backspaceCount = 0
+            state.keystrokes = []
+            state.correctWords = []
 
         },
         completeTest(state) {
             state.isRunning = false
             state.isCompleted = true   // ✅ ONLY when timer ends
         },
+        recordKeystroke(
+            state,
+            action: PayloadAction<Omit<Keystroke, 'time'>>
+        ) {
+            if (!state.isRunning || !state.startedAt) return
 
+            const elapsed =
+                (Date.now() - state.startedAt) / 1000
+
+            state.keystrokes.push({
+                ...action.payload,
+                time: elapsed,
+            })
+        },
         calculateResult(state) {
-            const minutes = state.duration / 60
+            if (!state.startedAt) return
+
+            console.log('state-95', state.totalCharsServed);
+            
+            const elapsedSeconds =
+                (Date.now() - state.startedAt) / 1000
+
+            const minutes = elapsedSeconds / 60
+
+            if (minutes <= 0) {
+                state.rawWPM = 0
+                state.netWPM = 0
+                state.accuracy = 0
+                return
+            }
 
             const rawWPM =
-                minutes > 0
-                    ? (state.totalCharsServed / 5) / minutes
-                    : 0
+                (state.totalCharsServed / 5) / minutes
 
             const netWPM =
-                minutes > 0
-                    ? ((state.correctChars - state.wrongChars) / 5) / minutes
-                    : 0
+                ((state.correctChars - state.wrongChars) / 5) / minutes
 
             const accuracy =
                 state.totalCharsServed > 0
                     ? (state.correctChars / state.totalCharsServed) * 100
                     : 0
+                    console.log('state-96', accuracy, state.correctChars, state.totalCharsServed)
 
             state.rawWPM = Math.max(0, Math.round(rawWPM))
             state.netWPM = Math.max(0, Math.round(netWPM))
@@ -112,6 +178,40 @@ const testSlice = createSlice({
         recordKeyPress(state) {
             state.totalKeyPresses += 1
         },
+        backspacePressed(state) {
+            if (!state.isRunning) return
+            state.backspaceCount += 1
+        },
+        recordCorrectWord(
+            state,
+            action: PayloadAction<Omit<CorrectWord, 'typedAt'>>
+        ) {
+            if (!state.startedAt) return
+
+            const time =
+                (Date.now() - state.startedAt) / 1000
+
+            state.correctWords.push({
+                ...action.payload,
+                typedAt: time,
+            })
+        },
+        recordWrongWord(
+            state,
+            action: PayloadAction<Omit<WrongWord, 'typedAt'>>
+        ) {
+            if (!state.startedAt) return
+
+            const time =
+                (Date.now() - state.startedAt) / 1000
+
+            state.wrongWords.push({
+                ...action.payload,
+                typedAt: time,
+            })
+        }
+
+
 
     },
 
@@ -121,12 +221,16 @@ export const {
     startTest,
     stopTest,
     recordChar,
-    recordWord,
+    completedLine,
     setDuration,
     recordKeyPress,
     resetTest,
     calculateResult,
-    completeTest
+    completeTest,
+    backspacePressed,
+    recordKeystroke,
+    recordCorrectWord,
+    recordWrongWord
 } = testSlice.actions
 
 export default testSlice.reducer

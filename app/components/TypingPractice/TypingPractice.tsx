@@ -8,11 +8,15 @@ import {
     startTest,
     stopTest,
     recordChar,
-    recordWord,
+    completedLine,
     resetTest,
     calculateResult,
     recordKeyPress,
     completeTest,
+    backspacePressed,
+    recordKeystroke,
+    recordCorrectWord,
+    recordWrongWord,
 } from '@/slices/testSlice'
 import { RefreshIcon } from '../icons'
 import { Tooltip } from 'antd'
@@ -25,6 +29,7 @@ import { generateSentence } from './utils/generateSentence'
 interface TypedChar {
     char: string
     status: 'correct' | 'wrong' | 'pending'
+    typed?: any
 }
 
 // const filterSentences = (sentences: Sentence[], selected: {
@@ -69,9 +74,13 @@ const LINE_HEIGHT = 40
 const TypingPractice = () => {
     const dispatch = useDispatch()
     const hasStartedRef = useRef(false)
+    const test = useSelector((state: RootState) => state.test)
+    const testRef = useRef(test)
 
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
+
+    console.log("testtest", test);
 
     const customLines = customText
         ? customText
@@ -80,7 +89,6 @@ const TypingPractice = () => {
             .filter(Boolean)
         : []
 
-    const test = useSelector((state: RootState) => state.test)
 
     // const sentencePool = filterSentences(SENTENCES, selected)
     const sentencePool = WORDS
@@ -111,6 +119,76 @@ const TypingPractice = () => {
         setCharIndex(0)
     }, [currentLine])
 
+    const getLastWordInfo = () => {
+        let end = charIndex - 1
+        let start = end
+
+        while (start >= 0 && typedChars[start].char !== ' ') {
+            start--
+        }
+
+        start += 1 // move after space
+
+        const wordChars = typedChars.slice(start, end + 1)
+        const isCorrect = wordChars.every(
+            (c) => c.status === 'correct'
+        )
+
+        const word = wordChars.map((c) => c.char).join('')
+
+        return { start, end, word, isCorrect }
+    }
+
+    useEffect(() => {
+        testRef.current = test
+    }, [test])
+
+    const analyzeLastWord = () => {
+        let end = charIndex - 1
+        let start = end
+
+        while (start >= 0 && typedChars[start].char !== ' ') {
+            start--
+        }
+        start += 1
+
+        const chars = typedChars.slice(start, end + 1)
+
+        const wrongLetters = chars
+            .map((c, i) => ({
+                index: i,
+                expected: c.char,
+                typed: c.status === 'wrong' ? '?' : c.char,
+                status: c.status,
+            }))
+            .filter((c) => c.status === 'wrong')
+            .map(({ index, expected }) => ({
+                index,
+                expected,
+                typed: typedChars[start + index]?.typed ?? '',
+            }))
+
+        const word = chars.map((c) => c.char).join('')
+
+        return {
+            word,
+            start,
+            end,
+            wrongLetters,
+            isCorrect: wrongLetters.length === 0,
+        }
+    }
+    useEffect(() => {
+        if (!test.isRunning) return
+        dispatch(calculateResult())
+    }, [
+        test.totalCharsServed,
+        test.correctChars,
+        test.wrongChars,
+        test.isRunning,
+        dispatch,
+    ])
+
     /* Keyboard handler */
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -140,6 +218,14 @@ const TypingPractice = () => {
 
             if (e.key === 'Backspace') {
                 if (charIndex === 0) return
+                dispatch(backspacePressed()) // ✅ STORE IN REDUX
+                dispatch(
+                    recordKeystroke({
+                        key: 'Backspace',
+                        type: 'backspace',
+                        index: charIndex - 1,
+                    })
+                )
                 setTypedChars((prev) => {
                     const copy = [...prev]
                     copy[charIndex - 1].status = 'pending'
@@ -149,26 +235,89 @@ const TypingPractice = () => {
                 return
             }
 
+            if (e.key === ' ') {
+                const { word, start, end, wrongLetters, isCorrect } =
+                    analyzeLastWord()
+
+                // if (!word.length) return
+
+                if (word.length) {
+                    if (isCorrect) {
+                        dispatch(
+                            recordCorrectWord({
+                                word,
+                                startIndex: start,
+                                endIndex: end,
+                            })
+                        )
+                    } else {
+                        dispatch(
+                            recordWrongWord({
+                                word,
+                                startIndex: start,
+                                endIndex: end,
+                                wrongLetters,
+                            })
+                        )
+                    }
+                }
+            }
+
             if (e.key.length !== 1) return
             if (charIndex >= typedChars.length) return
 
             const expected = typedChars[charIndex].char
-            const isCorrect = e.key === expected
-
+            const isCharCorrect = e.key === expected
+            dispatch(
+                recordKeystroke({
+                    key: e.key,
+                    type: 'char',
+                    correct: isCharCorrect,
+                    index: charIndex,
+                })
+            )
             setTypedChars((prev) => {
                 const copy = [...prev]
-                copy[charIndex].status = isCorrect ? 'correct' : 'wrong'
+                copy[charIndex] = {
+                    ...copy[charIndex],
+                    status: isCharCorrect ? 'correct' : 'wrong',
+                    typed: e.key,
+                }
                 return copy
             })
 
-            dispatch(recordChar(isCorrect ? 'correct' : 'wrong'))
+            dispatch(recordChar(isCharCorrect ? 'correct' : 'wrong'))
 
             const nextIndex = charIndex + 1
             setCharIndex(nextIndex)
 
             /* Line completed */
             if (nextIndex === typedChars.length) {
-                dispatch(recordWord())
+                const { word, start, end, wrongLetters, isCorrect } =
+                    analyzeLastWord()
+
+                if (!word.length) return
+
+                if (isCorrect) {
+                    dispatch(
+                        recordCorrectWord({
+                            word,
+                            startIndex: start,
+                            endIndex: end,
+                        })
+                    )
+                } else {
+                    dispatch(
+                        recordWrongWord({
+                            word,
+                            startIndex: start,
+                            endIndex: end,
+                            wrongLetters,
+                        })
+                    )
+                }
+
+                dispatch(completedLine())
 
                 // 🟣 CUSTOM MODE
                 if (customLines.length > 0) {
@@ -242,7 +391,10 @@ const TypingPractice = () => {
                 dispatch(calculateResult())
 
                 dispatch(stopTest())
-                const enc = encryptData(test as any)
+                const latestTest = testRef.current // ✅ ALWAYS LATEST
+                // console.log('newtest', latestTest)
+                console.log('newtest', test, latestTest)
+                const enc = encryptData(latestTest as any)
                 sessionStorage.setItem('r', JSON.stringify(enc))
                 redirect('/test-result')
             }
@@ -302,7 +454,7 @@ const TypingPractice = () => {
     }, [selected.category, selected.content])
 
     const filtered = WORDS.filter((word) => {
-        if(word.category === 'normal' && word.hasNumbers){
+        if (word.category === 'normal' && word.hasNumbers) {
             return word
         }
     })
@@ -368,7 +520,7 @@ const TypingPractice = () => {
 
                         {/* NEXT LINE */}
                         <div className="h-10 text-center font-medium text-2xl font-mono text-gray-500">
-                           {lines[1]}
+                            {lines[1]}
                         </div>
                     </div>
                 </div>

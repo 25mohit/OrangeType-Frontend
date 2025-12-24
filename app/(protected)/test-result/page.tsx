@@ -7,6 +7,7 @@ import MainLoading from '@/app/Layout/MainLoading'
 import { useEffect, useState } from 'react'
 import { decryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
+import { TestState } from '@/slices/testSlice'
 
 const timeline = [
     {
@@ -41,17 +42,20 @@ interface ResultInterface{
 }
 
 const TestResult = () => {
-    const [result, setResult] = useState<ResultInterface | null>(null)
+    const [result, setResult] = useState<TestState | null>(null)
 
     useEffect(() => {
         const r = sessionStorage.getItem('r')
         if (!r) return          // handles null
         const parsed = JSON.parse(r)
-        const d = decryptData<ResultInterface>(parsed)
+        const d = decryptData<TestState>(parsed)
         if(d && Object.keys(d).length>0){
             setResult(d)
         }
     }, [])
+
+    console.log('result', result);
+    
 
     return (
         <PageLayout>
@@ -75,11 +79,11 @@ const TestResult = () => {
                     <div className='flex flex-col gap-2'>
                         <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-error rounded-full' />
-                            <p className='text-lg'>Wrong Word | 3</p>
+                            <p className='text-lg'>Wrong Word | {result?.wrongWords?.length}</p>
                         </div>
                         <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-warning rounded-full' />
-                            <p className='text-lg'>Backspace | 3</p>
+                            <p className='text-lg'>Backspace | {result?.backspaceCount}</p>
                         </div>
                         <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-information rounded-full' />
@@ -89,7 +93,7 @@ const TestResult = () => {
                 </div>
                 <div className='h-full flex flex-col gap-8'>
                     <div className='flex flex-col gap-3'>
-                        <TimelineBar timeline={timeline} totalTime={30} />
+                        <TimelineBar result={result} timeline={timeline} totalTime={30} />
                     </div>
                     <div className='flex px-3 items-center justify-between'>
                         <div className='flex flex-col items-center'>
@@ -102,11 +106,11 @@ const TestResult = () => {
                         </div>
                         <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Correct Word</h5>
-                            <p className='text-primary text-xl font-extrabold'>{result?.correctWords}</p>
+                            <p className='text-primary text-xl font-extrabold'>{result?.correctWords?.length}</p>
                         </div>
                         <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Keystrokes</h5>
-                            <p className='text-primary text-xl font-extrabold'>{result?.keystrokes}</p>
+                            <p className='text-primary text-xl font-extrabold'>{result?.keystrokes?.length}</p>
                         </div>
                     </div>
                 </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { TestState } from "@/slices/testSlice"
 import { Tooltip } from "antd"
 
 interface TimelineEvent {
@@ -11,9 +12,10 @@ interface TimelineEvent {
 interface Props {
     totalTime: number // 30 | 15 | 60
     timeline: TimelineEvent[]
+    result: TestState
 }
 
-const TimelineBar = ({ totalTime, timeline }: Props) => {
+const TimelineBar = ({ totalTime, timeline, result }: Props) => {
     return (
         <div className="relative w-full mt-8">
 
