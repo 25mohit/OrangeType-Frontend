@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const PROTECTED_ROUTES = ['/test-result', '/user', '/user/account-setting', '/user/friends', '/user/profile', '/user/statistics']
+const PROTECTED_ROUTES = ['/user', '/user/account-setting', '/user/friends', '/user/profile', '/user/statistics']
 
 export function proxy(req: NextRequest) {
     const token = req.cookies.get('auth_token')?.value
