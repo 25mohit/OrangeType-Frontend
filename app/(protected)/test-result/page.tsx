@@ -51,7 +51,6 @@ const TestResult = () => {
         if(d && Object.keys(d).length>0){
             setResult(d)
         }
-        console.log('result', d);
     }, [])
 
     return (

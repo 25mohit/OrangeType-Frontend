@@ -80,7 +80,6 @@ const TypingPractice = () => {
 
     const test = useSelector((state: RootState) => state.test)
 
-    console.log('test', test)
     const sentencePool = filterSentences(SENTENCES, selected)
 
     const [lines, setLines] = useState<string[]>(() => {
