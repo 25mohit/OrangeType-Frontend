@@ -65,7 +65,7 @@ const TimelineBar = ({ totalTime, timeline, result }: Props) => {
             {/* TOTAL TIME LABEL */}
             <div className='flex px-5 items-center justify-between'>
                 <span className='w-full h-0.5 bg-disabled' />
-                <p className='text-primary font-extrabold mx-2'>30s</p>
+                <p className='text-primary font-extrabold mx-2'>{result?.duration}s</p>
                 <span className='w-full h-0.5 bg-disabled' />
             </div>
         </div>

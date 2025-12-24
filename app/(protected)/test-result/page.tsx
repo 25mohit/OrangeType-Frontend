@@ -3,7 +3,6 @@ import PageLayout from '@/app/Layout/PageLayout'
 import { RefreshIcon } from '../../icons'
 import { Tooltip } from 'antd'
 import TimelineBar from '@/app/components/TypingPractice/components/TimelineBar'
-import MainLoading from '@/app/Layout/MainLoading'
 import { useEffect, useState } from 'react'
 import { decryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
@@ -32,15 +31,6 @@ const timeline = [
     },
 ]
 
-interface ResultInterface{
-    netWPM: string
-    accuracy: string
-    rawWPM: string
-    duration: string
-    correctWords: string
-    keystrokes: string
-}
-
 const TestResult = () => {
     const [result, setResult] = useState<TestState | null>(null)
 
@@ -49,13 +39,13 @@ const TestResult = () => {
         if (!r) return          // handles null
         const parsed = JSON.parse(r)
         const d = decryptData<TestState>(parsed)
-        if(d && Object.keys(d).length>0){
+        if (d && Object.keys(d).length > 0) {
             setResult(d)
         }
     }, [])
 
     console.log('result', result);
-    
+
 
     return (
         <PageLayout>
@@ -93,7 +83,7 @@ const TestResult = () => {
                 </div>
                 <div className='h-full flex flex-col gap-8'>
                     <div className='flex flex-col gap-3'>
-                        <TimelineBar result={result} timeline={timeline} totalTime={30} />
+                        {result && <TimelineBar result={result} timeline={timeline} totalTime={30} />}
                     </div>
                     <div className='flex px-3 items-center justify-between'>
                         <div className='flex flex-col items-center'>
