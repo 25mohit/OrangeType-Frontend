@@ -73,8 +73,6 @@ const TypingPractice = () => {
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
 
-    console.log("selected", selected);
-
     const customLines = customText
         ? customText
             .split('\n')
@@ -100,8 +98,6 @@ const TypingPractice = () => {
     const [customIndex, setCustomIndex] = useState(0)
 
     const currentLine = lines[0]
-
-    console.log('offsetY', offsetY, 'Practicing typing with longer sentences helps improve concentration, accuracy,'.length);
 
     /* Init typed chars */
     useEffect(() => {
@@ -310,7 +306,7 @@ const TypingPractice = () => {
             return word
         }
     })
-    console.log('filtered', filtered)
+
     const handleReset = () => {
         dispatch(resetTest())
 

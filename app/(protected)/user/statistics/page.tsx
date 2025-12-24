@@ -52,7 +52,7 @@ const ProfileStatistics = () => {
                     fill="none"
                     strokeWidth="10"
                     strokeLinecap="round"
-                    stroke-dasharray="283"
+                    strokeDasharray="283"
                     stroke-dashoffset="70"
                   />
                 </svg>

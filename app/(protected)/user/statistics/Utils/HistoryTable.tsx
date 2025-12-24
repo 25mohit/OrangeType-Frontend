@@ -1,7 +1,7 @@
 import ApiWaitLoader from "@/app/components/Loaders/ApiWaitLoader";
 import NoDataFound from "@/app/components/NoDataFound";
 import { RightArrow } from "@/app/icons"
-import { getTestResults } from "@/slices/testSlice";
+import { getTestResults } from "@/slices/testThunk";
 import { AppDispatch, RootState } from "@/store/store";
 import moment from "moment";
 import Link from "next/link"
@@ -11,7 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
 
     const dispatch = useDispatch<AppDispatch>();
-    const { testResults, resultsLoading } = useSelector((state: RootState) => state.test);
+    const { testResults, resultsLoading } = useSelector((state: RootState) => state.testThunk);
 
     useEffect(() => {
         dispatch(getTestResults({ page: 1, limit: 12 }))
