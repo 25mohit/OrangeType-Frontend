@@ -67,7 +67,7 @@ const Teams = () => {
           </div>
           <p className='text-gray-300'>A passionate group of builders, designers, and problem-solvers dedicated to crafting a fast, focused, and delightful typing experience. Every feature is shaped by precision, performance, and a love for continuous improvement.</p>
         </div>
-        <div className="flex h-[420px] w-[420px] gap-4">
+        <div className="flex h-105 w-105 gap-4">
 
           {/* IMAGE 1 */}
           <div
