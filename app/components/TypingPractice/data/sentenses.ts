@@ -12,6 +12,7 @@ export interface Sentence {
   hasCaps: boolean
   hasPunctuation: boolean
 }
+
 export const SENTENCES: Sentence[] = [
   // ---------- NORMAL ----------
   {

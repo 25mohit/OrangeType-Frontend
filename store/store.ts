@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { setAxiosStore } from "@/lib/axios";
-import { authReducer, featuresReducer, friendsReducer, notificationReducer, testReducer, userReducer } from "../slices";
+import { authReducer, featuresReducer, friendsReducer, notificationReducer, testReducer, testThunk, userReducer } from "../slices";
 
 export const store = configureStore({
     reducer: {
@@ -9,7 +9,8 @@ export const store = configureStore({
         user: userReducer,
         friends: friendsReducer,
         features: featuresReducer,
-        test: testReducer
+        test: testReducer,
+        testThunk: testThunk
     },
 });
 

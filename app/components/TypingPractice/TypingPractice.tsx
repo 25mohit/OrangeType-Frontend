@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Sentence, SENTENCES } from './data/sentenses'
+// import { Sentence, SENTENCES } from './data/sentenses'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 import {
@@ -17,50 +17,52 @@ import {
 import { RefreshIcon } from '../icons'
 import { Tooltip } from 'antd'
 import { encryptData } from '@/lib/encryption.server'
-import { ContentFilter } from '@/slices/featuresSelectorSlice'
+// import { ContentFilter } from '@/slices/featuresSelectorSlice'
 import { redirect } from 'next/navigation'
+import { WORDS } from './data/words'
+import { generateSentence } from './utils/generateSentence'
 
 interface TypedChar {
     char: string
     status: 'correct' | 'wrong' | 'pending'
 }
 
-const filterSentences = (sentences: Sentence[], selected: {
-    category?: string
-    content: ContentFilter[]
-}) => {
-    return sentences.filter((s) => {
-        // 1️⃣ Category (strict)
-        if (selected.category && s.category !== selected.category) {
-            return false
-        }
+// const filterSentences = (sentences: Sentence[], selected: {
+//     category?: string
+//     content: ContentFilter[]
+// }) => {
+//     return sentences.filter((s) => {
+//         // 1️⃣ Category (strict)
+//         if (selected.category && s.category !== selected.category || 'normal') {
+//             return false
+//         }
 
-        // 2️⃣ Content filters (OR logic)
-        if (selected.content.length > 0) {
-            const matches = selected.content.some((filter) => {
-                switch (filter) {
-                    case 'numbers':
-                        return s.hasNumbers
-                    case 'punctuation':
-                        return s.hasPunctuation
-                    case 'caps':
-                        return s.hasCaps
-                    default:
-                        return false
-                }
-            })
+//         // 2️⃣ Content filters (OR logic)
+//         if (selected.content.length > 0) {
+//             const matches = selected.content.some((filter) => {
+//                 switch (filter) {
+//                     case 'numbers':
+//                         return s.hasNumbers
+//                     case 'punctuation':
+//                         return s.hasPunctuation
+//                     case 'caps':
+//                         return s.hasCaps
+//                     default:
+//                         return false
+//                 }
+//             })
 
-            if (!matches) return false
-        }
+//             if (!matches) return false
+//         }
 
-        return true
-    })
-}
+//         return true
+//     })
+// }
 
-const getRandomSentence = (pool: Sentence[], exclude?: string) => {
-    const filtered = pool.filter((s) => s.text !== exclude)
-    return filtered[Math.floor(Math.random() * filtered.length)]
-}
+// const getRandomSentence = (pool: Sentence[], exclude?: string) => {
+//     const filtered = pool.filter((s) => s.text !== exclude)
+//     return filtered[Math.floor(Math.random() * filtered.length)]
+// }
 
 const LINE_HEIGHT = 40
 
@@ -71,6 +73,8 @@ const TypingPractice = () => {
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
 
+    console.log("selected", selected);
+
     const customLines = customText
         ? customText
             .split('\n')
@@ -80,18 +84,13 @@ const TypingPractice = () => {
 
     const test = useSelector((state: RootState) => state.test)
 
-    const sentencePool = filterSentences(SENTENCES, selected)
+    // const sentencePool = filterSentences(SENTENCES, selected)
+    const sentencePool = WORDS
 
-    const [lines, setLines] = useState<string[]>(() => {
-        if (customLines.length > 0) {
-            return [customLines[0] || '', customLines[1] || '']
-        }
-
-        if (sentencePool.length < 2) return ['', '']
-        const first = getRandomSentence(sentencePool)
-        const second = getRandomSentence(sentencePool, first.text)
-        return [first.text, second.text]
-    })
+    const [lines, setLines] = useState<string[]>(() => [
+        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+    ])
 
     const [typedChars, setTypedChars] = useState<TypedChar[]>([])
     const [charIndex, setCharIndex] = useState(0)
@@ -101,6 +100,8 @@ const TypingPractice = () => {
     const [customIndex, setCustomIndex] = useState(0)
 
     const currentLine = lines[0]
+
+    console.log('offsetY', offsetY, 'Practicing typing with longer sentences helps improve concentration, accuracy,'.length);
 
     /* Init typed chars */
     useEffect(() => {
@@ -206,10 +207,10 @@ const TypingPractice = () => {
                 setOffsetY(-LINE_HEIGHT)
 
                 setTimeout(() => {
-                    setLines((prev) => {
-                        const next = getRandomSentence(sentencePool, prev[1])
-                        return [prev[1], next.text]
-                    })
+                    setLines((prev) => [
+                        prev[1],
+                        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+                    ])
                     setOffsetY(0)
                     setIsAnimating(false)
                 }, 400)
@@ -243,7 +244,7 @@ const TypingPractice = () => {
             if (remaining <= 0) {
                 dispatch(completeTest())
                 dispatch(calculateResult())
-                alert("Hello")
+
                 dispatch(stopTest())
                 const enc = encryptData(test as any)
                 sessionStorage.setItem('r', JSON.stringify(enc))
@@ -277,19 +278,39 @@ const TypingPractice = () => {
             </div>
         )
     }
+
     useEffect(() => {
         if (sentencePool.length < 2) return
 
-        const first = getRandomSentence(sentencePool)
-        const second = getRandomSentence(sentencePool, first.text)
+        // const first = getRandomSentence(sentencePool)
+        // const second = getRandomSentence(sentencePool, first.text)
 
-        setLines([first.text, second.text])
+        setLines([
+            generateSentence(WORDS, {
+                category: selected.category || 'normal',
+                content: selected.content,
+                maxWords: 10,
+                maxChars: 80,
+            }),
+            generateSentence(WORDS, {
+                category: selected.category || 'normal',
+                content: selected.content,
+                maxWords: 10,
+                maxChars: 80,
+            }),
+        ])
         setTypedChars([])
         setCharIndex(0)
         setOffsetY(0)
         setIsAnimating(false)
     }, [selected.category, selected.content])
 
+    const filtered = WORDS.filter((word) => {
+        if(word.category === 'normal' && word.hasNumbers){
+            return word
+        }
+    })
+    console.log('filtered', filtered)
     const handleReset = () => {
         dispatch(resetTest())
 
@@ -300,11 +321,15 @@ const TypingPractice = () => {
         setIsAnimating(false)
         setOffsetY(0)
 
-        if (sentencePool.length >= 2) {
-            const first = getRandomSentence(sentencePool)
-            const second = getRandomSentence(sentencePool, first.text)
-            setLines([first.text, second.text])
-        }
+        setLines([
+            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+        ])
+        // if (sentencePool.length >= 2) {
+        //     const first = getRandomSentence(sentencePool)
+        //     const second = getRandomSentence(sentencePool, first.text)
+        //     setLines([first.text, second.text])
+        // }
     }
 
     return (
@@ -315,7 +340,7 @@ const TypingPractice = () => {
                 {test.isRunning ? `Time Left: ${remainingTime}s` : 'Test Finished'}
             </h1> */}
             <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
-            <div className={`w-[1460px] mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
+            <div className={`w-[1260px] flex flex-col justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
                 <div className="p-2 h-18.75">
                     <div
                         className="w-full duration-300"
@@ -336,7 +361,7 @@ const TypingPractice = () => {
                                 return (
                                     <span
                                         key={index}
-                                        className={`${color} ${index === charIndex ? 'border-b border-white' : ''
+                                        className={`${color} ${index === charIndex ? 'cursor-blink' : ''
                                             }`}
                                     >
                                         {item.char === ' ' ? '\u00A0' : item.char}
@@ -347,12 +372,12 @@ const TypingPractice = () => {
 
                         {/* NEXT LINE */}
                         <div className="h-10 text-center font-medium text-2xl font-mono text-gray-500">
-                            {lines[1]}
+                           {lines[1]}
                         </div>
                     </div>
                 </div>
                 <Tooltip title="Reset Test" placement='top'>
-                    <RefreshIcon onClick={handleReset} className="cursor-pointer mx-auto mt-20" />
+                    <RefreshIcon onClick={handleReset} className="cursor-pointer" />
                 </Tooltip>
             </div>
         </section>
