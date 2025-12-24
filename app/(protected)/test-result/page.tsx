@@ -53,7 +53,7 @@ const TestResult = () => {
         }
         console.log('result', d);
     }, [])
-    console.log('result',result)
+
     return (
         <PageLayout>
             {/* <MainLoading /> */}

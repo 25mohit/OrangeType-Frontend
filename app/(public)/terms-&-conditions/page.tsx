@@ -2,18 +2,52 @@ import PageLayout from '@/app/Layout/PageLayout'
 import React from 'react'
 import { Metadata } from "next";
 
+const isP = process.env.NEXT_PUBLIC_ENV === 'production'
+
 export const metadata: Metadata = {
-  title: "Terms & Conditions",
-  description:
-    "Read the terms and conditions governing the use of OrangeType typing practice platform.",
-  openGraph: {
-    title: "OrangeType Terms & Conditions",
+    metadataBase: new URL('https://orangetype.in'),
+
+    title: 'Terms & Conditions | OrangeType',
     description:
-      "Terms and conditions for using the OrangeType website and services.",
-    url: "https://orangetype.in/terms-and-conditions",
-    siteName: "OrangeType",
-  },
-};
+        'Read the terms and conditions governing the use of the OrangeType typing practice platform.',
+
+    creator: 'OrangeType',
+
+    robots: {
+        index: isP,
+        follow: isP,
+        nocache: !isP,
+    },
+
+    alternates: {
+        canonical: '/terms-and-conditions',
+    },
+
+    openGraph: {
+        title: 'Terms & Conditions | OrangeType',
+        description:
+            'Terms and conditions for using the OrangeType website and services.',
+        url: 'https://orangetype.in/terms-and-conditions',
+        siteName: 'OrangeType',
+        type: 'article',
+        images: [
+            {
+                url: '/og-default.png',
+                width: 1200,
+                height: 630,
+                alt: 'OrangeType - Typing Practice Platform',
+            },
+        ],
+    },
+
+    twitter: {
+        card: 'summary_large_image',
+        title: 'Terms & Conditions | OrangeType',
+        description:
+            'Review the terms and conditions for using the OrangeType platform.',
+        images: ['/og-default.png'],
+    },
+}
 
 const TermsAndConditions = () => {
     return (

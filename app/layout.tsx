@@ -7,6 +7,8 @@ import ReduxProvider from "@/providers/ReduxProvider";
 import NotificationProvider from "@/lib/NotificationProvider";
 import SessionProvider from "@/providers/SessionProvider";
 
+const isP = process.env.NEXT_PUBLIC_ENV === 'production'
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -35,8 +37,8 @@ export const metadata: Metadata = {
   authors: [{ name: "OrangeType Team" }],
   creator: "OrangeType",
   robots: {
-    index: true,
-    follow: true,
+    index: isP,
+    follow: isP,
   },
   openGraph: {
     type: "website",

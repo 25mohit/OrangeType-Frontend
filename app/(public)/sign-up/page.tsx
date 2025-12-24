@@ -1,8 +1,10 @@
 import { Metadata } from "next";
 import SignUpUI from './component/SignUpUI'
 
+const isP = process.env.NEXT_PUBLIC_ENV === 'production'
+
 export const metadata: Metadata = {
-    title: "Sign Up for OrangeType – Free Typing Practice",
+    title: "Sign Up for OrangeType - Free Typing Practice",
     description:
         "Create a free OrangeType account to practice typing, track WPM, accuracy and improve your typing skills.",
     keywords: [
@@ -11,14 +13,14 @@ export const metadata: Metadata = {
         "create orangetype account",
     ],
     robots: {
-        index: true,
-        follow: true,
+        index: isP,
+        follow: isP,
     },
     openGraph: {
         title: "Sign Up for OrangeType",
         description:
             "Join OrangeType for free and start improving your typing speed and accuracy today.",
-        url: "https://orangetype.in/signup",
+        url: "https://orangetype.in/sign-up",
         siteName: "OrangeType",
         type: "website",
     },

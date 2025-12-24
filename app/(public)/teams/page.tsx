@@ -1,26 +1,59 @@
 import { Metadata } from "next";
-import { FacebookIcon, InstagramIcon, LinkedinIcon, XIcon } from '@/app/icons'
+import { InstagramIcon, LinkedinIcon, XIcon } from '@/app/icons'
 import PageLayout from '@/app/Layout/PageLayout'
 import Image from 'next/image'
 import Link from 'next/link'
-import React from 'react'
 import founder from "@/app/assets/founders/mohit_agarwal.png";
 import prince from "@/app/assets/founders/prince.jpeg";
 import bhavana from "@/app/assets/founders/bhavana.png";
 import mohini from "@/app/assets/founders/mohini.jpeg";
 
+const isP = process.env.NEXT_PUBLIC_ENV === 'production'
+
 export const metadata: Metadata = {
-  title: "Our Team",
+  metadataBase: new URL('https://orangetype.in'),
+
+  title: 'Our Team | OrangeType',
   description:
-    "Meet the founders and team members behind OrangeType, a modern typing practice platform.",
-  openGraph: {
-    title: "OrangeType Team",
-    description:
-      "Get to know the founders and people building OrangeType.",
-    url: "https://orangetype.in/team",
-    siteName: "OrangeType",
+    'Meet the founders and core team behind OrangeType, a modern typing practice platform built with passion and precision.',
+
+  creator: 'OrangeType',
+
+  robots: {
+    index: isP,
+    follow: isP,
+    nocache: !isP,
   },
-};
+
+  alternates: {
+    canonical: '/team',
+  },
+
+  openGraph: {
+    title: 'Our Team | OrangeType',
+    description:
+      'Get to know the founders and people building OrangeType.',
+    url: 'https://orangetype.in/team',
+    siteName: 'OrangeType',
+    type: 'website',
+    images: [
+      {
+        url: '/og-default.png',
+        width: 1200,
+        height: 630,
+        alt: 'OrangeType Team',
+      },
+    ],
+  },
+
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Our Team | OrangeType',
+    description:
+      'Meet the founders and team members behind OrangeType.',
+    images: ['/og-default.png'],
+  },
+}
 
 const Teams = () => {
   return (

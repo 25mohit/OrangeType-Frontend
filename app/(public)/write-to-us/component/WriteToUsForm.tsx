@@ -8,20 +8,6 @@ import { resetUserState, sendUserQuery } from '@/slices/userSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "Write to Us",
-  description:
-    "Contact OrangeType for feedback, support or business inquiries. We’d love to hear from you.",
-  openGraph: {
-    title: "Contact OrangeType",
-    description:
-      "Have questions or feedback? Write to the OrangeType team.",
-    url: "https://orangetype.in/write-us",
-    siteName: "OrangeType",
-  },
-};
 
 const WriteToUsForm = () => {
   const [queryForm, setQueryForm] = useState({
