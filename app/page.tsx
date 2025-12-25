@@ -2,8 +2,10 @@ import TypingPractice from "./components/TypingPractice/TypingPractice";
 import FeaturesSelector from "./components/Utils/FeaturesSelector/FeaturesSelector";
 import { Metadata } from "next";
 
+const isP = process.env.NEXT_PUBLIC_ENV === 'production'
+
 export const metadata: Metadata = {
-  title: "OrangeType – Free Typing Practice & Speed Test",
+  title: "OrangeType - Free Typing Practice & Speed Test",
   description:
     "OrangeType is a free online typing practice platform to improve typing speed, accuracy and WPM with real-time typing tests.",
   keywords: [
@@ -13,6 +15,10 @@ export const metadata: Metadata = {
     "online typing test",
     "free typing practice",
   ],
+  robots: {
+    index: isP,
+    follow: isP,
+  },
   openGraph: {
     title: "OrangeType – Free Typing Practice & Speed Test",
     description:

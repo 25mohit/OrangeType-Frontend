@@ -62,3 +62,17 @@ body {
     transform: rotate(360deg);
   }
 }
+@keyframes cursorBlink {
+  0%, 50% {
+    border-color: white;
+  }
+  51%, 100% {
+    border-color: transparent;
+  }
+}
+
+.cursor-blink {
+  border-bottom-width: 2px;
+  border-bottom-style: solid;
+  animation: cursorBlink 800ms steps(1) infinite;
+}

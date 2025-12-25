@@ -1,12 +1,12 @@
 'use client'
 import PageLayout from '@/app/Layout/PageLayout'
 import { RefreshIcon } from '../../icons'
-import { Tooltip } from 'antd'
+import { Dropdown, Tooltip } from 'antd'
 import TimelineBar from '@/app/components/TypingPractice/components/TimelineBar'
-import MainLoading from '@/app/Layout/MainLoading'
 import { useEffect, useState } from 'react'
 import { decryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
+import { TestState } from '@/slices/testSlice'
 
 const timeline = [
     {
@@ -31,29 +31,47 @@ const timeline = [
     },
 ]
 
-interface ResultInterface{
-    netWPM: string
-    accuracy: string
-    rawWPM: string
-    duration: string
-    correctWords: string
-    keystrokes: string
-}
-
 const TestResult = () => {
-    const [result, setResult] = useState<ResultInterface | null>(null)
+    const [result, setResult] = useState<TestState | null>(null)
 
     useEffect(() => {
         const r = sessionStorage.getItem('r')
         if (!r) return          // handles null
         const parsed = JSON.parse(r)
-        const d = decryptData<ResultInterface>(parsed)
-        if(d && Object.keys(d).length>0){
+        const d = decryptData<TestState>(parsed)
+        if (d && Object.keys(d).length > 0) {
             setResult(d)
         }
-        console.log('result', d);
     }, [])
-    console.log('result',result)
+
+    const correctWordItems =
+        result?.correctWords?.map((w, index) => ({
+            key: index.toString(),
+            label: (
+                <div className='flex justify-between w-35'>
+                    <span className="text-gray-800 font-medium">
+                        {w.word}
+                    </span>
+                    -
+                    <span>{w.typedAt.toFixed(1)}s</span>
+                </div>
+            ),
+        })) || []
+
+    const keystrokesWords =
+        result?.keystrokes?.map((k, index) => ({
+            key: index.toString(),
+            label: (
+                <div className='flex justify-between w-25'>
+                    <span className="text-gray-800 font-medium">
+                        {k.key}
+                    </span>
+                    -
+                    <span>{k.time.toFixed(1)}s</span>
+                </div>
+            ),
+        })) || []
+
     return (
         <PageLayout>
             {/* <MainLoading /> */}
@@ -76,21 +94,21 @@ const TestResult = () => {
                     <div className='flex flex-col gap-2'>
                         <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-error rounded-full' />
-                            <p className='text-lg'>Wrong Word | 3</p>
+                            <p className='text-lg'>Wrong Word | {result?.wrongWords?.length}</p>
                         </div>
                         <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-warning rounded-full' />
-                            <p className='text-lg'>Backspace | 3</p>
+                            <p className='text-lg'>Backspace | {result?.backspaceCount}</p>
                         </div>
-                        <div className='flex items-center gap-3'>
+                        {/* <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-information rounded-full' />
                             <p className='text-lg'>Missed | 3</p>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
                 <div className='h-full flex flex-col gap-8'>
                     <div className='flex flex-col gap-3'>
-                        <TimelineBar timeline={timeline} totalTime={30} />
+                        {result && <TimelineBar result={result} timeline={timeline} totalTime={30} />}
                     </div>
                     <div className='flex px-3 items-center justify-between'>
                         <div className='flex flex-col items-center'>
@@ -103,11 +121,20 @@ const TestResult = () => {
                         </div>
                         <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Correct Word</h5>
-                            <p className='text-primary text-xl font-extrabold'>{result?.correctWords}</p>
+                            <Dropdown menu={{ items: correctWordItems }}>
+                                <p className='text-primary text-xl cursor-pointer font-extrabold'>{result?.correctWords?.length}</p>
+                            </Dropdown>
                         </div>
                         <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Keystrokes</h5>
-                            <p className='text-primary text-xl font-extrabold'>{result?.keystrokes}</p>
+                            <Dropdown menu={{
+                                items: keystrokesWords, style: {
+                                    maxHeight: 550,       // 👈 height limit
+                                    overflowY: 'auto',    // 👈 scroll
+                                },
+                            }}>
+                                <p className='text-primary text-xl cursor-pointer font-extrabold'>{result?.keystrokes?.length}</p>
+                            </Dropdown>
                         </div>
                     </div>
                 </div>

@@ -1,6 +1,8 @@
 import { Metadata } from "next";
 import LoginUI from "./component/LoginUI"
 
+const isP = process.env.NEXT_PUBLIC_ENV === 'production'
+
 export const metadata: Metadata = {
   title: "Sign In to OrangeType",
   description:
@@ -11,8 +13,8 @@ export const metadata: Metadata = {
     "orangetype account login",
   ],
   robots: {
-    index: true,
-    follow: true,
+    index: isP,
+    follow: isP,
   },
   openGraph: {
     title: "Sign In to OrangeType",

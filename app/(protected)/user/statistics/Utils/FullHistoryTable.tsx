@@ -5,11 +5,11 @@ import { DownArrow, ShareIcon } from '@/app/icons'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { useEffect } from 'react'
-import { getTestResults } from '@/slices/testSlice'
 import moment from 'moment'
 import { Tag } from 'antd'
 import ApiWaitLoader from '@/app/components/Loaders/ApiWaitLoader'
 import NoDataFound from '@/app/components/NoDataFound'
+import { getTestResults } from '@/slices/testThunk'
 
 const FullHistoryTable = () => {
 
@@ -27,7 +27,7 @@ const FullHistoryTable = () => {
     ]
 
     const dispatch = useDispatch<AppDispatch>();
-    const { testResults, resultsLoading, pagination } = useSelector((state: RootState) => state.test);
+    const { testResults, resultsLoading, pagination } = useSelector((state: RootState) => state.testThunk);
 
     useEffect(() => {
         dispatch(getTestResults({ page: 1, limit: 20 }))

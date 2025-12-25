@@ -2,18 +2,50 @@ import PageLayout from '@/app/Layout/PageLayout'
 import React from 'react'
 import { Metadata } from "next";
 
+const isP = process.env.NEXT_PUBLIC_ENV === 'production'
+
 export const metadata: Metadata = {
-    title: "Privacy Policy",
+    metadataBase: new URL('https://orangetype.in'),
+
+    title: 'Privacy Policy | OrangeType',
     description:
-        "Learn how OrangeType collects, uses and protects your personal data.",
-    openGraph: {
-        title: "OrangeType Privacy Policy",
-        description:
-            "Privacy policy explaining how OrangeType handles user data.",
-        url: "https://orangetype.in/privacy-policy",
-        siteName: "OrangeType",
+        'Learn how OrangeType collects, uses, stores, and protects your personal data.',
+
+    creator: 'OrangeType',
+
+    robots: {
+        index: isP,
+        follow: isP,
+        nocache: !isP,
     },
-};
+    alternates: {
+        canonical: '/privacy-policy',
+    },
+    openGraph: {
+        title: 'Privacy Policy | OrangeType',
+        description:
+            'Privacy policy explaining how OrangeType handles user data and protects your privacy.',
+        url: 'https://orangetype.in/privacy-policy',
+        siteName: 'OrangeType',
+        type: 'article',
+        images: [
+            {
+                url: '/og-default.png', // add a generic OG image
+                width: 1200,
+                height: 630,
+                alt: 'OrangeType',
+            },
+        ],
+    },
+
+    twitter: {
+        card: 'summary_large_image',
+        title: 'Privacy Policy | OrangeType',
+        description:
+            'Understand how OrangeType collects and protects your personal information.',
+        images: ['/og-default.png'],
+    },
+}
 
 const PrivacyPolicy = () => {
     return (

@@ -33,6 +33,10 @@ interface AuthState {
     socialErr: string | null;
 }
 
+type DecryptedError = {
+    message?: string
+}
+
 const initialState: AuthState = {
     user: null,
     otpRes: null,
@@ -82,17 +86,21 @@ export const loginUser = createAsyncThunk(
             const res = await axiosInstance.post("/api/auth/login", data);
             sessionStorage.setItem('a', JSON.stringify(res.data))
 
-            return await decryptData(res.data)
+            const decrypt = await decryptData(res.data)
+
+            return decrypt
         } catch (error: any) {
-            return thunkAPI.rejectWithValue(error.response?.data?.message || "Login failed");
+
+            const decrypt = await decryptData<DecryptedError>(error.response.data)
+            return thunkAPI.rejectWithValue(decrypt?.message || "Login failed");
         }
     }
 );
 
 export const socialMediaLogin = createAsyncThunk(
     "auth/socialMediaLogin",
-    async ({payload}:{payload:any}, thunkAPI) => {
-        
+    async ({ payload }: { payload: any }, thunkAPI) => {
+
         try {
             const res = await axiosInstance.post("/api/auth/social-login", payload);
 
@@ -163,7 +171,7 @@ export const updateCurrentPassword = createAsyncThunk(
 export const forgotPassword = createAsyncThunk(
     "auth/forgot-password",
     async (email: any, thunkAPI) => {
-        
+
         try {
             const res = await axiosInstance.post(`/api/auth/forgot-password`, email);
             return await decryptData(res.data);
@@ -177,9 +185,9 @@ export const forgotPassword = createAsyncThunk(
 
 export const resetPassword = createAsyncThunk(
     "auth/reset-password",
-    async ({token, password}:{token: string, password: string}, thunkAPI) => {        
+    async ({ token, password }: { token: string, password: string }, thunkAPI) => {
         try {
-            const res = await axiosInstance.post(`/api/auth/reset-password/${token}`, {password});
+            const res = await axiosInstance.post(`/api/auth/reset-password/${token}`, { password });
             return await decryptData(res.data);
         } catch (error: any) {
             const dec = await decryptData(error.response?.data);
