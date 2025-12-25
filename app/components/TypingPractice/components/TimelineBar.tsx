@@ -16,14 +16,12 @@ interface Props {
 }
 
 const TimelineBar = ({ totalTime, timeline, result }: Props) => {
-    console.log('result', result);
+
     const wrongWordEvents = result?.wrongWords?.map(word => ({
         sec: word.typedAt,
         type: 'wrong' as const,
         word,
     })) || []
-
-    console.log("wrongWordEvents", wrongWordEvents);
 
     const getHighlightedWord = (
         word: string,

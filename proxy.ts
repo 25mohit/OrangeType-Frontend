@@ -1,20 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const PROTECTED_ROUTES = ['/user', '/user/account-setting', '/user/friends', '/user/profile', '/user/statistics']
+const PROTECTED_ROUTES = ['/user']
 
 export function proxy(req: NextRequest) {
-    const token = req.cookies.get('auth_token')?.value
+    // const token = req.cookies.get('auth_token')?.value
     
-    const { pathname } = req.nextUrl
+    
+    // const { pathname } = req.nextUrl
+    // debugger
 
-    const isProtectedRoute = PROTECTED_ROUTES.some(route =>
-        pathname.startsWith(route)
-    )
+    // const isProtectedRoute = PROTECTED_ROUTES.some(route =>
+    //     pathname.startsWith(route)
+    // )
 
-    if (isProtectedRoute && !token) {
-        const loginUrl = new URL('/login', req.url)
-        return NextResponse.redirect(loginUrl)
-    }
+    // if (isProtectedRoute && !token) {
+    //     const loginUrl = new URL('/login', req.url)
+    //     return NextResponse.redirect(loginUrl)
+    // }
 
-    return NextResponse.next()
+    // return NextResponse.next()
 }
