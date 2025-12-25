@@ -33,9 +33,12 @@ export default function Navbar() {
   const { isRunning } = useSelector((state: RootState) => state.test)
 
   useEffect(() => {
+    console.log('useEffect Runs')
     const checkAuth = async () => {
       const data = await checkLoginStatus()
       // ✅ HANDLE NULL FIRST
+      console.log("asd5a4s5d4", data);
+      
       if (!data) {
         setIsLoggedIn(false)
         return
@@ -45,7 +48,9 @@ export default function Navbar() {
         return
       }
 
+      console.log('Lin1')
       const expired = isJwtExpired(data.token)
+      console.log('Lin2', expired)
 
       if (expired) {
         dispatch(logoutUser())

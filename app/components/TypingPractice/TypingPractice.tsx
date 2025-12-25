@@ -80,8 +80,6 @@ const TypingPractice = () => {
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
 
-    console.log("testtest", test);
-
     const customLines = customText
         ? customText
             .split('\n')
@@ -393,7 +391,6 @@ const TypingPractice = () => {
                 dispatch(stopTest())
                 const latestTest = testRef.current // ✅ ALWAYS LATEST
                 // console.log('newtest', latestTest)
-                console.log('newtest', test, latestTest)
                 const enc = encryptData(latestTest as any)
                 sessionStorage.setItem('r', JSON.stringify(enc))
                 redirect('/test-result')

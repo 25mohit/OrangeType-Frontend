@@ -95,7 +95,6 @@ const testSlice = createSlice({
         },
         recordChar(state, action: PayloadAction<'correct' | 'wrong'>) {
             state.totalCharsServed++
-            console.log('chars:', state.totalCharsServed)
 
             if (action.payload === 'correct') state.correctChars++
             if (action.payload === 'wrong') state.wrongChars++
@@ -145,8 +144,6 @@ const testSlice = createSlice({
         calculateResult(state) {
             if (!state.startedAt) return
 
-            console.log('state-95', state.totalCharsServed);
-            
             const elapsedSeconds =
                 (Date.now() - state.startedAt) / 1000
 
@@ -169,7 +166,6 @@ const testSlice = createSlice({
                 state.totalCharsServed > 0
                     ? (state.correctChars / state.totalCharsServed) * 100
                     : 0
-                    console.log('state-96', accuracy, state.correctChars, state.totalCharsServed)
 
             state.rawWPM = Math.max(0, Math.round(rawWPM))
             state.netWPM = Math.max(0, Math.round(netWPM))
