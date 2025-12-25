@@ -7,6 +7,9 @@ import { useEffect, useState } from 'react'
 import { decryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
 import { TestState } from '@/slices/testSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/store/store'
+import { saveTestResult } from '@/slices/testThunk'
 
 const timeline = [
     {
@@ -33,6 +36,9 @@ const timeline = [
 
 const TestResult = () => {
     const [result, setResult] = useState<TestState | null>(null)
+
+    const dispatch = useDispatch<AppDispatch>();
+    const { saveLoading, testSaveRes, saveError } = useSelector((state: RootState) => state.testThunk);
 
     useEffect(() => {
         const r = sessionStorage.getItem('r')
@@ -72,6 +78,11 @@ const TestResult = () => {
             ),
         })) || []
 
+        useEffect(() => {
+            if(result && Object.keys(result).length > 0){
+                dispatch(saveTestResult(result))
+            }
+        },[result])
     return (
         <PageLayout>
             {/* <MainLoading /> */}
