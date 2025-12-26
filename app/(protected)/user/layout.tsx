@@ -10,11 +10,13 @@ const layout = ({ children }: Readonly<{
 
     return (
         <PageLayout>
-            <Breadcrump activeTab={activeTab} setActiveTab={setActiveTab} />
-            {/* <section className='text-white mt-[32.5px]'>
+            <div className='px-10 xl:px-0'>
+                <Breadcrump activeTab={activeTab} setActiveTab={setActiveTab} />
+                {/* <section className='text-white mt-[32.5px]'>
                 {renderSection()}
             </section> */}
-            {children}
+                {children}
+            </div>
         </PageLayout>
     )
 }

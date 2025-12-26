@@ -50,6 +50,7 @@ const WriteToUsForm = () => {
     dispatch(resetUserState())
   }, [queryRes, queryError])
 
+  console.log('queryForm', queryForm, errors)
   const validateForm = () => {
     const newErrors = {
       email: !isValidEmail(queryForm.email),
@@ -78,10 +79,10 @@ const WriteToUsForm = () => {
   }
   return (
     <PageLayout>
-      <section className='w-1/2 mx-auto my-7.5 flex flex-col gap-8 justify-center'>
+      <section className='w-1/2 max-sm:w-full max-sm:px-10 mx-auto my-7.5 flex flex-col gap-8 justify-center'>
         <h3 className='text-2xl font-semibold'>Write to Us</h3>
         <form action="" className='flex flex-col gap-4'>
-          <div className='flex justify-between gap-4'>
+          <div className='flex justify-between gap-4 max-lg:flex-col'>
             <InputField error={errors.email} value={queryForm.email} onChange={(e: any) => setQueryForm({ ...queryForm, 'email': e.target.value })} className='w-full' label='Please enter email' />
             <InputField error={errors.mobile} value={queryForm.mobile} onChange={(e: any) => setQueryForm({ ...queryForm, 'mobile': e.target.value })} className='w-full' label='Please enter mobile (optional)' />
           </div>
@@ -92,8 +93,9 @@ const WriteToUsForm = () => {
             error={errors.message}
             value={queryForm.message}
             onChange={(e: any) => setQueryForm({ ...queryForm, 'message': e.target.value })}
-            className="h-[200px]"
+            className="h-50"
           />
+          {errors.message && <p className='text-error text-[12px] leading-0'>Min 10 char needed</p>}
           <ButtonField loading={queryLoading} disabled={queryLoading} onClick={onClickHandler} label='Submit' />
         </form>
       </section>

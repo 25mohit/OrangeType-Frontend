@@ -92,6 +92,15 @@ const SignUpUI = () => {
     const { isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName } = useSelector((state: RootState) => state.auth);
 
     useEffect(() => {
+        if (isValidUserName && Object.keys(isValidUserName).length > 0) {
+            if (!isValidUserName.available) {
+                dispatch(showNotification({
+                    message: 'Username not available',
+                    type: "error",
+                    placement: "bottomRight",
+                }))
+            }
+        }
         if (errorMessage && errorMessage?.length && errorMessage !== null) {
             dispatch(showNotification({
                 message: errorMessage || 'Error',
@@ -111,8 +120,9 @@ const SignUpUI = () => {
             redirect(`/login`)
         }
 
-    }, [user, errorMessage])
+    }, [user, errorMessage, isValidUserName])
 
+    console.log('errorMessage', errorMessage, isValidUserName)
     const validateForm = () => {
         const newErrors = {
             email: false,
@@ -166,6 +176,7 @@ const SignUpUI = () => {
             }
         }, 500)
     ).current
+
     useEffect(() => {
         return () => {
             debouncedCheckUsername.cancel()
@@ -182,13 +193,13 @@ const SignUpUI = () => {
     }
 
     return (
-        <section className='flex pt-5 text-white max-w-7xl mx-auto gap-18'>
-            <div className='w-1/2 '>
+        <section className='flex pt-5 text-white max-w-7xl max-lg:flex-col-reverse max-lg:py-10 px-10 xl:px-0 mx-auto gap-18'>
+            <div className='w-1/2 max-lg:w-3/4 max-lg:mx-auto max-md:hidden'>
                 <section className="bg-gray-400 rounded-3xl">
                     <ImageSlider slides={slides} />
                 </section>
             </div>
-            <div className='w-1/2 flex flex-col justify-center'>
+            <div className='w-1/2 flex flex-col justify-center max-lg:w-3/4 max-lg:mx-auto max-md:w-full'>
                 <section className="flex flex-col gap-6">
                     <div className="flex flex-col gap-4">
                         <h1 className="text-3xl">Sign up</h1>

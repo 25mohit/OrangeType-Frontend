@@ -1,4 +1,5 @@
-import React, { useId } from 'react'
+import React, { useId, useState } from 'react'
+import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 
 type InputFieldProps = {
   label: string
@@ -25,12 +26,17 @@ const InputField: React.FC<InputFieldProps> = ({
 }) => {
   const id = useId()
   const hasError = Boolean(error)
+  const isPassword = type === 'password'
+  const [showPassword, setShowPassword] = useState(false)
+
+  const inputType =
+    isPassword ? (showPassword ? 'text' : 'password') : type
 
   return (
     <div id={id} className={`h-11 shadow-lg rounded-lg relative ${className}`}>
       {/* <span className='absolute text-black'>Email</span> */}
       <input id={id}
-        type={type}
+        type={inputType}
         value={value}
         onChange={onChange}
         disabled={disabled || loading}
@@ -71,7 +77,7 @@ const InputField: React.FC<InputFieldProps> = ({
             ? 'text-error peer-focus:text-error'
             : disabled || loading
               ? 'text-gray-500'
-              : 'text-secondary peer-focus:text-orange-500'
+              : 'text-secondary peer-focus:text-primary'
           }
           peer-focus:-translate-y-0
           peer-not-placeholder-shown:-top-2
@@ -82,6 +88,18 @@ const InputField: React.FC<InputFieldProps> = ({
       >
         {label}
       </label>
+      {/* 👁 Password Toggle */}
+      {isPassword && !loading && (
+        <button
+          type="button"
+          onClick={() => setShowPassword(prev => !prev)}
+          disabled={disabled}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-disabled hover:text-gray-400"
+        >
+          {showPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+        </button>
+      )}
+
       {
         loading &&
         <span className="flex absolute right-3 top-1/2 -translate-y-1/2 items-center gap-2">

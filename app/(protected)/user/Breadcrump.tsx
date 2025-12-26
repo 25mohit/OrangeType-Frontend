@@ -41,12 +41,12 @@ const Breadcrump: React.FC<BreadcrumpProps> = ({ activeTab, setActiveTab }) => {
 
     return (
         <div className='border-b border-disabled pb-6 mb-6'>
-            <section className='flex gap-8'>
+            <section className='flex max-md:gap-4 max-md:w-full max-md:overflow-auto gap-8'>
                 {
                     options?.map((option, index) => {
                         const Icon = option.icon
                         return (
-                            <Link href={option.link} onClick={() => setActiveTab(option.key)} key={index} className={`flex items-center font-semibold gap-2 cursor-pointer ${option.key === activeTab ? 'text-[#B65D1D]' : 'text-secondary hover:text-white'}`}>
+                            <Link href={option.link} onClick={() => setActiveTab(option.key)} key={index} className={`flex items-center font-semibold whitespace-nowrap gap-2 cursor-pointer ${option.key === activeTab ? 'text-[#B65D1D]' : 'text-secondary hover:text-white'}`}>
                                 {Icon && <Icon style={{ fill: option.key === activeTab ? '#B65D1D' : 'currentColor' }} />}
                                 <p>{option.label}</p>
                             </Link>

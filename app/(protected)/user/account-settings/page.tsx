@@ -238,8 +238,8 @@ const AccountSettings = () => {
   }
   return (
     <section className='mb-26'>
-      <div className='flex gap-5'>
-        <div className='w-1/2 flex flex-col gap-5 h-fit '>
+      <div className='flex max-md:flex-col gap-5'>
+        <div className='w-1/2 max-md:w-full flex flex-col gap-5 h-fit '>
           <CardLayout className='p-4 flex flex-col gap-5 pb-6'>
             <h3 className='text-xl font-semibold'>Change Password</h3>
             <div className='flex flex-col gap-4'>
@@ -263,7 +263,7 @@ const AccountSettings = () => {
             <ButtonField onClick={onLogoutClickHandler} danger label='Logout' />
           </CardLayout>
         </div>
-        <div className='w-1/2 flex flex-col gap-5'>
+        <div className='w-1/2 max-md:w-full flex flex-col gap-5'>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Add Mobile</h3>
             <InputField onChange={(e) => setMobile(e.target.value)} value={mobile} label='Enter your mobile' type="number" />
