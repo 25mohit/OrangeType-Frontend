@@ -69,9 +69,9 @@ const FeaturesSelector = () => {
   }
 
   return (
-    <div ref={containerRef} className={`bg-surface fixed w-fit left-1/2 -translate-x-1/2 mx-auto rounded-lg shadow-xl px-8 py-4 my-20 transition-opacity z-100 duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+    <div ref={containerRef} className={`bg-surface max-md:max-w-[90vw] fixed w-fit left-1/2 -translate-x-1/2 rounded-lg shadow-xl px-8 max-md:px-4 max-md:py-2 py-4 top-30 transition-opacity z-100 duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
       {/* OPTIONS */}
-      <div className="relative flex gap-4 text-[16px] items-center">
+      <div className="relative max-md:max-w-full max-md:overflow-auto flex gap-4 max-md:gap-1 items-center">
         {options.map(opt => {
           const hasSelection =
             opt.key === 'content'
@@ -93,7 +93,7 @@ const FeaturesSelector = () => {
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}
-              <span className={`relative z-10 whitespace-nowrap ${activeMenu === opt.key ? 'text-primary' : ''}`}>{opt.label}</span>
+              <span className={`relative max-md:text-sm whitespace-nowrap ${activeMenu === opt.key ? 'text-primary' : ''}`}>{opt.label}</span>
             </button>)
         })}
         <Tooltip title="Reset" placement='top'>
@@ -111,7 +111,7 @@ const FeaturesSelector = () => {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25, ease: 'easeInOut' }}
             layout
-            className="border-t border-disabled text-white pt-6 mt-5"
+            className="border-t max-md:w-full border-disabled text-white pt-6 mt-5 max-md:mt-2 max-md:pt-2 max-md:text-sm"
           >
             {renderSection()}
           </motion.div>

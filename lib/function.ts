@@ -21,6 +21,7 @@ export const checkLoginStatus = async (): Promise<LoginStatus | null> => {
 
     return await decryptData(js)
 }
+
 export const isJwtExpired = (token: string): boolean => {
     try {
         const payloadBase64 = token.split('.')[1]

@@ -101,16 +101,16 @@ const coreTeams = [
 const Teams = () => {
   return (
     <PageLayout>
-      <section className='flex justify-between my-35'>
-        <div className='flex flex-col justify-between w-1/2'>
-          <div>
-            <h2 className='text-7xl font-bold mb-2'>MEET</h2>
-            <h2 className='text-7xl font-bold mb-2'>THE</h2>
-            <h2 className='text-7xl font-bold mb-2'>TEAM</h2>
+      <section className='flex justify-between max-lg:gap-15 max-lg:flex-col max-lg:py-10 max-sm:px-6 px-10 xl:px-0 max-lg:my-0 my-35'>
+        <div className='flex flex-col justify-between max-lg:w-full w-1/2'>
+          <div className="max-lg:flex text-7xl max-md:text-3xl max-md:gap-4 max-lg:gap-10 justify-center">
+            <h2 className='font-bold mb-2'>MEET</h2>
+            <h2 className='font-bold mb-2'>THE</h2>
+            <h2 className='font-bold mb-2'>TEAM</h2>
           </div>
-          <p className='text-gray-300'>A passionate group of builders, designers, and problem-solvers dedicated to crafting a fast, focused, and delightful typing experience. Every feature is shaped by precision, performance, and a love for continuous improvement.</p>
+          <p className='text-gray-300 max-lg:text-center  max-lg:text-md'>A passionate group of builders, designers, and problem-solvers dedicated to crafting a fast, focused, and delightful typing experience. Every feature is shaped by precision, performance, and a love for continuous improvement.</p>
         </div>
-        <div className="flex h-105 w-105 gap-4">
+        <div className="flex max-md:w-3/4 max-sm:w-full h-105 w-105 gap-4 max-lg:w-1/2  max-lg:mx-auto">
           {
             founders?.map((founder, index) =>
               <div key={index}
@@ -144,36 +144,81 @@ const Teams = () => {
           }
         </div>
       </section>
-      <section className='text-center mt-10'>
-        <h2 className='text-7xl font-bold mb-2'>OUR CORE TEAM</h2>
-        <p className='text-gray-300'>Meet the dedicated team behind OrangeType, where passion meets performance. Each member brings unique skills and a shared commitment to delivering exceptional typing experiences.</p>
-        <div className="flex h-105 gap-6 mt-10">
-          {
-            coreTeams?.map((team, index) =>
-              <div key={index}
-                className="group relative basis-1/3 overflow-hidden rounded-xl transition-all duration-500 ease-out hover:scale-105">
-                {/* IMAGE */}
-                <Image
-                  src={team.image}
-                  alt={team.name}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+      <section className='text-center mt-10 max-sm:px-6'>
+        <h2 className='text-7xl font-bold mb-2 max-md:text-3xl'>OUR CORE TEAM</h2>
+        <p className='text-gray-300 '>Meet the dedicated team behind OrangeType, where passion meets performance. Each member brings unique skills and a shared commitment to delivering exceptional typing experiences.</p>
+        <div
+          className="
+    grid
+    grid-cols-3
+    max-md:grid-cols-2
+    max-sm:grid-cols-1
+    gap-6
+    mt-10 max-md:px-6
+    h-105 max-md:h-180
+  "
+        >
+          {coreTeams?.map((team, index) => (
+            <div
+              key={index}
+              className="
+        group
+        relative
+        overflow-hidden
+        rounded-xl
+        transition-all
+        duration-500
+        ease-out
+        hover:scale-105
+      "
+            >
+              {/* IMAGE */}
+              <Image
+                src={team.image}
+                alt={team.name}
+                fill
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
 
-                {/* OVERLAY */}
-                <div
-                  className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 gap-2 flex flex-col">
-                  <h4 className="text-white whitespace-nowrap font-semibold text-sm">{team.name}</h4>
-                  <p className="text-gray-300 whitespace-nowrap text-xs">{team.role}</p>
-                  <div className='flex items-center gap-3 justify-center'>
-                    {team.linkedin && <Link target='_blank' href={team.linkedin}><LinkedinIcon /></Link>}
-                  </div>
+              {/* OVERLAY */}
+              <div
+                className="
+          absolute inset-x-0 bottom-0
+          translate-y-full
+          group-hover:translate-y-0
+          transition-all
+          duration-500
+          ease-out
+          bg-gradient-to-t
+          from-black/80
+          via-black/50
+          to-transparent
+          p-4
+          flex
+          flex-col
+          gap-2
+        "
+              >
+                <h4 className="text-white font-semibold text-sm truncate">
+                  {team.name}
+                </h4>
+
+                <p className="text-gray-300 text-xs truncate">
+                  {team.role}
+                </p>
+
+                <div className="flex items-center justify-center gap-3">
+                  {team.linkedin && (
+                    <Link target="_blank" href={team.linkedin}>
+                      <LinkedinIcon />
+                    </Link>
+                  )}
                 </div>
               </div>
-            )
-          }
-          <div />
+            </div>
+          ))}
         </div>
+
       </section>
     </PageLayout>
   )

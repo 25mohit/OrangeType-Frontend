@@ -208,8 +208,8 @@ const LoginUI = () => {
   }
 
   return (
-    <section className='flex  pt-5 text-white max-w-7xl mx-auto gap-18'>
-      <div className='w-1/2 flex flex-col justify-center'>
+    <section className='flex pt-5 text-white max-w-7xl max-lg:flex-col max-lg:py-10 px-10 xl:px-0 mx-auto gap-18'>
+      <div className='w-1/2 flex flex-col justify-center max-lg:w-3/4 max-lg:mx-auto max-md:w-full'>
         <section className="flex flex-col gap-6">
           <div className="flex flex-col gap-4">
             <h1 className="text-3xl">Login</h1>
@@ -255,7 +255,7 @@ const LoginUI = () => {
           </div>
         </section>
       </div>
-      <div className='w-1/2'>
+      <div className='w-1/2 max-lg:w-3/4 max-lg:mx-auto max-md:hidden'>
         <section className="rounded-3xl">
           <ImageSlider slides={slides} />
         </section>

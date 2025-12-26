@@ -68,8 +68,8 @@ const Profile = () => {
     <>
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />
       <div className='flex flex-col gap-[20]'>
-        <section className='flex w-full gap-[20]'>
-          <CardLayout className='px-10.5 relative py-7.75 flex flex-col items-center gap-5 pb-6 w-1/2'>
+        <section className='flex max-md:flex-col w-full gap-[20]'>
+          <CardLayout className='px-10.5 max-md:w-full relative py-7.75 flex flex-col items-center gap-5 pb-6 w-1/2'>
             {/* Logo */}
             <div className="relative w-30.5 h-30.5 cursor-pointer group">
 
@@ -164,7 +164,7 @@ const Profile = () => {
               }
             </div>
           </CardLayout>
-          <CardLayout className='py-2.5 flex flex-col pb-6 w-1/2'>
+          <CardLayout className='py-2.5 max-md:w-full flex flex-col pb-6 w-1/2'>
             <div className='flex px-6 pb-2.5 items-center justify-between border-b border-gray-500'>
               <h2 className='text-[18px] text-disabled'>Friends</h2>
               <div ref={containerRef} className={`${isActive ? 'px-4 bg-surface rounded-lg' : ''}`}>

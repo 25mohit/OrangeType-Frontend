@@ -1,4 +1,4 @@
-import TypingPractice from "./components/TypingPractice/TypingPractice";
+import HomeLayout from "./components/Utils/HomeLayout";
 import FeaturesSelector from "./components/Utils/FeaturesSelector/FeaturesSelector";
 import { Metadata } from "next";
 
@@ -40,8 +40,7 @@ export default function Home() {
 
   return (
     <div className="h-[calc(100vh-10rem)]">
-      <FeaturesSelector />
-      <TypingPractice />
+      <HomeLayout />
       {/* <SuccessScreen /> */}
     </div>
   );
