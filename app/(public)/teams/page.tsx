@@ -144,7 +144,7 @@ const Teams = () => {
           }
         </div>
       </section>
-      <section className='text-center mt-10 max-sm:px-6'>
+      <section className='text-center mt-10 max-sm:px-6 mb-10'>
         <h2 className='text-7xl font-bold mb-2 max-md:text-3xl'>OUR CORE TEAM</h2>
         <p className='text-gray-300 '>Meet the dedicated team behind OrangeType, where passion meets performance. Each member brings unique skills and a shared commitment to delivering exceptional typing experiences.</p>
         <div

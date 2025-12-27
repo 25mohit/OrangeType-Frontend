@@ -116,7 +116,6 @@ const testSlice = createSlice({
             state.wrongChars = 0
             state.completedLines = 0
             state.totalKeyPresses = 0   // ✅ reset
-
             state.rawWPM = 0
             state.netWPM = 0
             state.accuracy = 0

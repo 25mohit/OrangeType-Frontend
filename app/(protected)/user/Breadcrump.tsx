@@ -1,3 +1,4 @@
+'use client'
 import { AccountSettingIcon, StatsIcon, UserGroupIcon, UserIcon } from '@/app/icons'
 import { decryptData } from '@/lib/encryption.server'
 import Link from 'next/link'

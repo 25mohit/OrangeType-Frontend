@@ -33,43 +33,6 @@ interface TypedChar {
     typed?: any
 }
 
-// const filterSentences = (sentences: Sentence[], selected: {
-//     category?: string
-//     content: ContentFilter[]
-// }) => {
-//     return sentences.filter((s) => {
-//         // 1️⃣ Category (strict)
-//         if (selected.category && s.category !== selected.category || 'normal') {
-//             return false
-//         }
-
-//         // 2️⃣ Content filters (OR logic)
-//         if (selected.content.length > 0) {
-//             const matches = selected.content.some((filter) => {
-//                 switch (filter) {
-//                     case 'numbers':
-//                         return s.hasNumbers
-//                     case 'punctuation':
-//                         return s.hasPunctuation
-//                     case 'caps':
-//                         return s.hasCaps
-//                     default:
-//                         return false
-//                 }
-//             })
-
-//             if (!matches) return false
-//         }
-
-//         return true
-//     })
-// }
-
-// const getRandomSentence = (pool: Sentence[], exclude?: string) => {
-//     const filtered = pool.filter((s) => s.text !== exclude)
-//     return filtered[Math.floor(Math.random() * filtered.length)]
-// }
-
 const LINE_HEIGHT = 40
 
 const TypingPractice = () => {
@@ -100,8 +63,6 @@ const TypingPractice = () => {
             .filter(Boolean)
         : []
 
-
-    // const sentencePool = filterSentences(SENTENCES, selected)
     const sentencePool = WORDS
 
     const [lines, setLines] = useState<string[]>(() => [
@@ -129,26 +90,6 @@ const TypingPractice = () => {
         )
         setCharIndex(0)
     }, [currentLine])
-
-    const getLastWordInfo = () => {
-        let end = charIndex - 1
-        let start = end
-
-        while (start >= 0 && typedChars[start].char !== ' ') {
-            start--
-        }
-
-        start += 1 // move after space
-
-        const wordChars = typedChars.slice(start, end + 1)
-        const isCorrect = wordChars.every(
-            (c) => c.status === 'correct'
-        )
-
-        const word = wordChars.map((c) => c.char).join('')
-
-        return { start, end, word, isCorrect }
-    }
 
     useEffect(() => {
         testRef.current = test
@@ -179,42 +120,6 @@ const TypingPractice = () => {
         wordData.saved = true
     }
 
-
-    // const analyzeLastWord = () => {
-    //     let end = charIndex - 1
-    //     let start = end
-
-    //     while (start >= 0 && typedChars[start].char !== ' ') {
-    //         start--
-    //     }
-    //     start += 1
-
-    //     const chars = typedChars.slice(start, end + 1)
-
-    //     const wrongLetters = chars
-    //         .map((c, i) => ({
-    //             index: i,
-    //             expected: c.char,
-    //             typed: c.status === 'wrong' ? '?' : c.char,
-    //             status: c.status,
-    //         }))
-    //         .filter((c) => c.status === 'wrong')
-    //         .map(({ index, expected }) => ({
-    //             index,
-    //             expected,
-    //             typed: typedChars[start + index]?.typed ?? '',
-    //         }))
-
-    //     const word = chars.map((c) => c.char).join('')
-
-    //     return {
-    //         word,
-    //         start,
-    //         end,
-    //         wrongLetters,
-    //         isCorrect: wrongLetters.length === 0,
-    //     }
-    // }
     useEffect(() => {
         if (!test.isRunning) return
         dispatch(calculateResult())
@@ -275,52 +180,6 @@ const TypingPractice = () => {
                 setCharIndex((prev) => prev - 1)
                 return
             }
-
-            // if (e.key === ' ') {
-            //     const { word, start, end, wrongLetters, isCorrect } =
-            //         analyzeLastWord()
-
-
-            //     if (word.length) {
-            //         if (isCorrect) {
-            //             dispatch(
-            //                 recordCorrectWord({
-            //                     word,
-            //                     startIndex: start,
-            //                     endIndex: end,
-            //                 })
-            //             )
-            //         } else {
-            //             dispatch(
-            //                 recordWrongWord({
-            //                     word,
-            //                     startIndex: start,
-            //                     endIndex: end,
-            //                     wrongLetters,
-            //                 })
-            //             )
-            //         }
-            //     }
-            // }
-            // if (e.key === ' ') {
-            //     finalizeWordIfNeeded()
-
-            //     // ✅ ALSO save correct word if no mistake ever happened
-            //     if (!activeWordMistakeRef.current) {
-            //         const { start, end } = getWordRange(charIndex - 1)
-            //         const word = typedChars.slice(start, end + 1).map(c => c.char).join('')
-
-            //         if (word.length) {
-            //             dispatch(recordCorrectWord({
-            //                 word,
-            //                 startIndex: start,
-            //                 endIndex: end,
-            //             }))
-            //         }
-            //     }
-
-            //     activeWordMistakeRef.current = null
-            // }
 
             if (e.key.length !== 1) return
             if (charIndex >= typedChars.length) return
@@ -415,29 +274,7 @@ const TypingPractice = () => {
 
             /* Line completed */
             if (nextIndex === typedChars.length) {
-                // const { word, start, end, wrongLetters, isCorrect } =
-                //     analyzeLastWord()
-
-                // if (!word.length) return
-
-                // if (isCorrect) {
-                //     dispatch(
-                //         recordCorrectWord({
-                //             word,
-                //             startIndex: start,
-                //             endIndex: end,
-                //         })
-                //     )
-                // } else {
-                //     dispatch(
-                //         recordWrongWord({
-                //             word,
-                //             startIndex: start,
-                //             endIndex: end,
-                //             wrongLetters,
-                //         })
-                //     )
-                // }
+                
                 finalizeWordIfNeeded()
                 activeWordMistakeRef.current = null
 
@@ -517,7 +354,6 @@ const TypingPractice = () => {
                 dispatch(stopTest())
                 const latestTest = testRef.current // ✅ ALWAYS LATEST
 
-                // console.log('latestTest', latestTest, test)
                 const enc = encryptData(latestTest as any)
                 sessionStorage.setItem('r', JSON.stringify(enc))
                 redirect('/test-result')
@@ -554,9 +390,6 @@ const TypingPractice = () => {
     useEffect(() => {
         if (sentencePool.length < 2) return
 
-        // const first = getRandomSentence(sentencePool)
-        // const second = getRandomSentence(sentencePool, first.text)
-
         setLines([
             generateSentence(WORDS, {
                 category: selected.category || 'normal',
@@ -588,7 +421,7 @@ const TypingPractice = () => {
 
         hasStartedRef.current = false
         setTypedChars([])
-        setRemainingTime(0)
+        setRemainingTime(test.duration)
         setCharIndex(0)
         setIsAnimating(false)
         setOffsetY(0)
@@ -597,27 +430,16 @@ const TypingPractice = () => {
             generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
             generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
         ])
-        // if (sentencePool.length >= 2) {
-        //     const first = getRandomSentence(sentencePool)
-        //     const second = getRandomSentence(sentencePool, first.text)
-        //     setLines([first.text, second.text])
-        // }
     }
 
     return (
-        <section className="h-full pt-20 flex flex-col justify-center">
-            {/* <h1 className='text-white text-2xl'>{test.isRunning ? 'Running' : 'Stoped'}</h1>
-            <h1 className="text-white text-2xl">
-                {test.duration} &nbsp;
-                {test.isRunning ? `Time Left: ${remainingTime}s` : 'Test Finished'}
-            </h1> */}
+        <section className="flex flex-col justify-center">
             <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
             <div className={`w-315 flex flex-col justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
                 <div className="p-2 h-18.75">
                     <div
                         className="w-full duration-300"
                         style={{
-                            // transform: `translate(-50%, ${offsetY}px)`,
                             transition: isAnimating
                                 ? 'transform 300ms ease-in-out'
                                 : 'none',

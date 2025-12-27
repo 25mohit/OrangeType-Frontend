@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 export default function Home() {
 
   return (
-    <div className="h-[calc(100vh-10rem)]">
+    <div className="h-[calc(100vh-10rem)] gap-15 flex flex-col items-center justify-center">
       <HomeLayout />
       {/* <SuccessScreen /> */}
     </div>

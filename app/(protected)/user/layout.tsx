@@ -1,20 +1,15 @@
-'use client'
 import PageLayout from '@/app/Layout/PageLayout'
-import React, { useState } from 'react'
+import React from 'react'
 import Breadcrump from './Breadcrump'
 
 const layout = ({ children }: Readonly<{
     children: React.ReactNode;
 }>) => {
-    const [activeTab, setActiveTab] = useState('pf')
 
     return (
         <PageLayout>
-            <div className='px-10 xl:px-0'>
+            <div className='px-10 xl:px-0 max-md:px-5'>
                 <Breadcrump />
-                {/* <section className='text-white mt-[32.5px]'>
-                {renderSection()}
-            </section> */}
                 {children}
             </div>
         </PageLayout>
