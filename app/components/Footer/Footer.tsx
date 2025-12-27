@@ -30,7 +30,7 @@ const Footer = () => {
         href="/privacy-policy"
         target="_self"
         rel="noopener"
-        className='text-sm  max-sm:text-[12px] text-disabled select-none'
+        className='text-sm  max-sm:text-[12px] text-white'
       >
         Privacy Policy
       </a>

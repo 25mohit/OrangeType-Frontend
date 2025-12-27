@@ -33,6 +33,7 @@ const Breadcrump = () => {
             setUsername(de.username)
         }
     }, [])
+    console.log('username', username)
 
     const options: BreadcrumbOption[] = [
         { key: 'pf', label: 'Profile', icon: UserIcon, link: `/user/profile/${username}` },
@@ -53,7 +54,7 @@ const Breadcrump = () => {
                         const active = isActive(option)
 
                         return (
-                            <Link href={option.link}  key={index} className={`flex items-center font-semibold whitespace-nowrap gap-2 cursor-pointer ${active ? 'text-[#B65D1D]' : 'text-secondary hover:text-white'}`}>
+                            <Link href={option.link} key={index} className={`flex items-center font-semibold whitespace-nowrap gap-2 cursor-pointer ${active ? 'text-primary' : 'text-secondary hover:text-white'}`}>
                                 {Icon && <Icon style={{ fill: active ? '#B65D1D' : 'currentColor' }} />}
                                 <p>{option.label}</p>
                             </Link>
