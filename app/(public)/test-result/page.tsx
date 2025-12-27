@@ -105,7 +105,7 @@ const TestResult = () => {
                     <div className='flex flex-col gap-2'>
                         <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-error rounded-full' />
-                            <p className='text-lg'>Wrong Char. | {result?.wrongWords?.length}</p>
+                            <p className='text-lg'>Wrong Word | {result?.wrongWords?.length}</p>
                         </div>
                         <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-warning rounded-full' />
