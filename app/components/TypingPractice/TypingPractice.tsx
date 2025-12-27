@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 // import { Sentence, SENTENCES } from './data/sentenses'
 import { useDispatch, useSelector } from 'react-redux'
-import { RootState } from '@/store/store'
+import { AppDispatch, RootState } from '@/store/store'
 import {
     startTest,
     stopTest,
@@ -25,6 +25,7 @@ import { encryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
 import { WORDS } from './data/words'
 import { generateSentence } from './utils/generateSentence'
+import { saveTestResult } from '@/slices/testThunk'
 
 interface TypedChar {
     char: string
@@ -72,7 +73,8 @@ interface TypedChar {
 const LINE_HEIGHT = 40
 
 const TypingPractice = () => {
-    const dispatch = useDispatch()
+
+    const dispatch = useDispatch<AppDispatch>()
     const hasStartedRef = useRef(false)
     const test = useSelector((state: RootState) => state.test)
     const testRef = useRef(test)
@@ -232,6 +234,10 @@ const TypingPractice = () => {
                 dispatch(calculateResult())
                 dispatch(stopTest())
                 hasStartedRef.current = true // prevent auto-restart
+                console.log('test', test)
+                if (test && Object.keys(test).length > 0) {
+                    dispatch(saveTestResult({ ...test, isCompleted: false }))
+                }
                 return
             }
 
@@ -511,7 +517,7 @@ const TypingPractice = () => {
                 dispatch(stopTest())
                 const latestTest = testRef.current // ✅ ALWAYS LATEST
 
-                console.log('latestTest', latestTest, test)
+                // console.log('latestTest', latestTest, test)
                 const enc = encryptData(latestTest as any)
                 sessionStorage.setItem('r', JSON.stringify(enc))
                 redirect('/test-result')
@@ -597,7 +603,6 @@ const TypingPractice = () => {
         //     setLines([first.text, second.text])
         // }
     }
-    console.log('asdasd', process.env.GOOGLE_CLIENT_ID)
 
     return (
         <section className="h-full pt-20 flex flex-col justify-center">

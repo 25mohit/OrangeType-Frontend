@@ -84,7 +84,7 @@ const Profile = () => {
               />
 
               {/* INNER CONTAINER */}
-              <div className="relative bg-red-100 z-10 w-full h-full rounded-full bg-black">
+              <div className="relative z-10 w-full h-full rounded-full ">
                 {profieImg !== '' ? <ANTDImage
                   src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${profieImg}`}
                   alt="User Profile Logo"

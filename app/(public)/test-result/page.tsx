@@ -33,6 +33,7 @@ const timeline = [
         backspace: true,
     },
 ]
+const MAX_KEYSTROKES = 30;
 
 const TestResult = () => {
     const [result, setResult] = useState<TestState | null>(null)
@@ -65,24 +66,35 @@ const TestResult = () => {
         })) || []
 
     const keystrokesWords =
-        result?.keystrokes?.map((k, index) => ({
-            key: index.toString(),
+        result?.keystrokes
+            ?.slice(0, MAX_KEYSTROKES)
+            .map((k, index) => ({
+                key: index.toString(),
+                label: (
+                    <div className='flex justify-between w-28'>
+                        <span className="text-gray-800 font-medium">
+                            {k.key}
+                        </span>
+                        <span>{k.time.toFixed(1)}s</span>
+                    </div>
+                ),
+            })) || [];
+    if (result?.keystrokes?.length || 0 > MAX_KEYSTROKES) {
+        keystrokesWords.push({
+            key: 'view-all',   // ✅ HERE is the key you asked about
             label: (
-                <div className='flex justify-between w-25'>
-                    <span className="text-gray-800 font-medium">
-                        {k.key}
-                    </span>
-                    -
-                    <span>{k.time.toFixed(1)}s</span>
+                <div className="text-primary text-sm text-center cursor-pointer">
+                    View all keystrokes
                 </div>
             ),
-        })) || []
+        });
+    }
 
-        useEffect(() => {
-            if(result && Object.keys(result).length > 0){
-                dispatch(saveTestResult(result))
-            }
-        },[result])
+    useEffect(() => {
+        if (result && Object.keys(result).length > 0) {
+            dispatch(saveTestResult({ ...result, isCompleted: true }))
+        }
+    }, [result])
     return (
         <PageLayout>
             {/* <MainLoading /> */}
@@ -138,14 +150,26 @@ const TestResult = () => {
                         </div>
                         <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Keystrokes</h5>
-                            <Dropdown menu={{
-                                items: keystrokesWords, style: {
-                                    maxHeight: 550,       // 👈 height limit
-                                    overflowY: 'auto',    // 👈 scroll
-                                },
-                            }}>
-                                <p className='text-primary text-xl cursor-pointer font-extrabold'>{result?.keystrokes?.length}</p>
+                            <Dropdown
+                                menu={{
+                                    items: keystrokesWords,
+                                    onClick: ({ key }) => {
+                                        if (key === 'view-all') {
+                                            redirect('/user/statistics/view-all'); // 👈 your route
+                                        }
+                                    },
+                                    style: {
+                                        maxHeight: 550,
+                                        overflowY: 'auto',
+                                    },
+                                }}
+                            >
+                                <p className='text-primary text-xl cursor-pointer font-extrabold'>
+                                    {result?.keystrokes?.length}
+                                </p>
+                                { }
                             </Dropdown>
+
                         </div>
                     </div>
                 </div>

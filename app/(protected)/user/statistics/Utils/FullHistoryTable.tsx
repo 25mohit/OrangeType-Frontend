@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { useEffect } from 'react'
 import moment from 'moment'
-import { Tag } from 'antd'
+import { Dropdown, Tag } from 'antd'
 import ApiWaitLoader from '@/app/components/Loaders/ApiWaitLoader'
 import NoDataFound from '@/app/components/NoDataFound'
 import { getTestResults } from '@/slices/testThunk'
@@ -16,14 +16,14 @@ const FullHistoryTable = () => {
     const columns = [
         { label: 'Date & Time', width: '' },
         { label: 'Duration', width: '15%' },
-        { label: 'WPM', width: '15%' },
+        { label: 'Net WPM', width: '15%' },
+        { label: 'Raw WPM', width: '15%' },
         { label: 'Accuracy', width: '20%' },
         { label: 'Key Pressed', width: '15%' },
-        { label: 'Correct Char.', width: '15%' },
-        { label: 'Incorrent Char.', width: '15%' },
-        { label: 'WPM', width: '15%' },
-        { label: 'Completed', width: '15%' },
-        { label: 'Result', width: '20%' },
+        { label: 'Correct Words', width: '15%' },
+        { label: 'Wrong Words', width: '15%' },
+        { label: 'Status', width: '15%' },
+        // { label: 'Result', width: '20%' },
     ]
 
     const dispatch = useDispatch<AppDispatch>();
@@ -34,7 +34,34 @@ const FullHistoryTable = () => {
     }, [dispatch])
 
     const onPageChange = (e: number) => { }
+    console.log('testResults', testResults)
 
+    const correctWordItems =
+        testResults?.correctWords?.map((w: any, index: number) => ({
+            key: index.toString(),
+            label: (
+                <div className='flex justify-between w-35'>
+                    <span className="text-gray-800 font-medium">
+                        {w.word}
+                    </span>
+                    -
+                    <span>{w.typedAt.toFixed(1)}s</span>
+                </div>
+            ),
+        })) || []
+    const WrongWordItems =
+        testResults?.wrongWords?.map((w: any, index: number) => ({
+            key: index.toString(),
+            label: (
+                <div className='flex justify-between w-35'>
+                    <span className="text-gray-800 font-medium">
+                        {w.word}
+                    </span>
+                    -
+                    <span>{w.typedAt.toFixed(1)}s</span>
+                </div>
+            ),
+        })) || []
     return (
         <div className='flex flex-col items-center gap-5'>
             {
@@ -57,14 +84,22 @@ const FullHistoryTable = () => {
                                             <tr key={index} className="group hover:bg-[#1c1f1d] transition">
                                                 <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{moment(data.createdAt).format('DD-MM-YYYY hh:mm a')}</td>
                                                 <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.duration}s</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.wpm}</td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.netWpm}</td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.rawWpm}</td>
                                                 <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.accuracy}%</td>
                                                 <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.totalKeyPressed}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.correctChars}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.incorrectChars}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.wpm}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px] text-center">{data.completed ? <Tag color="green" variant="solid">Completed</Tag> : <Tag variant='solid' color="volcano">No</Tag>}</td>
                                                 <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">
+                                                    <Dropdown menu={{ items: correctWordItems }}>
+                                                        {data.correctWords?.length}
+                                                    </Dropdown>
+                                                </td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">
+                                                    <Dropdown menu={{ items: WrongWordItems }}>
+                                                        {data.wrongWords?.length}
+                                                    </Dropdown>
+                                                </td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px] text-center">{data.completed ? <Tag color="green" variant="solid">Completed</Tag> : <Tag variant='solid' color="volcano">No</Tag>}</td>
+                                                {/* <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">
                                                     <div className='flex items-center gap-6'>
                                                         <span className='cursor-pointer'>View</span>
                                                         <div className='flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200'>
@@ -72,7 +107,7 @@ const FullHistoryTable = () => {
                                                             <DownArrow style={{ cursor: 'pointer' }} width={16} height={16} />
                                                         </div>
                                                     </div>
-                                                </td>
+                                                </td> */}
                                             </tr>
                                         )
                                     }
