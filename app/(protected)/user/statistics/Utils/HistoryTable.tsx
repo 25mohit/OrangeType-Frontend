@@ -44,7 +44,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
                                 {
                                     testResults?.map((data: any, index: number) =>
                                         <tr key={index}>
-                                            <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.duration}</td>
+                                            <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.duration}s</td>
                                             <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{moment(data.createdAt).format('DD/MM/YYYY')}</td>
                                             <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.netWpm}</td>
                                             <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.accuracy} %</td>

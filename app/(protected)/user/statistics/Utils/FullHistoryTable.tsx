@@ -98,7 +98,7 @@ const FullHistoryTable = () => {
                                                         {data.wrongWords?.length}
                                                     </Dropdown>
                                                 </td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px] text-center">{data.completed ? <Tag color="green" variant="solid">Completed</Tag> : <Tag variant='solid' color="volcano">No</Tag>}</td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px] text-center">{data.completed ? <Tag color="green" variant="solid">Completed</Tag> : <Tag variant='solid' color="volcano">Not Comp.</Tag>}</td>
                                                 {/* <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">
                                                     <div className='flex items-center gap-6'>
                                                         <span className='cursor-pointer'>View</span>
