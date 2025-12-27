@@ -25,6 +25,7 @@ declare module "next-auth" {
 }
 
 const handler = NextAuth({
+    debug: true,
     providers: [
         GoogleProvider({
             clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -52,7 +53,7 @@ const handler = NextAuth({
         // }),
     ],
 
-    secret: process.env.NEXTAUTH_SECRET,
+    secret: process.env.SECRET,
 
     session: {
         strategy: "jwt",

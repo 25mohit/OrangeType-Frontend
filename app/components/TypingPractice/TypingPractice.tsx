@@ -76,6 +76,17 @@ const TypingPractice = () => {
     const hasStartedRef = useRef(false)
     const test = useSelector((state: RootState) => state.test)
     const testRef = useRef(test)
+    const activeWordMistakeRef = useRef<{
+        start: number
+        end: number
+        word: string
+        wrongLetters: {
+            index: number
+            expected: string
+            typed: string
+        }[]
+        saved: boolean
+    } | null>(null)
 
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
@@ -141,41 +152,67 @@ const TypingPractice = () => {
         testRef.current = test
     }, [test])
 
-    const analyzeLastWord = () => {
-        let end = charIndex - 1
-        let start = end
+    const getWordRange = (index: number) => {
+        let start = index
+        let end = index
 
-        while (start >= 0 && typedChars[start].char !== ' ') {
-            start--
-        }
-        start += 1
+        while (start > 0 && typedChars[start - 1]?.char !== ' ') start--
+        while (end < typedChars.length && typedChars[end]?.char !== ' ') end++
 
-        const chars = typedChars.slice(start, end + 1)
-
-        const wrongLetters = chars
-            .map((c, i) => ({
-                index: i,
-                expected: c.char,
-                typed: c.status === 'wrong' ? '?' : c.char,
-                status: c.status,
-            }))
-            .filter((c) => c.status === 'wrong')
-            .map(({ index, expected }) => ({
-                index,
-                expected,
-                typed: typedChars[start + index]?.typed ?? '',
-            }))
-
-        const word = chars.map((c) => c.char).join('')
-
-        return {
-            word,
-            start,
-            end,
-            wrongLetters,
-            isCorrect: wrongLetters.length === 0,
-        }
+        return { start, end: end - 1 }
     }
+    const finalizeWordIfNeeded = () => {
+        const wordData = activeWordMistakeRef.current
+        if (!wordData || wordData.saved) return
+
+        if (wordData.wrongLetters.length > 0) {
+            dispatch(recordWrongWord({
+                word: wordData.word,
+                startIndex: wordData.start,
+                endIndex: wordData.end,
+                wrongLetters: wordData.wrongLetters,
+            }))
+        }
+
+        wordData.saved = true
+    }
+
+
+    // const analyzeLastWord = () => {
+    //     let end = charIndex - 1
+    //     let start = end
+
+    //     while (start >= 0 && typedChars[start].char !== ' ') {
+    //         start--
+    //     }
+    //     start += 1
+
+    //     const chars = typedChars.slice(start, end + 1)
+
+    //     const wrongLetters = chars
+    //         .map((c, i) => ({
+    //             index: i,
+    //             expected: c.char,
+    //             typed: c.status === 'wrong' ? '?' : c.char,
+    //             status: c.status,
+    //         }))
+    //         .filter((c) => c.status === 'wrong')
+    //         .map(({ index, expected }) => ({
+    //             index,
+    //             expected,
+    //             typed: typedChars[start + index]?.typed ?? '',
+    //         }))
+
+    //     const word = chars.map((c) => c.char).join('')
+
+    //     return {
+    //         word,
+    //         start,
+    //         end,
+    //         wrongLetters,
+    //         isCorrect: wrongLetters.length === 0,
+    //     }
+    // }
     useEffect(() => {
         if (!test.isRunning) return
         dispatch(calculateResult())
@@ -233,39 +270,91 @@ const TypingPractice = () => {
                 return
             }
 
-            if (e.key === ' ') {
-                const { word, start, end, wrongLetters, isCorrect } =
-                    analyzeLastWord()
+            // if (e.key === ' ') {
+            //     const { word, start, end, wrongLetters, isCorrect } =
+            //         analyzeLastWord()
 
-                // if (!word.length) return
 
-                if (word.length) {
-                    if (isCorrect) {
-                        dispatch(
-                            recordCorrectWord({
-                                word,
-                                startIndex: start,
-                                endIndex: end,
-                            })
-                        )
-                    } else {
-                        dispatch(
-                            recordWrongWord({
-                                word,
-                                startIndex: start,
-                                endIndex: end,
-                                wrongLetters,
-                            })
-                        )
-                    }
-                }
-            }
+            //     if (word.length) {
+            //         if (isCorrect) {
+            //             dispatch(
+            //                 recordCorrectWord({
+            //                     word,
+            //                     startIndex: start,
+            //                     endIndex: end,
+            //                 })
+            //             )
+            //         } else {
+            //             dispatch(
+            //                 recordWrongWord({
+            //                     word,
+            //                     startIndex: start,
+            //                     endIndex: end,
+            //                     wrongLetters,
+            //                 })
+            //             )
+            //         }
+            //     }
+            // }
+            // if (e.key === ' ') {
+            //     finalizeWordIfNeeded()
+
+            //     // ✅ ALSO save correct word if no mistake ever happened
+            //     if (!activeWordMistakeRef.current) {
+            //         const { start, end } = getWordRange(charIndex - 1)
+            //         const word = typedChars.slice(start, end + 1).map(c => c.char).join('')
+
+            //         if (word.length) {
+            //             dispatch(recordCorrectWord({
+            //                 word,
+            //                 startIndex: start,
+            //                 endIndex: end,
+            //             }))
+            //         }
+            //     }
+
+            //     activeWordMistakeRef.current = null
+            // }
 
             if (e.key.length !== 1) return
             if (charIndex >= typedChars.length) return
 
             const expected = typedChars[charIndex].char
             const isCharCorrect = e.key === expected
+            // ❌ Wrong character → accumulate into active word
+            if (!isCharCorrect) {
+                const { start, end } = getWordRange(charIndex)
+
+                // Initialize new word buffer if needed
+                if (
+                    !activeWordMistakeRef.current ||
+                    activeWordMistakeRef.current.start !== start
+                ) {
+                    activeWordMistakeRef.current = {
+                        start,
+                        end,
+                        word: typedChars.slice(start, end + 1).map(c => c.char).join(''),
+                        wrongLetters: [],
+                        saved: false,
+                    }
+                }
+
+                const relativeIndex = charIndex - start
+
+                // Avoid duplicate letter entries
+                if (
+                    !activeWordMistakeRef.current.wrongLetters.some(
+                        l => l.index === relativeIndex
+                    )
+                ) {
+                    activeWordMistakeRef.current.wrongLetters.push({
+                        index: relativeIndex,
+                        expected: typedChars[charIndex].char,
+                        typed: e.key,
+                    })
+                }
+            }
+
             dispatch(
                 recordKeystroke({
                     key: e.key,
@@ -283,6 +372,35 @@ const TypingPractice = () => {
                 }
                 return copy
             })
+            // ✅ WORD COMPLETION LOGIC (NO SPACE REQUIRED)
+            const isWordEnd =
+                typedChars[charIndex + 1]?.char === ' ' ||
+                charIndex + 1 === typedChars.length
+
+            if (isWordEnd) {
+                const { start, end } = getWordRange(charIndex)
+
+                const word = typedChars
+                    .slice(start, end + 1)
+                    .map(c => c.char)
+                    .join('')
+
+                // ❌ wrong word (already tracked mistakes)
+                if (activeWordMistakeRef.current) {
+                    finalizeWordIfNeeded()
+                }
+                // ✅ correct word (no mistakes ever)
+                else {
+                    dispatch(recordCorrectWord({
+                        word,
+                        startIndex: start,
+                        endIndex: end,
+                    }))
+                }
+
+                activeWordMistakeRef.current = null
+            }
+
 
             dispatch(recordChar(isCharCorrect ? 'correct' : 'wrong'))
 
@@ -291,29 +409,31 @@ const TypingPractice = () => {
 
             /* Line completed */
             if (nextIndex === typedChars.length) {
-                const { word, start, end, wrongLetters, isCorrect } =
-                    analyzeLastWord()
+                // const { word, start, end, wrongLetters, isCorrect } =
+                //     analyzeLastWord()
 
-                if (!word.length) return
+                // if (!word.length) return
 
-                if (isCorrect) {
-                    dispatch(
-                        recordCorrectWord({
-                            word,
-                            startIndex: start,
-                            endIndex: end,
-                        })
-                    )
-                } else {
-                    dispatch(
-                        recordWrongWord({
-                            word,
-                            startIndex: start,
-                            endIndex: end,
-                            wrongLetters,
-                        })
-                    )
-                }
+                // if (isCorrect) {
+                //     dispatch(
+                //         recordCorrectWord({
+                //             word,
+                //             startIndex: start,
+                //             endIndex: end,
+                //         })
+                //     )
+                // } else {
+                //     dispatch(
+                //         recordWrongWord({
+                //             word,
+                //             startIndex: start,
+                //             endIndex: end,
+                //             wrongLetters,
+                //         })
+                //     )
+                // }
+                finalizeWordIfNeeded()
+                activeWordMistakeRef.current = null
 
                 dispatch(completedLine())
 
@@ -391,6 +511,7 @@ const TypingPractice = () => {
                 dispatch(stopTest())
                 const latestTest = testRef.current // ✅ ALWAYS LATEST
 
+                console.log('latestTest', latestTest, test)
                 const enc = encryptData(latestTest as any)
                 sessionStorage.setItem('r', JSON.stringify(enc))
                 redirect('/test-result')
@@ -476,6 +597,7 @@ const TypingPractice = () => {
         //     setLines([first.text, second.text])
         // }
     }
+    console.log('asdasd', process.env.GOOGLE_CLIENT_ID)
 
     return (
         <section className="h-full pt-20 flex flex-col justify-center">
@@ -485,7 +607,7 @@ const TypingPractice = () => {
                 {test.isRunning ? `Time Left: ${remainingTime}s` : 'Test Finished'}
             </h1> */}
             <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
-            <div className={`w-[1260px] flex flex-col justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
+            <div className={`w-315 flex flex-col justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
                 <div className="p-2 h-18.75">
                     <div
                         className="w-full duration-300"

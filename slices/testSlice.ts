@@ -88,6 +88,8 @@ const testSlice = createSlice({
             state.correctChars = 0
             state.wrongChars = 0
             state.completedLines = 0
+            state.wrongWords = []
+            state.correctWords = []
         },
         stopTest(state) {
             state.isRunning = false
