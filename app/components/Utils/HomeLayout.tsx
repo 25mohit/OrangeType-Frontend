@@ -14,9 +14,11 @@ const HomeLayout = () => {
 
     return (
         <>
-            <FeaturesSelector />
             {isMedium ?
-                <TypingPractice /> :
+                <div className='flex flex-col'>
+                    <FeaturesSelector />
+                    <TypingPractice />
+                </div> :
                 <div className='text-disabled flex flex-col text-sm gap-2 h-full items-center justify-center text-center px-10'>
                     <p>Typing practice is not supported on small screens at the moment.</p>
                     <p>Login, registration, and profile viewing are fully supported on mobile devices.</p>

@@ -21,15 +21,15 @@ const Footer = () => {
         improve typing speed, accuracy, and consistency through timed tests,
         custom content selection, and detailed performance statistics.
       </p>
-      <div className='flex items-center gap-14 max-sm:gap-7'>
-        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md  max-md:text-[10px] gap-1' href="/write-to-us"><MessageIcon /> Write us</Link>
-        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md  max-md:text-[10px] gap-1' href="/about-us"><InfoIcon /> About</Link>
-        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md  max-md:text-[10px] gap-1' href="/teams"><TeamsIcon /> Team</Link>
+      <div className='flex items-center gap-6 max-sm:gap-3'>
+        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-sm gap-1' href="/write-to-us"><MessageIcon /> Write us</Link>
+        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-sm gap-1' href="/about-us"><InfoIcon /> About</Link>
+        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-sm gap-1' href="/teams"><TeamsIcon /> Team</Link>
         <Link
           href="/privacy-policy"
           target="_self"
           rel="noopener"
-          className='flex text-gray-400 hover:text-gray-200 items-center text-md  max-md:text-[10px] gap-1'
+          className='flex text-gray-400 hover:text-gray-200 items-center text-sm gap-1'
         >
           Privacy Policy
         </Link>
