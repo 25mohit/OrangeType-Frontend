@@ -50,7 +50,7 @@ export const metadata: Metadata = {
 const PrivacyPolicy = () => {
     return (
         <PageLayout>
-            <section className="py-12 text-white">
+            <section className="py-12 px-10 xl:px-0 max-sm:px-5 text-white">
                 {/* Title */}
                 <h1 className="text-3xl md:text-4xl font-bold text-primary mb-2">
                     Privacy Policy

@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 const TermsAndConditions = () => {
     return (
         <PageLayout>
-            <section className="py-12">
+            <section className="py-12 px-10 xl:px-0 max-sm:px-5">
                 {/* Title */}
                 <h1 className="text-3xl md:text-4xl font-bold text-primary mb-2">
                     Terms & Conditions
