@@ -69,7 +69,7 @@ const Profile = () => {
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />
       <div className='flex flex-col gap-[20]'>
         <section className='flex max-md:flex-col w-full gap-[20]'>
-          <CardLayout className='px-10.5 max-md:w-full relative py-7.75 flex flex-col items-center gap-5 pb-6 w-1/2'>
+          <CardLayout className='px-10.5 max-md:px-5 max-md:w-full relative py-7.75 flex flex-col items-center gap-5 pb-6 w-1/2'>
             {/* Logo */}
             <div className="relative w-30.5 h-30.5 cursor-pointer group">
 
@@ -113,38 +113,39 @@ const Profile = () => {
               }
               <span className='text-tertiary text-[12px]'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
             </div>
-            <div className='flex item-center justify-between my-5 gap-4.5 w-full'>
-              <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 my-5 gap-4.5 w-full">
+
+              <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                 {
                   !isLoading ?
                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.friends}</p>
                     : <Skeleton className='h-5 w-10 mb-1' />
                 }
-                <span className='text-[14.7px] text-tertiary'>Friends</span>
+                <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Friends</span>
               </div>
-              <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+              <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                 {
                   !isLoading ?
                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.followers}</p>
                     : <Skeleton className='h-5 w-10 mb-1' />
                 }
-                <span className='text-[14.7px] text-tertiary'>Followers</span>
+                <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Followers</span>
               </div>
-              <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+              <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                 {
                   !isLoading ?
                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.following}</p>
                     : <Skeleton className='h-5 w-10 mb-1' />
                 }
-                <span className='text-[14.7px] text-tertiary'>Following</span>
+                <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Following</span>
               </div>
-              <div className='flex w-full rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+              <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                 {
                   !isLoading ?
                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.tests}</p>
                     : <Skeleton className='h-5 w-10 mb-1' />
                 }
-                <span className='text-[14.7px] text-tertiary'>Tests</span>
+                <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Tests</span>
               </div>
             </div>
             <div className='flex justify-center items-center gap-8 mb-2'>

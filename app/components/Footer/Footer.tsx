@@ -15,7 +15,7 @@ const Footer = () => {
     transition-opacity duration-300 ease-in-out
     ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}
   `}>
-      <h1 className='text-gray-600 text-sm text-center px-30 max-md:text-[10px]'>OrangeType - Typing Practice Platform</h1>
+      <h1 className='text-gray-600 whitespace-nowrap text-sm text-center  max-md:text-[10px]'>OrangeType - Typing Practice Platform</h1>
       <p className='text-gray-600 text-sm text-center px-30 max-md:px-5 max-md:text-[10px]'>
         OrangeType is an online typing practice platform designed to help users
         improve typing speed, accuracy, and consistency through timed tests,
@@ -25,15 +25,15 @@ const Footer = () => {
         <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md  max-md:text-[10px] gap-1' href="/write-to-us"><MessageIcon /> Write us</Link>
         <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md  max-md:text-[10px] gap-1' href="/about-us"><InfoIcon /> About</Link>
         <Link className='flex text-gray-400 hover:text-gray-200 items-center text-md  max-md:text-[10px] gap-1' href="/teams"><TeamsIcon /> Team</Link>
+        <Link
+          href="/privacy-policy"
+          target="_self"
+          rel="noopener"
+          className='flex text-gray-400 hover:text-gray-200 items-center text-md  max-md:text-[10px] gap-1'
+        >
+          Privacy Policy
+        </Link>
       </div>
-      <a
-        href="/privacy-policy"
-        target="_self"
-        rel="noopener"
-        className='text-sm max-md:text-[10px] text-white'
-      >
-        Privacy Policy
-      </a>
       <span className='text-sm mb-5 max-md:text-[10px] text-disabled select-none'>© 2025 OrangeType. All rights reserved.</span>
     </footer>
   )
