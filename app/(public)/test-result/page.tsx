@@ -86,7 +86,7 @@ const TestResult = () => {
     return (
         <PageLayout>
             {/* <MainLoading /> */}
-            <div className='text-white flex flex-col justify-between p-2 gap-20'>
+            <div className='text-white flex flex-col justify-between p-2 px-10 xl:px-0 gap-20'>
                 <div className='h-full flex min-w-4xl gap-10 mx-auto'>
                     <div className='flex flex-col items-center w-full'>
                         <h4 className='text-disabled font-extrabold text-2xl'>WPM</h4>
@@ -105,7 +105,7 @@ const TestResult = () => {
                     <div className='flex flex-col gap-2'>
                         <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-error rounded-full' />
-                            <p className='text-lg'>Wrong Word | {result?.wrongWords?.length}</p>
+                            <p className='text-lg'>Wrong Char. | {result?.wrongWords?.length}</p>
                         </div>
                         <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-warning rounded-full' />

@@ -391,6 +391,7 @@ const TypingPractice = () => {
                 dispatch(stopTest())
                 const latestTest = testRef.current // ✅ ALWAYS LATEST
 
+                console.log('latestTest', latestTest, test)
                 const enc = encryptData(latestTest as any)
                 sessionStorage.setItem('r', JSON.stringify(enc))
                 redirect('/test-result')

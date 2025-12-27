@@ -79,7 +79,7 @@ const WriteToUsForm = () => {
   }
   return (
     <PageLayout>
-      <section className='w-1/2 max-sm:w-full max-sm:px-10 mx-auto my-7.5 flex flex-col gap-8 justify-center'>
+      <section className='w-1/2 max-sm:w-full max-sm:px-5 mx-auto my-7.5 flex flex-col gap-8 justify-center'>
         <h3 className='text-2xl font-semibold'>Write to Us</h3>
         <form action="" className='flex flex-col gap-4'>
           <div className='flex justify-between gap-4 max-lg:flex-col'>
