@@ -11,7 +11,9 @@ export const metadata: Metadata = {
         "orangetype signup",
         "orangetype register",
         "create orangetype account",
-    ],
+    ], alternates: {
+        canonical: 'https://orangetype.in/sign-up',
+    },
     robots: {
         index: isP,
         follow: isP,

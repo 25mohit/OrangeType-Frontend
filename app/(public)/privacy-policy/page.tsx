@@ -19,7 +19,7 @@ export const metadata: Metadata = {
         nocache: !isP,
     },
     alternates: {
-        canonical: '/privacy-policy',
+        canonical: 'https://orangetype.in/privacy-policy',
     },
     openGraph: {
         title: 'Privacy Policy | OrangeType',

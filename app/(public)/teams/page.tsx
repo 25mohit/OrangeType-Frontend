@@ -19,6 +19,12 @@ export const metadata: Metadata = {
     'Meet the founders and core team behind OrangeType, a modern typing practice platform built with passion and precision.',
 
   creator: 'OrangeType',
+  keywords: [
+    'OrangeType team',
+    'typing practice platform',
+    'typing test founders',
+    'learn typing online',
+  ],
 
   robots: {
     index: isP,
@@ -27,7 +33,7 @@ export const metadata: Metadata = {
   },
 
   alternates: {
-    canonical: '/team',
+    canonical: 'https://orangetype.in/team',
   },
 
   openGraph: {
