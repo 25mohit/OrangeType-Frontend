@@ -1,10 +1,10 @@
 'use client';
 
 import FeaturesSelector from './FeaturesSelector/FeaturesSelector'
-import TypingPractice from '../TypingPractice/TypingPractice'
 import { useMinBreakpoint } from '@/app/hooks/useScreenSize';
 import { useMounted } from '@/app/hooks/useMounted';
 import MainLoading from '@/app/Layout/MainLoading';
+import Thanos from '../EngineV1/Thanos/Thanos';
 
 const HomeLayout = () => {
     const mounted = useMounted()
@@ -17,7 +17,7 @@ const HomeLayout = () => {
             {isMedium ?
                 <div className='flex flex-col'>
                     <FeaturesSelector />
-                    <TypingPractice />
+                    <Thanos />
                 </div> :
                 <div className='text-disabled flex flex-col text-sm gap-2 h-full items-center justify-center text-center px-10'>
                     <p>Typing practice is not supported on small screens at the moment.</p>

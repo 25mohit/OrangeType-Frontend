@@ -2,7 +2,6 @@
 import PageLayout from '@/app/Layout/PageLayout'
 import { RefreshIcon } from '../../icons'
 import { Dropdown, Tooltip } from 'antd'
-import TimelineBar from '@/app/components/TypingPractice/components/TimelineBar'
 import { useEffect, useState } from 'react'
 import { decryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
@@ -10,6 +9,7 @@ import { TestState } from '@/slices/testSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { saveTestResult } from '@/slices/testThunk'
+import TimelineBar from './components/TimelineBar'
 
 const timeline = [
     {
