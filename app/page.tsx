@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     siteName: "OrangeType",
     images: [
       {
-        url: "https://orangetype.in/og/home.png",
+        url: "https://orangetype.in/og-default.png",
         width: 1200,
         height: 630,
         alt: "OrangeType Typing Practice",
