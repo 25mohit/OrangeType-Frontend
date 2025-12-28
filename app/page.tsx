@@ -53,6 +53,13 @@ export default function Home() {
             "operatingSystem": "Web",
             "description":
               "OrangeType is a free online typing practice platform to improve typing speed, accuracy and WPM.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR",
+              "availability": "https://schema.org/InStock"
+            }
+
           }),
         }}
       />
