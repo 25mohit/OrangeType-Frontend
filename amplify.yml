@@ -1,0 +1,12 @@
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - echo "NEXTAUTH_URL=$NEXTAUTH_URL" >>.env.production
+        - echo "NEXTAUTH_SECRET=$NEXTAUTH_SECRET" >>.env.production
+        - echo "GOOGLE_ID=$GOOGLE_ID" >>.env.production
+        - echo "GOOGLE_SECRET=$GOOGLE_SECRET" >>.env.production
+        - npm run build
