@@ -12,6 +12,9 @@ interface UserState {
     isSearchFriendsLoading: boolean;
     searchFriendsError: string | null;
     findFriends: any | null;
+    frndRequestLoading: boolean;
+    frndRequestErr: string | null;
+    frndRequestRes: any | null;
 }
 
 const initialState: UserState = {
@@ -22,6 +25,9 @@ const initialState: UserState = {
     isSearchFriendsLoading: false,
     searchFriendsError: null,
     findFriends: null,
+    frndRequestLoading: false,
+    frndRequestErr: null,
+    frndRequestRes: null,
 };
 
 // Get User Profile
@@ -42,7 +48,7 @@ export const getFriendsList = createAsyncThunk(
     }
 );
 
-// Get User Profile
+// Search New Friend
 export const searchNewFriends = createAsyncThunk(
     "user/searchNewFriends",
     async ({ search = '' }: { search?: string },
@@ -58,12 +64,36 @@ export const searchNewFriends = createAsyncThunk(
     }
 );
 
+// Send Friend Request
+export const sendFriendRequest = createAsyncThunk(
+    "user/sendFriendRequest",
+    async ({ friendId = '' }: { friendId?: string },
+        thunkAPI
+    ) => {
+        try {
+            const res = await axiosInstance.post(`/api/friend/request/${friendId}`);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            const dec = await decryptData(error.response?.data);
+
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to Send request");
+        }
+    }
+);
+
 
 // Slice
 const friendsSlice = createSlice({
     name: "friends",
     initialState,
-    reducers: {},
+    reducers: {
+        clearFindFriends: (state) => {
+            state.findFriends = [];
+            state.frndRequestErr = null
+            state.frndRequestRes = null
+        }
+    },
     extraReducers: (builder) => {
 
         // Get Friends List
@@ -95,9 +125,25 @@ const friendsSlice = createSlice({
             state.isError = true;
             state.searchFriendsError = action.payload as string;
         })
+
+        // Search New Friends
+        builder.addCase(sendFriendRequest.pending, (state) => {
+            state.frndRequestLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(sendFriendRequest.fulfilled, (state, action: PayloadAction<any>) => {
+            state.frndRequestLoading = false;
+            state.frndRequestRes = action.payload;
+        });
+        builder.addCase(sendFriendRequest.rejected, (state, action) => {
+            state.frndRequestLoading = false;
+            state.isError = true;
+            state.frndRequestErr = action.payload as string;
+        })
     }
 })
 
+export const { clearFindFriends } = friendsSlice.actions;
 
 export default friendsSlice.reducer;
 export const selectFriends = (state: RootState) => state.friends
