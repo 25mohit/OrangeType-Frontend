@@ -58,7 +58,6 @@ const TestResult = () => {
         }
     }, [isUserLoggedIn])
 
-    console.log('isUserLoggedIn', isUserLoggedIn, showLoginPopup)
     useEffect(() => {
         const r = sessionStorage.getItem('r')
         if (!r) return          // handles null
@@ -179,7 +178,11 @@ const TestResult = () => {
                                     items: keystrokesWords,
                                     onClick: ({ key }) => {
                                         if (key === 'view-all') {
-                                            redirect('/user/statistics/view-all'); // 👈 your route
+                                            if (isUserLoggedIn) {
+                                                redirect('/user/statistics/view-all'); // 👈 your route
+                                            } else {
+                                                setShowLoginPopup(true)
+                                            }
                                         }
                                     },
                                     style: {
