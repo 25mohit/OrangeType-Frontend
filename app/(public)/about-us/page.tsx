@@ -25,14 +25,14 @@ export const metadata: Metadata = {
   },
 
   alternates: {
-    canonical: 'https://orangetype.in/about',
+    canonical: 'https://orangetype.in/about-us',
   },
 
   openGraph: {
     title: 'About OrangeType',
     description:
       'Discover the mission, vision, and story behind OrangeType — a modern online typing practice platform.',
-    url: 'https://orangetype.in/about',
+    url: 'https://orangetype.in/about-us',
     siteName: 'OrangeType',
     type: 'website',
     locale: 'en_IN',

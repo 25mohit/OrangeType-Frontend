@@ -10,16 +10,23 @@ export interface LoginStatus {
     token: string | null
     user: LoggedInUser | null
     isLoggedIn: boolean,
-
 }
 
 export const checkLoginStatus = async (): Promise<LoginStatus | null> => {
     if (typeof window === 'undefined') return null
     const a = sessionStorage.getItem('a')
-    
-    const js = JSON.parse(a || '')
 
-    return await decryptData(js)
+    if (!a) {
+        return {
+            token: null,
+            user: null,
+            isLoggedIn: false,
+        }
+    } else {
+        const js = JSON.parse(a || '')
+        
+        return await decryptData(js)
+    }
 }
 
 export const isJwtExpired = (token: string): boolean => {
