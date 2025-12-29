@@ -7,6 +7,7 @@ import AngryIcon from "./AngryIcon";
 import AppleLogo from "./AppleLogo";
 import ChallengeIcon from "./ChallengeIcon";
 import CrossIcon from "./CrossIcon";
+import CrossIconUnfriend from "./CrossIconUnfriend";
 import DotMenu from "./DotMenu";
 import DownArrow from "./DownArrow";
 import EditPencilIcon from "./EditPencilIcon";
@@ -16,11 +17,13 @@ import UserGroupIcon from "./FriendsIcon";
 import GoogleIcon from "./GoogleIcon";
 import InfoIcon from "./InfoIcon";
 import InstagramIcon from "./InstagramIcon";
+import LeftArrowSimple from "./LeftArrowSimple";
 import LinkedinIcon from "./LinkedinIcon";
 import MessageIcon from "./MessageIcon";
 import OrangeTypeLogo from "./OrangeTypeLogo";
 import ReportIcon from "./ReportIcon";
 import RightArrow from "./RightArrow";
+import RightArrowSimple from "./RightArrowSimple";
 import SearchIcon from "./SearchIcon";
 import ShareIcon from "./ShareIcon";
 import SplitToggleIcon from "./SplitToggleIcon";
@@ -35,9 +38,10 @@ export {
     ShareIcon, DownArrow, FacebookLogo,
     AppleLogo, GoogleIcon, SearchIcon,
     ChallengeIcon, DotMenu, AngryIcon,
-    CrossIcon, ReportIcon, AddFriend,
+    CrossIconUnfriend, ReportIcon, AddFriend,
     TeamsIcon, InfoIcon, MessageIcon,
     FacebookIcon, InstagramIcon, XIcon,
     EditPencilIcon, AchivementShield, AchivementBlank,
-    RefreshIcon, OrangeTypeLogo, LinkedinIcon
+    RefreshIcon, OrangeTypeLogo, LinkedinIcon, CrossIcon,
+    LeftArrowSimple, RightArrowSimple
 }

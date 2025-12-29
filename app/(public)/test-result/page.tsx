@@ -10,6 +10,10 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { saveTestResult } from '@/slices/testThunk'
 import TimelineBar from './components/TimelineBar'
+import { checkLoginStatus, isJwtExpired } from '@/lib/function'
+import { logoutUser } from '@/slices/authSlice'
+import LoginPopup from './components/LoginPopup'
+import { AnimatePresence } from 'framer-motion'
 
 const timeline = [
     {
@@ -37,10 +41,46 @@ const MAX_KEYSTROKES = 30;
 
 const TestResult = () => {
     const [result, setResult] = useState<TestState | null>(null)
+    const [isUserLoggedIn, setisUserLoggedIn] = useState(false)
+    const [showLoginPopup, setShowLoginPopup] = useState(false)
 
     const dispatch = useDispatch<AppDispatch>();
-    const { saveLoading, testSaveRes, saveError } = useSelector((state: RootState) => state.testThunk);
+    // const { saveLoading, testSaveRes, saveError } = useSelector((state: RootState) => state.testThunk);
 
+    useEffect(() => {
+        const checkAuth = async () => {
+            const data = await checkLoginStatus()
+
+            if (!data || !data.token) {
+                setisUserLoggedIn(false)
+                return
+            }
+
+            const expired = isJwtExpired(data.token)
+
+            if (expired) {
+                dispatch(logoutUser())
+                setisUserLoggedIn(false)
+                return
+            }
+
+            setisUserLoggedIn(true)
+        }
+
+        checkAuth()
+    }, [dispatch])
+
+    useEffect(() => {
+        if (!isUserLoggedIn) {
+            const timer = setTimeout(() => {
+                setShowLoginPopup(true)
+            }, 3000) // ⏱️ 3 seconds
+
+            return () => clearTimeout(timer)
+        }
+    }, [isUserLoggedIn])
+
+    console.log('isUserLoggedIn', isUserLoggedIn, showLoginPopup)
     useEffect(() => {
         const r = sessionStorage.getItem('r')
         if (!r) return          // handles null
@@ -79,6 +119,7 @@ const TestResult = () => {
                     </div>
                 ),
             })) || [];
+
     if (result?.keystrokes?.length || 0 > MAX_KEYSTROKES) {
         keystrokesWords.push({
             key: 'view-all',   // ✅ HERE is the key you asked about
@@ -179,6 +220,9 @@ const TestResult = () => {
                     </Tooltip>
                 </div>
             </div>
+            <AnimatePresence>
+                {!isUserLoggedIn && showLoginPopup && <LoginPopup onClose={() => setShowLoginPopup(false)} />}
+            </AnimatePresence>
         </PageLayout>
     )
 }

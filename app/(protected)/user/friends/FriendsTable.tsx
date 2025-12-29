@@ -4,7 +4,7 @@ import TypingLoader from '@/app/components/Loaders/TypingLoader';
 import {
     AngryIcon,
     ChallengeIcon,
-    CrossIcon,
+    CrossIconUnfriend,
     DotMenu,
     ReportIcon,
 } from '@/app/icons';
@@ -47,7 +47,7 @@ const FriendsTable = () => {
     };
 
     const items: MenuProps['items'] = [
-        { key: '1', label: <CrossIcon /> },
+        { key: '1', label: <CrossIconUnfriend /> },
         { key: '2', label: <AngryIcon /> },
         { key: '3', label: <ReportIcon /> },
     ];

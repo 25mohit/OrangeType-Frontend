@@ -41,7 +41,8 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
           px-3 pt-4 pb-2
           text-white
           text-sm
-          outline-none
+          outline-none 
+          pb-10
           border
           focus:border-orange-500
           ${hasError
