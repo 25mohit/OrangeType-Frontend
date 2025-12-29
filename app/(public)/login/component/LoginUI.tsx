@@ -243,10 +243,10 @@ const LoginUI = () => {
             <div onClick={() => handleSocialLogin('google')} className={`${socialLoading === 'google' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
               <GoogleIcon />
             </div>
-            {/* <div onClick={() => handleSocialLogin('facebook')} className={`${socialLoading === 'facebook' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+            {/* <div onClick={() => signIn('github')} className={`${socialLoading === 'facebook' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
               <FacebookLogo />
-            </div>
-            <div onClick={() => handleSocialLogin('github')} className={`${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+            </div> */}
+            {/*  <div onClick={() => handleSocialLogin('github')} className={`${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
               <AppleLogo />
             </div>
             <div onClick={() => handleSocialLogin('apple')} className={`${socialLoading === 'apple' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>

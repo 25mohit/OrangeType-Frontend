@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-// import { Sentence, SENTENCES } from './data/sentenses'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import {
@@ -18,14 +17,13 @@ import {
     recordCorrectWord,
     recordWrongWord,
 } from '@/slices/testSlice'
-import { RefreshIcon } from '../icons'
 import { Tooltip } from 'antd'
 import { encryptData } from '@/lib/encryption.server'
-// import { ContentFilter } from '@/slices/featuresSelectorSlice'
 import { redirect } from 'next/navigation'
-import { WORDS } from './data/words'
+import { WORDS } from './snaps/words'
 import { generateSentence } from './utils/generateSentence'
 import { saveTestResult } from '@/slices/testThunk'
+import { RefreshIcon } from '../../icons'
 
 interface TypedChar {
     char: string
@@ -35,7 +33,7 @@ interface TypedChar {
 
 const LINE_HEIGHT = 40
 
-const TypingPractice = () => {
+const Thanos = () => {
 
     const dispatch = useDispatch<AppDispatch>()
     const hasStartedRef = useRef(false)
@@ -56,6 +54,7 @@ const TypingPractice = () => {
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
 
+    // console.log('selected', selected)
     const customLines = customText
         ? customText
             .split('\n')
@@ -66,8 +65,8 @@ const TypingPractice = () => {
     const sentencePool = WORDS
 
     const [lines, setLines] = useState<string[]>(() => [
-        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
-        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
     ])
 
     const [typedChars, setTypedChars] = useState<TypedChar[]>([])
@@ -104,6 +103,7 @@ const TypingPractice = () => {
 
         return { start, end: end - 1 }
     }
+    
     const finalizeWordIfNeeded = () => {
         const wordData = activeWordMistakeRef.current
         if (!wordData || wordData.saved) return
@@ -315,7 +315,7 @@ const TypingPractice = () => {
                 setTimeout(() => {
                     setLines((prev) => [
                         prev[1],
-                        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+                        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
                     ])
                     setOffsetY(0)
                     setIsAnimating(false)
@@ -392,13 +392,13 @@ const TypingPractice = () => {
 
         setLines([
             generateSentence(WORDS, {
-                category: selected.category || 'normal',
+                category: selected.category,
                 content: selected.content,
                 maxWords: 10,
                 maxChars: 80,
             }),
             generateSentence(WORDS, {
-                category: selected.category || 'normal',
+                category: selected.category,
                 content: selected.content,
                 maxWords: 10,
                 maxChars: 80,
@@ -427,8 +427,8 @@ const TypingPractice = () => {
         setOffsetY(0)
 
         setLines([
-            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
-            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
         ])
     }
 
@@ -478,4 +478,4 @@ const TypingPractice = () => {
     )
 }
 
-export default TypingPractice
+export default Thanos

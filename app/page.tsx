@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     siteName: "OrangeType",
     images: [
       {
-        url: "https://orangetype.in/og/home.png",
+        url: "https://orangetype.in/og-default.png",
         width: 1200,
         height: 630,
         alt: "OrangeType Typing Practice",
@@ -39,9 +39,34 @@ export const metadata: Metadata = {
 export default function Home() {
 
   return (
-    <div className="h-[calc(100vh-10rem)] gap-15 flex flex-col items-center justify-center">
-      <HomeLayout />
-      {/* <SuccessScreen /> */}
-    </div>
+    <>
+      {/* ✅ JSON-LD SCHEMA (THIS IS WHERE IT GOES) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "OrangeType",
+            "url": "https://orangetype.in",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web",
+            "description":
+              "OrangeType is a free online typing practice platform to improve typing speed, accuracy and WPM.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR",
+              "availability": "https://schema.org/InStock"
+            }
+
+          }),
+        }}
+      />
+      <div className="h-[calc(100vh-10rem)] gap-15 flex flex-col items-center justify-center">
+        <HomeLayout />
+        {/* <SuccessScreen /> */}
+      </div>
+    </>
   );
 }

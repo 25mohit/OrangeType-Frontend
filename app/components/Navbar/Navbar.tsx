@@ -3,12 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-
 import {
-  BellIcon,
-  HeartIcon,
-  TutorialIcon,
-  SwordsIcon,
   UserIcon,
 } from "./icons";
 import { useDispatch, useSelector } from "react-redux";
@@ -20,8 +15,6 @@ import { checkLoginStatus, isJwtExpired, LoggedInUser } from "@/lib/function";
 import { OrangeTypeLogo } from "@/app/icons";
 
 export default function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(true);
   // const [loggedInUser, setLoggedInUser] = useState<LoggedInUser | null>(null)
 
@@ -86,7 +79,7 @@ export default function Navbar() {
           <div className="mx-auto flex h-16 max-w-7xl px-10 max-sm:px-5 xl:px-0 items-center justify-between">
             {/* Left */}
             <div className="flex items-center ">
-              <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
+              <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-fit cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
             </div>
 
             {/* Middle */}

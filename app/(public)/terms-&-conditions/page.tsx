@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     },
 
     alternates: {
-        canonical: '/terms-and-conditions',
+        canonical: 'https://orangetype.in/terms-&-conditions',
     },
 
     openGraph: {

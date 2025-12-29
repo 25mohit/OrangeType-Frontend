@@ -107,6 +107,9 @@ const testSlice = createSlice({
         setDuration(state, action: PayloadAction<number>) {
             state.duration = action.payload
         },
+        resetDuration(state){
+            state.duration = 30
+        },
         resetTest(state) {
             state.startedAt = null
             state.isRunning = false
@@ -227,7 +230,8 @@ export const {
     backspacePressed,
     recordKeystroke,
     recordCorrectWord,
-    recordWrongWord
+    recordWrongWord,
+    resetDuration
 } = testSlice.actions
 
 export default testSlice.reducer

@@ -14,6 +14,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 import { Tooltip } from 'antd'
 import { useEffect, useRef } from 'react'
+import { resetDuration } from '@/slices/testSlice'
 
 export type MenuKey = 'time' | 'content' | 'category' | 'custom'
 
@@ -97,7 +98,7 @@ const FeaturesSelector = () => {
             </button>)
         })}
         <Tooltip title="Reset" placement='top'>
-          <RefreshIcon onClick={() => dispatch(resetAll())} className="cursor-pointer" />
+          <RefreshIcon onClick={() => {dispatch(resetAll()), dispatch(resetDuration())}} className="cursor-pointer" />
         </Tooltip>
       </div>
 

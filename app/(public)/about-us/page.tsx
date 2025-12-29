@@ -1,11 +1,59 @@
 import PageLayout from '@/app/Layout/PageLayout'
 import { Metadata } from "next";
 
+const isP = process.env.NEXT_PUBLIC_ENV === 'production';
+
 export const metadata: Metadata = {
-  title: "About OrangeType",
+  metadataBase: new URL('https://orangetype.in'),
+
+  title: 'About OrangeType | Online Typing Practice Platform',
   description:
-    "Learn about OrangeType, our mission to help people improve typing speed and accuracy through modern practice tools.",
-}
+    'Learn about OrangeType, our mission to help people improve typing speed and accuracy through modern, distraction-free typing practice tools.',
+  keywords: [
+    'About OrangeType',
+    'typing practice platform',
+    'online typing test',
+    'typing speed improvement',
+    'learn typing online',
+  ],
+
+  creator: 'OrangeType',
+
+  robots: {
+    index: isP,
+    follow: isP,
+  },
+
+  alternates: {
+    canonical: 'https://orangetype.in/about',
+  },
+
+  openGraph: {
+    title: 'About OrangeType',
+    description:
+      'Discover the mission, vision, and story behind OrangeType — a modern online typing practice platform.',
+    url: 'https://orangetype.in/about',
+    siteName: 'OrangeType',
+    type: 'website',
+    locale: 'en_IN',
+    images: [
+      {
+        url: 'https://orangetype.in/og-default.png',
+        width: 1200,
+        height: 630,
+        alt: 'About OrangeType',
+      },
+    ],
+  },
+
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About OrangeType',
+    description:
+      'Learn more about OrangeType and how we help users improve typing speed and accuracy.',
+    images: ['https://orangetype.in/og-default.png'],
+  },
+};
 
 const AboutUs = () => {
   return (
