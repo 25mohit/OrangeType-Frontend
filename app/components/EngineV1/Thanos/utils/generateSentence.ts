@@ -15,15 +15,25 @@ export const generateSentence = (
     const {
         maxWords = 12,
         maxChars = 80,
-        category = 'normal',
+        category = '',
         content = []
     } = options
 
 
     // 1️⃣ Category filter
-    let pool = category
-        ? words.filter(w => w.category === category)
-        : words
+    // 1️⃣ Decide base pool
+    let pool: Word[] = []
+
+    if (category) {
+        // Case 1: Category selected
+        pool = words.filter(w => w.category === category)
+    } else if (content.length > 0) {
+        // Case 2: No category, but content selected → FULL pool
+        pool = words
+    } else {
+        // Case 3: No category, no content → ONLY normal
+        pool = words.filter(w => w.category === 'normal')
+    }
 
     // 2️⃣ Content filter (OR logic)
     if (content.length > 0) {
