@@ -1,12 +1,9 @@
 'use client'
-import { AchivementBlank, AchivementShield, AddFriend, EditPencilIcon, FacebookIcon, InstagramIcon, SearchIcon, ShareIcon, XIcon } from '@/app/icons'
+import { EditPencilIcon, FacebookIcon, InstagramIcon, SearchIcon, ShareIcon, XIcon } from '@/app/icons'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
-import PageLayout from '@/app/Layout/PageLayout'
-import Image from 'next/image'
 import Link from 'next/link'
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ProfileFriendsTable from '../component/ProfileFriendsTable'
-import LockIcon from '@/app/icons/LockIcon'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { getUserProfile } from '@/slices/userSlice'
@@ -30,7 +27,7 @@ const Profile = () => {
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   const dispatch = useDispatch<AppDispatch>();
-  const { isLoading, isError, userError, userProfile } = useSelector((state: RootState) => state.user);
+  const { isLoading, userProfile } = useSelector((state: RootState) => state.user);
 
   useEffect(() => {
     dispatch(getUserProfile(username))
@@ -99,7 +96,7 @@ const Profile = () => {
 
                 <EditPencilIcon onClick={() => setProfileUpdateView(true)}
                   style={{ fill: '#ffffff' }}
-                  className="h-5.5 w-3 px-0.75 rounded-lg rotate-45 absolute bottom-1 right-4 bg-primary z-20" />
+                  className="h-6.5 w-3.5 px-0.75 transition-transform duration-200 ease-in-out hover:scale-130 rounded-lg rotate-45 absolute bottom-0.5 right-4 bg-primary z-20" />
               </Tooltip>
             </div>
             <Tooltip title="Share Profile" placement='left'>
@@ -187,18 +184,6 @@ const Profile = () => {
                       className="w-full bg-transparent outline-none text-sm text-white placeholder:text-primary " />
                   </div>
                 </div>
-                {
-                  isActive && (
-                    <section className='flex z-10 flex-col gap-4 pt-3 absolute bg-surface w-[320px] p-4 rounded-xl shadow-2xl'>
-                      <div className='flex items-center justify-between text-sm'>
-                        <span>mohit123</span>
-                      </div>
-                      <div className='flex items-center justify-between text-sm'>
-                        <span>mohit123</span>
-                      </div>
-                    </section>
-                  )
-                }
 
               </div>
             </div>

@@ -1,5 +1,5 @@
 'use client'
-import { InfoIcon, MessageIcon, TeamsIcon } from '@/app/icons'
+import { InfoIcon, MessageIcon, PrivacyIcon, TeamsIcon } from '@/app/icons'
 import PageLayout from '@/app/Layout/PageLayout'
 import { RootState } from '@/store/store'
 import Link from 'next/link'
@@ -31,6 +31,7 @@ const Footer = () => {
           rel="noopener"
           className='flex text-gray-400 hover:text-gray-200 items-center text-sm gap-1'
         >
+          <PrivacyIcon className='w-5' />
           Privacy Policy
         </Link>
       </div>

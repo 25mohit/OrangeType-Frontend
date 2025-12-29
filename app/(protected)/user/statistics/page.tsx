@@ -13,9 +13,12 @@ const ProfileStatistics = () => {
   return (
     <div className='flex max-lg:flex-col w-full gap-5 mb-10'>
       <div className={`max-lg:w-full 
-          transition-all duration-500 ease-in-out flex flex-col gap-5
+          transition-all relative duration-500 ease-in-out flex flex-col gap-5
           ${isSplit ? 'w-1/2' : 'w-[70%]'}
         `}>
+          <div className='rounded-lg backdrop-blur-xs absolute w-full h-full z-100 flex items-center justify-center'>
+            <p className='text-primary font-bold text-lg italic'>Comming Soon</p>
+          </div>
         <div className='grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5'>
           <CardLayout
             className="h-32"
@@ -93,7 +96,7 @@ const ProfileStatistics = () => {
         </div>
         <div className='grid grid-cols-3 max-md:grid-cols-2 max-sm:grid-cols-1 gap-5'>
           <CardLayout className='h-32'>
-            <div className='flex justify-center h-full items-center pl-4.25 gap-4'>
+            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>12</div>
               <div className='flex flex-col text-[17px] '>
                 <p>Highest</p>
@@ -102,7 +105,7 @@ const ProfileStatistics = () => {
             </div>
           </CardLayout>
           <CardLayout className='h-32'>
-            <div className='flex justify-center h-full items-center pl-4.25 gap-4'>
+            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>100%</div>
               <div className='flex flex-col text-[17px] '>
                 <p>Best</p>
@@ -111,7 +114,7 @@ const ProfileStatistics = () => {
             </div>
           </CardLayout>
           <CardLayout className='h-32'>
-            <div className='flex justify-center h-full items-center pl-4.25 gap-4'>
+            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>100</div>
               <div className='flex flex-col text-[17px] '>
                 <p>Average</p>
@@ -122,7 +125,7 @@ const ProfileStatistics = () => {
         </div>
         <div className='grid grid-cols-3 max-md:grid-cols-2 max-sm:grid-cols-1 gap-5'>
           <CardLayout className='h-32'>
-            <div className='flex justify-center h-full items-center pl-4.25 gap-4'>
+            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>50%</div>
               <div className='flex flex-col text-[17px] '>
                 <p>Backspace</p>
@@ -131,7 +134,7 @@ const ProfileStatistics = () => {
             </div>
           </CardLayout>
           <CardLayout className='h-32'>
-            <div className='flex justify-center h-full items-center pl-4.25 gap-4'>
+            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>12<span className='text-[13px] font-normal'>d</span>4<span className='text-[13px] font-normal'>h</span></div>
               <div className='flex flex-col text-[17px] '>
                 <p>Time</p>
@@ -140,7 +143,7 @@ const ProfileStatistics = () => {
             </div>
           </CardLayout>
           <CardLayout className='h-32'>
-            <div className='flex justify-center h-full items-center pl-4.25 gap-4'>
+            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>100%</div>
               <div className='flex flex-col'>
                 <p>Consistency</p>

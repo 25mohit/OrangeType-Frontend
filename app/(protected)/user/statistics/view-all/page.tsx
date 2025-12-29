@@ -1,4 +1,3 @@
-import { DownArrow } from '@/app/icons'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import React from 'react'
 import FullHistoryTable from '../Utils/FullHistoryTable'

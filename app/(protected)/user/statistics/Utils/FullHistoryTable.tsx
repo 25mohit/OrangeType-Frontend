@@ -1,7 +1,6 @@
 'use client'
 import ReactPaginate from 'react-paginate'
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi'
-import { DownArrow, ShareIcon } from '@/app/icons'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { useEffect } from 'react'
@@ -14,7 +13,7 @@ import { getTestResults } from '@/slices/testThunk'
 const FullHistoryTable = () => {
 
     const columns = [
-        { label: 'Date & Time', width: '' },
+        { label: 'Date & Time', width: '20%' },
         { label: 'Duration', width: '15%' },
         { label: 'Net WPM', width: '15%' },
         { label: 'Raw WPM', width: '15%' },

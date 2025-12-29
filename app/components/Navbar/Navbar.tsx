@@ -15,7 +15,7 @@ import { checkLoginStatus, isJwtExpired, LoggedInUser } from "@/lib/function";
 import { OrangeTypeLogo } from "@/app/icons";
 
 export default function Navbar() {
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   // const [loggedInUser, setLoggedInUser] = useState<LoggedInUser | null>(null)
 
   const dispatch = useDispatch<AppDispatch>();
@@ -24,39 +24,41 @@ export default function Navbar() {
   );
   const { isRunning } = useSelector((state: RootState) => state.test)
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      const data = await checkLoginStatus()
-      // ✅ HANDLE NULL FIRST
-      
-      if (!data) {
-        setIsLoggedIn(false)
-        return
-      }
-      if (!data.token) {
-        setIsLoggedIn(false)
-        return
-      }
-
-      const expired = isJwtExpired(data.token)
-
-      if (expired) {
-        dispatch(logoutUser())
-        setIsLoggedIn(false)
-        return
-      }
-      dispatch(
-        setAuthFromStorage({
-          user: data.user,
-          token: data.token,
-        })
-      )
-      // ✅ token valid
-      setIsLoggedIn(true)
-
+  const checkAuth = async () => {
+    const data = await checkLoginStatus()
+    // ✅ HANDLE NULL FIRST
+        
+    if (!data) {
+      setIsLoggedIn(false)
+      return
     }
-    checkAuth()
-  }, [])
+    if (!data.token) {
+      setIsLoggedIn(false)
+      return
+    }
+
+    const expired = isJwtExpired(data.token)
+
+    if (expired) {
+      dispatch(logoutUser())
+      setIsLoggedIn(false)
+      return
+    }
+    dispatch(
+      setAuthFromStorage({
+        user: data.user,
+        token: data.token,
+      })
+    )
+    // ✅ token valid
+    setIsLoggedIn(true)
+
+  }
+
+  useEffect(() => {
+
+    !isLoggedIn && checkAuth()
+  }, [isLoggedInUser, isLoggedIn])
 
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
