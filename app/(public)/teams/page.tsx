@@ -33,14 +33,14 @@ export const metadata: Metadata = {
   },
 
   alternates: {
-    canonical: 'https://orangetype.in/team',
+    canonical: 'https://orangetype.in/teams',
   },
 
   openGraph: {
     title: 'Our Team | OrangeType',
     description:
       'Get to know the founders and people building OrangeType.',
-    url: 'https://orangetype.in/team',
+    url: 'https://orangetype.in/teams',
     siteName: 'OrangeType',
     type: 'website',
     images: [

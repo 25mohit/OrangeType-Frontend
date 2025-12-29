@@ -7,6 +7,7 @@ import AngryIcon from "./AngryIcon";
 import AppleLogo from "./AppleLogo";
 import ChallengeIcon from "./ChallengeIcon";
 import CrossIcon from "./CrossIcon";
+import CrossIconUnfriend from "./CrossIconUnfriend";
 import DotMenu from "./DotMenu";
 import DownArrow from "./DownArrow";
 import EditPencilIcon from "./EditPencilIcon";
@@ -35,9 +36,9 @@ export {
     ShareIcon, DownArrow, FacebookLogo,
     AppleLogo, GoogleIcon, SearchIcon,
     ChallengeIcon, DotMenu, AngryIcon,
-    CrossIcon, ReportIcon, AddFriend,
+    CrossIconUnfriend, ReportIcon, AddFriend,
     TeamsIcon, InfoIcon, MessageIcon,
     FacebookIcon, InstagramIcon, XIcon,
     EditPencilIcon, AchivementShield, AchivementBlank,
-    RefreshIcon, OrangeTypeLogo, LinkedinIcon
+    RefreshIcon, OrangeTypeLogo, LinkedinIcon, CrossIcon
 }

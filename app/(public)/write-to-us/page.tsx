@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     title: 'Contact OrangeType',
     description:
       'Have questions, feedback, or suggestions? Write to the OrangeType team.',
-    url: 'https://orangetype.in/write-us',
+    url: 'https://orangetype.in/write-to-us',
     siteName: 'OrangeType',
     type: 'website',
     images: [
