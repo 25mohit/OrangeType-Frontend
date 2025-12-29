@@ -54,6 +54,7 @@ const Thanos = () => {
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
 
+    // console.log('selected', selected)
     const customLines = customText
         ? customText
             .split('\n')
@@ -64,8 +65,8 @@ const Thanos = () => {
     const sentencePool = WORDS
 
     const [lines, setLines] = useState<string[]>(() => [
-        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
-        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
     ])
 
     const [typedChars, setTypedChars] = useState<TypedChar[]>([])
@@ -314,7 +315,7 @@ const Thanos = () => {
                 setTimeout(() => {
                     setLines((prev) => [
                         prev[1],
-                        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+                        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
                     ])
                     setOffsetY(0)
                     setIsAnimating(false)
@@ -391,13 +392,13 @@ const Thanos = () => {
 
         setLines([
             generateSentence(WORDS, {
-                category: selected.category || 'normal',
+                category: selected.category,
                 content: selected.content,
                 maxWords: 10,
                 maxChars: 80,
             }),
             generateSentence(WORDS, {
-                category: selected.category || 'normal',
+                category: selected.category,
                 content: selected.content,
                 maxWords: 10,
                 maxChars: 80,
@@ -426,8 +427,8 @@ const Thanos = () => {
         setOffsetY(0)
 
         setLines([
-            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
-            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category || 'normal', content: selected.content }),
+            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
         ])
     }
 
