@@ -34,7 +34,6 @@ const Breadcrump = () => {
             setUsername(de.username)
         }
     }, [])
-    console.log('username', username)
 
     const options: BreadcrumbOption[] = [
         { key: 'pf', label: 'Profile', icon: UserIcon, link: `/user/profile/${username}` },

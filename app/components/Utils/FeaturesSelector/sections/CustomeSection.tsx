@@ -21,7 +21,7 @@ const CustomeSection = () => {
   
   return (
     <div className='relative'>
-      <TextareaField label='Enter you custom text here' rows={7} value={text} onChange={(e: any) => setText(e.target.value)} />
+      <TextareaField label='Enter your custom text here' rows={7} value={text} onChange={(e: any) => setText(e.target.value)} />
       <ButtonField className='absolute bottom-4 left-1/2 -translate-x-1/2' label='Start Practicing' small={true} onClick={handleStart} />
     </div>
   )
