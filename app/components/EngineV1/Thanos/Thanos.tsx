@@ -20,10 +20,10 @@ import {
 import { Tooltip } from 'antd'
 import { encryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
-import { WORDS } from './snaps/words'
 import { generateSentence } from './utils/generateSentence'
 import { saveTestResult } from '@/slices/testThunk'
 import { RefreshIcon } from '../../icons'
+import { enWords } from './snaps/lang/enWords'
 
 interface TypedChar {
     char: string
@@ -61,11 +61,11 @@ const Thanos = () => {
             .filter(Boolean)
         : []
 
-    const sentencePool = WORDS
+    const sentencePool = enWords
 
     const [lines, setLines] = useState<string[]>(() => [
-        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
-        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+        generateSentence(enWords, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+        generateSentence(enWords, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
     ])
 
     const [typedChars, setTypedChars] = useState<TypedChar[]>([])
@@ -347,7 +347,7 @@ const Thanos = () => {
                 setTimeout(() => {
                     setLines((prev) => [
                         prev[1],
-                        generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+                        generateSentence(enWords, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
                     ])
                     setOffsetY(0)
                     setIsAnimating(false)
@@ -425,13 +425,13 @@ const Thanos = () => {
         if (sentencePool.length < 2) return
 
         setLines([
-            generateSentence(WORDS, {
+            generateSentence(enWords, {
                 category: selected.category,
                 content: selected.content,
                 maxWords: 10,
                 maxChars: 80,
             }),
-            generateSentence(WORDS, {
+            generateSentence(enWords, {
                 category: selected.category,
                 content: selected.content,
                 maxWords: 10,
@@ -444,7 +444,7 @@ const Thanos = () => {
         setIsAnimating(false)
     }, [selected.category, selected.content])
 
-    const filtered = WORDS.filter((word) => {
+    const filtered = enWords.filter((word) => {
         if (word.category === 'normal' && word.hasNumbers) {
             return word
         }
@@ -461,8 +461,8 @@ const Thanos = () => {
         setOffsetY(0)
 
         setLines([
-            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
-            generateSentence(WORDS, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+            generateSentence(enWords, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+            generateSentence(enWords, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
         ])
     }
 

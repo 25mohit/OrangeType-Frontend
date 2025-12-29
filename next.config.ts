@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   images: {
-    domains: ['images.unsplash.com', 'plus.unsplash.com', 'picsum.photos'],
+    domains: ['images.unsplash.com', 'plus.unsplash.com', 'picsum.photos', 'orangetype-avatar.s3.ap-south-1.amazonaws.com'],
   }
 };
 

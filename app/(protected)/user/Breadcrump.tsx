@@ -4,6 +4,8 @@ import { decryptData } from '@/lib/encryption.server'
 import Link from 'next/link'
 import React, { ComponentType, SVGProps, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { useSelector } from 'react-redux'
+import { RootState } from '@/store/store'
 
 /** Single breadcrumb item */
 interface BreadcrumbOption {
@@ -13,17 +15,12 @@ interface BreadcrumbOption {
     link: string
 }
 
-/** Component props */
-// interface BreadcrumpProps {
-//     activeTab: string,
-//     setActiveTab: React.Dispatch<React.SetStateAction<string>>
-// }
-
 const Breadcrump = () => {
     const pathname = usePathname()
 
     const [username, setUsername] = useState('')
-
+    const { isLoggedInUser } = useSelector((state: RootState) => state.auth);
+    
     useEffect(() => {
         const u = sessionStorage.getItem('u');
         if (!u) return;
@@ -35,6 +32,12 @@ const Breadcrump = () => {
         }
     }, [])
 
+    useEffect(() => {
+        if(!username?.length && isLoggedInUser && Object.keys(isLoggedInUser).length > 0){
+            setUsername(isLoggedInUser.username)
+        }
+    },[isLoggedInUser])
+    
     const options: BreadcrumbOption[] = [
         { key: 'pf', label: 'Profile', icon: UserIcon, link: `/user/profile/${username}` },
         { key: 'st', label: 'Statistics', icon: StatsIcon, link: '/user/statistics' },

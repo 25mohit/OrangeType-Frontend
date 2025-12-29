@@ -1,4 +1,4 @@
-import { Word } from "../snaps/words"
+import { Word } from "../snaps/lang/enWords"
 
 interface GenerateOptions {
     maxWords?: number

@@ -4,19 +4,12 @@ import { LeftArrowSimple, RightArrow, RightArrowSimple } from "@/app/icons"
 import { TestState } from "@/slices/testSlice"
 import { Tooltip } from "antd"
 
-interface TimelineEvent {
-    sec: number
-    wrong: boolean
-    backspace: boolean
-}
-
 interface Props {
     totalTime: number // 30 | 15 | 60
-    timeline: TimelineEvent[]
     result: TestState
 }
 
-const TimelineBar = ({ totalTime, timeline, result }: Props) => {
+const TimelineBar = ({ totalTime, result }: Props) => {
 
     const wrongWordEvents = result?.wrongWords?.map(word => ({
         sec: word.typedAt,
@@ -39,49 +32,56 @@ const TimelineBar = ({ totalTime, timeline, result }: Props) => {
             </span>
         ))
     }
-
+    const maxEventSec = Math.max(
+        totalTime,
+        ...wrongWordEvents.map(e => e.sec)
+    )
     return (
         <div className="relative w-full mt-8">
 
-            {/* GRAY BASE BAR */}
-            <div className="h-7 w-full bg-disabled rounded-lg shadow relative" />
+            {/* BASE BAR (position reference) */}
+            <div className="relative h-7 w-full bg-disabled rounded-lg shadow">
 
-            {/* EVENTS */}
-            {wrongWordEvents.map((event, index) => {
-                const left = (event.sec / totalTime) * 100
+                {/* EVENTS */}
+                {wrongWordEvents.map((event, index) => {
+                    const left = (event.sec / maxEventSec) * 100
 
-                return (
-                    <div
-                        key={index}
-                        className="absolute top-0 -translate-x-1/2"
-                        style={{ left: `${left}%` }}
-                    >
-                        <Tooltip
-                            placement="top"
-                            title={
-                                <div className="text-sm select-none space-y-1 bg-gray-900 rounded px-1">
-                                    <p className="font-mono text-base">
-                                        {getHighlightedWord(
-                                            event.word.word,
-                                            event.word.wrongLetters
-                                        )}
-                                        <span className="text-xs text-gray-400 ml-4">at {event.sec.toFixed(2)}s</span>
-                                    </p>
-                                </div>
-                            }
+                    return (
+                        <div
+                            key={index}
+                            className="absolute -translate-x-1/2"
+                            style={{
+                                left: `${left}%`,
+                                top: `-64px`,
+                            }}
                         >
-                            {/* MARKER */}
-                            <div className="w-2.5 h-16 bg-error rounded-t-full absolute -top-16 cursor-pointer" />
-                        </Tooltip>
+                            <Tooltip
+                                placement="top"
+                                title={
+                                    <div className="text-sm bg-gray-900 rounded px-2 py-1">
+                                        <p className="font-mono">
+                                            {getHighlightedWord(
+                                                event.word.word,
+                                                event.word.wrongLetters
+                                            )}
+                                            <span className="text-xs text-gray-400 ml-2">
+                                                {event.sec.toFixed(2)}s
+                                            </span>
+                                        </p>
+                                    </div>
+                                }
+                            >
+                                <div className="w-2 h-16 bg-error opacity-50 hover:opacity-100 rounded-t-full cursor-pointer" />
+                            </Tooltip>
 
-                        {/* TIME LABEL */}
-                        <div className="mt-1 -ml-4 text-xs text-error bg-black px-2 py-0.5 rounded text-center">
-                            {event.sec.toFixed(1)}s
+                            <div className="mt-1 -ml-4 text-[10px] text-error bg-black px-1 py-0.2 rounded text-center">
+                                {event.sec.toFixed(1)}s
+                            </div>
                         </div>
-                    </div>
-                )
-            })}
+                    )
+                })}
 
+            </div>
             {/* TOTAL TIME LABEL */}
             <div className='flex mt-1 items-center justify-between'>
                 <span className='w-full h-0.5 bg-disabled' />
@@ -91,7 +91,9 @@ const TimelineBar = ({ totalTime, timeline, result }: Props) => {
                 <LeftArrowSimple className="absolute -left-2" />
                 <RightArrowSimple className="absolute -right-2" />
             </div>
+
         </div>
+
     )
 }
 
