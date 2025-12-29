@@ -1,8 +1,4 @@
-import axiosInstance from '@/lib/axios'
-import { decryptData } from '@/lib/encryption.server'
-import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit'
-
-// slices/testSlice.ts
+import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 export interface Keystroke {
     key: string

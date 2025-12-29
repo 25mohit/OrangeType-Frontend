@@ -122,7 +122,6 @@ const SignUpUI = () => {
 
     }, [user, errorMessage, isValidUserName])
 
-    console.log('errorMessage', errorMessage, isValidUserName)
     const validateForm = () => {
         const newErrors = {
             email: false,

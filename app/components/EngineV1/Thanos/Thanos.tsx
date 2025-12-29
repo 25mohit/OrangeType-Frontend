@@ -54,7 +54,6 @@ const Thanos = () => {
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
 
-    // console.log('selected', selected)
     const customLines = customText
         ? customText
             .split('\n')
@@ -103,7 +102,7 @@ const Thanos = () => {
 
         return { start, end: end - 1 }
     }
-    
+
     const finalizeWordIfNeeded = () => {
         const wordData = activeWordMistakeRef.current
         if (!wordData || wordData.saved) return
@@ -130,16 +129,44 @@ const Thanos = () => {
         test.isRunning,
         dispatch,
     ])
+    const finalizeTest = (elapsedSeconds: number) => {
+        dispatch(completeTest())
+        dispatch(calculateResult())
+
+        dispatch(stopTest())
+
+        const latestTest = {
+            ...testRef.current,
+            duration: elapsedSeconds, // ✅ overwrite duration
+            actualDuration: elapsedSeconds, // optional but recommended
+            isCompleted: true,
+        }
+
+        const enc = encryptData(latestTest as any)
+        sessionStorage.setItem('r', JSON.stringify(enc))
+
+        redirect('/test-result')
+    }
 
     /* Keyboard handler */
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            const target = e.target as HTMLElement
+
+            // 🚫 Ignore typing inside inputs, textareas, or editable elements
+            if (
+                target.tagName === 'INPUT' ||
+                target.tagName === 'TEXTAREA' ||
+                target.isContentEditable
+            ) {
+                return
+            }
             // ⛔ Stop test on ESC if already started
             if (e.key === 'Escape' && test.isRunning) {
                 dispatch(calculateResult())
                 dispatch(stopTest())
                 hasStartedRef.current = true // prevent auto-restart
-                console.log('test', test)
+
                 if (test && Object.keys(test).length > 0) {
                     dispatch(saveTestResult({ ...test, isCompleted: false }))
                 }
@@ -274,7 +301,7 @@ const Thanos = () => {
 
             /* Line completed */
             if (nextIndex === typedChars.length) {
-                
+
                 finalizeWordIfNeeded()
                 activeWordMistakeRef.current = null
 
@@ -286,9 +313,14 @@ const Thanos = () => {
 
                     // 🛑 CUSTOM TEXT FINISHED
                     if (nextCustomIndex >= customLines.length) {
-                        dispatch(completeTest())
-                        dispatch(calculateResult())
-                        dispatch(stopTest())
+                        // dispatch(completeTest())
+                        // dispatch(calculateResult())
+                        // dispatch(stopTest())
+                        // return
+                        const elapsed =
+                            (Date.now() - test.startedAt!) / 1000
+
+                        finalizeTest(Number(elapsed.toFixed(2)))
                         return
                     }
 
@@ -348,15 +380,17 @@ const Thanos = () => {
             setRemainingTime(remaining)
 
             if (remaining <= 0) {
-                dispatch(completeTest())
-                dispatch(calculateResult())
+                // dispatch(completeTest())
+                // dispatch(calculateResult())
 
-                dispatch(stopTest())
-                const latestTest = testRef.current // ✅ ALWAYS LATEST
+                // dispatch(stopTest())
+                // const latestTest = testRef.current // ✅ ALWAYS LATEST
 
-                const enc = encryptData(latestTest as any)
-                sessionStorage.setItem('r', JSON.stringify(enc))
-                redirect('/test-result')
+                // const enc = encryptData(latestTest as any)
+                // sessionStorage.setItem('r', JSON.stringify(enc))
+                // redirect('/test-result')
+                finalizeTest(test.duration)
+
             }
         }, 200)
 

@@ -50,7 +50,6 @@ const WriteToUsForm = () => {
     dispatch(resetUserState())
   }, [queryRes, queryError])
 
-  console.log('queryForm', queryForm, errors)
   const validateForm = () => {
     const newErrors = {
       email: !isValidEmail(queryForm.email),

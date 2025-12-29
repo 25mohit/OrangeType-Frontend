@@ -34,7 +34,6 @@ const FullHistoryTable = () => {
     }, [dispatch])
 
     const onPageChange = (e: number) => { }
-    console.log('testResults', testResults)
 
     const correctWordItems =
         testResults?.correctWords?.map((w: any, index: number) => ({
