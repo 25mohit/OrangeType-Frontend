@@ -50,7 +50,7 @@ const FeaturesSelector = () => {
         : ''
         }`
     },
-    { key: 'category', label: 'Category' },
+    { key: 'category', label: `Category ${selected.category ? `| ${selected.category}` : ''}` },
     { key: 'custom', label: 'Custom' },
   ] as const
 

@@ -6,7 +6,7 @@ export interface Word {
     category?: string
 }
 
-export const WORDS: Word[] = [
+export const enWords: Word[] = [
     /* ================= NORMAL (25) ================= */
     { text: 'typing', category: 'normal' },
     { text: 'practice', category: 'normal' },

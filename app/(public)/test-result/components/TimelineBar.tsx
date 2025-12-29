@@ -71,10 +71,10 @@ const TimelineBar = ({ totalTime, result }: Props) => {
                                     </div>
                                 }
                             >
-                                <div className="w-2.5 h-16 bg-error rounded-t-full cursor-pointer" />
+                                <div className="w-2 h-16 bg-error opacity-50 hover:opacity-100 rounded-t-full cursor-pointer" />
                             </Tooltip>
 
-                            <div className="mt-1 -ml-4 text-xs text-error bg-black px-2 py-0.5 rounded text-center">
+                            <div className="mt-1 -ml-4 text-[10px] text-error bg-black px-1 py-0.2 rounded text-center">
                                 {event.sec.toFixed(1)}s
                             </div>
                         </div>

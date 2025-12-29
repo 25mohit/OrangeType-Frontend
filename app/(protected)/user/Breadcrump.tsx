@@ -20,8 +20,6 @@ const Breadcrump = () => {
 
     const [username, setUsername] = useState('')
     const { isLoggedInUser } = useSelector((state: RootState) => state.auth);
-
-    console.log('isLoggedInUser', isLoggedInUser, username);
     
     useEffect(() => {
         const u = sessionStorage.getItem('u');

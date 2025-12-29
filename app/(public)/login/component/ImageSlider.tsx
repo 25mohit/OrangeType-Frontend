@@ -40,7 +40,7 @@ const ImageSlider: React.FC<ImageSliderProps> = ({
 
   return (
     <div
-      className="relative border border-gray-700 shadow-3xl min-h-[820px] rounded-3xl bg-orange-100 overflow-hidden flex items-center justify-center"
+      className="relative border border-gray-700 shadow-3xl min-h-165 rounded-3xl bg-orange-100 overflow-hidden flex items-center justify-center"
       onMouseEnter={stopAutoPlay}
       onMouseLeave={startAutoPlay}
     >

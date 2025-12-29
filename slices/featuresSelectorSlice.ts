@@ -61,6 +61,9 @@ const featuresSelectorSlice = createSlice({
         clearContent(state) {
             state.selected.content = []
         },
+        clearCategory(state) {
+            state.selected.category = ''
+        },
         setCustomText(state, action: PayloadAction<string>) {
             state.selected.customText = action.payload
         },
@@ -78,6 +81,7 @@ export const {
     clearContent,
     setCustomText,
     clearCustomText,
+    clearCategory
 } = featuresSelectorSlice.actions
 
 export default featuresSelectorSlice.reducer
