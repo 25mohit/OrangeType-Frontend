@@ -15,28 +15,6 @@ import { logoutUser } from '@/slices/authSlice'
 import LoginPopup from './components/LoginPopup'
 import { AnimatePresence } from 'framer-motion'
 
-const timeline = [
-    {
-        sec: 2,
-        wrong: true,
-        backspace: false,
-    },
-    {
-        sec: 14,
-        wrong: false,
-        backspace: true,
-    },
-    {
-        sec: 16,
-        wrong: true,
-        backspace: false,
-    },
-    {
-        sec: 19,
-        wrong: false,
-        backspace: true,
-    },
-]
 const MAX_KEYSTROKES = 30;
 
 const TestResult = () => {
@@ -172,7 +150,7 @@ const TestResult = () => {
                 </div>
                 <div className='h-full flex flex-col gap-8'>
                     <div className='flex flex-col gap-3'>
-                        {result && <TimelineBar result={result} timeline={timeline} totalTime={30} />}
+                        {result && <TimelineBar result={result} totalTime={30} />}
                     </div>
                     <div className='flex px-3 items-center justify-between'>
                         <div className='flex flex-col items-center'>
@@ -185,7 +163,12 @@ const TestResult = () => {
                         </div>
                         <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Correct Word</h5>
-                            <Dropdown menu={{ items: correctWordItems }}>
+                            <Dropdown menu={{
+                                items: correctWordItems, style: {
+                                    maxHeight: 550,
+                                    overflowY: 'auto',
+                                }
+                            }}>
                                 <p className='text-primary text-xl cursor-pointer font-extrabold'>{result?.correctWords?.length}</p>
                             </Dropdown>
                         </div>

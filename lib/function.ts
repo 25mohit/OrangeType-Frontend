@@ -16,6 +16,8 @@ export const checkLoginStatus = async (): Promise<LoginStatus | null> => {
     if (typeof window === 'undefined') return null
     const a = sessionStorage.getItem('a')
 
+    console.log('a', a);
+    
     if (!a) {
         return {
             token: null,

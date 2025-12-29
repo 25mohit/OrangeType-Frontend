@@ -12,6 +12,7 @@ import { addMobileNumber, addSocialMedia, addUserName, resetUserState } from '@/
 import { AppDispatch, RootState } from '@/store/store'
 import { debounce } from 'lodash'
 import { signOut } from 'next-auth/react'
+import { redirect } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -40,7 +41,7 @@ const AccountSettings = () => {
 
   const dispatch = useDispatch<AppDispatch>()
   const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes } = useSelector((state: RootState) => state.user);
-  const { checkPassLoading, isValidPassRes, passError, isUpdateRes, updatePassErr, updatePassLoad } = useSelector((state: RootState) => state.auth);
+  const { logoutResponse, checkPassLoading, isValidPassRes, passError, isUpdateRes, updatePassErr, updatePassLoad } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
     if (socialResponse && Object.keys(socialResponse).length > 0 && socialResponse.success) {
@@ -151,6 +152,11 @@ const AccountSettings = () => {
     }
   }, [])
 
+  useEffect(() => {
+    if(logoutResponse && Object.keys(logoutResponse).length>0){
+      redirect('/login')
+    }
+  },[logoutResponse])
   const debouncedCheck = useRef(
     debounce((value: string) => {
       dispatch(
@@ -234,7 +240,7 @@ const AccountSettings = () => {
 
   const onLogoutClickHandler = () => {
     dispatch(logoutUser())
-    signOut({ redirect: true, callbackUrl: '/login' })
+    // signOut({ redirect: true, callbackUrl: '/login' })
   }
   return (
     <section className='mb-26'>

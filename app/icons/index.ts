@@ -21,6 +21,7 @@ import LeftArrowSimple from "./LeftArrowSimple";
 import LinkedinIcon from "./LinkedinIcon";
 import MessageIcon from "./MessageIcon";
 import OrangeTypeLogo from "./OrangeTypeLogo";
+import PrivacyIcon from "./PrivacyIcon";
 import ReportIcon from "./ReportIcon";
 import RightArrow from "./RightArrow";
 import RightArrowSimple from "./RightArrowSimple";
@@ -43,5 +44,5 @@ export {
     FacebookIcon, InstagramIcon, XIcon,
     EditPencilIcon, AchivementShield, AchivementBlank,
     RefreshIcon, OrangeTypeLogo, LinkedinIcon, CrossIcon,
-    LeftArrowSimple, RightArrowSimple
+    LeftArrowSimple, RightArrowSimple, PrivacyIcon
 }
