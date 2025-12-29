@@ -19,7 +19,6 @@ import {
 } from '@/slices/testSlice'
 import { Tooltip } from 'antd'
 import { encryptData } from '@/lib/encryption.server'
-// import { ContentFilter } from '@/slices/featuresSelectorSlice'
 import { redirect } from 'next/navigation'
 import { WORDS } from './snaps/words'
 import { generateSentence } from './utils/generateSentence'
@@ -103,6 +102,7 @@ const Thanos = () => {
 
         return { start, end: end - 1 }
     }
+    
     const finalizeWordIfNeeded = () => {
         const wordData = activeWordMistakeRef.current
         if (!wordData || wordData.saved) return
