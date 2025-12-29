@@ -1,5 +1,6 @@
 'use client'
 
+import { LeftArrowSimple, RightArrow, RightArrowSimple } from "@/app/icons"
 import { TestState } from "@/slices/testSlice"
 import { Tooltip } from "antd"
 
@@ -82,10 +83,13 @@ const TimelineBar = ({ totalTime, timeline, result }: Props) => {
             })}
 
             {/* TOTAL TIME LABEL */}
-            <div className='flex px-5 items-center justify-between'>
+            <div className='flex mt-1 items-center justify-between'>
                 <span className='w-full h-0.5 bg-disabled' />
                 <p className='text-primary font-extrabold mx-2'>{result?.duration}s</p>
                 <span className='w-full h-0.5 bg-disabled' />
+
+                <LeftArrowSimple className="absolute -left-2" />
+                <RightArrowSimple className="absolute -right-2" />
             </div>
         </div>
     )

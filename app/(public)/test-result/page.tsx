@@ -71,10 +71,10 @@ const TestResult = () => {
     }, [dispatch])
 
     useEffect(() => {
-        if (isUserLoggedIn) {
+        if (!isUserLoggedIn) {
             const timer = setTimeout(() => {
                 setShowLoginPopup(true)
-            }, 3000) // ⏱️ 2 seconds
+            }, 3000) // ⏱️ 3 seconds
 
             return () => clearTimeout(timer)
         }
@@ -221,7 +221,7 @@ const TestResult = () => {
                 </div>
             </div>
             <AnimatePresence>
-                {isUserLoggedIn && showLoginPopup && <LoginPopup onClose={() => setShowLoginPopup(false)} />}
+                {!isUserLoggedIn && showLoginPopup && <LoginPopup onClose={() => setShowLoginPopup(false)} />}
             </AnimatePresence>
         </PageLayout>
     )

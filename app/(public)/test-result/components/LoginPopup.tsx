@@ -43,10 +43,10 @@ const LoginPopup = ({ onClose }: { onClose: any }) => {
             <span className='absolute -top-3 bg-surface p-2 rounded-full -left-3 cursor-pointer'>
                 <CrossIcon onClick={onClose} />
             </span>
-            <h3 className='text-sm'>Login to Save your result.</h3>
+            <h3 className='text-sm select-none'>Login to Save your result.</h3>
             <div className='flex gap-3'>
-                <ButtonField onClick={() => redirect('/sign-up')} className='w-1/2' small label='Signup' />
-                <button onClick={() => redirect('/login')} className='rounded-lg cursor-pointer w-1/2 text-[12px] text-white font-[500] shadow-2xl border border-disabled'>Login</button>
+                <ButtonField onClick={() => redirect('/sign-up')} className='w-1/2 select-none' small label='Signup' />
+                <button onClick={() => redirect('/login')} className='rounded-lg cursor-pointer select-none w-1/2 text-[12px] text-white font-[500] shadow-2xl border border-disabled'>Login</button>
             </div>
         </motion.div>
     )
