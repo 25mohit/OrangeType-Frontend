@@ -13,7 +13,7 @@ const Footer = () => {
     <footer className={`
   flex justify-center h-24 flex-col items-center my-10 gap-4 max-md:gap-2
     transition-opacity duration-300 ease-in-out
-    ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}
+    ${isRunning ? 'hidden pointer-events-none' : 'opacity-100'}
   `}>
       <h1 className='text-gray-600 whitespace-nowrap text-sm text-center  max-md:text-[10px]'>OrangeType - Typing Practice Platform</h1>
       <p className='text-gray-600 text-sm text-center px-30 max-md:px-5 max-md:text-[10px]'>
@@ -24,7 +24,7 @@ const Footer = () => {
       <div className='flex items-center gap-6 max-sm:gap-3'>
         <Link className='flex text-gray-400 hover:text-gray-200 items-center text-sm gap-1' href="/write-to-us"><MessageIcon /> Write us</Link>
         <Link className='flex text-gray-400 hover:text-gray-200 items-center text-sm gap-1' href="/about-us"><InfoIcon /> About</Link>
-        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-sm gap-1' href="/teams"><TeamsIcon /> Team</Link>
+        {/* <Link className='flex text-gray-400 hover:text-gray-200 items-center text-sm gap-1' href="/teams"><TeamsIcon /> Team</Link> */}
         <Link
           href="/privacy-policy"
           target="_self"
