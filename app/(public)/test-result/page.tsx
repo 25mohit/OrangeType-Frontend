@@ -116,7 +116,7 @@ const TestResult = () => {
     return (
         <PageLayout>
             {/* <MainLoading /> */}
-            <div className='text-white flex flex-col justify-between p-2 px-10 xl:px-0 gap-20'>
+            <div className='text-white min-h-[calc(100vh-15rem)] flex flex-col justify-between p-2 px-10 xl:px-0 '>
                 <div className='h-full flex min-w-4xl gap-10 mx-auto'>
                     <div className='flex flex-col items-center w-full'>
                         <h4 className='text-disabled font-extrabold text-2xl'>WPM</h4>
