@@ -218,8 +218,10 @@ const Friends = () => {
                     >
                       <div className='flex items-center gap-2'>
                         <Image className='rounded-full' src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${friend.avatar}`} width={30} height={30} alt={friend.username} />
-                        <span>{friend.username}</span>
-                        <p className='text-[10px] text-disabled select-none'>since {moment(friend.createdAt).format('MMM YYYY')}</p>
+                        <div className='flex flex-col'>
+                          <span>{friend.username}</span>
+                          <p className='text-[10px] text-disabled select-none'>since {moment(friend.createdAt).format('MMM YYYY')}</p>
+                        </div>
                       </div>
 
                       <div className='flex items-center gap-4'>
