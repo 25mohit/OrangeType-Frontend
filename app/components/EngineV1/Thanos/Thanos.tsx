@@ -23,7 +23,7 @@ import { redirect } from 'next/navigation'
 import { generateSentence } from './utils/generateSentence'
 import { saveTestResult } from '@/slices/testThunk'
 import { RefreshIcon } from '../../icons'
-import { enWords } from './snaps/lang/enWords'
+import { enWords1 as enWords } from './snaps/lang/enWords1'
 
 interface TypedChar {
     char: string
