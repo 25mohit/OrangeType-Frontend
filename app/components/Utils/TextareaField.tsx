@@ -65,7 +65,7 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
           duration-200
           peer-focus:-top-2
           peer-focus:px-1
-          peer-focus:bg-background-black
+          peer-focus:bg-[#1c1f1d]
           peer-focus:text-xs
           peer-focus:text-orange-500
           peer-focus:-translate-y-0
