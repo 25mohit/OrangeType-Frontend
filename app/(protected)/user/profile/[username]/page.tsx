@@ -14,6 +14,7 @@ import { encryptData } from '@/lib/encryption.server'
 import { useParams } from 'next/navigation'
 import { Image as ANTDImage, Tooltip } from 'antd';
 import ProfileUpdate from './component/ProfileUpdate'
+import { GiAmericanFootballPlayer } from 'react-icons/gi'
 
 const Profile = () => {
   const params = useParams();
@@ -61,6 +62,7 @@ const Profile = () => {
     }
   }, [isActive])
 
+  console.log('profieImg', profieImg)
   return (
     <>
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />
@@ -82,17 +84,19 @@ const Profile = () => {
 
               {/* INNER CONTAINER */}
               <div className="relative z-10 w-full h-full rounded-full ">
-                {profieImg !== '' ? <ANTDImage
+                {!isLoading && profieImg !== undefined ? <ANTDImage
                   src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${profieImg}`}
                   alt="User Profile Logo"
                   className="object-cover rounded-full"
                   height="100%"
 
-                /> : <div></div>}
+                /> : <div title='Update Profile Avatar' className='h-full flex items-center justify-center'>
+                  <GiAmericanFootballPlayer className='text-7xl opacity-75' />
+                </div>}
               </div>
 
               {/* EDIT ICON */}
-              <Tooltip title="Edit Image" placement='right'>
+              <Tooltip title="Edit Avatar" placement='right'>
 
                 <EditPencilIcon onClick={() => setProfileUpdateView(true)}
                   style={{ fill: '#ffffff' }}
@@ -179,6 +183,7 @@ const Profile = () => {
                     <input
                       type="text"
                       value={value}
+                      disabled={userProfile?.counts.friends === 0}
                       onChange={(e) => setValue(e.target.value)}
                       placeholder="Search Friends"
                       className="w-full bg-transparent outline-none text-sm text-white placeholder:text-primary " />

@@ -15,6 +15,9 @@ interface UserState {
     frndRequestLoading: boolean;
     frndRequestErr: string | null;
     frndRequestRes: any | null;
+    accpetReqstLoading: boolean;
+    accpetReqstErr: string | null;
+    accpetReqstRes: any | null;
 }
 
 const initialState: UserState = {
@@ -28,6 +31,9 @@ const initialState: UserState = {
     frndRequestLoading: false,
     frndRequestErr: null,
     frndRequestRes: null,
+    accpetReqstLoading: false,
+    accpetReqstErr: null,
+    accpetReqstRes: null,
 };
 
 // Get User Profile
@@ -78,6 +84,24 @@ export const sendFriendRequest = createAsyncThunk(
             const dec = await decryptData(error.response?.data);
 
             return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to Send request");
+        }
+    }
+);
+
+// Accept Friend Request
+export const acceptFriendRequest = createAsyncThunk(
+    "user/acceptFriendRequest",
+    async ({ friendId = '' }: { friendId?: string },
+        thunkAPI
+    ) => {
+        try {
+            const res = await axiosInstance.post(`/api/friend/accept/${friendId}`);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            const dec = await decryptData(error.response?.data);
+
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to Accept request");
         }
     }
 );
@@ -139,6 +163,21 @@ const friendsSlice = createSlice({
             state.frndRequestLoading = false;
             state.isError = true;
             state.frndRequestErr = action.payload as string;
+        });
+
+        // Search New Friends
+        builder.addCase(acceptFriendRequest.pending, (state) => {
+            state.accpetReqstLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(acceptFriendRequest.fulfilled, (state, action: PayloadAction<any>) => {
+            state.accpetReqstLoading = false;
+            state.accpetReqstRes = action.payload;
+        });
+        builder.addCase(acceptFriendRequest.rejected, (state, action) => {
+            state.accpetReqstLoading = false;
+            state.isError = true;
+            state.accpetReqstErr = action.payload as string;
         })
     }
 })
