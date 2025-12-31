@@ -13,11 +13,11 @@ const page = () => {
             <div className='text-white'>
                 <section className='flex pb-10 min-h-40 gap-2 justify-center flex-col items-center'>
                     <h1 className='text-3xl font-bold'>Features</h1>
-                    <p>Connect, compete, and track your typeing journey with powerful features.</p>
+                    <p className='px-10 text-center max-sm:px-4'>Connect, compete, and track your typeing journey with powerful features.</p>
                 </section>
                 <section className='flex flex-col gap-4'>
-                    <div className='flex gap-4'>
-                        <div className='flex flex-col gap-4 w-1/2'>
+                    <div className='flex max-md:flex-col gap-4'>
+                        <div className='flex max-md:w-3/4 max-md:mx-auto max-sm:w-full flex-col gap-4 w-1/2'>
                             <div className='border border-gray-800 shadow-2xl rounded-lg p-3'>
                                 <div className='bg-[#15151A] flex flex-col gap-5 p-4 rounded-lg'>
                                     <div className='flex items-center gap-2'>
@@ -52,7 +52,7 @@ const page = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className='border w-1/2 border-gray-800 shadow-2xl rounded-lg p-3'>
+                        <div className='border max-md:w-3/4 max-md:mx-auto max-sm:w-full w-1/2 border-gray-800 shadow-2xl rounded-lg p-3'>
                             <div className='bg-[#15151A] h-full justify-between flex flex-col gap-4 p-4 rounded-lg'>
                                 <div className='flex items-center gap-2'>
                                     <IoShareSocialSharp className='text-primary' />
@@ -68,8 +68,8 @@ const page = () => {
                             </div>
                         </div>
                     </div>
-                    <div className='flex gap-4'>
-                        <div className='flex flex-col gap-4 w-1/2'>
+                    <div className='flex max-md:flex-col gap-4'>
+                        <div className='flex max-md:w-3/4 max-md:mx-auto max-sm:w-full flex-col gap-4 w-1/2'>
                             <div className='border border-gray-800 shadow-2xl rounded-lg p-3'>
                                 <div className='bg-[#15151A] flex flex-col gap-5 p-4 rounded-lg'>
                                     <div className='flex items-center gap-2'>
@@ -101,7 +101,7 @@ const page = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className='border flex flex-col justify-between w-1/2 border-gray-800 shadow-2xl rounded-lg p-3 gap-4'>
+                        <div className='border max-md:w-3/4 max-md:mx-auto max-sm:w-full flex flex-col justify-between w-1/2 border-gray-800 shadow-2xl rounded-lg p-3 gap-4'>
                             <div className='flex items-center gap-2'>
                                 <IoIosLink className='text-primary' />
                                 <h3 className='text-lg text-gray-400'>Share Particular Test</h3>
