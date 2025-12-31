@@ -5,12 +5,57 @@ import { useMinBreakpoint } from '@/app/hooks/useScreenSize';
 import { useMounted } from '@/app/hooks/useMounted';
 import MainLoading from '@/app/Layout/MainLoading';
 import Thanos from '../EngineV1/Thanos/Thanos';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '@/store/store';
+import { useEffect } from 'react';
+import { checkSystemHealth } from '@/slices/systemServices';
 
 const HomeLayout = () => {
     const mounted = useMounted()
+    const dispatch = useDispatch<AppDispatch>();
+
+    // const { isHealthRes } = useSelector((state: RootState) => state.system);
+    const { isLoggedInUser, user } = useSelector(
+        (state: RootState) => state.auth
+    );
+
+    const shouldTrackVisit = ({
+        isLoggedIn,
+        // userId,
+    }: {
+        isLoggedIn: any;
+        // userId?: any;
+    }) => {
+        const now = Date.now();
+
+        const key = isLoggedIn
+            ? `visit_user_${isLoggedIn.id}_at`
+            : 'visit_guest_at';
+
+        const last = localStorage.getItem(key);
+
+        if (last && now - Number(last) < 60 * 60 * 1000) {
+            return false;
+        }
+
+        localStorage.setItem(key, String(now));
+        return true;
+    };
+
+    useEffect(() => {
+        if (
+            shouldTrackVisit({
+                isLoggedIn: isLoggedInUser,
+            })
+        ) {
+            dispatch(checkSystemHealth());
+        }
+    }, [isLoggedInUser]);
+
 
     const isMedium = useMinBreakpoint('md')
     if (!mounted) return <MainLoading />
+
 
     return (
         <>

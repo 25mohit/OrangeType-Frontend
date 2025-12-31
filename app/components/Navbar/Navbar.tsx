@@ -12,10 +12,14 @@ import { logout, logoutUser, setAuthFromStorage } from "@/slices/authSlice";
 import { showNotification } from "@/slices/notificationSlice";
 import { redirect } from "next/navigation";
 import { checkLoginStatus, isJwtExpired, LoggedInUser } from "@/lib/function";
-import { OrangeTypeLogo } from "@/app/icons";
+import { BellIcon, OrangeTypeLogo } from "@/app/icons";
+import NotificationPanel from "./components/NotificationPanel";
+import { getNotification } from "@/slices/notificationAuth";
 
 export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [openNotification, setOpenNotification] = useState(false)
+
   // const [loggedInUser, setLoggedInUser] = useState<LoggedInUser | null>(null)
 
   const dispatch = useDispatch<AppDispatch>();
@@ -23,11 +27,12 @@ export default function Navbar() {
     (state: RootState) => state.auth
   );
   const { isRunning } = useSelector((state: RootState) => state.test)
+  const { notification } = useSelector((state: RootState) => state.notifyAuth)
 
   const checkAuth = async () => {
     const data = await checkLoginStatus()
     // ✅ HANDLE NULL FIRST
-        
+
     if (!data) {
       setIsLoggedIn(false)
       return
@@ -61,6 +66,10 @@ export default function Navbar() {
   }, [isLoggedInUser, isLoggedIn])
 
   useEffect(() => {
+    // dispatch(getNotification())
+  }, [])
+
+  useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
       if (logoutResponse?.success) {
         dispatch(showNotification({
@@ -73,6 +82,7 @@ export default function Navbar() {
       redirect('/login')
     }
   }, [logoutResponse])
+
 
   return (
     <>
@@ -97,20 +107,31 @@ export default function Navbar() {
 
             {/* Right */}
             {(isLoggedIn && isLoggedInUser) ?
-              < div className={`flex items-center gap-5 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-                
+              <div className={`flex items-center gap-5 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
 
+
+                <BellIcon className="cursor-pointer" onClick={() => setOpenNotification(true)} />
                 <Link href={`${isLoggedInUser?.username ? `/user/profile/${isLoggedInUser.username}` : '/login'}`} className="flex items-center gap-2 text-white/70">
-                  <UserIcon className="h-5 w-5" />
+                  <UserIcon />
                   <span className="text-sm">{isLoggedInUser.username}</span>
                 </Link>
 
               </div> :
               <Link className={`transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} href='/login'>
+                {/* <button
+                  onClick={() => setOpenNotification(true)}
+                  className="text-white"
+                >
+                  <BellIcon className="h-5 w-5" />
+
+                  <span className="h-4 w-4 bg-orange-500 rounded-full" >N</span>
+                </button> */}
+                {/* <BellIcon className="h-5 w-5" /> */}
                 <UserIcon className="h-5 w-5" />
               </Link>}
 
           </div>
+          <NotificationPanel notification={notification} open={openNotification} onClose={() => setOpenNotification(false)} />
 
         </div>
       </header >

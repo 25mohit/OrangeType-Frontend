@@ -2,6 +2,7 @@ import { updateProfilePicture } from '@/slices/userSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import { Image, Modal } from 'antd'
 import React, { useEffect, useState } from 'react'
+import { GiAmericanFootballPlayer } from 'react-icons/gi'
 import { useDispatch, useSelector } from 'react-redux'
 
 interface ProfileUpdateProps {
@@ -35,7 +36,11 @@ const ProfileUpdate: React.FC<ProfileUpdateProps> = ({ isOpen, setIsOpen, setPro
         <Modal open={isOpen} width={1400} onCancel={() => setIsOpen(false)} footer={null}>
             <div className='mt-5 flex flex-col gap-8'>
                 <div className='w-30 h-30 mx-auto'>
-                    <Image width="100%" height="100%" style={{ objectFit: 'cover', borderRadius: "50%" }} src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${profieImg}`} />
+                    {
+                        profieImg ? 
+                        <Image width="100%" height="100%" style={{ objectFit: 'cover', borderRadius: "50%" }} src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${profieImg}`} />
+                        : <GiAmericanFootballPlayer className='text-7xl text-gray-400' title="Set a Avatar" />
+                    }
                 </div>
                 <Image.PreviewGroup
                     preview={{

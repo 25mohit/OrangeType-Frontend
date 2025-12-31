@@ -5,6 +5,7 @@ import AchivementShield from "./AchivementShield";
 import AddFriend from "./AddFriend";
 import AngryIcon from "./AngryIcon";
 import AppleLogo from "./AppleLogo";
+import BellIcon from "./BellIcon";
 import ChallengeIcon from "./ChallengeIcon";
 import CrossIcon from "./CrossIcon";
 import CrossIconUnfriend from "./CrossIconUnfriend";
@@ -44,5 +45,5 @@ export {
     FacebookIcon, InstagramIcon, XIcon,
     EditPencilIcon, AchivementShield, AchivementBlank,
     RefreshIcon, OrangeTypeLogo, LinkedinIcon, CrossIcon,
-    LeftArrowSimple, RightArrowSimple, PrivacyIcon
+    LeftArrowSimple, RightArrowSimple, PrivacyIcon, BellIcon
 }
