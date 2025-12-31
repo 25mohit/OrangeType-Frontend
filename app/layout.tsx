@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://orangetype.in"),
 
   title: {
-    default: "OrangeType – Free Typing Practice & Speed Test",
+    default: "OrangeType - Free Typing Practice & Speed Test",
     template: "%s | OrangeType",
   },
   description: "OrangeType is a free typing practice platform to improve typing speed, accuracy and WPM with real-time tests.",
@@ -42,9 +42,20 @@ export const metadata: Metadata = {
     follow: isP,
   },
   openGraph: {
-    type: "website",
-    siteName: "OrangeType",
+    title: "OrangeType – Free Typing Practice & Speed Test",
+    description:
+      "Practice typing online and improve your speed, accuracy and WPM with OrangeType.",
     url: "https://orangetype.in",
+    siteName: "OrangeType",
+    images: [
+      {
+        url: "https://orangetype.in/og-default.png",
+        width: 1200,
+        height: 630,
+        alt: "OrangeType Typing Practice",
+      },
+    ],
+    type: "website",
   },
 };
 

@@ -66,10 +66,9 @@ export default function Navbar() {
   }, [isLoggedInUser, isLoggedIn])
 
   useEffect(() => {
-    dispatch(getNotification())
+    // dispatch(getNotification())
   }, [])
 
-  console.log('notification', notification)
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
       if (logoutResponse?.success) {

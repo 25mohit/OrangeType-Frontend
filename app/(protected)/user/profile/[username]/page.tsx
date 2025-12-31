@@ -62,7 +62,6 @@ const Profile = () => {
     }
   }, [isActive])
 
-  console.log('profieImg', profieImg)
   return (
     <>
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />

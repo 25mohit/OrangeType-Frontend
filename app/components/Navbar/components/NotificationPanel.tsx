@@ -33,7 +33,6 @@ export default function NotificationPanel({
 }: NotificationPanelProps) {
     const { accpetReqstRes, accpetReqstLoading, accpetReqstErr } = useSelector((state: RootState) => state.friends);
     
-    console.log('a4sdas5d4', accpetReqstRes, accpetReqstLoading, accpetReqstErr)
     return (
         <AnimatePresence>
             {open && (
