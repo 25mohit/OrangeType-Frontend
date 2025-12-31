@@ -22,6 +22,7 @@ const Footer = () => {
       <div className='flex items-center gap-6 max-sm:gap-3'>
         <Link className='flex text-gray-400 hover:text-gray-200 items-center text-[10px] gap-1' href="/write-to-us"><MessageIcon className='w-4' /> Write us</Link>
         <Link className='flex text-gray-400 hover:text-gray-200 items-center text-[10px] gap-1' href="/about-us"><InfoIcon className='w-4' /> About</Link>
+        <Link className='flex text-gray-400 hover:text-gray-200 items-center text-[10px] gap-1' href="/features"><InfoIcon className='w-4' />Features</Link>
         {/* <Link className='flex text-gray-400 hover:text-gray-200 items-center text-[10px] gap-1' href="/teams"><TeamsIcon /> Team</Link> */}
         <Link href="/privacy-policy" target="_self" rel="noopener" className='flex text-gray-400 hover:text-gray-200 items-center text-[10px] gap-1'>
         <PrivacyIcon className='w-4' />
