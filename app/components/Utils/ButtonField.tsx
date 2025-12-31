@@ -3,7 +3,7 @@
 import React from 'react'
 
 interface ButtonFieldProps {
-    label: string
+    label?: string
     onClick?: () => void
     type?: 'button' | 'submit' | 'reset'
     disabled?: boolean
@@ -12,6 +12,7 @@ interface ButtonFieldProps {
     className?: string
     danger?: boolean
     small?: boolean
+    icon?: React.ReactNode
 }
 
 const ButtonField: React.FC<ButtonFieldProps> = ({
@@ -23,7 +24,8 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
     fullWidth = true,
     className = '',
     danger,
-    small=false
+    icon,
+    small = false
 }) => {
     return (
         <button
@@ -34,12 +36,12 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
         ${small ? 'h-7' : 'h-11'}
         ${small ? 'px-3' : 'px-6'}
         ${small ? 'text-[12px]' : 'text-md'}
-        flex items-center justify-center gap-2
+        flex items-center justify-center ${label ? 'gap-2' : ''}
         rounded-lg
         cursor-pointer
-        ${ !danger ? 'bg-primary' : 'bg-error'}
+        ${!danger ? 'bg-primary' : 'bg-error'}
         text-white
-        font-[500]
+        font-medium
         shadow-lg
         transition-all duration-200
         ${disabled || loading
@@ -54,7 +56,11 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
                     <span className="h-4 w-4 rounded-full border-2 border-black border-t-transparent animate-spin" />
                 </span>
             ) : (
-                label
+                <>
+                    <span className="flex items-center">{icon}</span>
+                    <span>{label}</span>
+                </>
+
             )}
         </button>
     )
