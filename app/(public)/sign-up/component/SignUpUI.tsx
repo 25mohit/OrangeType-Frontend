@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import ImageSlider from '../../login/component/ImageSlider'
-import { AppleLogo, FacebookLogo, GoogleIcon } from '@/app/icons'
+// import { AppleLogo, FacebookLogo, GoogleIcon } from '@/app/icons'
 import Link from 'next/link'
 import InputField from '@/app/components/Utils/InputField'
 import { useDispatch, useSelector } from 'react-redux'

@@ -1,6 +1,5 @@
 'use client'
 import InputField from "@/app/components/Utils/InputField"
-import { AppleLogo, FacebookLogo, GoogleIcon } from "@/app/icons"
 import { useEffect, useState } from "react"
 import ImageSlider from "../../login/component/ImageSlider"
 import { useParams } from 'next/navigation'
@@ -183,7 +182,7 @@ const SetPassword = () => {
                             <span className="w-full h-[0.1px] bg-gray-700" />Or login with
                             <span className="w-full h-[0.1px] bg-gray-700" />
                         </div>
-                        <div className="flex w-full items-center gap-3">
+                        {/* <div className="flex w-full items-center gap-3">
                             <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
                                 <GoogleIcon />
                             </div>
@@ -193,7 +192,7 @@ const SetPassword = () => {
                             <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
                                 <AppleLogo />
                             </div>
-                        </div>
+                        </div> */}
                     </section>
                 </div>
                 <div className='w-1/2'>
