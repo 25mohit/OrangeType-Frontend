@@ -4,7 +4,6 @@ import AchivementBlank from "./AchivementBlank";
 import AchivementShield from "./AchivementShield";
 import AddFriend from "./AddFriend";
 import AngryIcon from "./AngryIcon";
-import AppleLogo from "./AppleLogo";
 import BellIcon from "./BellIcon";
 import ChallengeIcon from "./ChallengeIcon";
 import CrossIcon from "./CrossIcon";
@@ -12,10 +11,8 @@ import CrossIconUnfriend from "./CrossIconUnfriend";
 import DotMenu from "./DotMenu";
 import DownArrow from "./DownArrow";
 import EditPencilIcon from "./EditPencilIcon";
-import FacebookLogo from "./Facebook";
 import FacebookIcon from "./FacebookIcon";
 import UserGroupIcon from "./FriendsIcon";
-import GoogleIcon from "./GoogleIcon";
 import InstagramIcon from "./InstagramIcon";
 import LeftArrowSimple from "./LeftArrowSimple";
 import LinkedinIcon from "./LinkedinIcon";
@@ -34,8 +31,7 @@ import XIcon from "./XIcon";
 export {
     UserGroupIcon, AccountSettingIcon, UserIcon,
     StatsIcon, SplitToggleIcon, RightArrow,
-    ShareIcon, DownArrow, FacebookLogo,
-    AppleLogo, GoogleIcon, SearchIcon,
+    ShareIcon, DownArrow, SearchIcon,
     ChallengeIcon, DotMenu, AngryIcon,
     CrossIconUnfriend, ReportIcon, AddFriend,
     TeamsIcon,

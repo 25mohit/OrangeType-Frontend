@@ -164,7 +164,7 @@ const TestResult = () => {
                             <h5 className='text-disabled'>Correct Word</h5>
                             <Dropdown menu={{
                                 items: correctWordItems, style: {
-                                    maxHeight: 550,
+                                    maxHeight: 450,
                                     overflowY: 'auto',
                                 }
                             }}>
@@ -186,7 +186,7 @@ const TestResult = () => {
                                         }
                                     },
                                     style: {
-                                        maxHeight: 550,
+                                        maxHeight: 450,
                                         overflowY: 'auto',
                                     },
                                 }}

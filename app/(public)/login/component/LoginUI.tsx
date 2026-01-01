@@ -1,6 +1,5 @@
 'use client'
 import InputField from "@/app/components/Utils/InputField"
-import { AppleLogo, FacebookLogo, GoogleIcon } from "@/app/icons"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
@@ -16,6 +15,7 @@ import signin1 from "@/app/assets/lotties/signin1.json";
 import signin2 from "@/app/assets/lotties/signin2.json";
 import signin3 from "@/app/assets/lotties/signin3.json";
 import ImageSlider from "./ImageSlider"
+import { FaFacebookF, FaGithub, FaGoogle } from "react-icons/fa"
 
 const slides = [
   {
@@ -240,16 +240,18 @@ const LoginUI = () => {
             <span className="w-full h-[0.1px] bg-gray-700" />
           </div>
           <div className="flex w-full items-center gap-3">
-            <div onClick={() => handleSocialLogin('google')} className={`${socialLoading === 'google' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <GoogleIcon />
+            <div onClick={() => handleSocialLogin('google')} className={`hover:text-primary ${socialLoading === 'google' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+              {/* <GoogleIcon /> */}
+              <FaGoogle />
             </div>
-            {/* <div onClick={() => signIn('github')} className={`${socialLoading === 'facebook' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <FacebookLogo />
+            <div onClick={() => signIn('github')} className={`hover:text-primary ${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+              {/* <FacebookLogo /> */}
+              <FaGithub />
+            </div>
+            {/* <div onClick={() => signIn('facebook')} className={`hover:text-primary ${socialLoading === 'facebook' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+              <FaFacebookF />
             </div> */}
-            {/*  <div onClick={() => handleSocialLogin('github')} className={`${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <AppleLogo />
-            </div>
-            <div onClick={() => handleSocialLogin('apple')} className={`${socialLoading === 'apple' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+            {/* <div onClick={() => handleSocialLogin('apple')} className={`${socialLoading === 'apple' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
               <AppleLogo />
             </div> */}
           </div>
