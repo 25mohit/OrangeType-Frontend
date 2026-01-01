@@ -1,6 +1,5 @@
 'use client'
 import InputField from "@/app/components/Utils/InputField"
-import { AppleLogo, FacebookLogo, GoogleIcon } from "@/app/icons"
 import { useEffect, useState } from "react"
 import ImageSlider from "../login/component/ImageSlider"
 import { useDispatch, useSelector } from "react-redux"
