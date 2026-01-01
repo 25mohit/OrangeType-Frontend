@@ -37,10 +37,10 @@ const handler = NextAuth({
             clientSecret: process.env.NEXT_PUBLIC_GITHUB_CLIENT_SECRET!,
         }),
 
-        // FacebookProvider({
-        //     clientId: process.env.FACEBOOK_CLIENT_ID!,
-        //     clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
-        // }),
+        FacebookProvider({
+            clientId: process.env.FACEBOOK_CLIENT_ID!,
+            clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
+        }),
 
         // AppleProvider({
         //     clientId: process.env.APPLE_CLIENT_ID!,

@@ -66,7 +66,7 @@ export default function Navbar() {
   }, [isLoggedInUser, isLoggedIn])
 
   useEffect(() => {
-    // dispatch(getNotification())
+    dispatch(getNotification())
   }, [])
 
   useEffect(() => {
