@@ -17,13 +17,13 @@ const Footer = () => {
     transition-opacity duration-300 ease-in-out
     ${isRunning ? 'hidden pointer-events-none' : 'opacity-100'}
   `}>
-      <h1 className='text-gray-500 whitespace-nowrap text-[10px] text-center '>OrangeType - Typing Practice Platform</h1>
+      {/* <h1 className='text-gray-500 whitespace-nowrap text-[10px] text-center '>OrangeType - Typing Practice Platform</h1> */}
       <p className='text-gray-500 text-[10px] text-center px-30 max-md:px-5'>
         OrangeType is an online typing practice platform designed to help users
         improve typing speed, accuracy, and consistency through timed tests,
         custom content selection, and detailed performance statistics.
       </p>
-      <div className='flex items-center gap-6 max-sm:gap-3'>
+      <div className='flex px-4 max-sm:justify-center flex-wrap items-center gap-6 max-sm:gap-3'>
         <Link className='flex text-gray-400 hover:text-gray-200 items-center text-[10px] gap-1' href="/write-to-us">
           {/* <MessageIcon className='w-4' /> */}
           <TiMessageTyping className='text-[16px]' />
