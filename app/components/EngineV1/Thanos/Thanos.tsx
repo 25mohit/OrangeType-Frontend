@@ -60,14 +60,14 @@ const Thanos = () => {
     const difficulty = selected.difficulty || 'easy'
 
     const sentenceListPool = getWords(language, difficulty as Difficulty)
-    
+
     const customLines = customText
-    ? customText
-    .split('\n')
-    .map(l => l.trim())
-    .filter(Boolean)
-    : []
-    
+        ? customText
+            .split('\n')
+            .map(l => l.trim())
+            .filter(Boolean)
+        : []
+
     const [lines, setLines] = useState<string[]>(() => [
         generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
         generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
