@@ -68,9 +68,6 @@ const Thanos = () => {
     .filter(Boolean)
     : []
     
-    // const sentenceListPool = sentenceListPool
-    console.log('sentenceListPool', sentenceListPool, sentenceListPool, difficulty);
-
     const [lines, setLines] = useState<string[]>(() => [
         generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
         generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),

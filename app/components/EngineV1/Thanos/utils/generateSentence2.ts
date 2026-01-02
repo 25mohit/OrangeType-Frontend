@@ -1,4 +1,4 @@
-import { Word } from "../snaps/lang/enWords"
+// import { Word } from "../snaps/lang/enWords"
 
 interface GenerateOptions {
     maxWords?: number
@@ -7,7 +7,7 @@ interface GenerateOptions {
     content?: ('numbers' | 'punctuation' | 'caps')[]
 }
 
-const matchesContent = (w: Word, content: GenerateOptions['content']) => {
+const matchesContent = (w: any, content: GenerateOptions['content']) => {
     if (!content || content.length === 0) return true
 
     const flags = {
@@ -20,7 +20,7 @@ const matchesContent = (w: Word, content: GenerateOptions['content']) => {
 }
 
 export const generateSentence = (
-    words: Word[],
+    words: any[],
     options: GenerateOptions = {}
 ): string => {
     const {
