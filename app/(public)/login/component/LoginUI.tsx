@@ -16,6 +16,7 @@ import signin2 from "@/app/assets/lotties/signin2.json";
 import signin3 from "@/app/assets/lotties/signin3.json";
 import ImageSlider from "./ImageSlider"
 import { FaFacebookF, FaGithub, FaGitlab, FaGoogle } from "react-icons/fa"
+import { FaXTwitter } from "react-icons/fa6"
 
 const slides = [
   {
@@ -77,7 +78,7 @@ const LoginUI = () => {
     password: false,
   })
   const [socialLoading, setSocialLoading] = useState<
-    "google" | "github" | "facebook" | "gitlab" | null
+    "google" | "github" | "facebook" | "gitlab" | "twitter" | null
   >(null)
   const { data: session, status } = useSession()
 
@@ -186,7 +187,7 @@ const LoginUI = () => {
   }
 
   const handleSocialLogin = async (
-    provider: "google" | "github" | "facebook" | "gitlab"
+    provider: "google" | "github" | "facebook" | "gitlab" | "twitter"
   ) => {
     try {
       setSocialLoading(provider)
@@ -248,6 +249,9 @@ const LoginUI = () => {
             </div>
             <div onClick={() => signIn('gitlab')} className={`hover:text-primary ${socialLoading === 'gitlab' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
               <FaGitlab />
+            </div>
+            <div onClick={() => signIn('twitter')} className={`hover:text-primary ${socialLoading === 'twitter' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+              <FaXTwitter />
             </div>
             {/* <div onClick={() => signIn('facebook')} className={`hover:text-primary ${socialLoading === 'facebook' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
               <FaFacebookF />

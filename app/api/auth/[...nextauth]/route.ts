@@ -5,6 +5,7 @@ import GitHubProvider from "next-auth/providers/github"
 // import AppleProvider from "next-auth/providers/apple"
 import GitLabProvider from "next-auth/providers/gitlab"
 import type { JWT } from "next-auth/jwt"
+import TwitterProvider from "next-auth/providers/twitter"
 
 declare module "next-auth/jwt" {
     interface JWT {
@@ -40,6 +41,11 @@ const handler = NextAuth({
         GitLabProvider({
             clientId: process.env.NEXT_PUBLIC_GITLAB_CLIENT_ID!,
             clientSecret: process.env.NEXT_PUBLIC_GITLAB_CLIENT_SECRET!,
+        }),
+        TwitterProvider({
+            clientId: process.env.NEXT_PUBLIC_TWITTER_CLIENT_ID!,
+            clientSecret: process.env.NEXT_PUBLIC_TWITTER_CLIENT_SECRET!,
+            version: "2.0",
         }),
         // FacebookProvider({
         //     clientId: process.env.FACEBOOK_CLIENT_ID!,
