@@ -3,6 +3,7 @@ import GoogleProvider from "next-auth/providers/google"
 import GitHubProvider from "next-auth/providers/github"
 import FacebookProvider from "next-auth/providers/facebook"
 import AppleProvider from "next-auth/providers/apple"
+import GitLabProvider from "next-auth/providers/gitlab"
 import type { JWT } from "next-auth/jwt"
 
 declare module "next-auth/jwt" {
@@ -36,7 +37,10 @@ const handler = NextAuth({
             clientId: process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID!,
             clientSecret: process.env.NEXT_PUBLIC_GITHUB_CLIENT_SECRET!,
         }),
-
+        GitLabProvider({
+            clientId: process.env.GITLAB_CLIENT_ID!,
+            clientSecret: process.env.GITLAB_CLIENT_SECRET!,
+        }),
         FacebookProvider({
             clientId: process.env.FACEBOOK_CLIENT_ID!,
             clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,

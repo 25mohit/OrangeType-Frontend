@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
-type MenuKey = 'time' | 'content' | 'category' | 'custom'
+export type MenuKey = 'time' | 'content' | 'category' | 'custom' | 'difficulty'
 export type ContentFilter = 'numbers' | 'punctuation' | 'caps'
 
 interface FeaturesSelectorState {
@@ -9,6 +9,7 @@ interface FeaturesSelectorState {
         time?: string
         category?: string
         custom?: string
+        difficulty?: string
         content: ContentFilter[] // 👈 multi-select
         customText?: string | null // 👈 NEW
     }
@@ -20,9 +21,9 @@ const initialState: FeaturesSelectorState = {
         time: '',
         category: '',
         custom: '',
-        content: [], // 👈 FIXED
+        difficulty: '',
+        content: [],
         customText: null,
-
     },
 }
 

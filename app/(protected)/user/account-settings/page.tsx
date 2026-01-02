@@ -240,6 +240,7 @@ const AccountSettings = () => {
 
   const onLogoutClickHandler = () => {
     dispatch(logoutUser())
+    signOut({ redirect: false })
     // signOut({ redirect: true, callbackUrl: '/login' })
   }
   return (

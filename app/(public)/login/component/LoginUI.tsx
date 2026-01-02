@@ -15,7 +15,7 @@ import signin1 from "@/app/assets/lotties/signin1.json";
 import signin2 from "@/app/assets/lotties/signin2.json";
 import signin3 from "@/app/assets/lotties/signin3.json";
 import ImageSlider from "./ImageSlider"
-import { FaFacebookF, FaGithub, FaGoogle } from "react-icons/fa"
+import { FaFacebookF, FaGithub, FaGitlab, FaGoogle } from "react-icons/fa"
 
 const slides = [
   {
@@ -77,7 +77,7 @@ const LoginUI = () => {
     password: false,
   })
   const [socialLoading, setSocialLoading] = useState<
-    "google" | "github" | "facebook" | "apple" | null
+    "google" | "github" | "facebook" | "gitlab" | null
   >(null)
   const { data: session, status } = useSession()
 
@@ -186,7 +186,7 @@ const LoginUI = () => {
   }
 
   const handleSocialLogin = async (
-    provider: "google" | "github" | "facebook" | "apple"
+    provider: "google" | "github" | "facebook" | "gitlab"
   ) => {
     try {
       setSocialLoading(provider)
@@ -208,8 +208,8 @@ const LoginUI = () => {
   }
 
   return (
-    <section className='flex mb-3 min-h-[calc(100vh-10rem)] pt-5 text-white max-w-7xl max-lg:flex-col max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
-      <div className='w-1/2 flex flex-col justify-center max-lg:w-3/4 max-lg:mx-auto max-md:w-full'>
+    <section className='flex mb-3 max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-10rem)] pt-5 text-white max-w-7xl max-lg:flex-col max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
+      <div className='w-1/2 flex flex-col max-md:my-auto justify-center max-lg:w-3/4 max-lg:mx-auto max-md:w-full'>
         <section className="flex flex-col gap-6">
           <div className="flex flex-col gap-4">
             <h1 className="text-3xl">Login</h1>
@@ -241,12 +241,13 @@ const LoginUI = () => {
           </div>
           <div className="flex w-full items-center gap-3">
             <div onClick={() => handleSocialLogin('google')} className={`hover:text-primary ${socialLoading === 'google' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              {/* <GoogleIcon /> */}
               <FaGoogle />
             </div>
             <div onClick={() => signIn('github')} className={`hover:text-primary ${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              {/* <FacebookLogo /> */}
               <FaGithub />
+            </div>
+            <div onClick={() => signIn('gitlab')} className={`hover:text-primary ${socialLoading === 'gitlab' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+              <FaGitlab />
             </div>
             {/* <div onClick={() => signIn('facebook')} className={`hover:text-primary ${socialLoading === 'facebook' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
               <FaFacebookF />

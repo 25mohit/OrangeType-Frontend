@@ -1,4 +1,4 @@
-import { Word } from "../snaps/lang/enWords"
+// import { Word } from "../snaps/lang/enWords"
 
 interface GenerateOptions {
     maxWords?: number
@@ -6,11 +6,11 @@ interface GenerateOptions {
     category?: string
     content?: ('numbers' | 'punctuation' | 'caps')[]
 }
-const isPlainWord = (w: Word) =>
+const isPlainWord = (w: any) =>
     !w.hasCaps && !w.hasNumbers && !w.hasPunctuation
 
 const matchesExactContent = (
-    w: Word,
+    w: any,
     content: ('numbers' | 'punctuation' | 'caps')[]
 ) => {
     const flags = {
@@ -34,7 +34,7 @@ const matchesExactContent = (
 }
 
 export const generateSentence = (
-    words: Word[],
+    words: any[],
     options: GenerateOptions = {}
 ): string => {
 
@@ -48,7 +48,7 @@ export const generateSentence = (
 
     // 1️⃣ Category filter
     // 1️⃣ Decide base pool
-    let pool: Word[] = []
+    let pool: any[] = []
 
     if (category) {
         pool = words.filter(

@@ -15,8 +15,9 @@ import { RootState } from '@/store/store'
 import { Tooltip } from 'antd'
 import { useEffect, useRef } from 'react'
 import { resetDuration } from '@/slices/testSlice'
+import DifficultySection from './sections/DifficultySection'
 
-export type MenuKey = 'time' | 'content' | 'category' | 'custom'
+export type MenuKey = 'time' | 'content' | 'category' | 'custom' | 'difficulty'
 
 export type SelectedOptions = Partial<Record<MenuKey, string>>
 
@@ -50,6 +51,7 @@ const FeaturesSelector = () => {
         : ''
         }`
     },
+    { key: 'difficulty', label: 'Difficulty' },
     { key: 'category', label: `Category ${selected.category ? `| ${selected.category}` : ''}` },
     { key: 'custom', label: 'Custom' },
   ] as const
@@ -62,6 +64,8 @@ const FeaturesSelector = () => {
         return <ContentSection />
       case 'category':
         return <CategorySection />
+      case 'difficulty':
+        return <DifficultySection />
       case 'custom':
         return <CustomeSection />
       default:
