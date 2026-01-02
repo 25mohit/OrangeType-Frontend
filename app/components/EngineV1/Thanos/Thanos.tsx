@@ -23,7 +23,9 @@ import { redirect } from 'next/navigation'
 import { generateSentence } from './utils/generateSentence'
 import { saveTestResult } from '@/slices/testThunk'
 import { RefreshIcon } from '../../icons'
-import { enWords1 as enWords } from './snaps/lang/enWords1'
+// import { sentenceListPool1 as sentenceListPool } from './snaps/lang/sentenceListPool1'
+import { getWords } from './snaps/words/getWords'
+import { Difficulty } from './snaps/words/languages/en/easy'
 
 interface TypedChar {
     char: string
@@ -54,18 +56,24 @@ const Thanos = () => {
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
 
-    const customLines = customText
-        ? customText
-            .split('\n')
-            .map(l => l.trim())
-            .filter(Boolean)
-        : []
+    const language = 'en' // future user setting
+    const difficulty = selected.difficulty || 'easy'
 
-    const sentencePool = enWords
+    const sentenceListPool = getWords(language, difficulty as Difficulty)
+    
+    const customLines = customText
+    ? customText
+    .split('\n')
+    .map(l => l.trim())
+    .filter(Boolean)
+    : []
+    
+    // const sentenceListPool = sentenceListPool
+    console.log('sentenceListPool', sentenceListPool, sentenceListPool, difficulty);
 
     const [lines, setLines] = useState<string[]>(() => [
-        generateSentence(enWords, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
-        generateSentence(enWords, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+        generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+        generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
     ])
 
     const [typedChars, setTypedChars] = useState<TypedChar[]>([])
@@ -347,7 +355,7 @@ const Thanos = () => {
                 setTimeout(() => {
                     setLines((prev) => [
                         prev[1],
-                        generateSentence(enWords, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+                        generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
                     ])
                     setOffsetY(0)
                     setIsAnimating(false)
@@ -362,7 +370,7 @@ const Thanos = () => {
         charIndex,
         typedChars,
         isAnimating,
-        sentencePool,
+        sentenceListPool,
         selected.time,
         dispatch,
         test.isRunning,
@@ -413,7 +421,7 @@ const Thanos = () => {
         hasStartedRef.current = false
     }, [customText])
 
-    if (sentencePool.length === 0) {
+    if (sentenceListPool.length === 0) {
         return (
             <div className="text-red-500">
                 No sentences available for selected filters
@@ -422,16 +430,16 @@ const Thanos = () => {
     }
 
     useEffect(() => {
-        if (sentencePool.length < 2) return
+        if (sentenceListPool.length < 2) return
 
         setLines([
-            generateSentence(enWords, {
+            generateSentence(sentenceListPool, {
                 category: selected.category,
                 content: selected.content,
                 maxWords: 10,
                 maxChars: 80,
             }),
-            generateSentence(enWords, {
+            generateSentence(sentenceListPool, {
                 category: selected.category,
                 content: selected.content,
                 maxWords: 10,
@@ -442,9 +450,9 @@ const Thanos = () => {
         setCharIndex(0)
         setOffsetY(0)
         setIsAnimating(false)
-    }, [selected.category, selected.content])
+    }, [selected.category, selected.content, selected.difficulty])
 
-    const filtered = enWords.filter((word) => {
+    const filtered = sentenceListPool.filter((word) => {
         if (word.category === 'normal' && word.hasNumbers) {
             return word
         }
@@ -461,8 +469,8 @@ const Thanos = () => {
         setOffsetY(0)
 
         setLines([
-            generateSentence(enWords, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
-            generateSentence(enWords, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+            generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+            generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
         ])
     }
 
@@ -499,7 +507,7 @@ const Thanos = () => {
                         </div>
 
                         {/* NEXT LINE */}
-                        <div className="h-10 text-center font-medium text-2xl font-mono text-gray-500">
+                        <div className="h-10 text-center font-medium text-2xl mt-1 font-mono text-gray-500">
                             {lines[1]}
                         </div>
                     </div>
