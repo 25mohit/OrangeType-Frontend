@@ -2,7 +2,7 @@
 import PageLayout from '@/app/Layout/PageLayout'
 import { RefreshIcon } from '../../icons'
 import { Dropdown, Tooltip } from 'antd'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { decryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
 import { TestState } from '@/slices/testSlice'
@@ -14,10 +14,13 @@ import { checkLoginStatus, isJwtExpired } from '@/lib/function'
 import { logoutUser } from '@/slices/authSlice'
 import LoginPopup from './components/LoginPopup'
 import { AnimatePresence } from 'framer-motion'
+import * as htmlToImage from 'html-to-image'
 
 const MAX_KEYSTROKES = 30;
 
 const TestResult = () => {
+    const screenshotRef = useRef<HTMLDivElement>(null)
+
     const [result, setResult] = useState<TestState | null>(null)
     const [isUserLoggedIn, setisUserLoggedIn] = useState(false)
     const [showLoginPopup, setShowLoginPopup] = useState(false)
@@ -113,10 +116,24 @@ const TestResult = () => {
             dispatch(saveTestResult({ ...result, isCompleted: true }))
         }
     }, [result])
+
+    const takeScreenshot = async () => {
+        if (!screenshotRef.current) return
+
+        const dataUrl = await htmlToImage.toPng(screenshotRef.current, {
+            backgroundColor: '#0b0b0b', // match your dark theme
+            pixelRatio: 2,              // HD output
+        })
+
+        const link = document.createElement('a')
+        link.download = 'orangetype-result.png'
+        link.href = dataUrl
+        link.click()
+    }
     return (
         <PageLayout>
             {/* <MainLoading /> */}
-            <div className='text-white min-h-[calc(100vh-15rem)] flex flex-col justify-between p-2 px-10 xl:px-0 '>
+            <div ref={screenshotRef} className='text-white min-h-[calc(100vh-15rem)] flex flex-col justify-between p-2 px-10 xl:px-0 '>
                 <div className='h-full flex min-w-4xl gap-10 mx-auto'>
                     <div className='flex flex-col items-center w-full'>
                         <h4 className='text-disabled font-extrabold text-2xl'>WPM</h4>
@@ -200,7 +217,8 @@ const TestResult = () => {
                         </div>
                     </div>
                 </div>
-                <div className='h-full flex justify-center'>
+                <div className='h-full flex justify-center '>
+                    
                     <Tooltip title="Test Again" placement='top'>
                         <RefreshIcon onClick={() => redirect('/')} className='w-8 h-8 cursor-pointer' />
                     </Tooltip>
