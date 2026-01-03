@@ -1,7 +1,7 @@
 'use client'
 import PageLayout from '@/app/Layout/PageLayout'
-import { RefreshIcon } from '../../icons'
-import { Dropdown, Tooltip } from 'antd'
+import { OrangeTypeLogo, RefreshIcon } from '../../icons'
+import { Dropdown, MenuProps, Tooltip } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { decryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
@@ -15,12 +15,18 @@ import { logoutUser } from '@/slices/authSlice'
 import LoginPopup from './components/LoginPopup'
 import { AnimatePresence } from 'framer-motion'
 import * as htmlToImage from 'html-to-image'
+// import type { Options } from 'html-to-image'
 import ResultGraph from './components/ResultGraph'
 
 const MAX_KEYSTROKES = 30;
+type HtmlToImageOptions =
+    Parameters<typeof htmlToImage.toPng>[1] & {
+        onClone?: (clonedDocument: Document) => void
+    }
 
 const TestResult = () => {
     const screenshotRef = useRef<HTMLDivElement>(null)
+    const [isCapturing, setIsCapturing] = useState(false)
 
     const [result, setResult] = useState<TestState | null>(null)
     const [isUserLoggedIn, setisUserLoggedIn] = useState(false)
@@ -72,20 +78,6 @@ const TestResult = () => {
         }
     }, [])
 
-    const correctWordItems =
-        result?.correctWords?.map((w, index) => ({
-            key: index.toString(),
-            label: (
-                <div className='flex justify-between w-35'>
-                    <span className="text-gray-800 font-medium">
-                        {w.word}
-                    </span>
-                    -
-                    <span>{w.typedAt.toFixed(1)}s</span>
-                </div>
-            ),
-        })) || []
-
     const keystrokesWords =
         result?.keystrokes
             ?.slice(0, MAX_KEYSTROKES)
@@ -117,27 +109,120 @@ const TestResult = () => {
             dispatch(saveTestResult({ ...result, isCompleted: true }))
         }
     }, [result])
+    const formatDateTime = () => {
+        const d = new Date()
 
+        const date = d.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+        })
+
+        const time = d.toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true,
+        })
+
+        return `${date}, ${time}`
+    }
     const takeScreenshot = async () => {
         if (!screenshotRef.current) return
 
-        const dataUrl = await htmlToImage.toPng(screenshotRef.current, {
-            backgroundColor: '#0b0b0b', // match your dark theme
-            pixelRatio: 2,              // HD output
-        })
+        const branding = screenshotRef.current.querySelector(
+            '#screenshot-branding'
+        ) as HTMLElement | null
 
-        const link = document.createElement('a')
-        link.download = 'orangetype-result.png'
-        link.href = dataUrl
-        link.click()
+        const dateEl = screenshotRef.current.querySelector(
+            '#screenshot-datetime'
+        ) as HTMLElement | null
+
+        try {
+            // 🔰 Inject current date-time
+            if (dateEl) {
+                dateEl.textContent = formatDateTime()
+            }
+            // 🔰 SHOW branding (not visible to user due to microtask timing)
+            if (branding) branding.style.display = 'flex'
+
+            // push content down
+            screenshotRef.current.style.paddingTop = '100px'
+
+            // allow browser to paint (CRITICAL)
+            await new Promise((r) => requestAnimationFrame(r))
+
+            const dataUrl = await htmlToImage.toPng(screenshotRef.current, {
+                backgroundColor: '#0b0b0b',
+                pixelRatio: 2,
+                cacheBust: true,
+            })
+
+            const link = document.createElement('a')
+            link.download = 'orangetype-result.png'
+            link.href = dataUrl
+            link.click()
+        } catch (err) {
+            console.error('Screenshot failed:', err)
+            alert('Failed to generate image.')
+        } finally {
+            // 🔒 HIDE branding again
+            if (branding) branding.style.display = 'none'
+            screenshotRef.current.style.paddingTop = '0px'
+        }
     }
 
-    console.log('result', result)
+    console.log('result', result, isCapturing)
+
+    const exportMenu: MenuProps['items'] = [
+        {
+            key: '1',
+            label: <span onClick={(e: any) => {
+                e.domEvent?.stopPropagation()
+                takeScreenshot()
+            }}>Download PNG</span>
+        },
+        {
+            key: '2',
+            label: 'Export as',
+            children: [
+                {
+                    key: '2-1',
+                    label: 'PDF',
+                },
+                {
+                    key: '2-2',
+                    label: 'CSV',
+                },
+            ],
+        },
+    ];
     return (
         <PageLayout>
             {/* <MainLoading /> */}
-            <div ref={screenshotRef} className='text-white flex flex-col justify-between p-2 px-10 xl:px-0 '>
-                <div className='h-full flex min-w-4xl gap-10 mx-auto'>
+            <div data-screenshot-root ref={screenshotRef} className={`relative text-white min-h-[calc(100vh-6.5rem)] flex flex-col justify-between p-2 px-10 xl:px-0`}>
+                <div
+                    id="screenshot-branding"
+                    className="absolute top-0 left-0 w-full hidden
+             items-center justify-between px-6 py-4
+             bg-[#0b0b0b] border-b border-white/10 z-50">
+                    <div className="flex items-center gap-3">
+                        {/* <img
+                                src="/logo/orangetype-logo.png"  // public folder
+                                alt="OrangeType"
+                                className="h-8 w-auto"
+                            /> */}
+                        <OrangeTypeLogo className={`w-40 h-fit cursor-pointer`} />
+
+                    </div>
+
+                    <div className='flex flex-col items-end'>
+                        <span className="text-sm tracking-wide text-white/80">orangetype.in</span>
+                        <span className="text-xs text-white/50">Typing Test Result</span>
+                        <span className="text-xs text-white/50" id="screenshot-datetime" />
+                    </div>
+                </div>
+                <div className={`h-full flex min-w-4xl gap-10 mx-auto ${isCapturing ? 'mt-20' : ''}`}>
                     <div className='flex flex-col items-center w-full'>
                         <h4 className='text-disabled font-normal text-xl'>WPM</h4>
                         <h1 className='text-primary text-5xl font-bold'>{result?.netWPM}</h1>
@@ -177,6 +262,14 @@ const TestResult = () => {
                             <div className='flex flex-col items-center'>
                                 <h5 className='text-disabled'>RAW WPM</h5>
                                 <p className='text-primary text-xl font-extrabold'>{result?.rawWPM}</p>
+                            </div>
+                            <div className='flex flex-col items-center'>
+                                <h5 className='text-disabled'>Correct Words</h5>
+                                <p className='text-primary text-xl font-extrabold'>{result?.correctWords.length}</p>
+                            </div>
+                            <div className='flex flex-col items-center'>
+                                <h5 className='text-disabled'>Wrong Words</h5>
+                                <p className='text-primary text-xl font-extrabold'>{result?.wrongWords.length}</p>
                             </div>
                             {/* <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Correct Word</h5>
@@ -218,18 +311,24 @@ const TestResult = () => {
                             </div>
                         </div>
                     </div>
-                    <div className='h-full flex justify-center '>
+                    <div className='h-full my-4 flex flex-col items-center justify-center  gap-3'>
 
                         <Tooltip title="Test Again" placement='top'>
                             <RefreshIcon onClick={() => redirect('/')} className='w-8 h-8 cursor-pointer' />
                         </Tooltip>
+                        <div className='text-sm flex gap-4 text-disabled'>
+                            <Dropdown menu={{ items: exportMenu }}>
+                                <span className='cursor-pointer select-none'>Export/ Download Result</span>
+                            </Dropdown>
+                            <span>View Result in Detail</span>
+                        </div>
                     </div>
                 </div>
             </div>
             <AnimatePresence>
                 {!isUserLoggedIn && showLoginPopup && <LoginPopup onClose={() => setShowLoginPopup(false)} />}
             </AnimatePresence>
-        </PageLayout>
+        </PageLayout >
     )
 }
 
