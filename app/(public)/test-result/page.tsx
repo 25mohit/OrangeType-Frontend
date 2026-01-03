@@ -163,22 +163,22 @@ const TestResult = () => {
                         </div>
                     </div>
                 </div> */}
-
                 {result && <ResultGraph result={result} />}
-                <div className='h-full flex flex-col gap-8'>
-                    {/* <div className='flex flex-col gap-3'>
+                <div className='flex flex-col gap-3'>
+                    <div className='h-full flex flex-col gap-8'>
+                        {/* <div className='flex flex-col gap-3'>
                         {result && <TimelineBar result={result} totalTime={30} />}
                     </div> */}
-                    <div className='flex px-3 items-center justify-between'>
-                        <div className='flex flex-col items-center'>
-                            <h5 className='text-disabled'>Total Words</h5>
-                            <p className='text-primary text-xl font-extrabold'>{result?.netWPM}</p>
-                        </div>
-                        <div className='flex flex-col items-center'>
-                            <h5 className='text-disabled'>RAW WPM</h5>
-                            <p className='text-primary text-xl font-extrabold'>{result?.rawWPM}</p>
-                        </div>
-                        {/* <div className='flex flex-col items-center'>
+                        <div className='flex px-3 items-center justify-between'>
+                            <div className='flex flex-col items-center'>
+                                <h5 className='text-disabled'>Total Words</h5>
+                                <p className='text-primary text-xl font-extrabold'>{result?.netWPM}</p>
+                            </div>
+                            <div className='flex flex-col items-center'>
+                                <h5 className='text-disabled'>RAW WPM</h5>
+                                <p className='text-primary text-xl font-extrabold'>{result?.rawWPM}</p>
+                            </div>
+                            {/* <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Correct Word</h5>
                             <Dropdown menu={{
                                 items: correctWordItems, style: {
@@ -189,40 +189,41 @@ const TestResult = () => {
                                 <p className='text-primary text-xl cursor-pointer font-extrabold'>{result?.correctWords?.length}</p>
                             </Dropdown>
                         </div> */}
-                        <div className='flex flex-col items-center'>
-                            <h5 className='text-disabled'>Keystrokes</h5>
-                            <Dropdown
-                                menu={{
-                                    items: keystrokesWords,
-                                    onClick: ({ key }) => {
-                                        if (key === 'view-all') {
-                                            if (isUserLoggedIn) {
-                                                redirect('/user/statistics/view-all'); // 👈 your route
-                                            } else {
-                                                setShowLoginPopup(true)
+                            <div className='flex flex-col items-center'>
+                                <h5 className='text-disabled'>Keystrokes</h5>
+                                <Dropdown
+                                    menu={{
+                                        items: keystrokesWords,
+                                        onClick: ({ key }) => {
+                                            if (key === 'view-all') {
+                                                if (isUserLoggedIn) {
+                                                    redirect('/user/statistics/view-all'); // 👈 your route
+                                                } else {
+                                                    setShowLoginPopup(true)
+                                                }
                                             }
-                                        }
-                                    },
-                                    style: {
-                                        maxHeight: 450,
-                                        overflowY: 'auto',
-                                    },
-                                }}
-                            >
-                                <p className='text-primary text-xl cursor-pointer font-extrabold'>
-                                    {result?.keystrokes?.length}
-                                </p>
-                                { }
-                            </Dropdown>
+                                        },
+                                        style: {
+                                            maxHeight: 450,
+                                            overflowY: 'auto',
+                                        },
+                                    }}
+                                >
+                                    <p className='text-primary text-xl cursor-pointer font-extrabold'>
+                                        {result?.keystrokes?.length}
+                                    </p>
+                                    { }
+                                </Dropdown>
 
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div className='h-full flex justify-center '>
+                    <div className='h-full flex justify-center '>
 
-                    <Tooltip title="Test Again" placement='top'>
-                        <RefreshIcon onClick={() => redirect('/')} className='w-8 h-8 cursor-pointer' />
-                    </Tooltip>
+                        <Tooltip title="Test Again" placement='top'>
+                            <RefreshIcon onClick={() => redirect('/')} className='w-8 h-8 cursor-pointer' />
+                        </Tooltip>
+                    </div>
                 </div>
             </div>
             <AnimatePresence>
