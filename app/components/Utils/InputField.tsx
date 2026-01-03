@@ -1,27 +1,20 @@
 import React, { useId, useState } from 'react'
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 
-type InputFieldProps = {
+type InputFieldProps = React.InputHTMLAttributes<HTMLInputElement> & {
   label: string
-  value?: string
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
-  type?: React.HTMLInputTypeAttribute
-  className?: string,
-  disabled?: boolean,
   loading?: boolean,
   error?: boolean | string
-
 }
 
 const InputField: React.FC<InputFieldProps> = ({
   label,
-  value,
-  onChange,
   type = 'text',
   className = '',
   disabled,
   loading,
   error,
+  ...props
 
 }) => {
   const id = useId()
@@ -36,9 +29,8 @@ const InputField: React.FC<InputFieldProps> = ({
     <div id={id} className={`h-11 shadow-lg rounded-lg relative ${className}`}>
       {/* <span className='absolute text-black'>Email</span> */}
       <input id={id}
+        {...props}
         type={inputType}
-        value={value}
-        onChange={onChange}
         disabled={disabled || loading}
         placeholder=" "
         className={`

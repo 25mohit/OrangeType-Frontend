@@ -172,8 +172,6 @@ const TestResult = () => {
         }
     }
 
-    console.log('result', result, isCapturing)
-
     const exportMenu: MenuProps['items'] = [
         {
             key: '1',

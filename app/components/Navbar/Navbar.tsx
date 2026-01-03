@@ -33,6 +33,8 @@ export default function Navbar() {
     const data = await checkLoginStatus()
     // ✅ HANDLE NULL FIRST
 
+    console.log('data', data);
+    
     if (!data) {
       setIsLoggedIn(false)
       return

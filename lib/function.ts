@@ -14,7 +14,7 @@ export interface LoginStatus {
 
 export const checkLoginStatus = async (): Promise<LoginStatus | null> => {
     if (typeof window === 'undefined') return null
-    const a = sessionStorage.getItem('a')
+    const a = localStorage.getItem('a')
     
     if (!a) {
         return {

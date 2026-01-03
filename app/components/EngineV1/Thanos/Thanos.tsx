@@ -62,7 +62,6 @@ const Thanos = () => {
     const difficulty = selected.difficulty || 'easy'
 
     const sentenceListPool = getWords(language, difficulty as Difficulty)
-    console.log('selected', selected, test, sentenceListPool)
 
     const customLines = customText
         ? customText
@@ -111,9 +110,6 @@ const Thanos = () => {
 
         return { start, end: end - 1 }
     }
-
-    console.log('lines', lines, typedChars);
-
 
     const finalizeWordIfNeeded = () => {
         const wordData = activeWordMistakeRef.current
