@@ -4,7 +4,15 @@ const nextConfig: NextConfig = {
   /* config options here */
   images: {
     domains: ['images.unsplash.com', 'plus.unsplash.com', 'picsum.photos', 'orangetype-avatar.s3.ap-south-1.amazonaws.com'],
-  }
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: 'http://localhost:5555/:path*',
+      },
+    ]
+  },
 };
 
 export default nextConfig;
