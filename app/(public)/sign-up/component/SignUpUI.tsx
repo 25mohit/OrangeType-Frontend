@@ -192,7 +192,7 @@ const SignUpUI = () => {
     }
 
     return (
-        <section className='flex mb-3 max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-10rem)] pt-5 text-white max-w-7xl max-lg:flex-col-reverse max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
+        <section className='flex max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-6.5rem)] pt-5 text-white max-w-7xl max-lg:flex-col-reverse max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
             <div className='w-1/2 flex flex-col justify-center max-lg:w-3/4 max-lg:mx-auto max-md:hidden'>
                 <section className="bg-gray-400 rounded-3xl">
                     <ImageSlider slides={slides} />

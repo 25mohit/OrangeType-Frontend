@@ -98,9 +98,9 @@ const FeaturesSelector = () => {
                     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                   />
                 )}
-                <span className={`relative text-sm whitespace-nowrap ${activeMenu === opt.key ? 'text-primary' : ''}`}>{opt.label}</span>
+                <span className={`relative text-sm whitespace-nowrap capitalize ${activeMenu === opt.key ? 'text-primary' : ''}`}>{opt.label}</span>
               </button>
-              {index < options.length - 1 && <span className='text-gray-700 mx-2'>|</span>}s
+              {index < options.length - 1 && <span className='text-gray-700 mx-2'>|</span>}
             </div>
           )
         })}

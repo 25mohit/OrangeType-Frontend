@@ -27,7 +27,7 @@ export default function Home() {
           }),
         }}
       />
-      <div className="h-[calc(100vh-10rem)] gap-15 flex flex-col items-center justify-center">
+      <div className="h-[calc(100vh-6.5rem)] gap-15 flex flex-col items-center justify-center">
         <HomeLayout />
         {/* <SuccessScreen /> */}
       </div>

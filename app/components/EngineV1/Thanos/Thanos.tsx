@@ -54,15 +54,15 @@ const Thanos = () => {
         }[]
         saved: boolean
     } | null>(null)
-    
+
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
 
-    console.log('selected', selected, test)
     const language = 'en' // future user setting
     const difficulty = selected.difficulty || 'easy'
 
     const sentenceListPool = getWords(language, difficulty as Difficulty)
+    console.log('selected', selected, test, sentenceListPool)
 
     const customLines = customText
         ? customText
@@ -97,6 +97,7 @@ const Thanos = () => {
         setCharIndex(0)
     }, [currentLine])
 
+
     useEffect(() => {
         testRef.current = test
     }, [test])
@@ -110,6 +111,9 @@ const Thanos = () => {
 
         return { start, end: end - 1 }
     }
+
+    console.log('lines', lines, typedChars);
+
 
     const finalizeWordIfNeeded = () => {
         const wordData = activeWordMistakeRef.current

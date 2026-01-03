@@ -5,28 +5,30 @@ interface ResultGraphProps {
 }
 
 const ResultGraph = ({ result }: ResultGraphProps) => {
+    // 1. Get the counts from the result object
+    const correctCount = result?.correctWords?.length || 0;
+    const wrongCount = result?.wrongWords?.length || 0;
+
     const buildGraphData = (result: any) => {
-        const correct = result?.correctWords?.map((w: any) => ({
+        const correct = (result?.correctWords || []).map((w: any) => ({
             word: w.word,
             typedAt: w.typedAt,
             length: w.word.length,
             type: 'Correct',
-        }))
+        }));
 
-        const wrong = result.wrongWords.map((w: any) => ({
+        const wrong = (result?.wrongWords || []).map((w: any) => ({
             word: w.word,
             typedAt: w.typedAt,
             length: w.word.length,
             errors: w.wrongLetters?.length || 1,
             type: 'Wrong',
-        }))
+        }));
 
         return [...correct, ...wrong]
     }
 
     const data = buildGraphData(result)
-
-    console.log('data', data)
 
     const config = {
         data,
@@ -35,7 +37,7 @@ const ResultGraph = ({ result }: ResultGraphProps) => {
         colorField: 'type',
         shapeField: 'circle', // Note: change 'shape' to 'shapeField' in v2
         size: 5, // 👈 Increased size for easier hovering
-theme: 'dark',
+        theme: 'dark',
         scale: {
             color: {
                 domain: ['Correct', 'Wrong'],
@@ -76,17 +78,11 @@ theme: 'dark',
                 element: { lineWidth: 3, stroke: '#fff' },
             },
         },
-
-        legend: {
-            position: 'top-right',
-        },
-
         axis: { // 👈 xAxis/yAxis are often grouped under 'axis' in newer versions
-            x: { title: 'Time (seconds)', labelFill: '#fff', titleFill: '#fff', },
+            x: { title: 'Time (seconds)', labelFill: '#fff', titleFill: '#fff' },
             y: { title: 'Word Length', labelFill: '#fff', titleFill: '#fff' },
         },
     };
-
 
     return (
         <div>
