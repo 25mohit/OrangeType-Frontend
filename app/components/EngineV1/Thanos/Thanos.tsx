@@ -39,8 +39,10 @@ const Thanos = () => {
 
     const dispatch = useDispatch<AppDispatch>()
     const hasStartedRef = useRef(false)
+
     const test = useSelector((state: RootState) => state.test)
     const testRef = useRef(test)
+
     const activeWordMistakeRef = useRef<{
         start: number
         end: number
@@ -52,10 +54,11 @@ const Thanos = () => {
         }[]
         saved: boolean
     } | null>(null)
-
+    
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
 
+    console.log('selected', selected, test)
     const language = 'en' // future user setting
     const difficulty = selected.difficulty || 'easy'
 
@@ -448,12 +451,6 @@ const Thanos = () => {
         setOffsetY(0)
         setIsAnimating(false)
     }, [selected.category, selected.content, selected.difficulty])
-
-    const filtered = sentenceListPool.filter((word) => {
-        if (word.category === 'normal' && word.hasNumbers) {
-            return word
-        }
-    })
 
     const handleReset = () => {
         dispatch(resetTest())

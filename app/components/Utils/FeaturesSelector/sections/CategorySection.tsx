@@ -18,7 +18,7 @@ const CategorySection = () => {
     <div className='flex gap-5'>
       {
         categories?.map((category: any) => (
-          <span onClick={() => [dispatch(setMenuSelection({ menu: 'category', value: category.key })), dispatch(clearContent())]} key={category.key} className={`${selected === category.key ? 'text-primary' : 'text-secondary'} cursor-pointer`}>{category.value}</span>
+          <span onClick={() => [dispatch(setMenuSelection({ menu: 'category', value: category.key })), dispatch(clearContent())]} key={category.key} className={`${selected === category.key ? 'text-primary' : 'text-secondary'} text-sm cursor-pointer`}>{category.value}</span>
         ))
       }
     </div>

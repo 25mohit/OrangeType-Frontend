@@ -15,6 +15,7 @@ import { logoutUser } from '@/slices/authSlice'
 import LoginPopup from './components/LoginPopup'
 import { AnimatePresence } from 'framer-motion'
 import * as htmlToImage from 'html-to-image'
+import ResultGraph from './components/ResultGraph'
 
 const MAX_KEYSTROKES = 30;
 
@@ -130,25 +131,27 @@ const TestResult = () => {
         link.href = dataUrl
         link.click()
     }
+
+    console.log('result', result)
     return (
         <PageLayout>
             {/* <MainLoading /> */}
-            <div ref={screenshotRef} className='text-white min-h-[calc(100vh-15rem)] flex flex-col justify-between p-2 px-10 xl:px-0 '>
+            <div ref={screenshotRef} className='text-white flex flex-col justify-between p-2 px-10 xl:px-0 '>
                 <div className='h-full flex min-w-4xl gap-10 mx-auto'>
                     <div className='flex flex-col items-center w-full'>
-                        <h4 className='text-disabled font-extrabold text-2xl'>WPM</h4>
-                        <h1 className='text-primary text-7xl font-extrabold'>{result?.netWPM}</h1>
+                        <h4 className='text-disabled font-normal text-xl'>WPM</h4>
+                        <h1 className='text-primary text-5xl font-bold'>{result?.netWPM}</h1>
                     </div>
                     <div className='flex flex-col items-center w-full'>
-                        <h4 className='text-disabled font-extrabold text-2xl'>Accuracy</h4>
-                        <h1 className='text-primary text-7xl font-extrabold'>{result?.accuracy}%</h1>
+                        <h4 className='text-disabled font-normal text-xl'>Accuracy</h4>
+                        <h1 className='text-primary text-5xl font-bold'>{result?.accuracy}%</h1>
                     </div>
                     <div className='flex flex-col items-center w-full'>
-                        <h4 className='text-disabled font-extrabold text-2xl'>Time</h4>
-                        <h1 className='text-primary text-7xl font-extrabold'>{result?.duration}s</h1>
+                        <h4 className='text-disabled font-normal text-xl'>Time</h4>
+                        <h1 className='text-primary text-5xl font-bold'>{result?.duration}s</h1>
                     </div>
                 </div>
-                <div className='h-full'>
+                {/* <div className='h-full'>
                     <div className='flex flex-col gap-2'>
                         <div className='flex items-center gap-3'>
                             <span className='w-4 h-4 bg-error rounded-full' />
@@ -158,16 +161,14 @@ const TestResult = () => {
                             <span className='w-4 h-4 bg-warning rounded-full' />
                             <p className='text-lg'>Backspace | {result?.backspaceCount}</p>
                         </div>
-                        {/* <div className='flex items-center gap-3'>
-                            <span className='w-4 h-4 bg-information rounded-full' />
-                            <p className='text-lg'>Missed | 3</p>
-                        </div> */}
                     </div>
-                </div>
+                </div> */}
+
+                {result && <ResultGraph result={result} />}
                 <div className='h-full flex flex-col gap-8'>
-                    <div className='flex flex-col gap-3'>
+                    {/* <div className='flex flex-col gap-3'>
                         {result && <TimelineBar result={result} totalTime={30} />}
-                    </div>
+                    </div> */}
                     <div className='flex px-3 items-center justify-between'>
                         <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Total Words</h5>
@@ -177,7 +178,7 @@ const TestResult = () => {
                             <h5 className='text-disabled'>RAW WPM</h5>
                             <p className='text-primary text-xl font-extrabold'>{result?.rawWPM}</p>
                         </div>
-                        <div className='flex flex-col items-center'>
+                        {/* <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Correct Word</h5>
                             <Dropdown menu={{
                                 items: correctWordItems, style: {
@@ -187,7 +188,7 @@ const TestResult = () => {
                             }}>
                                 <p className='text-primary text-xl cursor-pointer font-extrabold'>{result?.correctWords?.length}</p>
                             </Dropdown>
-                        </div>
+                        </div> */}
                         <div className='flex flex-col items-center'>
                             <h5 className='text-disabled'>Keystrokes</h5>
                             <Dropdown
@@ -218,7 +219,7 @@ const TestResult = () => {
                     </div>
                 </div>
                 <div className='h-full flex justify-center '>
-                    
+
                     <Tooltip title="Test Again" placement='top'>
                         <RefreshIcon onClick={() => redirect('/')} className='w-8 h-8 cursor-pointer' />
                     </Tooltip>

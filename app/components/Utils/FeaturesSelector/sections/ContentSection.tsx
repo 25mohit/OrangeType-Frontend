@@ -11,7 +11,7 @@ const ContentSection = () => {
   const isActive = (value: ContentFilter) => selected.includes(value)
 
   return (
-    <div className='flex gap-5'>
+    <div className='flex gap-5 text-sm'>
       <span onClick={() => [dispatch(setMenuSelection({ menu: 'content', value: 'numbers' })), dispatch(clearCategory())]} className={`${isActive('numbers') ? 'text-primary' : 'text-secondary'} cursor-pointer`}>#Numbers</span>
       <span onClick={() => [dispatch(setMenuSelection({ menu: 'content', value: 'punctuation' })), dispatch(clearCategory())]} className={`${isActive('punctuation') ? 'text-primary' : 'text-secondary'} cursor-pointer`}>@Punctuation</span>
       <span onClick={() => [dispatch(setMenuSelection({ menu: 'content', value: 'caps' })), dispatch(clearCategory())]} className={`${isActive('caps') ? 'text-primary' : 'text-secondary'} cursor-pointer`}>CAPS</span>

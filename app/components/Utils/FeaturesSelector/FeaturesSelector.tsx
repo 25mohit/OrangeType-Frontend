@@ -44,15 +44,15 @@ const FeaturesSelector = () => {
   }, [dispatch])
 
   const options = [
-    { key: 'time', label: `Time ${selected.time ? `| ${selected.time}` : ''}` },
+    { key: 'time', label: `${selected.time ? `T. ${selected.time}` : 'Time'}` },
     {
-      key: 'content', label: `Content${selected.content.length
-        ? ` | ${selected.content.join(', ')}`
-        : ''
+      key: 'content', label: `${selected.content.length
+        ? `Con. ${selected.content.join(', ')}`
+        : 'Content'
         }`
     },
-    { key: 'difficulty', label: 'Difficulty' },
-    { key: 'category', label: `Category ${selected.category ? `| ${selected.category}` : ''}` },
+    { key: 'difficulty', label: `${selected.difficulty ? `Diff. ${selected.difficulty}` : 'Difficulty'}` },
+    { key: 'category', label: `${selected.category ? `Cat. ${selected.category}` : 'Category'}` },
     { key: 'custom', label: 'Custom' },
   ] as const
 
@@ -74,35 +74,38 @@ const FeaturesSelector = () => {
   }
 
   return (
-    <div ref={containerRef} className={`relative left-1/2 -translate-x-1/2 -top-20 bg-surface w-fit ${activeMenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-xl px-8 max-md:px-4 max-md:py-2 py-4 transition-opacity z-100 duration-300 ease-in-out ${isRunning ? 'hidden' : ''}`}>
+    <div ref={containerRef} className={`relative left-1/2 -translate-x-1/2 -top-20 bg-surface w-fit ${activeMenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-xl px-4 max-md:py-2 py-3 transition-opacity z-100 duration-300 ease-in-out ${isRunning ? 'hidden' : ''}`}>
       {/* OPTIONS */}
-      <div className="relative max-md:max-w-full max-md:overflow-auto flex gap-4 max-md:gap-1 items-center">
-        {options.map(opt => {
+      <div className="relative max-md:max-w-full max-md:overflow-auto flex max-md:gap-1 items-center">
+        {options.map((opt, index) => {
           const hasSelection =
             opt.key === 'content'
               ? selected.content.length > 0
               : !!selected[opt.key as keyof typeof selected]
 
           return (
-            <button
-              key={opt.key}
-              onClick={() => dispatch(setActiveMenu(opt.key))}
-              className={`relative cursor-pointer px-2 py-1 transition-colors
+            <div key={opt.key} title={opt.key.toUpperCase()} className='flex items-center'>
+              <button
+                onClick={() => dispatch(setActiveMenu(activeMenu ? null : opt.key))}
+                className={`relative flex items-center cursor-pointer gap-1 transition-colors
                 ${hasSelection ? 'text-primary' : 'text-disabled'}
               `}
-            >
-              {activeMenu === opt.key && (
-                <motion.div
-                  layoutId="active-pill"
-                  className="absolute inset-0 rounded-md"
-                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                />
-              )}
-              <span className={`relative max-md:text-sm whitespace-nowrap ${activeMenu === opt.key ? 'text-primary' : ''}`}>{opt.label}</span>
-            </button>)
+              >
+                {activeMenu === opt.key && (
+                  <motion.div
+                    layoutId="active-pill"
+                    className="absolute inset-0 rounded-md"
+                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <span className={`relative text-sm whitespace-nowrap ${activeMenu === opt.key ? 'text-primary' : ''}`}>{opt.label}</span>
+              </button>
+              {index < options.length - 1 && <span className='text-gray-700 mx-2'>|</span>}s
+            </div>
+          )
         })}
         <Tooltip title="Reset" placement='top'>
-          <RefreshIcon onClick={() => {dispatch(resetAll()), dispatch(resetDuration())}} className="cursor-pointer" />
+          <RefreshIcon onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer ml-2" />
         </Tooltip>
       </div>
 
@@ -116,7 +119,7 @@ const FeaturesSelector = () => {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25, ease: 'easeInOut' }}
             layout
-            className="absolute rounded-b-lg bg-surface px-8 pb-4 left-0 top-full w-full border-t max-md:w-full border-disabled text-white pt-6 max-md:pt-2 max-md:text-sm"
+            className="absolute rounded-b-lg bg-surface px-4 left-0 top-full w-full border-t max-md:w-full border-disabled text-white py-4"
           >
             {renderSection()}
           </motion.div>

@@ -17,6 +17,7 @@ import signin3 from "@/app/assets/lotties/signin3.json";
 import ImageSlider from "./ImageSlider"
 import { FaFacebookF, FaGithub, FaGitlab, FaGoogle } from "react-icons/fa"
 import { FaXTwitter } from "react-icons/fa6"
+import { Tooltip } from "antd"
 
 const slides = [
   {
@@ -241,24 +242,26 @@ const LoginUI = () => {
             <span className="w-full h-[0.1px] bg-gray-700" />
           </div>
           <div className="flex w-full items-center gap-3">
-            <div onClick={() => handleSocialLogin('google')} className={`hover:text-primary ${socialLoading === 'google' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <FaGoogle />
-            </div>
-            <div onClick={() => signIn('github')} className={`hover:text-primary ${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <FaGithub />
-            </div>
-            <div onClick={() => signIn('gitlab')} className={`hover:text-primary ${socialLoading === 'gitlab' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <FaGitlab />
-            </div>
-            <div onClick={() => signIn('twitter')} className={`hover:text-primary ${socialLoading === 'twitter' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <FaXTwitter />
-            </div>
-            {/* <div onClick={() => signIn('facebook')} className={`hover:text-primary ${socialLoading === 'facebook' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <FaFacebookF />
-            </div> */}
-            {/* <div onClick={() => handleSocialLogin('apple')} className={`${socialLoading === 'apple' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <AppleLogo />
-            </div> */}
+            <Tooltip color="orange" title="Login with Google" placement="top">
+              <div onClick={() => handleSocialLogin('google')} className={`hover:text-primary ${socialLoading === 'google' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+                <FaGoogle />
+              </div>
+            </Tooltip>
+            <Tooltip color="orange" title="Login with Github" placement="top">
+              <div onClick={() => signIn('github')} className={`hover:text-primary ${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+                <FaGithub />
+              </div>
+            </Tooltip>
+            <Tooltip color="orange" title="Login with Gitlab" placement="top">
+              <div onClick={() => signIn('gitlab')} className={`hover:text-primary ${socialLoading === 'gitlab' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+                <FaGitlab />
+              </div>
+            </Tooltip>
+            <Tooltip color="orange" title="Login with X" placement="top">
+              <div onClick={() => signIn('twitter')} className={`hover:text-primary ${socialLoading === 'twitter' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+                <FaXTwitter />
+              </div>
+            </Tooltip>
           </div>
         </section>
       </div>

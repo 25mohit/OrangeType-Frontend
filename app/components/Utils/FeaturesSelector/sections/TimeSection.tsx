@@ -26,7 +26,7 @@ const TimeSection = () => {
             dispatch(setDuration(parseTimeToSeconds(time)))
           }
           }
-          className={`cursor-pointer transition-colors
+          className={`cursor-pointer text-sm transition-colors
             ${selected === time ? 'text-primary' : 'text-secondary'}
           `}
         >
