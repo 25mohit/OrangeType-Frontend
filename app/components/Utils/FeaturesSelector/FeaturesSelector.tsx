@@ -105,7 +105,7 @@ const FeaturesSelector = () => {
           )
         })}
         <Tooltip title="Reset" placement='top'>
-          <RefreshIcon onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer ml-2" />
+          <RefreshIcon onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer ml-3" />
         </Tooltip>
       </div>
 

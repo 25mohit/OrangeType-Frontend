@@ -37,8 +37,6 @@ export default function NotificationPanel({
 
     const { accpetReqstRes, accpetReqstLoading, accpetReqstErr, rejectReqstRes, rejectReqstLoading, rejectReqstErr } = useSelector((state: RootState) => state.friends);
 
-    console.log('asd45as4d54asd', accpetReqstRes, accpetReqstLoading, accpetReqstErr, rejectReqstRes, rejectReqstLoading, rejectReqstErr)
-
     useEffect(() => {
         if (accpetReqstErr && accpetReqstErr?.length && accpetReqstErr !== null) {
             dispatch(showNotification({
@@ -125,7 +123,7 @@ export default function NotificationPanel({
                                 <p className="text-white/60 mb-3">Friend Requests</p>
 
                                 {
-                                    notification?.length ? notification?.map((notify: any, ind: number) => <FriendRequest key={ind} content={notify} />) :
+                                    notification?.length ? notification?.map((notify: any, ind: number) => <FriendRequest accpetReqstLoading={accpetReqstLoading} rejectReqstLoading={rejectReqstLoading} key={ind} content={notify} />) :
                                         <p className="text-xs text-white/30">No Friend request</p>
                                 }
 
@@ -159,15 +157,13 @@ export default function NotificationPanel({
 }
 
 /* ---------- Small UI Parts ---------- */
-
 const Divider = () => (
     <div className="border-t border-dashed border-white/10" />
 )
 
-const FriendRequest = ({ content }: { content: any }) => {
+const FriendRequest = ({ content, accpetReqstLoading, rejectReqstLoading }: { content: any, rejectReqstLoading: boolean, accpetReqstLoading: boolean }) => {
     const dispatch = useDispatch<AppDispatch>();
 
-    console.log('content', content)
     return (
         <div className="flex items-center justify-between mb-2">
             <div className='flex flex-col gap-1'>
@@ -181,12 +177,18 @@ const FriendRequest = ({ content }: { content: any }) => {
             {
                 content.type === "FRIEND_REQUEST" &&
                 <div className="flex gap-3 text-xs">
-                    <Tooltip title="Accept Friend Request" placement='left'>
-                        <button onClick={() => dispatch(acceptFriendRequest({ friendId: content?.sender._id }))} className="text-green-400 cursor-pointer hover:scale-130">✔</button>
-                    </Tooltip>
-                    <Tooltip title="Decline Friend Request" placement='left'>
-                        <button onClick={() => dispatch(rejectFriendRequest({ friendId: content?.sender._id }))} className="text-error cursor-pointer hover:scale-130">✖</button>
-                    </Tooltip>
+                    {
+                        accpetReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
+                            <Tooltip title="Accept Friend Request" placement='left'>
+                                <button onClick={() => !accpetReqstLoading && dispatch(acceptFriendRequest({ friendId: content?.sender._id }))} className="text-green-400 cursor-pointer hover:scale-130">✔</button>
+                            </Tooltip>
+                    }
+                    {
+                        rejectReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
+                            <Tooltip title="Decline Friend Request" placement='left'>
+                                <button onClick={() => !rejectReqstLoading && dispatch(rejectFriendRequest({ friendId: content?.sender._id }))} className="text-error cursor-pointer hover:scale-130">✖</button>
+                            </Tooltip>
+                    }
                 </div>
             }
         </div>

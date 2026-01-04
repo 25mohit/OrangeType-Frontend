@@ -110,6 +110,7 @@ const TestResult = () => {
             dispatch(saveTestResult({ ...result, isCompleted: true }))
         }
     }, [result])
+    
     const formatDateTime = () => {
         const d = new Date()
 

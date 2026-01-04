@@ -5,24 +5,27 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { useEffect } from 'react'
 import moment from 'moment'
-import { Dropdown, Tag } from 'antd'
+import { Dropdown, MenuProps, Tag } from 'antd'
 import ApiWaitLoader from '@/app/components/Loaders/ApiWaitLoader'
 import NoDataFound from '@/app/components/NoDataFound'
 import { getTestResults } from '@/slices/testThunk'
+import { DownArrow, ShareIcon } from '@/app/icons'
+import { exportResultPDF } from '@/app/components/Utils/Funcitons'
+import { TestState } from '@/slices/testSlice'
 
 const FullHistoryTable = () => {
 
     const columns = [
-        { label: 'Date & Time', width: '20%' },
+        { label: 'Date & Time', width: '25%' },
         { label: 'Duration', width: '15%' },
         { label: 'Net WPM', width: '15%' },
         { label: 'Raw WPM', width: '15%' },
-        { label: 'Accuracy', width: '20%' },
+        { label: 'Accuracy', width: '15%' },
         { label: 'Key Pressed', width: '15%' },
         { label: 'Correct Words', width: '15%' },
         { label: 'Wrong Words', width: '15%' },
         { label: 'Status', width: '15%' },
-        // { label: 'Result', width: '20%' },
+        { label: 'Result', width: '15%' },
     ]
 
     const dispatch = useDispatch<AppDispatch>();
@@ -60,6 +63,103 @@ const FullHistoryTable = () => {
                 </div>
             ),
         })) || []
+
+
+    const exportResultToCSV = (result: TestState) => {
+        if (!result) return
+
+        console.log('result', result)
+        const rows: string[][] = []
+
+        // ===== SUMMARY =====
+        rows.push(['SECTION', 'FIELD', 'VALUE'])
+        rows.push(['SUMMARY', 'Net WPM', String(result.netWPM)])
+        rows.push(['SUMMARY', 'Raw WPM', String(result.rawWPM)])
+        rows.push(['SUMMARY', 'Accuracy', `${result.accuracy}%`])
+        rows.push(['SUMMARY', 'Duration (s)', String(result.duration)])
+        rows.push(['SUMMARY', 'Correct Words', String(result.correctWords.length)])
+        rows.push(['SUMMARY', 'Wrong Words', String(result.wrongWords.length)])
+        rows.push(['SUMMARY', 'Backspaces', String(result.backspaceCount)])
+        rows.push([])
+
+        // ===== CORRECT WORDS =====
+        rows.push(['SECTION', 'WORD', 'TYPED_AT (s)'])
+        result.correctWords.forEach((w) => {
+            rows.push(['CORRECT_WORD', w.word, w.typedAt.toFixed(3)])
+        })
+        rows.push([])
+
+        // ===== WRONG WORDS =====
+        rows.push(['SECTION', 'WORD', 'TYPED_AT (s)', 'WRONG_LETTERS'])
+        result.wrongWords.forEach((w) => {
+            rows.push([
+                'WRONG_WORD',
+                w.word,
+                w.typedAt.toFixed(3),
+                (w.wrongLetters || [])
+                    .map(
+                        (wl) =>
+                            `Expected- ${wl.expected} - Typed- ${wl.typed} @${wl.index}`
+                    )
+                    .join('|'),
+            ])
+        })
+
+        const csvContent =
+            'data:text/csv;charset=utf-8,' +
+            rows.map((r) => r.join(',')).join('\n')
+
+        const link = document.createElement('a')
+        link.href = encodeURI(csvContent)
+        link.download = `orangetype-full-result-${Date.now()}.csv`
+        link.click()
+    }
+
+    const formatDateTime = () => {
+        const d = new Date()
+
+        const date = d.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+        })
+
+        const time = d.toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true,
+        })
+
+        return `${date}, ${time}`
+    }
+
+    const handlePDFExport = (data: any) => {
+        if (!data) return
+
+        exportResultPDF({
+            result: data,
+            generatedAt: formatDateTime()
+        })
+    }
+
+    const exportMenu: MenuProps['items'] = [
+        {
+            key: 'export',
+            label: 'Export as',
+            children: [
+                {
+                    key: 'export-pdf',
+                    label: 'PDF',
+                },
+                {
+                    key: 'export-csv',
+                    label: 'CSV',
+                },
+            ],
+        },
+    ]
+
     return (
         <div className='flex flex-col items-center gap-5'>
             {
@@ -97,15 +197,27 @@ const FullHistoryTable = () => {
                                                     </Dropdown>
                                                 </td>
                                                 <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px] text-center">{data.completed ? <Tag color="green" variant="solid">Completed</Tag> : <Tag variant='solid' color="volcano">Not Comp.</Tag>}</td>
-                                                {/* <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">
-                                                    <div className='flex items-center gap-6'>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">
+                                                    <div className='flex items-center gap-4'>
                                                         <span className='cursor-pointer'>View</span>
                                                         <div className='flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200'>
                                                             <ShareIcon style={{ cursor: 'pointer' }} width={16} height={16} />
-                                                            <DownArrow style={{ cursor: 'pointer' }} width={16} height={16} />
+                                                            <Dropdown menu={{
+                                                                items: exportMenu, onClick: ({ key }) => {
+                                                                    if (key === 'export-pdf') {
+                                                                        handlePDFExport(data)
+                                                                    }
+
+                                                                    if (key === 'export-csv') {
+                                                                        exportResultToCSV(data!)
+                                                                    }
+                                                                }
+                                                            }}>
+                                                                <DownArrow className='cursor-pointer' style={{ cursor: 'pointer' }} width={16} height={16} />
+                                                            </Dropdown>
                                                         </div>
                                                     </div>
-                                                </td> */}
+                                                </td>
                                             </tr>
                                         )
                                     }

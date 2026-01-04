@@ -13,10 +13,9 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
     const { isFriendsLoading, isError, friendsError, friends } = useSelector((state: RootState) => state.friends);
 
     useEffect(() => {
-        isFriends > 0 && dispatch(getFriendsList({ page: 1, limit: 10 }));
-    }, [isFriends])
+       dispatch(getFriendsList({ page: 1, limit: 10 }));
+    }, [])
 
-    console.log('friends-95', friends, isFriendsLoading, isFriends)
     return (
         <div className='px-6 flex flex-col items-center'>
             {
@@ -34,7 +33,7 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
                             </thead>
                             <tbody>
                                 {
-                                    isFriends > 0 && friends?.data?.map((data: any, index: number) => <tr key={index}>
+                                    friends?.data?.map((data: any, index: number) => <tr key={index}>
                                         <td className='py-2 flex items-center gap-2'>
                                             {/* <div className='flex items-center gap-2'> */}
                                             {data.avatar && <Image width={50} height={50} className='rounded-3xl' src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${data.avatar}`} />}
@@ -49,9 +48,9 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
                             </tbody>
                         </table>
                         {
-                            !isFriends && <>
+                            !friends?.data && <>
                                 <span className='h-full my-33 text-gray-300'>No Friends</span>
-                                <Link href={`${isFriends ? '/user/friends' : ''}`} className={`text-sm text-disabled flex items-center gap-2 hover:text-gray-400 ${!isFriends ? 'cursor-not-allowed' : ''}`}>View all Friends <RightArrow style={{ fill: '#6F6E69' }} /></Link>
+                                <Link href={`${friends?.data ? '/user/friends' : ''}`} className={`text-sm text-disabled flex items-center gap-2 hover:text-gray-400 ${!isFriends ? 'cursor-not-allowed' : ''}`}>View all Friends <RightArrow style={{ fill: '#6F6E69' }} /></Link>
                             </>
                         }
                     </>

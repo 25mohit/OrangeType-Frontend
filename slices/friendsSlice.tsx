@@ -100,7 +100,6 @@ export const acceptFriendRequest = createAsyncThunk(
     async ({ friendId = '' }: { friendId?: string },
         thunkAPI
     ) => {
-        console.log('friendId', friendId)
         try {
             const res = await axiosInstance.post(`/api/friend/accept/${friendId}`);
 

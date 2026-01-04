@@ -113,8 +113,6 @@ const Friends = () => {
     setLoadingFriendId(null)
   }
 
-  console.log('findFriends', findFriends)
-
   return (
     <div className='flex flex-col items-center gap-4'>
 
