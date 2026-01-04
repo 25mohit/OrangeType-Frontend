@@ -18,8 +18,6 @@ const AchivementsSection = ({ hasAchivement }: { hasAchivement: number }) => {
         hasAchivement > 0 && dispatch(getUserAchivements('mohit'))
     }, [hasAchivement])
 
-
-    console.log('AchiveList', AchiveList)
     return (
         <>
             <div className='p-6 py-4 border-b border-gray-500'>

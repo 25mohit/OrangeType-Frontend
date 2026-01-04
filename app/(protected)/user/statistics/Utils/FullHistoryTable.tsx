@@ -68,7 +68,6 @@ const FullHistoryTable = () => {
     const exportResultToCSV = (result: TestState) => {
         if (!result) return
 
-        console.log('result', result)
         const rows: string[][] = []
 
         // ===== SUMMARY =====
