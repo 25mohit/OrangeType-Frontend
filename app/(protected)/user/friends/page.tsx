@@ -10,6 +10,7 @@ import { clearFindFriends, getFriendsList, searchNewFriends, sendFriendRequest }
 import { showNotification } from '@/slices/notificationSlice'
 import Image from 'next/image'
 import moment from 'moment'
+import { FaUserCircle } from 'react-icons/fa'
 
 const Friends = () => {
   const existingRef = useRef<HTMLDivElement | null>(null)
@@ -111,6 +112,8 @@ const Friends = () => {
     await dispatch(sendFriendRequest({ friendId }))
     setLoadingFriendId(null)
   }
+
+  console.log('findFriends', findFriends)
 
   return (
     <div className='flex flex-col items-center gap-4'>
@@ -217,7 +220,11 @@ const Friends = () => {
                       className='flex items-center justify-between text-sm'
                     >
                       <div className='flex items-center gap-2'>
-                        <Image className='rounded-full' src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${friend.avatar}`} width={30} height={30} alt={friend.username} />
+                        {
+                          friend.avatar ? 
+                          <Image className='rounded-full' src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${friend.avatar}`} width={30} height={30} alt={friend.username} /> : 
+                          <FaUserCircle className='w-7 h-7 text-secondary' />
+                        }
                         <div className='flex flex-col'>
                           <span>{friend.username}</span>
                           <p className='text-[10px] text-disabled select-none'>since {moment(friend.createdAt).format('MMM YYYY')}</p>

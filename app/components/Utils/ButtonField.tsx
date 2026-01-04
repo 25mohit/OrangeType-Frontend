@@ -38,7 +38,7 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
         ${small ? 'text-[12px]' : 'text-md'}
         flex items-center justify-center ${label ? 'gap-2' : ''}
         rounded-lg
-        cursor-pointer
+        ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}
         ${!danger ? 'bg-primary' : 'bg-error'}
         text-white
         font-medium

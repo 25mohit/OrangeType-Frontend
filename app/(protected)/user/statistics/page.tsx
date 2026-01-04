@@ -11,7 +11,7 @@ const ProfileStatistics = () => {
   const [activeTimeStamp, setActiveTimeStamp] = useState('daily')
 
   return (
-    <div className='flex max-lg:flex-col w-full gap-5 mb-10'>
+    <div className='flex max-lg:flex-col w-full gap-5'>
       <div className={`max-lg:w-full 
           transition-all relative duration-500 ease-in-out flex flex-col gap-5
           ${isSplit ? 'w-1/2' : 'w-[70%]'}

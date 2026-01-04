@@ -153,11 +153,11 @@ const AccountSettings = () => {
   }, [])
 
   useEffect(() => {
-    if(logoutResponse && Object.keys(logoutResponse).length>0){
+    if (logoutResponse && Object.keys(logoutResponse).length > 0) {
       redirect('/login')
     }
-  },[logoutResponse])
-  
+  }, [logoutResponse])
+
   const debouncedCheck = useRef(
     debounce((value: string) => {
       dispatch(
@@ -245,7 +245,7 @@ const AccountSettings = () => {
     // signOut({ redirect: true, callbackUrl: '/login' })
   }
   return (
-    <section className='mb-26'>
+    <section>
       <div className='flex max-md:flex-col gap-5'>
         <div className='w-1/2 max-md:w-full flex flex-col gap-5 h-fit '>
           <CardLayout className='p-4 flex flex-col gap-5 pb-6'>
@@ -267,20 +267,16 @@ const AccountSettings = () => {
             <ButtonField loading={isUserLoading} onClick={onUsernameUpdate} label='Update' />
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
-            <h3 className='text-xl font-semibold'>Want to logout ?</h3>
-            <ButtonField onClick={onLogoutClickHandler} danger label='Logout' />
+            <h3 className='text-xl font-semibold'>Select Coutry</h3>
+            <InputField disabled label='Enter your mobile' type="number" />
+            <ButtonField disabled label='Change' />
           </CardLayout>
         </div>
         <div className='w-1/2 max-md:w-full flex flex-col gap-5'>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Add Mobile</h3>
-            <InputField onChange={(e) => setMobile(e.target.value)} value={mobile} label='Enter your mobile' type="number" />
-            <ButtonField loading={isMobileLoading} onClick={onMobileAdd} label='Add' />
-          </CardLayout>
-          <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
-            <h3 className='text-xl font-semibold'>Select Coutry</h3>
-            <InputField disabled label='Enter your mobile' type="number" />
-            <ButtonField disabled label='Change' />
+            <InputField disabled={!!mobile?.length} onChange={(e) => !mobile && setMobile(e.target.value)} value={mobile} label='Enter your mobile' type="number" />
+            <ButtonField disabled={!!mobile?.length} loading={isMobileLoading} onClick={onMobileAdd} label='Add' />
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Add Social handle</h3>
@@ -296,6 +292,10 @@ const AccountSettings = () => {
               <InputField value={socialMediaLink.twitter} onChange={(e) => setSocialMediaLink({ ...socialMediaLink, 'twitter': e.target.value })} className='w-full' label='Enter Twitter user name' type="text" />
               <ButtonField loading={isSocialLoading} onClick={() => handleAddSocial('twitter')} label='Add' />
             </div>
+          </CardLayout>
+          <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
+            <h3 className='text-xl font-semibold'>Want to logout ?</h3>
+            <ButtonField onClick={onLogoutClickHandler} danger label='Logout' />
           </CardLayout>
         </div>
       </div>

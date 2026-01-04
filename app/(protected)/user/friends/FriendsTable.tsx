@@ -52,6 +52,8 @@ const FriendsTable = () => {
         { key: '3', label: <ReportIcon /> },
     ];
 
+    console.log('a7sd8a7ds8a', friends)
+
     return (
         <div className="flex w-full flex-col items-center gap-5">
             {/* ================= TABLE ================= */}

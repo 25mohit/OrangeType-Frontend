@@ -166,7 +166,7 @@ const SignUpUI = () => {
         const isValid = validateForm()
 
         if (!isValid) return
-        dispatch(registerUser(signUpForm))
+        dispatch(registerUser({...signUpForm, mobile: signUpForm.mobile.length ? signUpForm.mobile : undefined}))
     }
 
     const debouncedCheckUsername = useRef(

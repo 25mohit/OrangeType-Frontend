@@ -62,6 +62,7 @@ const Profile = () => {
     }
   }, [isActive])
 
+  console.log('userProfile', userProfile)
   return (
     <>
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />
@@ -139,14 +140,14 @@ const Profile = () => {
                 }
                 <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Following</span>
               </div>
-              <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+              <Link href={`${userProfile?.counts.tests > 0 ? '/user/statistics/view-all' : ''}`} className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                 {
                   !isLoading ?
                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.tests}</p>
                     : <Skeleton className='h-5 w-10 mb-1' />
                 }
                 <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Tests</span>
-              </div>
+              </Link>
             </div>
             <div className='flex justify-center items-center gap-8 mb-2'>
               {
@@ -168,17 +169,15 @@ const Profile = () => {
           <CardLayout className='py-2.5 max-md:w-full flex flex-col pb-6 w-1/2'>
             <div className='flex px-6 pb-2.5 items-center justify-between border-b border-gray-500'>
               <h2 className='text-[18px] text-disabled'>Friends</h2>
-              <div ref={containerRef} className={`${isActive ? 'px-4 bg-surface rounded-lg' : ''}`}>
+              {/* <div ref={containerRef} className={`${isActive ? 'px-4 bg-surface rounded-lg' : ''}`}>
                 <div
                   className={`relative transition-all duration-300 ease-in-out ${isActive ? 'w-[320px]' : 'w-50'}`}>
                   <div
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${isActive ? 'bg-[#2B2F2D99] shadow-xl' : 'bg-[#8A441529] shadow'}`}>
-                    {/* Icon */}
                     <SearchIcon
                       className={`transition-colors duration-300${isActive ? 'text-white' : 'text-primary'}`}
                       style={{ fill: isActive ? 'white' : '#B65D1D' }} />
 
-                    {/* Input */}
                     <input
                       type="text"
                       value={value}
@@ -189,7 +188,7 @@ const Profile = () => {
                   </div>
                 </div>
 
-              </div>
+              </div> */}
             </div>
             <ProfileFriendsTable isFriends={userProfile?.counts.friends} />
           </CardLayout>
