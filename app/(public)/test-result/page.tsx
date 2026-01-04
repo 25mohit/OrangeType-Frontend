@@ -17,6 +17,7 @@ import { AnimatePresence } from 'framer-motion'
 import * as htmlToImage from 'html-to-image'
 // import type { Options } from 'html-to-image'
 import ResultGraph from './components/ResultGraph'
+import { exportResultPDF } from '@/app/components/Utils/Funcitons'
 
 const MAX_KEYSTROKES = 30;
 type HtmlToImageOptions =
@@ -127,6 +128,7 @@ const TestResult = () => {
 
         return `${date}, ${time}`
     }
+
     const takeScreenshot = async () => {
         if (!screenshotRef.current) return
 
@@ -159,7 +161,7 @@ const TestResult = () => {
             })
 
             const link = document.createElement('a')
-            link.download = 'orangetype-result.png'
+            link.download = `${formatDateTime()}-orangetype.png`
             link.href = dataUrl
             link.click()
         } catch (err) {
@@ -172,46 +174,96 @@ const TestResult = () => {
         }
     }
 
+    const exportResultToCSV = (result: TestState) => {
+        if (!result) return
+
+        const rows: string[][] = []
+
+        // ===== SUMMARY =====
+        rows.push(['SECTION', 'FIELD', 'VALUE'])
+        rows.push(['SUMMARY', 'Net WPM', String(result.netWPM)])
+        rows.push(['SUMMARY', 'Raw WPM', String(result.rawWPM)])
+        rows.push(['SUMMARY', 'Accuracy', `${result.accuracy}%`])
+        rows.push(['SUMMARY', 'Duration (s)', String(result.duration)])
+        rows.push(['SUMMARY', 'Correct Words', String(result.correctWords.length)])
+        rows.push(['SUMMARY', 'Wrong Words', String(result.wrongWords.length)])
+        rows.push(['SUMMARY', 'Backspaces', String(result.backspaceCount)])
+        rows.push([])
+
+        // ===== CORRECT WORDS =====
+        rows.push(['SECTION', 'WORD', 'TYPED_AT (s)'])
+        result.correctWords.forEach((w) => {
+            rows.push(['CORRECT_WORD', w.word, w.typedAt.toFixed(3)])
+        })
+        rows.push([])
+
+        // ===== WRONG WORDS =====
+        rows.push(['SECTION', 'WORD', 'TYPED_AT (s)', 'WRONG_LETTERS'])
+        result.wrongWords.forEach((w) => {
+            rows.push([
+                'WRONG_WORD',
+                w.word,
+                w.typedAt.toFixed(3),
+                (w.wrongLetters || [])
+                    .map(
+                        (wl) =>
+                            `Expected- ${wl.expected} - Typed- ${wl.typed} @${wl.index}`
+                    )
+                    .join('|'),
+            ])
+        })
+
+        const csvContent =
+            'data:text/csv;charset=utf-8,' +
+            rows.map((r) => r.join(',')).join('\n')
+
+        const link = document.createElement('a')
+        link.href = encodeURI(csvContent)
+        link.download = `orangetype-full-result-${Date.now()}.csv`
+        link.click()
+    }
+
+    const handlePDFExport = () => {
+        if (!result) return
+
+        exportResultPDF({
+            result,
+            generatedAt: formatDateTime()
+        })
+    }
+
+
     const exportMenu: MenuProps['items'] = [
         {
-            key: '1',
-            label: <span onClick={(e: any) => {
-                e.domEvent?.stopPropagation()
-                takeScreenshot()
-            }}>Download PNG</span>
+            key: 'download-png',
+            label: 'Download PNG',
         },
         {
-            key: '2',
+            key: 'export',
             label: 'Export as',
             children: [
                 {
-                    key: '2-1',
+                    key: 'export-pdf',
                     label: 'PDF',
                 },
                 {
-                    key: '2-2',
+                    key: 'export-csv',
                     label: 'CSV',
                 },
             ],
         },
-    ];
+    ]
     return (
         <PageLayout>
             {/* <MainLoading /> */}
             <div data-screenshot-root ref={screenshotRef} className={`relative text-white min-h-[calc(100vh-6.5rem)] flex flex-col justify-between p-2 px-10 xl:px-0`}>
                 <div
                     id="screenshot-branding"
-                    className="absolute top-0 left-0 w-full hidden
-             items-center justify-between px-6 py-4
-             bg-[#0b0b0b] border-b border-white/10 z-50">
+                    className="fixed mx-auto w-full top-0 left-0 h-16 max-w-7xl px-10 max-sm:px-5 hidden
+             items-center justify-between 
+              border-b border-white/10">
                     <div className="flex items-center gap-3">
-                        {/* <img
-                                src="/logo/orangetype-logo.png"  // public folder
-                                alt="OrangeType"
-                                className="h-8 w-auto"
-                            /> */}
                         <OrangeTypeLogo className={`w-40 h-fit cursor-pointer`} />
-
                     </div>
 
                     <div className='flex flex-col items-end'>
@@ -315,7 +367,21 @@ const TestResult = () => {
                             <RefreshIcon onClick={() => redirect('/')} className='w-8 h-8 cursor-pointer' />
                         </Tooltip>
                         <div className='text-sm flex gap-4 text-disabled'>
-                            <Dropdown menu={{ items: exportMenu }}>
+                            <Dropdown menu={{
+                                items: exportMenu, onClick: ({ key }) => {
+                                    if (key === 'download-png') {
+                                        takeScreenshot()
+                                    }
+
+                                    if (key === 'export-pdf') {
+                                        handlePDFExport()
+                                    }
+
+                                    if (key === 'export-csv') {
+                                        exportResultToCSV(result!)
+                                    }
+                                }
+                            }}>
                                 <span className='cursor-pointer select-none'>Export/ Download Result</span>
                             </Dropdown>
                             <span>View Result in Detail</span>

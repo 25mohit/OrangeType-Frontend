@@ -32,8 +32,6 @@ export default function Navbar() {
   const checkAuth = async () => {
     const data = await checkLoginStatus()
     // ✅ HANDLE NULL FIRST
-
-    console.log('data', data);
     
     if (!data) {
       setIsLoggedIn(false)
