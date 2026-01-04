@@ -1,5 +1,5 @@
 'use client'
-import { EditPencilIcon, FacebookIcon, InstagramIcon, SearchIcon, ShareIcon, XIcon } from '@/app/icons'
+import { EditPencilIcon, FacebookIcon, InstagramIcon, LinkedinIcon, SearchIcon, ShareIcon, XIcon } from '@/app/icons'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
@@ -12,7 +12,7 @@ import AchivementsSection from '../component/AchivementsSection'
 import Skeleton from '@/app/components/Utils/SkeltonLoader'
 import { encryptData } from '@/lib/encryption.server'
 import { useParams } from 'next/navigation'
-import { Image as ANTDImage, Tooltip } from 'antd';
+import { Image as ANTDImage, Dropdown, MenuProps, message, Tooltip } from 'antd';
 import ProfileUpdate from './component/ProfileUpdate'
 import { GiAmericanFootballPlayer } from 'react-icons/gi'
 
@@ -62,6 +62,73 @@ const Profile = () => {
     }
   }, [isActive])
 
+  const profileUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/user/profile/${username}`
+  const shareText = `Check out my typing profile on OrangeType 🚀`
+  const handleCopyLink = async () => {
+    await navigator.clipboard.writeText(profileUrl)
+  }
+  const handleNativeShare = async () => {
+    if (navigator.share) {
+      await navigator.share({
+        title: 'OrangeType Profile',
+        text: shareText,
+        url: profileUrl,
+      })
+    }
+  }
+  const socialLinks = {
+    twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(profileUrl)}&text=${encodeURIComponent(shareText)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(profileUrl)}`,
+    whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + profileUrl)}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(profileUrl)}`,
+
+  }
+  const shareItems: MenuProps['items'] = [
+    {
+      key: 'twitter',
+      // icon: <XIcon />,
+      label: (
+        <a href={socialLinks.twitter} target="_blank">
+          Share on X
+        </a>
+      ),
+    },
+    {
+      key: 'facebook',
+      // icon: <FacebookIcon />,
+      label: (
+        <a href={socialLinks.facebook} target="_blank">
+          Share on Facebook
+        </a>
+      ),
+    },
+    {
+      key: 'whatsapp',
+      label: (
+        <a href={socialLinks.whatsapp} target="_blank">
+          Share on WhatsApp
+        </a>
+      ),
+    },
+    {
+      key: 'linkedin',
+      label: (
+        <a href={socialLinks.linkedin} target="_blank">
+          Share on LinkedIn
+        </a>
+      ),
+      // icon: <LinkedinIcon />,
+    },
+    {
+      key: 'copy',
+      label: 'Copy Profile Link',
+      // icon: <CopyOutlined />,
+      onClick: async () => {
+        await handleCopyLink()
+        message.success('Profile link copied!')
+      },
+    },
+  ]
   return (
     <>
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />
@@ -102,9 +169,12 @@ const Profile = () => {
                   className="h-6.5 w-3.5 px-0.75 transition-transform duration-200 ease-in-out hover:scale-130 rounded-lg rotate-45 absolute bottom-0.5 right-4 bg-primary z-20" />
               </Tooltip>
             </div>
-            <Tooltip title="Share Profile" placement='left'>
-              <ShareIcon className='absolute right-4 top-4 cursor-pointer' style={{ fill: '#ffffff' }} />
-            </Tooltip>
+            <Dropdown menu={{ items: shareItems }} placement="bottomRight">
+              <ShareIcon
+                className="absolute right-4 top-4 cursor-pointer hover:scale-110 transition"
+                style={{ fill: '#ffffff' }}
+              />
+            </Dropdown>
             <div className='flex flex-col items-center'>
               {
                 userProfile?.username ?
