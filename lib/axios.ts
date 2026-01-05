@@ -29,22 +29,19 @@ const axiosInstance = axios.create({
 
 // 🔹 Request interceptor
 axiosInstance.interceptors.request.use(
-  async (config) => {
+  (config) => {
     if (typeof window !== "undefined") {
-      // const { default: Cookies } = await import("js-cookie");
-      // const token = Cookies.get("authToken");
-      const token = localStorage.getItem("a") // ✅ SOURCE OF TRUTH
-      const dec = token && decryptData(JSON.parse(token))
-      console.log('tokentoken-97', typeof token, token, dec);
+      const token = localStorage.getItem("auth_token");
 
-      if (token && dec && typeof dec === 'object' && 'token' in dec && dec.token) {
-        config.headers.Authorization = `Bearer ${dec.token}`;
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
       }
     }
     return config;
   },
   (error) => Promise.reject(error)
 );
+
 
 // 🔹 Response interceptor
 axiosInstance.interceptors.response.use(
