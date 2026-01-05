@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server"
 
 export function middleware(req: NextRequest) {
 
+    console.log('cookies', req.cookies.getAll())
     const token = req.cookies.get('auth_token')?.value
+    console.log('token', token)
+    console.log('pathname', req.nextUrl.pathname)
     const pathname = req.nextUrl.pathname
 
     if (pathname.startsWith('/user') && !token) {
