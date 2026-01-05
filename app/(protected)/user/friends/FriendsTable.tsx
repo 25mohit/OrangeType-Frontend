@@ -17,17 +17,17 @@ import ReactPaginate from 'react-paginate';
 import { useDispatch, useSelector } from 'react-redux';
 
 const columns = [
-    { label: 'Name', width: '15%' },
+    { label: 'Name', width: '25%' },
     { label: 'Friends', width: '10%' },
     { label: 'Followers', width: '10%' },
-    { label: 'Following', width: '10%' },
-    { label: 'Total Tests', width: '10%' },
+    { label: 'Following', width: '15%' },
+    { label: 'Total Tests', width: '15%' },
     { label: 'WPM', width: '10%' },
     { label: 'Accuracy', width: '10%' },
-    { label: 'Total Matches', width: '10%' },
-    { label: 'Win %', width: '7%' },
-    { label: 'Challenge', width: '10%' },
-    { label: '', width: '' },
+    // { label: 'Total Matches', width: '10%' },
+    // { label: 'Win %', width: '7%' },
+    // { label: 'Challenge', width: '10%' },
+    { label: '', width: '20%' },
 ];
 
 const FriendsTable = () => {
@@ -48,7 +48,7 @@ const FriendsTable = () => {
 
     const items: MenuProps['items'] = [
         { key: '1', label: <CrossIconUnfriend /> },
-        { key: '2', label: <AngryIcon /> },
+        { key: '2', label: <AngryIcon />, disabled: true },
         { key: '3', label: <ReportIcon /> },
     ];
 
@@ -81,14 +81,14 @@ const FriendsTable = () => {
                                 <td>{dt.totalTests}</td>
                                 <td>{dt.wpm}</td>
                                 <td>{dt.accuracy}</td>
-                                <td>{dt.totalMatches}</td>
-                                <td>{dt.winPercentage}</td>
-                                <td className="flex justify-center">
+                                {/* <td>{dt.totalMatches}</td> */}
+                                {/* <td>{dt.winPercentage}</td> */}
+                                {/* <td className="flex justify-center">
                                     <ChallengeIcon
                                         className="cursor-pointer"
                                         style={{ fill: '#B65D1D' }}
                                     />
-                                </td>
+                                </td> */}
                                 <td>
                                     <Dropdown menu={{ items }} placement="topLeft" arrow>
                                         <span className="cursor-pointer inline-block">

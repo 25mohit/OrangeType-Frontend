@@ -28,6 +28,8 @@ const Friends = () => {
     (state: RootState) => state.friends
   );
 
+  console.log('searchFriendsError', searchFriendsError, frndRequestErr, frndRequestRes, isSearchFriendsLoading)
+
   /* 🔹 Debounced search */
   const debouncedSearch = debounce((value: string) => {
     dispatch(
@@ -50,6 +52,7 @@ const Friends = () => {
         type: "error",
         placement: "bottomRight",
       }))
+      dispatch(clearFindFriends())
     }
 
     if (frndRequestRes && Object.keys(frndRequestRes).length > 0 && frndRequestRes.success) {
@@ -114,7 +117,7 @@ const Friends = () => {
   }
 
   return (
-    <div className='flex flex-col items-center gap-4'>
+    <div className='flex min-h-[calc(100vh-14rem)] flex-col items-center gap-4'>
 
       <div className='flex items-center gap-5'>
         <div ref={existingRef} className={`${isExistingActive ? 'p-4 bg-surface rounded-lg' : ''}`}>
