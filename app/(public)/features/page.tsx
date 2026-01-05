@@ -11,7 +11,7 @@ import keyboard from '@/app/assets/images/k.jpg'
 const page = () => {
     return (
         <PageLayout>
-            <div className='text-white flex flex-col gap-4 xl:px-0 px-10 max-sm:px-5 '>
+            <div className='text-white my-10 flex flex-col gap-4 xl:px-0 px-10 max-sm:px-5 '>
                 <section className='flex p-2 border border-gray-800 rounded-lg relative min-h-70 max-sm:min-h-40 gap-2 justify-center flex-col items-center'>
                     <Image className='absolute opacity-40 top-0 -z-1 left-0 w-full h-full object-cover' src={keyboard} width="100" height="100" alt='Hero Background' />
                     <h1 className='text-5xl max-sm:text-3xl font-bold'>Features</h1>

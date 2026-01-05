@@ -18,6 +18,7 @@ import Lottie from "lottie-react"
 import register1 from "@/app/assets/lotties/register1.json";
 import register2 from "@/app/assets/lotties/register2.json";
 import register3 from "@/app/assets/lotties/register3.json";
+import SelectField from '@/app/components/Utils/SelectField'
 
 type FormErrors = {
     username: boolean
@@ -165,7 +166,7 @@ const SignUpUI = () => {
         const isValid = validateForm()
 
         if (!isValid) return
-        dispatch(registerUser(signUpForm))
+        dispatch(registerUser({...signUpForm, mobile: signUpForm.mobile.length ? signUpForm.mobile : undefined}))
     }
 
     const debouncedCheckUsername = useRef(
@@ -192,7 +193,7 @@ const SignUpUI = () => {
     }
 
     return (
-        <section className='flex mb-3 max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-10rem)] pt-5 text-white max-w-7xl max-lg:flex-col-reverse max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
+        <section className='flex max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-6.5rem)] pt-5 text-white max-w-7xl max-lg:flex-col-reverse max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
             <div className='w-1/2 flex flex-col justify-center max-lg:w-3/4 max-lg:mx-auto max-md:hidden'>
                 <section className="bg-gray-400 rounded-3xl">
                     <ImageSlider slides={slides} />
@@ -207,7 +208,10 @@ const SignUpUI = () => {
                     <div className="flex flex-col gap-6">
                         <UsernameInputField isValidUserName={isValidUserName} loading={checkUsernameLoading || false} disabled={isValidUserName?.available} error={errors.username} label="User name" value={signUpForm.username} onChange={onUsernameChange} />
                         <InputField error={errors.email} label="Email" type="email" value={signUpForm.email} onChange={(e) => setSignUpForm({ ...signUpForm, 'email': e.target.value })} />
-                        <InputField error={errors.mobile} label="Mobile (optional)" type="number" value={signUpForm.mobile} onChange={(e) => setSignUpForm({ ...signUpForm, 'mobile': e.target.value })} />
+                        <div className='flex gap-6 items-center'>
+                            <SelectField label='Country' value="ind" options={[{ label: '+91 India', value: 'ind' }]} />
+                            <InputField className='w-full' error={errors.mobile} label="Mobile (optional)" type="number" min={0} value={signUpForm.mobile} onChange={(e) => setSignUpForm({ ...signUpForm, 'mobile': e.target.value.slice(0,10) })} />
+                        </div>
                         <InputField error={errors.password} label="Password" type="password" value={signUpForm.password} onChange={(e) => setSignUpForm({ ...signUpForm, 'password': e.target.value })} />
                         <InputField error={errors.confirmPassword} label="Confirm Password" type="password" value={signUpForm.confirmPassword} onChange={(e) => setSignUpForm({ ...signUpForm, 'confirmPassword': e.target.value })} />
                         <div className="flex items-center justify-between text-[14px]">

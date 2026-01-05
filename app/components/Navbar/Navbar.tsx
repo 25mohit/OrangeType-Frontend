@@ -32,7 +32,7 @@ export default function Navbar() {
   const checkAuth = async () => {
     const data = await checkLoginStatus()
     // ✅ HANDLE NULL FIRST
-
+    
     if (!data) {
       setIsLoggedIn(false)
       return
@@ -82,7 +82,6 @@ export default function Navbar() {
       redirect('/login')
     }
   }, [logoutResponse])
-
 
   return (
     <>

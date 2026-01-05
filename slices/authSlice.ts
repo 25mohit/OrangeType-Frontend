@@ -86,7 +86,7 @@ export const loginUser = createAsyncThunk(
     async (data: { email: string; password: string }, thunkAPI) => {
         try {
             const res = await axiosInstance.post("/api/auth/login", data);
-            sessionStorage.setItem('a', JSON.stringify(res.data))
+            localStorage.setItem('a', JSON.stringify(res.data))
 
             const decrypt = await decryptData(res.data)
 
@@ -121,7 +121,7 @@ export const logoutUser = createAsyncThunk(
     async (_, thunkAPI) => {
         try {
             const res = await axiosInstance.get("/api/auth/logout");
-            sessionStorage.removeItem('a')
+            localStorage.removeItem('a')
             sessionStorage.removeItem('m')
             sessionStorage.removeItem('u')
             sessionStorage.removeItem('v')

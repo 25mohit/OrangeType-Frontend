@@ -39,8 +39,10 @@ const Thanos = () => {
 
     const dispatch = useDispatch<AppDispatch>()
     const hasStartedRef = useRef(false)
+
     const test = useSelector((state: RootState) => state.test)
     const testRef = useRef(test)
+
     const activeWordMistakeRef = useRef<{
         start: number
         end: number
@@ -93,6 +95,7 @@ const Thanos = () => {
         )
         setCharIndex(0)
     }, [currentLine])
+
 
     useEffect(() => {
         testRef.current = test
@@ -448,12 +451,6 @@ const Thanos = () => {
         setOffsetY(0)
         setIsAnimating(false)
     }, [selected.category, selected.content, selected.difficulty])
-
-    const filtered = sentenceListPool.filter((word) => {
-        if (word.category === 'normal' && word.hasNumbers) {
-            return word
-        }
-    })
 
     const handleReset = () => {
         dispatch(resetTest())

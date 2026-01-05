@@ -18,10 +18,10 @@ interface FeaturesSelectorState {
 const initialState: FeaturesSelectorState = {
     activeMenu: null,
     selected: {
-        time: '',
-        category: '',
+        time: '30s',
+        category: 'normal',
         custom: '',
-        difficulty: '',
+        difficulty: 'medium',
         content: [],
         customText: null,
     },
@@ -57,7 +57,12 @@ const featuresSelectorSlice = createSlice({
         },
         resetAll(state) {
             state.activeMenu = null
-            state.selected = { content: [] }
+            state.selected = { 
+                time: '30s',
+                content: [],
+                category: 'normal',
+                difficulty: 'medium'
+             }
         },
         clearContent(state) {
             state.selected.content = []

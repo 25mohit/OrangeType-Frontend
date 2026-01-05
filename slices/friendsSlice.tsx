@@ -18,6 +18,9 @@ interface UserState {
     accpetReqstLoading: boolean;
     accpetReqstErr: string | null;
     accpetReqstRes: any | null;
+    rejectReqstLoading: boolean;
+    rejectReqstErr: string | null;
+    rejectReqstRes: any | null;
 }
 
 const initialState: UserState = {
@@ -34,6 +37,9 @@ const initialState: UserState = {
     accpetReqstLoading: false,
     accpetReqstErr: null,
     accpetReqstRes: null,
+    rejectReqstLoading: false,
+    rejectReqstErr: null,
+    rejectReqstRes: null,
 };
 
 // Get User Profile
@@ -106,6 +112,24 @@ export const acceptFriendRequest = createAsyncThunk(
     }
 );
 
+// Accept Friend Request
+export const rejectFriendRequest = createAsyncThunk(
+    "user/rejectFriendRequest",
+    async ({ friendId = '' }: { friendId?: string },
+        thunkAPI
+    ) => {
+        try {
+            const res = await axiosInstance.post(`/api/friend/reject/${friendId}`);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            const dec = await decryptData(error.response?.data);
+
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to Reject request");
+        }
+    }
+);
+
 
 // Slice
 const friendsSlice = createSlice({
@@ -116,7 +140,15 @@ const friendsSlice = createSlice({
             state.findFriends = [];
             state.frndRequestErr = null
             state.frndRequestRes = null
-        }
+        },
+        clearFriendResponse: (state) => {
+            state.accpetReqstLoading = false
+            state.accpetReqstErr = null
+            state.accpetReqstRes = null
+            state.rejectReqstLoading = false
+            state.rejectReqstErr = null
+            state.rejectReqstRes = null
+        },
     },
     extraReducers: (builder) => {
 
@@ -165,7 +197,7 @@ const friendsSlice = createSlice({
             state.frndRequestErr = action.payload as string;
         });
 
-        // Search New Friends
+        // Accept Request
         builder.addCase(acceptFriendRequest.pending, (state) => {
             state.accpetReqstLoading = true;
             state.isError = false;
@@ -179,10 +211,24 @@ const friendsSlice = createSlice({
             state.isError = true;
             state.accpetReqstErr = action.payload as string;
         })
+        // Accept Request
+        builder.addCase(rejectFriendRequest.pending, (state) => {
+            state.rejectReqstLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(rejectFriendRequest.fulfilled, (state, action: PayloadAction<any>) => {
+            state.rejectReqstLoading = false;
+            state.rejectReqstRes = action.payload;
+        });
+        builder.addCase(rejectFriendRequest.rejected, (state, action) => {
+            state.rejectReqstLoading = false;
+            state.isError = true;
+            state.rejectReqstErr = action.payload as string;
+        })
     }
 })
 
-export const { clearFindFriends } = friendsSlice.actions;
+export const { clearFindFriends, clearFriendResponse } = friendsSlice.actions;
 
 export default friendsSlice.reducer;
 export const selectFriends = (state: RootState) => state.friends

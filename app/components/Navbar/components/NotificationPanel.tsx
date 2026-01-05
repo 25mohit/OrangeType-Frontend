@@ -1,10 +1,12 @@
 'use client'
 
-import { acceptFriendRequest } from '@/slices/friendsSlice'
+import { acceptFriendRequest, clearFriendResponse, rejectFriendRequest } from '@/slices/friendsSlice'
+import { showNotification } from '@/slices/notificationSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import { Tooltip } from 'antd'
 import { AnimatePresence, motion } from 'framer-motion'
 import moment from 'moment'
+import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
 interface NotificationPanelProps {
@@ -31,8 +33,50 @@ export default function NotificationPanel({
     onClose,
     notification,
 }: NotificationPanelProps) {
-    const { accpetReqstRes, accpetReqstLoading, accpetReqstErr } = useSelector((state: RootState) => state.friends);
-    
+    const dispatch = useDispatch<AppDispatch>();
+
+    const { accpetReqstRes, accpetReqstLoading, accpetReqstErr, rejectReqstRes, rejectReqstLoading, rejectReqstErr } = useSelector((state: RootState) => state.friends);
+
+    useEffect(() => {
+        if (accpetReqstErr && accpetReqstErr?.length && accpetReqstErr !== null) {
+            dispatch(showNotification({
+                message: accpetReqstErr || 'Error',
+                type: "error",
+                placement: "bottomRight",
+            }))
+            onClose()
+            dispatch(clearFriendResponse())
+        }
+        if (accpetReqstRes && Object.keys(accpetReqstRes).length > 0) {
+            dispatch(showNotification({
+                message: accpetReqstRes.message,
+                type: "success",
+                placement: "bottomRight",
+            }))
+            onClose()
+            dispatch(clearFriendResponse())
+        }
+        if (rejectReqstErr && rejectReqstErr?.length && rejectReqstErr !== null) {
+            dispatch(showNotification({
+                message: rejectReqstErr || 'Error',
+                type: "error",
+                placement: "bottomRight",
+            }))
+            onClose()
+            dispatch(clearFriendResponse())
+        }
+        if (rejectReqstRes && Object.keys(rejectReqstRes).length > 0) {
+            dispatch(showNotification({
+                message: rejectReqstRes.message,
+                type: "success",
+                placement: "bottomRight",
+            }))
+            onClose()
+            dispatch(clearFriendResponse())
+        }
+
+    }, [accpetReqstErr, accpetReqstRes, rejectReqstRes, rejectReqstErr])
+
     return (
         <AnimatePresence>
             {open && (
@@ -79,7 +123,8 @@ export default function NotificationPanel({
                                 <p className="text-white/60 mb-3">Friend Requests</p>
 
                                 {
-                                    notification?.map((notify: any, ind: number) => <FriendRequest key={ind} content={notify} />)
+                                    notification?.length ? notification?.map((notify: any, ind: number) => <FriendRequest accpetReqstLoading={accpetReqstLoading} rejectReqstLoading={rejectReqstLoading} key={ind} content={notify} />) :
+                                        <p className="text-xs text-white/30">No Friend request</p>
                                 }
 
                             </section>
@@ -97,12 +142,12 @@ export default function NotificationPanel({
                             <Divider />
 
                             {/* Announcements */}
-                            <section>
+                            {/* <section>
                                 <p className="text-white/60 mb-2">Announcements</p>
                                 <p className="text-xs text-white/30">
                                     Nothing to show here
                                 </p>
-                            </section>
+                            </section> */}
                         </div>
                     </motion.aside>
                 </>
@@ -112,32 +157,40 @@ export default function NotificationPanel({
 }
 
 /* ---------- Small UI Parts ---------- */
-
 const Divider = () => (
     <div className="border-t border-dashed border-white/10" />
 )
 
-const FriendRequest = ({ content }: { content: any }) => {
+const FriendRequest = ({ content, accpetReqstLoading, rejectReqstLoading }: { content: any, rejectReqstLoading: boolean, accpetReqstLoading: boolean }) => {
     const dispatch = useDispatch<AppDispatch>();
 
     return (
         <div className="flex items-center justify-between mb-2">
             <div className='flex flex-col gap-1'>
-                <div className='flex gap-1 items-center gap-2'>
+                <div className='flex gap-1 items-center'>
                     <span className="text-sm">{content?.sender?.username}</span>
-                    <span className='text-xs text-gray-500'>{moment(content?.createdAt).startOf('hour').fromNow()}</span>
+                    <span className='text-xs text-gray-500'>{moment(content?.createdAt).fromNow()}</span>
                 </div>
                 <p className="text-xs text-gray-400">{content?.message}</p>
             </div>
 
-            <div className="flex gap-3 text-xs">
-                <Tooltip title="Accept Friend Request" placement='left'>
-                    <button onClick={() => dispatch(acceptFriendRequest(content?.id))} className="text-green-400 cursor-pointer hover:scale-130">✔</button>
-                </Tooltip>
-                <Tooltip title="Decline Friend Request" placement='left'>
-                    <button className="text-error cursor-pointer hover:scale-130">✖</button>
-                </Tooltip>
-            </div>
+            {
+                content.type === "FRIEND_REQUEST" &&
+                <div className="flex gap-3 text-xs">
+                    {
+                        accpetReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
+                            <Tooltip title="Accept Friend Request" placement='left'>
+                                <button onClick={() => !accpetReqstLoading && dispatch(acceptFriendRequest({ friendId: content?.sender._id }))} className="text-green-400 cursor-pointer hover:scale-130">✔</button>
+                            </Tooltip>
+                    }
+                    {
+                        rejectReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
+                            <Tooltip title="Decline Friend Request" placement='left'>
+                                <button onClick={() => !rejectReqstLoading && dispatch(rejectFriendRequest({ friendId: content?.sender._id }))} className="text-error cursor-pointer hover:scale-130">✖</button>
+                            </Tooltip>
+                    }
+                </div>
+            }
         </div>
     )
 }

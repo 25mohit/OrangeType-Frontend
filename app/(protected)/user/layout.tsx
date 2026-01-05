@@ -8,7 +8,7 @@ const layout = ({ children }: Readonly<{
 
     return (
         <PageLayout>
-            <div className='px-10 xl:px-0 max-md:px-5'>
+            <div className='px-10 xl:px-0 max-md:px-5 my-5'>
                 <Breadcrump />
                 {children}
             </div>

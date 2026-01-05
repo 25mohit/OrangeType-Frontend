@@ -16,7 +16,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
     useEffect(() => {
         dispatch(getTestResults({ page: 1, limit: 12 }))
     }, [dispatch])
-
+    
     return (
         <div className="flex flex-col items-center gap-4">
             {
