@@ -89,6 +89,9 @@ export const loginUser = createAsyncThunk(
             localStorage.setItem('a', JSON.stringify(res.data))
 
             const decrypt = await decryptData(res.data)
+            if (decrypt && typeof decrypt === 'object' && 'token' in decrypt) {
+                localStorage.setItem("auth_token", decrypt.token as string);
+            }
 
             return decrypt
         } catch (error: any) {

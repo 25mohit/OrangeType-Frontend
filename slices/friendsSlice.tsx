@@ -148,6 +148,7 @@ const friendsSlice = createSlice({
             state.rejectReqstLoading = false
             state.rejectReqstErr = null
             state.rejectReqstRes = null
+            state.searchFriendsError = null
         },
     },
     extraReducers: (builder) => {

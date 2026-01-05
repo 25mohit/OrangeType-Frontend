@@ -185,7 +185,8 @@ const AccountSettings = () => {
   const handleAddSocial = async (
     type: 'instagram' | 'facebook' | 'twitter'
   ) => {
-    const value = socialMediaLink[type]
+    const value = socialMediaLink[type];
+    if (!value) return null;
 
     // if (!value.trim()) {
     //   setStatus({ type: 'error', text: 'Please enter a value' })
@@ -279,7 +280,7 @@ const AccountSettings = () => {
             <ButtonField disabled={!!mobile?.length} loading={isMobileLoading} onClick={onMobileAdd} label='Add' />
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
-            <h3 className='text-xl font-semibold'>Add Social handle</h3>
+            <h3 className='text-xl font-semibold'>Add Social Media handle</h3>
             <div className='flex gap-3 items-center'>
               <InputField value={socialMediaLink.instagram} onChange={(e) => setSocialMediaLink({ ...socialMediaLink, 'instagram': e.target.value })} className='w-full' label='Enter Instagram user name' type="text" />
               <ButtonField loading={isSocialLoading} onClick={() => handleAddSocial('instagram')} label='Add' />
