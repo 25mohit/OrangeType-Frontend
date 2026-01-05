@@ -1,7 +1,8 @@
-import { showNotification } from "@/slices/notificationSlice"; 
+import { showNotification } from "@/slices/notificationSlice";
 // import { store } from "@/store/store";
 import axios from "axios";
 import type { AppStore } from "@/store/store";
+import { decryptData } from "./encryption.server";
 
 // ✅ We'll call these dynamically later, no direct store import
 let appStore: AppStore | null = null;
@@ -30,11 +31,14 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use(
   async (config) => {
     if (typeof window !== "undefined") {
-      const { default: Cookies } = await import("js-cookie");
-      const token = Cookies.get("authToken");
+      // const { default: Cookies } = await import("js-cookie");
+      // const token = Cookies.get("authToken");
+      const token = localStorage.getItem("a") // ✅ SOURCE OF TRUTH
+      const dec = token && decryptData(JSON.parse(token))
+      console.log('tokentoken-97', typeof token, token, dec);
 
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+      if (token && dec && typeof dec === 'object' && 'token' in dec && dec.token) {
+        config.headers.Authorization = `Bearer ${dec.token}`;
       }
     }
     return config;
@@ -47,7 +51,7 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     const message = error.response?.data?.message;
-    
+
     if ((message === "Not authorized" || message === "Session expired or inactive. Please log in again." || message === "No token provided") && !isHandlingUnauthorized) {
       isHandlingUnauthorized = true;
       // Show error notification
@@ -60,7 +64,7 @@ axiosInstance.interceptors.response.use(
       );
 
       // Auto logout
-    //   requireStore().dispatch(endSession());
+      //   requireStore().dispatch(endSession());
       window.location.href = '/login';
     }
 
