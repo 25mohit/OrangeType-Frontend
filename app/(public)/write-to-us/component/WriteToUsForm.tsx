@@ -82,6 +82,8 @@ const WriteToUsForm = () => {
     
     dispatch(sendUserQuery(queryForm));
   }
+  console.log('queryForm', queryForm, errors);
+  
   return (
     <PageLayout>
       <section className='w-1/2 max-sm:w-full max-sm:px-5 mx-auto min-h-[calc(100vh-6.5rem)] flex flex-col gap-8 justify-center'>

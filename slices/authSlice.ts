@@ -89,7 +89,7 @@ export const loginUser = createAsyncThunk(
             localStorage.setItem('a', JSON.stringify(res.data))
 
             const decrypt = await decryptData(res.data)
-            console.log('decrypt', decrypt);
+
             if (decrypt && typeof decrypt === 'object' && 'token' in decrypt) {
                 localStorage.setItem("auth_token", decrypt.token as string);
             }
@@ -113,7 +113,7 @@ export const socialMediaLogin = createAsyncThunk(
             localStorage.setItem('a', JSON.stringify(res.data))
 
             const decrypt = await decryptData(res.data)
-            console.log('decrypt', decrypt);
+
             if (decrypt && typeof decrypt === 'object' && 'token' in decrypt) {
                 localStorage.setItem("auth_token", decrypt.token as string);
             }

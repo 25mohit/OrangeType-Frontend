@@ -130,7 +130,6 @@ const Profile = () => {
     },
   ]
 
-  console.log('profieImg', profieImg, userProfile)
   return (
     <>
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />

@@ -36,8 +36,6 @@ export default function NotificationPanel({
     const dispatch = useDispatch<AppDispatch>();
 
     const { accpetReqstRes, accpetReqstLoading, accpetReqstErr, rejectReqstRes, rejectReqstLoading, rejectReqstErr } = useSelector((state: RootState) => state.friends);
-
-    console.log('notification', notification);
     
     useEffect(() => {
         if (accpetReqstErr && accpetReqstErr?.length && accpetReqstErr !== null) {

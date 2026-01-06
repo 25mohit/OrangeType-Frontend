@@ -152,7 +152,6 @@ const AccountSettings = () => {
     }
   }, [])
 
-  console.log('socialRes', socialRes)
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
       redirect('/login')
