@@ -89,6 +89,7 @@ export const loginUser = createAsyncThunk(
             localStorage.setItem('a', JSON.stringify(res.data))
 
             const decrypt = await decryptData(res.data)
+            console.log('decrypt', decrypt);
             if (decrypt && typeof decrypt === 'object' && 'token' in decrypt) {
                 localStorage.setItem("auth_token", decrypt.token as string);
             }
@@ -109,8 +110,15 @@ export const socialMediaLogin = createAsyncThunk(
         try {
             const res = await axiosInstance.post("/api/auth/social-login", payload);
 
-            sessionStorage.setItem('a', JSON.stringify(res.data))
-            return await decryptData(res.data);
+            localStorage.setItem('a', JSON.stringify(res.data))
+
+            const decrypt = await decryptData(res.data)
+            console.log('decrypt', decrypt);
+            if (decrypt && typeof decrypt === 'object' && 'token' in decrypt) {
+                localStorage.setItem("auth_token", decrypt.token as string);
+            }
+
+            return decrypt
         } catch (error: any) {
             const dec = await decryptData(error.response?.data);
 
@@ -352,6 +360,7 @@ const authSlice = createSlice({
         builder.addCase(socialMediaLogin.fulfilled, (state, action: PayloadAction<any>) => {
             state.socialLoading = false;
             state.socialRes = action.payload;
+            state.user = action.payload;
             state.isLoggedInUser = action.payload.user;
         });
         builder.addCase(socialMediaLogin.rejected, (state, action) => {

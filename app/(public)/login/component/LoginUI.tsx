@@ -18,6 +18,7 @@ import ImageSlider from "./ImageSlider"
 import { FaFacebookF, FaGithub, FaGitlab, FaGoogle } from "react-icons/fa"
 import { FaXTwitter } from "react-icons/fa6"
 import { Tooltip } from "antd"
+import { hideLoader, showLoader } from "@/slices/uiSlice"
 
 const slides = [
   {
@@ -84,15 +85,34 @@ const LoginUI = () => {
   const { data: session, status } = useSession()
 
   const dispatch = useDispatch<AppDispatch>();
-  const { isLoading, isError, errorMessage, user, socialRes, socialErr, socialLoading: soLoading } = useSelector((state: RootState) => state.auth);
+  const { isLoading, isError, errorMessage, user, socialRes, socialErr, socialLoading: socLoading } = useSelector((state: RootState) => state.auth);
+
+  const getPlatform = () => {
+    if (typeof window === 'undefined') return 'web'
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+      ? 'mob'
+      : 'web'
+  }
+  console.log('socLoading', socLoading, socialRes, user);
+
+  useEffect(() => {
+    if (socLoading) {
+      dispatch(showLoader())
+    } else {
+      dispatch(hideLoader())
+    }
+  }, [socLoading])
 
   useEffect(() => {
     if (session && Object.keys(session).length > 0 && session.expires !== null) {
+      const platform = getPlatform()
+      const baseProvider = session.user?.provider // google / github / etc
+
       const payload = {
         email: session?.user?.email,
-        provider: session?.user?.provider,
+        provider: baseProvider ? `${baseProvider}-${platform}` : platform,
         name: session?.user?.name,
-        avatar: session?.user?.image,
+        avatar: null,
         providerId: session?.user?.providerId,
         //  provider, providerId, name 
       }
@@ -104,6 +124,7 @@ const LoginUI = () => {
   }, [session, status])
 
   useEffect(() => {
+    signOut({ redirect: false })
     const a = sessionStorage.getItem('b');
     if (!a) return
 
@@ -145,8 +166,8 @@ const LoginUI = () => {
         type: "success",
         placement: "bottomRight",
       }))
-      redirect('/')
       // dispatch(clearAuthState())
+      redirect('/')
     }
     if (socialRes && Object.keys(socialRes).length > 0) {
       dispatch(showNotification({
@@ -154,8 +175,8 @@ const LoginUI = () => {
         type: "success",
         placement: "bottomRight",
       }))
-      redirect('/')
       // dispatch(clearAuthState())
+      redirect('/')
     }
 
   }, [user, errorMessage, socialErr, socialRes])
@@ -187,11 +208,13 @@ const LoginUI = () => {
     sessionStorage.removeItem('b');
   }
 
+
   const handleSocialLogin = async (
     provider: "google" | "github" | "facebook" | "gitlab" | "twitter"
   ) => {
     try {
       setSocialLoading(provider)
+      const platform = getPlatform()
 
       await signIn(provider, {
         redirect: false, // 🔑 prevents auto redirect

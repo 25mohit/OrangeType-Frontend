@@ -48,13 +48,13 @@ const UsernameInputField: React.FC<UsernameInputFieldProps> = ({
                 type={type}
                 value={value}
                 onChange={onChange}
-                disabled={!isEditable || loading}
+                disabled={!isEditable || loading || disabled}
                 placeholder=" "
                 className={`
           peer
           w-full h-full
           rounded-lg
-          ${!isEditable || loading ? 'bg-gray-600 opacity-50 cursor-not-allowed' : 'bg-[#1c1f1d]'}
+          ${!isEditable || loading || disabled ? 'bg-gray-600 opacity-50 cursor-not-allowed' : 'bg-[#1c1f1d]'}
           px-3
           text-white
           text-sm
@@ -73,7 +73,7 @@ const UsernameInputField: React.FC<UsernameInputFieldProps> = ({
           left-3
           top-1/2
           -translate-y-1/2
-          ${!isEditable || loading ? 'text-gray-500' : 'text-secondary'}
+          ${!isEditable || loading || disabled ? 'text-gray-500' : 'text-secondary'}
           text-sm
           pointer-events-none
           transition-all
@@ -84,7 +84,7 @@ const UsernameInputField: React.FC<UsernameInputFieldProps> = ({
           peer-focus:text-xs
            ${hasError
                         ? 'text-error peer-focus:text-error'
-                        : !isEditable || loading
+                        : !isEditable || loading || disabled
                             ? 'text-gray-500'
                             : 'text-secondary peer-focus:text-orange-500'
                     }
