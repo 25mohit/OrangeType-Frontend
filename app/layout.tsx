@@ -7,6 +7,7 @@ import ReduxProvider from "@/providers/ReduxProvider";
 import NotificationProvider from "@/lib/NotificationProvider";
 import SessionProvider from "@/providers/SessionProvider";
 import Script from "next/script";
+import GlobalLoader from "./components/Utils/GlobalLoader";
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 
@@ -85,6 +86,7 @@ export default function RootLayout({
         <SessionProvider>
           <ReduxProvider>
             <NotificationProvider />
+            <GlobalLoader />
             <Navbar />
             {children}
             <Footer />

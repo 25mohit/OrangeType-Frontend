@@ -31,7 +31,7 @@ const AchivementsSection = ({ hasAchivement }: { hasAchivement: number }) => {
                     <div className="px-4 py-8">
                         <div className="grid grid-cols-9 gap-y-8 gap-x-4 place-items-center">
                             {AchiveList.map((item, index) => (
-                                <Popover placement="top" title={item.name} content={<div>
+                                <Popover key={index} placement="top" title={item.name} content={<div>
                                     {/* <h3>{item.name}</h3> */}
                                     <p>{item.description}</p>
                                 </div>}>

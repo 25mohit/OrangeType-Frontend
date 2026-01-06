@@ -41,7 +41,7 @@ const AccountSettings = () => {
 
   const dispatch = useDispatch<AppDispatch>()
   const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes } = useSelector((state: RootState) => state.user);
-  const { logoutResponse, checkPassLoading, isValidPassRes, passError, isUpdateRes, updatePassErr, updatePassLoad } = useSelector((state: RootState) => state.auth);
+  const { logoutResponse, checkPassLoading, isValidPassRes, passError, isUpdateRes, updatePassErr, updatePassLoad, socialRes } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
     if (socialResponse && Object.keys(socialResponse).length > 0 && socialResponse.success) {
@@ -152,6 +152,7 @@ const AccountSettings = () => {
     }
   }, [])
 
+  console.log('socialRes', socialRes)
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
       redirect('/login')
@@ -241,6 +242,7 @@ const AccountSettings = () => {
   };
 
   const onLogoutClickHandler = () => {
+    dispatch(clearAuthState())
     dispatch(logoutUser())
     signOut({ redirect: false })
     // signOut({ redirect: true, callbackUrl: '/login' })
@@ -252,7 +254,7 @@ const AccountSettings = () => {
           <CardLayout className='p-4 flex flex-col gap-5 pb-6'>
             <h3 className='text-xl font-semibold'>Change Password</h3>
             <div className='flex flex-col gap-4'>
-              <UsernameInputField value={passwordForm.old} onChange={(e) => handlePasswordChange('old', e.target.value)}
+              <UsernameInputField disabled={socialRes?.user?.type !== 'web'} value={passwordForm.old} onChange={(e) => handlePasswordChange('old', e.target.value)}
                 loading={checkPassLoading || false} label='Enter your old Password' />
               <InputField value={passwordForm.new} onChange={(e) => handlePasswordChange('new', e.target.value)} disabled={!isValidPassRes?.success} label='Enter your new Password' type="password" />
               <InputField value={passwordForm.confirm} onChange={(e) => handlePasswordChange('confirm', e.target.value)} disabled={!isValidPassRes?.success} label='Confirm your new Password' type="password" />
