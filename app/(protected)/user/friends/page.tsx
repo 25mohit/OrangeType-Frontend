@@ -28,8 +28,6 @@ const Friends = () => {
     (state: RootState) => state.friends
   );
 
-  console.log('searchFriendsError', searchFriendsError, frndRequestErr, frndRequestRes, isSearchFriendsLoading)
-
   /* 🔹 Debounced search */
   const debouncedSearch = debounce((value: string) => {
     dispatch(

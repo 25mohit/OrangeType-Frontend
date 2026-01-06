@@ -93,7 +93,6 @@ const LoginUI = () => {
       ? 'mob'
       : 'web'
   }
-  console.log('socLoading', socLoading, socialRes, user);
 
   useEffect(() => {
     if (socLoading) {
