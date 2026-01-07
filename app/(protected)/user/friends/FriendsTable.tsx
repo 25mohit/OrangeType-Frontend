@@ -27,7 +27,7 @@ const columns = [
     // { label: 'Total Matches', width: '10%' },
     // { label: 'Win %', width: '7%' },
     // { label: 'Challenge', width: '10%' },
-    { label: '', width: '20%' },
+    // { label: '', width: '20%' },
 ];
 
 const FriendsTable = () => {
@@ -92,13 +92,13 @@ const FriendsTable = () => {
                                         style={{ fill: '#B65D1D' }}
                                     />
                                 </td> */}
-                                <td>
+                                {/* <td>
                                     <Dropdown menu={{ items }} placement="topLeft" arrow>
                                         <span className="cursor-pointer inline-block">
                                             <DotMenu />
                                         </span>
                                     </Dropdown>
-                                </td>
+                                </td> */}
                             </tr>
                         ))}
                 </tbody>

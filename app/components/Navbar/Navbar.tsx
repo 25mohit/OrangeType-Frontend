@@ -119,7 +119,7 @@ export default function Navbar() {
 
                 <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
                   <BellIcon />
-                  <span className={`absolute -top-1 right-0 h-3 w-3 bg-red-500 rounded-full ${hasUnreadNotification ? 'bg-error' : 'bg-success'}`} />
+                  {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
                 </span>
                 <Link href={`${isLoggedInUser?.username ? `/user/profile/${isLoggedInUser.username}` : '/login'}`} className="flex items-center gap-2 text-white/70">
                   <UserIcon />
