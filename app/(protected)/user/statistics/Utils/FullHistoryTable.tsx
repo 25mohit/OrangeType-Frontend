@@ -41,7 +41,6 @@ const FullHistoryTable = () => {
         dispatch(getTestResults({ page, limit }))
     }
 
-    console.log('testResults', testResults, pagination)
     const correctWordItems =
         testResults?.correctWords?.map((w: any, index: number) => ({
             key: index.toString(),
@@ -173,9 +172,9 @@ const FullHistoryTable = () => {
                         <>
                             <table className="w-full border border-collapse table-fixed">
                                 <thead>
-                                    <tr className="border-b ">
+                                    <tr className="border-b">
                                         {
-                                            columns?.map((column, index) => <th key={index} className={`border border-[#3A3F3C] px-4 py-2 text-[12px] text-left w-[${column.width || '25%'}]`}>{column.label}</th>
+                                            columns?.map((column, index) => <th key={index} className={`border border-[#3A3F3C] px-4 py-2 text-[14px] text-left w-[${column.width || '25%'}]`}>{column.label}</th>
                                             )
                                         }
                                     </tr>
@@ -184,26 +183,26 @@ const FullHistoryTable = () => {
                                     {
                                         testResults?.map((data: any, index: number) =>
                                             <tr key={index} className="group hover:bg-[#1c1f1d] transition">
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{moment(data.createdAt).format('DD-MM-YYYY hh:mm a')}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.duration}s</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.netWpm}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.rawWpm}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.accuracy}%</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.totalKeyPressed}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{moment(data.createdAt).format('DD-MM-YYYY hh:mm a')}</td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.duration}s</td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.netWpm}</td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.rawWpm}</td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.accuracy}%</td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.totalKeyPressed}</td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">
                                                     <Dropdown menu={{ items: correctWordItems }}>
                                                         {data.correctWords?.length}
                                                     </Dropdown>
                                                 </td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">
                                                     <Dropdown menu={{ items: WrongWordItems }}>
                                                         {data.wrongWords?.length}
                                                     </Dropdown>
                                                 </td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px] text-center">{data.completed ? <Tag color="green" variant="solid">Completed</Tag> : <Tag variant='solid' color="volcano">Not Comp.</Tag>}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm text-center">{data.completed ? <Tag color="green" variant="solid">Completed</Tag> : <Tag variant='solid' color="volcano">Not Comp.</Tag>}</td>
+                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2">
                                                     <div className='flex items-center gap-4'>
-                                                        <span className='cursor-pointer'>View</span>
+                                                        <span className='cursor-pointer text-[12px]'>View</span>
                                                         <div className='flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200'>
                                                             <ShareIcon style={{ cursor: 'pointer' }} width={16} height={16} />
                                                             <Dropdown menu={{

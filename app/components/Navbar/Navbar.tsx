@@ -65,7 +65,6 @@ export default function Navbar() {
     !isLoggedIn && checkAuth()
   }, [isLoggedInUser, isLoggedIn])
 
-  console.log('isLoggedInUser', isLoggedInUser, notification)
   useEffect(() => {
     if (isLoggedInUser && Object.keys(isLoggedInUser).length > 0) {
       dispatch(getNotification())
@@ -90,7 +89,17 @@ export default function Navbar() {
     (n: any) => n.isRead === false
   );
 
-  console.log('hasUnreadNotification', hasUnreadNotification);
+  // useEffect(() => {
+  //   if (openNotification) {
+  //     document.body.style.overflowX = 'hidden';
+  //   } else {
+  //     document.body.style.overflowX = '';
+  //   }
+
+  //   return () => {
+  //     document.body.style.overflowX = '';
+  //   };
+  // }, [openNotification]);
 
   return (
     <>
