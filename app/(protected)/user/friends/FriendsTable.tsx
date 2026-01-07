@@ -109,11 +109,11 @@ const FriendsTable = () => {
                 <span className='h-88 flex flex-col items-center justify-center text-gray-300'>No Friends</span>
             )}
 
-            {
+            {/* {
                 isFriendsLoading && <span className='h-88 flex flex-col items-center justify-center'>
                     <TypingLoader />
                 </span>
-            }
+            } */}
             {/* ================= PAGINATION ================= */}
             {friends?.pagination?.totalPages > 1 && (
                 <ReactPaginate

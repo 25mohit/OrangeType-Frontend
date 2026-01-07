@@ -7,7 +7,7 @@ import { AppDispatch, RootState } from '@/store/store'
 import { Tooltip } from 'antd'
 import { AnimatePresence, motion } from 'framer-motion'
 import moment from 'moment'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
 import Lottie from 'lottie-react'
@@ -82,8 +82,16 @@ export default function NotificationPanel({
     const hasUnreadNotification = notification?.some(
         (n: any) => n.isRead === false
     );
+    useEffect(() => {
+        if (open) {
+            document.body.style.overflowX = 'hidden';
+        }
+    }, [open]);
     return (
-        <AnimatePresence>
+        <AnimatePresence onExitComplete={() => {
+            // 🔥 Remove overflow ONLY after exit animation ends
+            document.body.style.overflowX = '';
+        }}>
             {open && (
                 <>
                     {/* Overlay */}
@@ -98,7 +106,7 @@ export default function NotificationPanel({
 
                     {/* Panel */}
                     <motion.aside
-                        className="fixed right-0 top-0 z-50 !h-screen w-[390px] bg-surface text-white flex flex-col shadow-2xl"
+                        className="fixed right-0 top-0 z-50 h-screen w-[390px] bg-surface text-white flex flex-col shadow-2xl"
                         variants={panelVariants}
                         initial="hidden"
                         animate="visible"
@@ -167,20 +175,37 @@ const Divider = () => (
 )
 
 const FriendRequest = ({ content, accpetReqstLoading, rejectReqstLoading }: { content: any, rejectReqstLoading: boolean, accpetReqstLoading: boolean }) => {
+
+    const [loadingId, setLoadingId] = useState<string | null>(null);
+
     const dispatch = useDispatch<AppDispatch>();
     const { markAsReadLoading, markAsReadRes, markAsReadErr } = useSelector((state: RootState) => state.notifyAuth);
 
-    console.log('markAsReadLoading', markAsReadLoading, markAsReadRes, markAsReadErr);
+    useEffect(() => {
+        if (markAsReadRes && Object.keys(markAsReadRes).length > 0) {
+            setLoadingId(null);
+            dispatch(getNotification());
+        }
+
+        if (markAsReadErr) {
+            setLoadingId(null);
+        }
+    }, [markAsReadRes, markAsReadErr]);
 
     return (
         <div className='relative'>
-            {markAsReadLoading && <Lottie
+            {markAsReadLoading && loadingId === content._id && <Lottie
                 animationData={lottieLoading}
                 loop
                 autoplay
                 className="w-20 h-20 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
             />}
-            <div onClick={() => { content.isRead ? null : (dispatch(markAsRead(content._id)), dispatch(getNotification())) }} className={`flex items-center gap-3 mb-2 ${!content.isRead ? 'cursor-pointer' : ''} ${markAsReadLoading ? 'blur-[1px]' : ''}`}>
+            <div onClick={() => {
+                if (content.isRead) return;
+                setLoadingId(content._id);
+                dispatch(markAsRead(content._id));
+            }}
+                className={`flex items-center gap-3 mb-2 ${!content.isRead ? 'cursor-pointer' : ''} ${markAsReadLoading && loadingId === content._id ? 'blur-[1px]' : ''}`}>
                 <span className={`w-2 h-2 rounded-full ${content.isRead ? 'bg-secondary' : 'bg-success'}`} />
                 <div className="flex items-center w-full justify-between mb-2">
                     <div className='flex flex-col gap-1'>

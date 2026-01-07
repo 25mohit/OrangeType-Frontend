@@ -46,7 +46,9 @@ export const markAsRead = createAsyncThunk(
     async (notifyId: string, thunkAPI) => {
         try {
             const res = await axiosInstance.patch(`/api/notification/${notifyId}/read`);
-            return await decryptData(res.data);
+            const decrypt = await decryptData(res.data)
+
+            return decrypt;
         } catch (error: any) {
             const decrypt = await decryptData<DecryptedError>(error.response.data)
 
@@ -82,7 +84,7 @@ const notificationSlice = createSlice({
         });
         builder.addCase(markAsRead.fulfilled, (state, action: PayloadAction<any>) => {
             state.markAsReadLoading = false;
-            state.markAsReadRes = action.payload.data;
+            state.markAsReadRes = action.payload;
         });
         builder.addCase(markAsRead.rejected, (state, action) => {
             state.markAsReadLoading = false;

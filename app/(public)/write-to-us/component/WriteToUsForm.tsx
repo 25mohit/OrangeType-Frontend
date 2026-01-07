@@ -82,7 +82,6 @@ const WriteToUsForm = () => {
     
     dispatch(sendUserQuery(queryForm));
   }
-  console.log('queryForm', queryForm, errors);
   
   return (
     <PageLayout>
