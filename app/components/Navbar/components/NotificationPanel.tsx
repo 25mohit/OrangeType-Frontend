@@ -1,7 +1,7 @@
 'use client'
 
 import { acceptFriendRequest, clearFriendResponse, rejectFriendRequest } from '@/slices/friendsSlice'
-import { getNotification } from '@/slices/notificationAuth'
+import { getNotification, markAsRead } from '@/slices/notificationAuth'
 import { showNotification } from '@/slices/notificationSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import { Tooltip } from 'antd'
@@ -9,6 +9,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import moment from 'moment'
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import lottieLoading from "@/app/assets/lotties/small-loading.json";
+import Lottie from 'lottie-react'
 
 interface NotificationPanelProps {
     open: boolean
@@ -77,7 +79,9 @@ export default function NotificationPanel({
         }
 
     }, [accpetReqstErr, accpetReqstRes, rejectReqstRes, rejectReqstErr])
-
+    const hasUnreadNotification = notification?.some(
+        (n: any) => n.isRead === false
+    );
     return (
         <AnimatePresence>
             {open && (
@@ -127,7 +131,7 @@ export default function NotificationPanel({
                                     notification?.length ? notification?.map((notify: any, ind: number) => <FriendRequest accpetReqstLoading={accpetReqstLoading} rejectReqstLoading={rejectReqstLoading} key={ind} content={notify} />) :
                                         <p className="text-xs text-white/30">No Friend request</p>
                                 }
-
+                                {notification?.length && hasUnreadNotification && <p className="text-xs text-disabled">Click on any notification to mark as read</p>}
                             </section>
 
                             <Divider />
@@ -164,36 +168,47 @@ const Divider = () => (
 
 const FriendRequest = ({ content, accpetReqstLoading, rejectReqstLoading }: { content: any, rejectReqstLoading: boolean, accpetReqstLoading: boolean }) => {
     const dispatch = useDispatch<AppDispatch>();
+    const { markAsReadLoading, markAsReadRes, markAsReadErr } = useSelector((state: RootState) => state.notifyAuth);
+
+    console.log('markAsReadLoading', markAsReadLoading, markAsReadRes, markAsReadErr);
 
     return (
-        <div className='flex items-center gap-3 mb-2'>
-            <span className={`w-2 h-2 rounded-full ${content.isRead ? 'bg-secondary' : 'bg-success'}`} />
-            <div className="flex items-center w-full justify-between mb-2">
-                <div className='flex flex-col gap-1'>
-                    <div className='flex gap-1.5 items-center'>
-                        <span className="text-sm">{content?.sender?.username}</span>
-                        <span className='text-xs text-gray-500'>{moment(content?.createdAt).fromNow()}</span>
+        <div className='relative'>
+            {markAsReadLoading && <Lottie
+                animationData={lottieLoading}
+                loop
+                autoplay
+                className="w-20 h-20 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            />}
+            <div onClick={() => { content.isRead ? null : (dispatch(markAsRead(content._id)), dispatch(getNotification())) }} className={`flex items-center gap-3 mb-2 ${!content.isRead ? 'cursor-pointer' : ''} ${markAsReadLoading ? 'blur-[1px]' : ''}`}>
+                <span className={`w-2 h-2 rounded-full ${content.isRead ? 'bg-secondary' : 'bg-success'}`} />
+                <div className="flex items-center w-full justify-between mb-2">
+                    <div className='flex flex-col gap-1'>
+                        <div className='flex gap-1.5 items-center'>
+                            <span className="text-sm">{content?.sender?.username}</span>
+                            <span className='text-xs text-gray-500'>{moment(content?.createdAt).fromNow()}</span>
+                        </div>
+                        <p className="text-xs text-gray-400">{content?.message}</p>
                     </div>
-                    <p className="text-xs text-gray-400">{content?.message}</p>
-                </div>
 
-                {
-                    content.type === "FRIEND_REQUEST" &&
-                    <div className="flex gap-3 text-xs">
-                        {
-                            accpetReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
-                                <Tooltip title="Accept Friend Request" placement='left'>
-                                    <button onClick={() => !accpetReqstLoading && (dispatch(acceptFriendRequest({ friendId: content?.sender._id })), dispatch(getNotification()))} className="text-green-400 cursor-pointer hover:scale-130">✔</button>
-                                </Tooltip>
-                        }
-                        {
-                            rejectReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
-                                <Tooltip title="Decline Friend Request" placement='left'>
-                                    <button onClick={() => !rejectReqstLoading && (dispatch(rejectFriendRequest({ friendId: content?.sender._id })), dispatch(getNotification()))} className="text-error cursor-pointer hover:scale-130">✖</button>
-                                </Tooltip>
-                        }
-                    </div>
-                }
+                    {
+                        content.type === "FRIEND_REQUEST" &&
+                        <div className="flex gap-3 text-xs">
+                            {
+                                accpetReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
+                                    <Tooltip title="Accept Friend Request" placement='left'>
+                                        <button onClick={() => !accpetReqstLoading && (dispatch(acceptFriendRequest({ friendId: content?.sender._id })), dispatch(getNotification()))} className="text-green-400 cursor-pointer hover:scale-130">✔</button>
+                                    </Tooltip>
+                            }
+                            {
+                                rejectReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
+                                    <Tooltip title="Decline Friend Request" placement='left'>
+                                        <button onClick={() => !rejectReqstLoading && (dispatch(rejectFriendRequest({ friendId: content?.sender._id })), dispatch(getNotification()))} className="text-error cursor-pointer hover:scale-130">✖</button>
+                                    </Tooltip>
+                            }
+                        </div>
+                    }
+                </div>
             </div>
         </div>
     )

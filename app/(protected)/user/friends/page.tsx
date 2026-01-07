@@ -118,7 +118,7 @@ const Friends = () => {
     <div className='flex min-h-[calc(100vh-14rem)] flex-col items-center gap-4'>
 
       <div className='flex items-center gap-5'>
-        <div ref={existingRef} className={`${isExistingActive ? 'p-4 bg-surface rounded-lg' : ''}`}>
+        {/* <div ref={existingRef} className={`${isExistingActive ? 'p-4 bg-surface rounded-lg' : ''}`}>
           <div
             className={`
           relative
@@ -135,7 +135,6 @@ const Friends = () => {
             ${isExistingActive ? 'bg-[#2B2F2D99] shadow-xl' : 'bg-[#8A441529] shadow'}
           `}
             >
-              {/* Icon */}
               <SearchIcon
                 className={`
               transition-colors duration-300
@@ -143,8 +142,6 @@ const Friends = () => {
             `}
                 style={{ fill: isExistingActive ? 'white' : '#B65D1D' }}
               />
-
-              {/* Input */}
               <input
                 type="text"
                 value={existingSearch}
@@ -163,7 +160,7 @@ const Friends = () => {
           </div>
 
         </div>
-        <span className='text-disabled'>|</span>
+        <span className='text-disabled'>|</span> */}
         <div ref={addFriendRef} className={`${isAddFriendActive ? 'p-4 bg-surface rounded-lg' : ''}`}>
           <div
             className={`
@@ -195,7 +192,7 @@ const Friends = () => {
                 type="text"
                 value={addFriendSearch}
                 onChange={(e) => setAddFriendSearch(e.target.value)}
-                placeholder="Add new friend"
+                placeholder="Search new friend"
                 className={`
               w-full
               bg-transparent
