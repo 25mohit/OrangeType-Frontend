@@ -11,10 +11,12 @@ import {
 import { getExistingFriends, unFriend } from '@/slices/friendsSlice';
 import { AppDispatch, RootState } from '@/store/store';
 import { Dropdown, type MenuProps } from 'antd';
+import Lottie from 'lottie-react';
 import { useEffect, useState } from 'react';
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 import ReactPaginate from 'react-paginate';
 import { useDispatch, useSelector } from 'react-redux';
+import lottieLoading from "@/app/assets/lotties/small-loading.json";
 
 const columns = [
     { label: 'Name', width: '25%' },
@@ -36,7 +38,7 @@ const FriendsTable = () => {
     const dispatch = useDispatch<AppDispatch>();
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
         (state: RootState) => state.friends
-    );    
+    );
 
     useEffect(() => {
         dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
@@ -47,10 +49,11 @@ const FriendsTable = () => {
     };
 
     const items: MenuProps['items'] = [
-        { key: '1', label: <CrossIconUnfriend 
+        {
+            key: '1', label: <CrossIconUnfriend
             // onClick={() => dispatch(unFriend({ friendId: dt?._id || '' }))}
-             />
-         },
+            />
+        },
         { key: '2', label: <AngryIcon />, disabled: true },
         { key: '3', label: <ReportIcon /> },
     ];
@@ -111,7 +114,13 @@ const FriendsTable = () => {
 
             {
                 isFriendsLoading && <span className='h-88 flex flex-col items-center justify-center'>
-                    <TypingLoader />
+                    {/* <TypingLoader /> */}
+                    <Lottie
+                        animationData={lottieLoading}
+                        loop
+                        autoplay
+                        className="w-20 h-20 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                    />
                 </span>
             }
             {/* ================= PAGINATION ================= */}
