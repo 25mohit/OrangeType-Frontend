@@ -166,8 +166,8 @@ const FriendRequest = ({ content, accpetReqstLoading, rejectReqstLoading }: { co
     const dispatch = useDispatch<AppDispatch>();
 
     return (
-        <div className='flex items-center gap-3'>
-            <span className={`w-2 h-2 rounded-full ${content.isRead ? 'bg-secondary' : 'bg-success'}`}/>
+        <div className='flex items-center gap-3 mb-2'>
+            <span className={`w-2 h-2 rounded-full ${content.isRead ? 'bg-secondary' : 'bg-success'}`} />
             <div className="flex items-center w-full justify-between mb-2">
                 <div className='flex flex-col gap-1'>
                     <div className='flex gap-1.5 items-center'>
