@@ -8,7 +8,7 @@ import {
     DotMenu,
     ReportIcon,
 } from '@/app/icons';
-import { getFriendsList, unFriend } from '@/slices/friendsSlice';
+import { getExistingFriends, unFriend } from '@/slices/friendsSlice';
 import { AppDispatch, RootState } from '@/store/store';
 import { Dropdown, type MenuProps } from 'antd';
 import { useEffect, useState } from 'react';
@@ -39,7 +39,7 @@ const FriendsTable = () => {
     );    
 
     useEffect(() => {
-        dispatch(getFriendsList({ page: currentPage, limit: 10 }));
+        dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
     }, [currentPage]);
 
     const onPageChange = (event: { selected: number }) => {
@@ -109,11 +109,11 @@ const FriendsTable = () => {
                 <span className='h-88 flex flex-col items-center justify-center text-gray-300'>No Friends</span>
             )}
 
-            {/* {
+            {
                 isFriendsLoading && <span className='h-88 flex flex-col items-center justify-center'>
                     <TypingLoader />
                 </span>
-            } */}
+            }
             {/* ================= PAGINATION ================= */}
             {friends?.pagination?.totalPages > 1 && (
                 <ReactPaginate

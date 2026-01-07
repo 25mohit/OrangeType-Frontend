@@ -48,9 +48,9 @@ const initialState: UserState = {
     unFriendRes: null,
 };
 
-// Get User Profile
-export const getFriendsList = createAsyncThunk(
-    "user/getFriendsList",
+// Get Existing Friend
+export const getExistingFriends = createAsyncThunk(
+    "user/getExistingFriends",
     async ({ page = 1, limit = 10, search = '' }: { page?: number; limit?: number, search?: string },
         thunkAPI
     ) => {
@@ -178,15 +178,15 @@ const friendsSlice = createSlice({
     extraReducers: (builder) => {
 
         // Get Friends List
-        builder.addCase(getFriendsList.pending, (state) => {
+        builder.addCase(getExistingFriends.pending, (state) => {
             state.isFriendsLoading = true;
             state.isError = false;
         });
-        builder.addCase(getFriendsList.fulfilled, (state, action: PayloadAction<any>) => {
+        builder.addCase(getExistingFriends.fulfilled, (state, action: PayloadAction<any>) => {
             state.isFriendsLoading = false;
             state.friends = action.payload;
         });
-        builder.addCase(getFriendsList.rejected, (state, action) => {
+        builder.addCase(getExistingFriends.rejected, (state, action) => {
             state.isFriendsLoading = false;
             state.isError = true;
             state.friendsError = action.payload as string;

@@ -1,6 +1,6 @@
 import ApiWaitLoader from '@/app/components/Loaders/ApiWaitLoader'
 import { ChallengeIcon, RightArrow } from '@/app/icons'
-import { getFriendsList } from '@/slices/friendsSlice'
+import { getExistingFriends } from '@/slices/friendsSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import { Image } from 'antd'
 import Link from 'next/link'
@@ -13,7 +13,7 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
     const { isFriendsLoading, isError, friendsError, friends } = useSelector((state: RootState) => state.friends);
 
     useEffect(() => {
-        dispatch(getFriendsList({ page: 1, limit: 10 }));
+        dispatch(getExistingFriends({ page: 1, limit: 10 }));
     }, [])
 
     return (

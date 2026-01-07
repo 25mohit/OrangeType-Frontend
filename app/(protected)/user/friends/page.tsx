@@ -6,7 +6,7 @@ import FriendsTable from './FriendsTable'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { debounce } from 'lodash'
-import { clearFindFriends, getFriendsList, searchNewFriends, sendFriendRequest } from '@/slices/friendsSlice'
+import { clearFindFriends, getExistingFriends, searchNewFriends, sendFriendRequest } from '@/slices/friendsSlice'
 import { showNotification } from '@/slices/notificationSlice'
 import Image from 'next/image'
 import moment from 'moment'
@@ -24,20 +24,21 @@ const Friends = () => {
 
   const isExistingActive = existingSearch.length > 0
   const isAddFriendActive = addFriendSearch.length > 0
-  const { findFriends, isSearchFriendsLoading, searchFriendsError, frndRequestLoading, frndRequestRes, frndRequestErr } = useSelector(
+  const { findFriends, isSearchFriendsLoading, isFriendsLoading, frndRequestLoading, frndRequestRes, frndRequestErr } = useSelector(
     (state: RootState) => state.friends
   );
 
   /* 🔹 Debounced search */
-  const debouncedSearch = debounce((value: string) => {
-    dispatch(
-      getFriendsList({
-        page: 1,
-        limit: 10,
-        search: value, // 👈 SAME ACTION
-      })
-    )
-  }, 400)
+  // const debouncedSearch = debounce((value: string) => {
+  //   dispatch(
+  //     getExistingFriends({
+  //       page: 1,
+  //       limit: 10,
+  //       search: value, // 👈 SAME ACTION
+  //     })
+  //   )
+  // }, 400)
+
   /* 🔹 Debounced NEW FRIEND search */
   const debouncedNewFriendSearch = debounce((value: string) => {
     dispatch(searchNewFriends({ search: value }))
@@ -64,11 +65,13 @@ const Friends = () => {
 
   }, [frndRequestRes, frndRequestErr])
 
+
   /* 🔹 Trigger search */
-  useEffect(() => {
-    debouncedSearch(existingSearch)
-    return () => debouncedSearch.cancel()
-  }, [existingSearch])
+  // useEffect(() => {
+  //   console.log('existingSearch', existingSearch);
+  //   debouncedSearch(existingSearch)
+  //   return () => debouncedSearch.cancel()
+  // }, [existingSearch])
 
   useEffect(() => {
     if (addFriendSearch.trim()) {
@@ -116,6 +119,7 @@ const Friends = () => {
 
   return (
     <div className='flex min-h-[calc(100vh-14rem)] flex-col items-center gap-4'>
+
 
       <div className='flex items-center gap-5'>
         {/* <div ref={existingRef} className={`${isExistingActive ? 'p-4 bg-surface rounded-lg' : ''}`}>
@@ -217,9 +221,9 @@ const Friends = () => {
                     >
                       <div className='flex items-center gap-2'>
                         {
-                          friend.avatar ? 
-                          <Image className='rounded-full' src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${friend.avatar}`} width={30} height={30} alt={friend.username} /> : 
-                          <FaUserCircle className='w-7 h-7 text-secondary' />
+                          friend.avatar ?
+                            <Image className='rounded-full' src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${friend.avatar}`} width={30} height={30} alt={friend.username} /> :
+                            <FaUserCircle className='w-7 h-7 text-secondary' />
                         }
                         <div className='flex flex-col'>
                           <span>{friend.username}</span>

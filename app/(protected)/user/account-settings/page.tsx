@@ -247,6 +247,7 @@ const AccountSettings = () => {
     signOut({ redirect: false })
     // signOut({ redirect: true, callbackUrl: '/login' })
   }
+  
   return (
     <section>
       <div className='flex max-md:flex-col gap-5'>

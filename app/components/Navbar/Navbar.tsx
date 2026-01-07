@@ -28,8 +28,6 @@ export default function Navbar() {
   );
   const { isRunning } = useSelector((state: RootState) => state.test)
   const { notification } = useSelector((state: RootState) => state.notifyAuth)
-
-  console.log('isLoggedInUser', isLoggedInUser);
   
   const checkAuth = async () => {
     const data = await checkLoginStatus()

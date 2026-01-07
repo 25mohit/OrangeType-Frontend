@@ -167,7 +167,9 @@ const FullHistoryTable = () => {
         <div className='flex flex-col gap-5'>
             {
                 resultsLoading ?
-                    <ApiWaitLoader /> :
+                    <div className='flex items-center justify-center'>
+                        <ApiWaitLoader />
+                    </div> :
                     testResults?.length > 0 ?
                         <>
                             <div className='w-full overflow-x-auto'>
