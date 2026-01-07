@@ -18,8 +18,8 @@ import { useDispatch, useSelector } from 'react-redux';
 
 const columns = [
     { label: 'Name', width: '25%' },
-    { label: 'Friends', width: '10%' },
-    { label: 'Followers', width: '10%' },
+    { label: 'Friends', width: '15%' },
+    { label: 'Followers', width: '15%' },
     { label: 'Following', width: '15%' },
     { label: 'Total Tests', width: '15%' },
     { label: 'WPM', width: '10%' },
@@ -56,7 +56,7 @@ const FriendsTable = () => {
     ];
 
     return (
-        <div className="flex w-full flex-col items-center gap-5">
+        <div className="flex w-full overflow-x-auto flex-col gap-5">
             {/* ================= TABLE ================= */}
             <table className="w-full border-separate border-spacing-y-3">
                 <thead>
@@ -64,7 +64,7 @@ const FriendsTable = () => {
                         {columns.map((column, index) => (
                             <th
                                 key={index}
-                                className="text-disabled text-left pb-1"
+                                className="text-disabled whitespace-nowrap text-left pb-1"
                                 style={{ width: column.width }}
                             >
                                 {column.label}

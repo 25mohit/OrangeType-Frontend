@@ -126,15 +126,15 @@ export default function Navbar() {
 
             {/* Right */}
             {(isLoggedIn && isLoggedInUser) ?
-              <div className={`flex items-center gap-5 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+              <div className={`flex items-center gap-5 max-sm:gap-2 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
 
                 <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
-                  <BellIcon />
+                  <BellIcon className="max-sm:w-4"/>
                   {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
                 </span>
                 <Link href={`${isLoggedInUser?.username ? `/user/profile/${isLoggedInUser.username}` : '/login'}`} className="flex items-center gap-2 text-white/70">
-                  <UserIcon />
-                  <span className="text-sm">{isLoggedInUser.username}</span>
+                  <UserIcon className="max-sm:w-4" />
+                  <span className="text-sm max-sm:text-[12px]">{isLoggedInUser.username}</span>
                 </Link>
 
               </div> :
