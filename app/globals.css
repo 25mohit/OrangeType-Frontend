@@ -38,21 +38,6 @@ body {
   /* font-family: var(--font-geist-sans); */
 }
 
-.progress-low .progress {
-  stroke: #ef4444;
-}
-
-/* red */
-.progress-mid .progress {
-  stroke: #f97316;
-}
-
-/* orange */
-.progress-high .progress {
-  stroke: #22c55e;
-}
-
-
 @keyframes spinGradient {
   from {
     transform: rotate(0deg);

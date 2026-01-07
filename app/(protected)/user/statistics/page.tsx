@@ -1,14 +1,27 @@
 'use client'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import Image from 'next/image'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import TypingPerformanceChart from './Utils/Chart'
 import { SplitToggleIcon } from '@/app/icons'
 import HistoryTable from './Utils/HistoryTable'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/store/store'
+import { getStatisticsOverview } from '@/slices/statisticsSlice'
+import lottieLoading from "@/app/assets/lotties/small-loading.json";
+import Lottie from 'lottie-react'
 
 const ProfileStatistics = () => {
   const [isSplit, setIsSplit] = useState(false)
   const [activeTimeStamp, setActiveTimeStamp] = useState('daily')
+
+  const dispatch = useDispatch<AppDispatch>();
+  const { statistics, isStatisticsLoading, statisticsError } = useSelector((state: RootState) => state.statistics);
+
+  console.log('statistics', statistics, isStatisticsLoading, statisticsError)
+  useEffect(() => {
+    dispatch(getStatisticsOverview())
+  }, [])
 
   return (
     <div className='flex max-lg:flex-col w-full gap-5'>
@@ -16,17 +29,20 @@ const ProfileStatistics = () => {
           transition-all relative duration-500 ease-in-out flex flex-col gap-5
           ${isSplit ? 'w-1/2' : 'w-[70%]'}
         `}>
-          <div className='rounded-lg backdrop-blur-xs absolute w-full h-full z-100 flex items-center justify-center'>
-            <p className='text-primary font-bold text-lg italic'>Comming Soon</p>
-          </div>
         <div className='grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5'>
           <CardLayout
-            className="h-32"
+            className="h-32 overflow-hidden"
           >
             <div className='h-full flex flex-col items-center justify-center gap-1 relative'>
-              <img src="/images/assets/graph.svg" className='w-full h-full absolute object-cover top-0 left-0' alt='' />
-              <h2 className='z-10 text-[32px] font-bold italic'>50</h2>
-              <p className='z-10 text-6'>WPM</p>
+              {isStatisticsLoading ? <Lottie
+                animationData={lottieLoading}
+                loop
+                autoplay
+                className="w-20 h-20 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              /> : <>
+                <img src="/images/assets/graph.svg" className='w-full h-full absolute object-cover top-0 left-0' alt='' />
+                <h2 className='z-10 text-[32px] font-bold italic'>{statistics?.avgWpm}</h2>
+                <p className='z-10 text-6'>WPM</p> </>}
             </div>
           </CardLayout>
           <CardLayout
@@ -36,45 +52,57 @@ const ProfileStatistics = () => {
               "
           >
             <div className='h-full relative flex flex-col items-center justify-center gap-3'>
-              <div className="w-16 h-16 progress-high">
-                <svg viewBox="0 0 100 100" className="-rotate-90">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="45"
-                    fill="none"
-                    stroke="#1f2937"
-                    strokeWidth="10"
-                  />
+              {isStatisticsLoading ? <Lottie
+                animationData={lottieLoading}
+                loop
+                autoplay
+                className="w-20 h-20 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              /> : <>
+                <div className="w-16 h-16 progress-high">
+                  <svg viewBox="0 0 100 100" className="-rotate-90">
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="45"
+                      fill="none"
+                      stroke="#1f2937"
+                      strokeWidth="10"
+                    />
 
-                  <circle
-                    className="progress transition-all duration-500"
-                    cx="50"
-                    cy="50"
-                    r="45"
-                    fill="none"
-                    strokeWidth="10"
-                    strokeLinecap="round"
-                    strokeDasharray="283"
-                    stroke-dashoffset="70"
-                  />
-                </svg>
+                    <circle
+                      className="progress transition-all duration-500"
+                      cx="50"
+                      cy="50"
+                      r="45"
+                      fill="none"
+                      strokeWidth="10"
+                      strokeLinecap="round"
+                      strokeDasharray="283"
+                      stroke-dashoffset="70"
+                    />
+                  </svg>
 
-              </div>
-              <span className='absolute top-[23%] italic'>80%</span>
-              <p className='text-6'>Accuracy</p>
+                </div>
+                <span className='absolute top-[23%] italic'>{statistics?.avgAccuracy}%</span>
+                <p className='text-6'>Accuracy</p>
+              </>}
             </div>
           </CardLayout>
           <CardLayout
             className="
                 basis-1/3
-                transition-all
+                transition-all overflow-hidden
               "
           >
-            <div className='h-full flex flex-col items-center justify-center gap-1 relative'>
-              <img src="/images/assets/keyboard.svg" className='opacity-50 w-full h-full absolute object-cover top-0 left-0' alt='' />
-              <h1 className='z-10 text-[40px] italic font-bold'>100</h1>
-              <span className='z-10 text-6'>Total Tests</span>
+            <div className='h-32 flex flex-col items-center justify-center gap-1 relative'>
+              {isStatisticsLoading ? <Lottie
+                animationData={lottieLoading}
+                loop
+                autoplay
+                className="w-20 h-20 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+              /> : <><img src="/images/assets/keyboard.svg" className='opacity-50 w-full h-full absolute object-cover top-0 left-0' alt='' />
+                <h1 className='z-10 text-[40px] italic font-bold'>{statistics?.totalTests}</h1>
+                <span className='z-10 text-6'>Total Tests</span></>}
             </div>
           </CardLayout>
 
@@ -90,14 +118,25 @@ const ProfileStatistics = () => {
               </div>
             </div>
             <div className='pb-1'>
-              <TypingPerformanceChart />
+              {isStatisticsLoading ? <div className="h-[250px] flex items-center justify-center">
+                <Lottie
+                  animationData={lottieLoading}
+                  loop
+                  autoplay
+                  className="w-20 h-20"
+                />
+              </div> :
+                <TypingPerformanceChart />
+              }
             </div>
           </CardLayout>
         </div>
         <div className='grid grid-cols-3 max-md:grid-cols-2 max-sm:grid-cols-1 gap-5'>
           <CardLayout className='h-32'>
             <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
-              <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>12</div>
+              <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
+                {!isStatisticsLoading ? statistics?.maxWpm : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+              </div>
               <div className='flex flex-col text-[17px] '>
                 <p>Highest</p>
                 <p> WPM</p>
@@ -106,7 +145,9 @@ const ProfileStatistics = () => {
           </CardLayout>
           <CardLayout className='h-32'>
             <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
-              <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>100%</div>
+              <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
+                {!isStatisticsLoading ? statistics?.bestAccuracy : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+              </div>
               <div className='flex flex-col text-[17px] '>
                 <p>Best</p>
                 <p>Accuracy</p>
@@ -115,7 +156,9 @@ const ProfileStatistics = () => {
           </CardLayout>
           <CardLayout className='h-32'>
             <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
-              <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>100</div>
+              <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
+                {!isStatisticsLoading ? statistics?.avgKeystrokes : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+              </div>
               <div className='flex flex-col text-[17px] '>
                 <p>Average</p>
                 <p>Keystrokes</p>
@@ -124,18 +167,22 @@ const ProfileStatistics = () => {
           </CardLayout>
         </div>
         <div className='grid grid-cols-3 max-md:grid-cols-2 max-sm:grid-cols-1 gap-5'>
-          <CardLayout className='h-32'>
+          {/* <CardLayout className='h-32'>
             <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
-              <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>50%</div>
+              <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
+                {!isStatisticsLoading ? statistics?.totalTests : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+              </div>
               <div className='flex flex-col text-[17px] '>
                 <p>Backspace</p>
                 <p>Rate</p>
               </div>
             </div>
-          </CardLayout>
+          </CardLayout> */}
           <CardLayout className='h-32'>
             <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
-              <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>12<span className='text-[13px] font-normal'>d</span>4<span className='text-[13px] font-normal'>h</span></div>
+              <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
+                {!isStatisticsLoading ? statistics?.totalTimePlayed : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+              </div>
               <div className='flex flex-col text-[17px] '>
                 <p>Time</p>
                 <p>Played</p>
@@ -144,7 +191,9 @@ const ProfileStatistics = () => {
           </CardLayout>
           <CardLayout className='h-32'>
             <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
-              <div className='bg-background-black w-14 h-14 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>100%</div>
+              <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
+                {!isStatisticsLoading ? `${statistics?.consistencyScore}%` : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+              </div>
               <div className='flex flex-col'>
                 <p>Consistency</p>
                 <p>Score</p>
@@ -161,9 +210,9 @@ const ProfileStatistics = () => {
           <div className='flex items-center gap-3'>
             <SplitToggleIcon className='cursor-pointer max-md:hidden' onClick={() => setIsSplit(!isSplit)} />
             <h1 className='text-6'>Test History</h1>
-            
+
           </div>
-          <HistoryTable isSplit={isSplit}/>
+          <HistoryTable isSplit={isSplit} />
         </CardLayout>
       </div>
     </div>
