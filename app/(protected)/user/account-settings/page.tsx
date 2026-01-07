@@ -242,6 +242,7 @@ const AccountSettings = () => {
   };
 
   const onLogoutClickHandler = () => {
+    localStorage.clear()
     dispatch(clearAuthState())
     dispatch(logoutUser())
     signOut({ redirect: false })

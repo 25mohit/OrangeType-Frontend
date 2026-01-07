@@ -21,6 +21,9 @@ interface UserState {
     rejectReqstLoading: boolean;
     rejectReqstErr: string | null;
     rejectReqstRes: any | null;
+    unFriendLoading: boolean;
+    unFriendErr: string | null;
+    unFriendRes: any | null;
 }
 
 const initialState: UserState = {
@@ -40,6 +43,9 @@ const initialState: UserState = {
     rejectReqstLoading: false,
     rejectReqstErr: null,
     rejectReqstRes: null,
+    unFriendLoading: false,
+    unFriendErr: null,
+    unFriendRes: null,
 };
 
 // Get User Profile
@@ -130,6 +136,24 @@ export const rejectFriendRequest = createAsyncThunk(
     }
 );
 
+// Accept Friend Request
+export const unFriend = createAsyncThunk(
+    "user/unFriend",
+    async ({ friendId = '' }: { friendId?: string },
+        thunkAPI
+    ) => {
+        try {
+            const res = await axiosInstance.delete(`/api/friend/${friendId}`);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            const dec = await decryptData(error.response?.data);
+
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to UnFriend");
+        }
+    }
+);
+
 
 // Slice
 const friendsSlice = createSlice({
@@ -212,6 +236,7 @@ const friendsSlice = createSlice({
             state.isError = true;
             state.accpetReqstErr = action.payload as string;
         })
+
         // Accept Request
         builder.addCase(rejectFriendRequest.pending, (state) => {
             state.rejectReqstLoading = true;
@@ -225,6 +250,20 @@ const friendsSlice = createSlice({
             state.rejectReqstLoading = false;
             state.isError = true;
             state.rejectReqstErr = action.payload as string;
+        })
+        // Unfriend Friend
+        builder.addCase(unFriend.pending, (state) => {
+            state.unFriendLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(unFriend.fulfilled, (state, action: PayloadAction<any>) => {
+            state.unFriendLoading = false;
+            state.unFriendRes = action.payload;
+        });
+        builder.addCase(unFriend.rejected, (state, action) => {
+            state.unFriendLoading = false;
+            state.isError = true;
+            state.unFriendErr = action.payload as string;
         })
     }
 })

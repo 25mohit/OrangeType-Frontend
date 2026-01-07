@@ -32,7 +32,7 @@ export default function Navbar() {
   const checkAuth = async () => {
     const data = await checkLoginStatus()
     // ✅ HANDLE NULL FIRST
-    
+
     if (!data) {
       setIsLoggedIn(false)
       return
@@ -65,9 +65,12 @@ export default function Navbar() {
     !isLoggedIn && checkAuth()
   }, [isLoggedInUser, isLoggedIn])
 
+  console.log('isLoggedInUser', isLoggedInUser, notification)
   useEffect(() => {
-    dispatch(getNotification())
-  }, [])
+    if (isLoggedInUser && Object.keys(isLoggedInUser).length > 0) {
+      dispatch(getNotification())
+    }
+  }, [isLoggedInUser])
 
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
@@ -82,6 +85,12 @@ export default function Navbar() {
       redirect('/login')
     }
   }, [logoutResponse])
+
+  const hasUnreadNotification = notification?.some(
+    (n: any) => n.isRead === false
+  );
+
+  console.log('hasUnreadNotification', hasUnreadNotification);
 
   return (
     <>
@@ -108,8 +117,10 @@ export default function Navbar() {
             {(isLoggedIn && isLoggedInUser) ?
               <div className={`flex items-center gap-5 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
 
-
-                <BellIcon className="cursor-pointer" onClick={() => setOpenNotification(true)} />
+                <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
+                  <BellIcon />
+                  <span className={`absolute -top-1 right-0 h-3 w-3 bg-red-500 rounded-full ${hasUnreadNotification ? 'bg-error' : 'bg-success'}`} />
+                </span>
                 <Link href={`${isLoggedInUser?.username ? `/user/profile/${isLoggedInUser.username}` : '/login'}`} className="flex items-center gap-2 text-white/70">
                   <UserIcon />
                   <span className="text-sm">{isLoggedInUser.username}</span>

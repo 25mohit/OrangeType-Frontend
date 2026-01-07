@@ -1,6 +1,7 @@
 'use client'
 
 import { acceptFriendRequest, clearFriendResponse, rejectFriendRequest } from '@/slices/friendsSlice'
+import { getNotification } from '@/slices/notificationAuth'
 import { showNotification } from '@/slices/notificationSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import { Tooltip } from 'antd'
@@ -36,7 +37,7 @@ export default function NotificationPanel({
     const dispatch = useDispatch<AppDispatch>();
 
     const { accpetReqstRes, accpetReqstLoading, accpetReqstErr, rejectReqstRes, rejectReqstLoading, rejectReqstErr } = useSelector((state: RootState) => state.friends);
-    
+
     useEffect(() => {
         if (accpetReqstErr && accpetReqstErr?.length && accpetReqstErr !== null) {
             dispatch(showNotification({
@@ -93,7 +94,7 @@ export default function NotificationPanel({
 
                     {/* Panel */}
                     <motion.aside
-                        className="fixed right-0 top-0 z-50 !h-screen w-[360px] bg-surface text-white flex flex-col shadow-2xl"
+                        className="fixed right-0 top-0 z-50 !h-screen w-[390px] bg-surface text-white flex flex-col shadow-2xl"
                         variants={panelVariants}
                         initial="hidden"
                         animate="visible"
@@ -165,32 +166,35 @@ const FriendRequest = ({ content, accpetReqstLoading, rejectReqstLoading }: { co
     const dispatch = useDispatch<AppDispatch>();
 
     return (
-        <div className="flex items-center justify-between mb-2">
-            <div className='flex flex-col gap-1'>
-                <div className='flex gap-1 items-center'>
-                    <span className="text-sm">{content?.sender?.username}</span>
-                    <span className='text-xs text-gray-500'>{moment(content?.createdAt).fromNow()}</span>
+        <div className='flex items-center gap-3'>
+            <span className={`w-2 h-2 rounded-full ${content.isRead ? 'bg-secondary' : 'bg-success'}`}/>
+            <div className="flex items-center w-full justify-between mb-2">
+                <div className='flex flex-col gap-1'>
+                    <div className='flex gap-1.5 items-center'>
+                        <span className="text-sm">{content?.sender?.username}</span>
+                        <span className='text-xs text-gray-500'>{moment(content?.createdAt).fromNow()}</span>
+                    </div>
+                    <p className="text-xs text-gray-400">{content?.message}</p>
                 </div>
-                <p className="text-xs text-gray-400">{content?.message}</p>
-            </div>
 
-            {
-                content.type === "FRIEND_REQUEST" &&
-                <div className="flex gap-3 text-xs">
-                    {
-                        accpetReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
-                            <Tooltip title="Accept Friend Request" placement='left'>
-                                <button onClick={() => !accpetReqstLoading && dispatch(acceptFriendRequest({ friendId: content?.sender._id }))} className="text-green-400 cursor-pointer hover:scale-130">✔</button>
-                            </Tooltip>
-                    }
-                    {
-                        rejectReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
-                            <Tooltip title="Decline Friend Request" placement='left'>
-                                <button onClick={() => !rejectReqstLoading && dispatch(rejectFriendRequest({ friendId: content?.sender._id }))} className="text-error cursor-pointer hover:scale-130">✖</button>
-                            </Tooltip>
-                    }
-                </div>
-            }
+                {
+                    content.type === "FRIEND_REQUEST" &&
+                    <div className="flex gap-3 text-xs">
+                        {
+                            accpetReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
+                                <Tooltip title="Accept Friend Request" placement='left'>
+                                    <button onClick={() => !accpetReqstLoading && (dispatch(acceptFriendRequest({ friendId: content?.sender._id })), dispatch(getNotification()))} className="text-green-400 cursor-pointer hover:scale-130">✔</button>
+                                </Tooltip>
+                        }
+                        {
+                            rejectReqstLoading ? <span className="h-4 w-4 rounded-full border-2 border-gray-600 border-t-white animate-spin" /> :
+                                <Tooltip title="Decline Friend Request" placement='left'>
+                                    <button onClick={() => !rejectReqstLoading && (dispatch(rejectFriendRequest({ friendId: content?.sender._id })), dispatch(getNotification()))} className="text-error cursor-pointer hover:scale-130">✖</button>
+                                </Tooltip>
+                        }
+                    </div>
+                }
+            </div>
         </div>
     )
 }

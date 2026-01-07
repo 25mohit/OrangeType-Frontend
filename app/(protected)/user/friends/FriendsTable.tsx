@@ -8,7 +8,7 @@ import {
     DotMenu,
     ReportIcon,
 } from '@/app/icons';
-import { getFriendsList } from '@/slices/friendsSlice';
+import { getFriendsList, unFriend } from '@/slices/friendsSlice';
 import { AppDispatch, RootState } from '@/store/store';
 import { Dropdown, type MenuProps } from 'antd';
 import { useEffect, useState } from 'react';
@@ -47,7 +47,7 @@ const FriendsTable = () => {
     };
 
     const items: MenuProps['items'] = [
-        { key: '1', label: <CrossIconUnfriend /> },
+        { key: '1', label: <CrossIconUnfriend onClick={() => dispatch(unFriend({ friendId: dt._id }))} /> },
         { key: '2', label: <AngryIcon />, disabled: true },
         { key: '3', label: <ReportIcon /> },
     ];
