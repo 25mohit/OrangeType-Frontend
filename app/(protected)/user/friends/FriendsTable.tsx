@@ -47,7 +47,10 @@ const FriendsTable = () => {
     };
 
     const items: MenuProps['items'] = [
-        { key: '1', label: <CrossIconUnfriend onClick={() => dispatch(unFriend({ friendId: dt._id }))} /> },
+        { key: '1', label: <CrossIconUnfriend 
+            // onClick={() => dispatch(unFriend({ friendId: dt?._id || '' }))}
+             />
+         },
         { key: '2', label: <AngryIcon />, disabled: true },
         { key: '3', label: <ReportIcon /> },
     ];
