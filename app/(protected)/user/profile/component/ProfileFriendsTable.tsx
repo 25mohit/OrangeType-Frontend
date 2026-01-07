@@ -13,7 +13,7 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
     const { isFriendsLoading, isError, friendsError, friends } = useSelector((state: RootState) => state.friends);
 
     useEffect(() => {
-       dispatch(getFriendsList({ page: 1, limit: 10 }));
+        dispatch(getFriendsList({ page: 1, limit: 10 }));
     }, [])
 
     return (
@@ -22,27 +22,27 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
                 isFriendsLoading ?
                     <ApiWaitLoader />
                     : <>
-                        <table className='w-full border-separate border-spacing-y-3'>
+                        <table className='w-full mt-2 border-separate '>
                             <thead>
                                 <tr className='text-disabled text-left text-sm'>
-                                    <th className='w-[45%]'>Username</th>
-                                    <th className='w-[20%]'>Matches</th>
-                                    <th className='w-[20%]'>WPM</th>
-                                    <th className='w-[15%]'>Accuracy</th>
+                                    <th className='pb-1 w-[45%]'>Username</th>
+                                    <th className='pb-1 w-[20%]'>Matches</th>
+                                    <th className='pb-1 w-[20%]'>WPM</th>
+                                    <th className='pb-1 w-[15%]'>Accuracy</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {
-                                    friends?.data?.map((data: any, index: number) => <tr key={index}>
-                                        <td className='py-2 flex items-center gap-2'>
+                                    friends?.data?.map((data: any, index: number) => <tr className='text-sm' key={index}>
+                                        <td className='my-1 flex items-center gap-2'>
                                             {/* <div className='flex items-center gap-2'> */}
-                                            {data.avatar && <Image width={50} height={50} className='rounded-3xl' src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${data.avatar}`} />}
+                                            {data.avatar && <Image width={40} height={40} className='rounded-3xl' src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${data.avatar}`} />}
                                             {data.name}
                                             {/* </div> */}
                                         </td>
-                                        <td className='py-2'>{data.totalTests}</td>
-                                        <td className='py-2'>{data.wpm}</td>
-                                        <td className='py-2'>{data.accuracy}%</td>
+                                        <td className='my-1'>{data.totalTests}</td>
+                                        <td className='my-1'>{data.wpm}</td>
+                                        <td className='my-1'>{data.accuracy}%</td>
                                     </tr>)
                                 }
                             </tbody>

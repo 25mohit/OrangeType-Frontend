@@ -186,14 +186,14 @@ const Profile = () => {
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 my-5 gap-4.5 w-full">
 
-              <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+              <Link href={`${userProfile?.counts.friends > 0 ? '/user/friends' : ''}`} className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                 {
                   !isLoading ?
                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.friends}</p>
                     : <Skeleton className='h-5 w-10 mb-1' />
                 }
                 <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Friends</span>
-              </div>
+              </Link>
               <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                 {
                   !isLoading ?

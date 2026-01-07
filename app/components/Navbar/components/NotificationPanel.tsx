@@ -172,6 +172,11 @@ const FriendRequest = ({ content, accpetReqstLoading, rejectReqstLoading }: { co
 
     console.log('markAsReadLoading', markAsReadLoading, markAsReadRes, markAsReadErr);
 
+    useEffect(() => {
+        if (markAsReadRes && Object.keys(markAsReadRes).length > 0) {
+            dispatch(getNotification())
+        }
+    }, [markAsReadRes])
     return (
         <div className='relative'>
             {markAsReadLoading && <Lottie
@@ -180,7 +185,7 @@ const FriendRequest = ({ content, accpetReqstLoading, rejectReqstLoading }: { co
                 autoplay
                 className="w-20 h-20 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
             />}
-            <div onClick={() => { content.isRead ? null : (dispatch(markAsRead(content._id)), dispatch(getNotification())) }} className={`flex items-center gap-3 mb-2 ${!content.isRead ? 'cursor-pointer' : ''} ${markAsReadLoading ? 'blur-[1px]' : ''}`}>
+            <div onClick={() => { content.isRead ? null : dispatch(markAsRead(content._id)) }} className={`flex items-center gap-3 mb-2 ${!content.isRead ? 'cursor-pointer' : ''} ${markAsReadLoading ? 'blur-[1px]' : ''}`}>
                 <span className={`w-2 h-2 rounded-full ${content.isRead ? 'bg-secondary' : 'bg-success'}`} />
                 <div className="flex items-center w-full justify-between mb-2">
                     <div className='flex flex-col gap-1'>

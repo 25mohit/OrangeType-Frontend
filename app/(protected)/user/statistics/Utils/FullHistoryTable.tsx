@@ -3,7 +3,7 @@ import ReactPaginate from 'react-paginate'
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import moment from 'moment'
 import { Dropdown, MenuProps, Tag } from 'antd'
 import ApiWaitLoader from '@/app/components/Loaders/ApiWaitLoader'
@@ -27,16 +27,21 @@ const FullHistoryTable = () => {
         { label: 'Status', width: '15%' },
         { label: 'Result', width: '15%' },
     ]
+    const [limit, setLimit] = useState(15);
+
 
     const dispatch = useDispatch<AppDispatch>();
     const { testResults, resultsLoading, pagination } = useSelector((state: RootState) => state.testThunk);
 
     useEffect(() => {
-        dispatch(getTestResults({ page: 1, limit: 20 }))
-    }, [dispatch])
+        dispatch(getTestResults({ page: 1, limit }))
+    }, [dispatch, limit])
 
-    const onPageChange = (e: number) => { }
+    const onPageChange = (page: number) => {
+        dispatch(getTestResults({ page, limit }))
+    }
 
+    console.log('testResults', testResults, pagination)
     const correctWordItems =
         testResults?.correctWords?.map((w: any, index: number) => ({
             key: index.toString(),
@@ -222,34 +227,59 @@ const FullHistoryTable = () => {
                                     }
                                 </tbody>
                             </table>
-                            <ReactPaginate
-                                breakLabel="..."
-                                nextLabel={
-                                    <span className="flex items-center justify-center w-9 h-9">
-                                        <HiChevronRight size={18} />
+                            <footer className='w-full'>
+                                <div className="flex items-center justify-between w-full ">
+                                    <span className="text-xs text-gray-400">
+                                        Showing {(pagination.page - 1) * pagination.limit + 1}–
+                                        {Math.min(pagination.page * pagination.limit, pagination.totalRecords)} of {pagination.totalRecords} results
                                     </span>
-                                }
-                                previousLabel={
-                                    <span className="flex items-center justify-center w-9 h-9">
-                                        <HiChevronLeft size={18} />
-                                    </span>
-                                }
-                                onPageChange={(event) => onPageChange(event.selected + 1)}
-                                pageRangeDisplayed={3}
-                                marginPagesDisplayed={1}
-                                pageCount={10}
-                                renderOnZeroPageCount={null}
-                                containerClassName="flex items-center gap-2 text-white"
-                                pageClassName="w-9 h-9 rounded-lg bg-[#1c1f1d] text-[#666666]  cursor-pointer hover:bg-[#2a2f2c] transition"
-                                pageLinkClassName="flex items-center justify-center w-full h-full"
-                                activeClassName="!bg-[#F6851D]"
-                                activeLinkClassName="text-white cursor-pointer font-semibold"
-                                previousClassName="w-9 h-9 rounded-lg bg-[#1c1f1d]  hover:bg-[#2a2f2c]"
-                                nextClassName="w-9 h-9 rounded-lg bg-[#1c1f1d] hover:bg-[#2a2f2c]"
-                                breakClassName="w-9 h-9 rounded-lg bg-[#1c1f1d] text-[#666666]  cursor-pointer"
-                                breakLinkClassName="flex items-center justify-center w-full h-full"
-                                disabledClassName="opacity-40 cursor-not-allowed"
-                            />
+                                    <ReactPaginate
+                                        breakLabel="..."
+                                        nextLabel={
+                                            <span className="flex items-center justify-center w-9 h-9">
+                                                <HiChevronRight size={18} />
+                                            </span>
+                                        }
+                                        previousLabel={
+                                            <span className="flex items-center justify-center w-9 h-9">
+                                                <HiChevronLeft size={18} />
+                                            </span>
+                                        }
+                                        onPageChange={(event) => onPageChange(event.selected + 1)}
+                                        pageRangeDisplayed={3}
+                                        marginPagesDisplayed={1}
+                                        pageCount={pagination?.totalPages || 0}
+                                        forcePage={(pagination?.page || 1) - 1}
+                                        renderOnZeroPageCount={null}
+                                        containerClassName="flex items-center gap-2 text-white"
+                                        pageClassName="w-9 h-9 rounded-lg bg-[#1c1f1d] text-[#666666]  cursor-pointer hover:bg-[#2a2f2c] transition"
+                                        pageLinkClassName="flex items-center justify-center w-full h-full"
+                                        activeClassName="!bg-[#F6851D]"
+                                        activeLinkClassName="text-white cursor-pointer font-semibold"
+                                        previousClassName="w-9 h-9 rounded-lg bg-[#1c1f1d]  hover:bg-[#2a2f2c]"
+                                        nextClassName="w-9 h-9 rounded-lg bg-[#1c1f1d] hover:bg-[#2a2f2c]"
+                                        breakClassName="w-9 h-9 rounded-lg bg-[#1c1f1d] text-[#666666]  cursor-pointer"
+                                        breakLinkClassName="flex items-center justify-center w-full h-full"
+                                        disabledClassName="opacity-40 cursor-not-allowed"
+                                    />
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-xs text-gray-400">Rows per page</span>
+
+                                        <select
+                                            value={limit}
+                                            onChange={(e) => setLimit(Number(e.target.value))}
+                                            className="bg-[#1c1f1d] border border-[#2a2f2c] text-white text-xs px-2 py-1 rounded-md outline-none cursor-pointer"
+                                        >
+                                            <option value={15}>15</option>
+                                            <option value={30}>30</option>
+                                            <option value={50}>50</option>
+                                            <option value={100}>100</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+
+                            </footer>
                         </> :
                         <NoDataFound />
             }
