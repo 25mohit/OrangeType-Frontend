@@ -5,34 +5,36 @@ interface StreakMasterProps {
 }
 
 const StreakMaster = ({ className }: StreakMasterProps) => {
+    const id = React.useId()
+
     return (
         <svg className={className} width="512" height="512" viewBox="0 0 512 512"
             xmlns="http://www.w3.org/2000/svg" role="img">
 
             <defs>
-                <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0" stop-color="#120A1F" />
                     <stop offset="1" stop-color="#020617" />
                 </linearGradient>
 
-                <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+                <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0" stop-color="#C084FC" />
                     <stop offset="0.5" stop-color="#F59E0B" />
                     <stop offset="1" stop-color="#7C2D12" />
                 </linearGradient>
 
-                <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stop-color="#FEF3C7" />
                     <stop offset="0.55" stop-color="#F59E0B" />
                     <stop offset="1" stop-color="#B45309" />
                 </linearGradient>
 
-                <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+                <filter id={`${id}-softShadow`} x="-30%" y="-30%" width="160%" height="160%">
                     <feDropShadow dx="0" dy="14" stdDeviation="16"
                         flood-color="#000" flood-opacity="0.45" />
                 </filter>
 
-                <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+                <filter id={`${id}-glow`} x="-60%" y="-60%" width="220%" height="220%">
                     <feGaussianBlur stdDeviation="9" result="blur" />
                     <feMerge>
                         <feMergeNode in="blur" />
@@ -42,10 +44,10 @@ const StreakMaster = ({ className }: StreakMasterProps) => {
             </defs>
 
             
-            <g filter="url(#softShadow)">
-                <circle cx="256" cy="256" r="220" fill="url(#bg)" />
+            <g filter={`url(#${id}-softShadow)`}>
+                <circle cx="256" cy="256" r="220" fill={`url(#${id}-bg)`} />
                 <circle cx="256" cy="256" r="220"
-                    fill="none" stroke="url(#ring)" stroke-width="18" />
+                    fill="none" stroke={`url(#${id}-ring)`} stroke-width="18" />
                 <circle cx="256" cy="256" r="192"
                     fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2" />
             </g>
@@ -65,14 +67,14 @@ const StreakMaster = ({ className }: StreakMasterProps) => {
                     stroke-width="2" />
 
                 
-                <g filter="url(#glow)">
+                <g filter={`url(#${id}-glow)`}>
                     <path d="M256 168c24 36-10 48-2 80
                6 24 32 28 32 56
                0 26-22 46-50 46
                s-50-20-50-46
                c0-36 42-52 28-98
                16 14 22 26 42-38z"
-                        fill="url(#accent)" />
+                        fill={`url(#${id}-accent)`} />
 
                     <path d="M256 208c10 18-6 28-2 46
                4 14 18 18 18 34
@@ -85,7 +87,7 @@ const StreakMaster = ({ className }: StreakMasterProps) => {
             </g>
 
             
-            <g opacity="0.95" filter="url(#glow)">
+            <g opacity="0.95" filter={`url(#${id}-glow)`}>
                 <path d="M402 330l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"
                     fill="#F59E0B" />
                 <path d="M114 176l7 16 16 7-16 7-7 16-7-16-16-7 16-7z"
