@@ -30,9 +30,9 @@ const AchivementsSection = () => {
                     <div className="px-4 py-8">
                         <div className="grid grid-cols-9 gap-y-8 gap-x-4 place-items-center">
                             {achivement?.achievements?.map((item: any, index: number) => (
-                                // <Popover key={index} placement="top" title={item.name} content={<div>
-                                //     <p>{item.description}</p>
-                                // </div>}>
+                                <Popover key={index} placement="top" title={item.name} content={<div>
+                                    <p>{item.description}</p>
+                                </div>}>
 
                                     <div key={index} className="cursor-pointer w-20 h-20">
                                         {item.earnedHistory.length > 0 ? (() => {
@@ -46,7 +46,7 @@ const AchivementsSection = () => {
                                         })() : <AchivementBlank />}
                                         {/* <AchivementBlank /> */}
                                     </div>
-                                // </Popover>
+                                </Popover>
                             ))}
                         </div>
                     </div>
