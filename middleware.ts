@@ -21,6 +21,8 @@ export function middleware(req: NextRequest) {
         process.env.NODE_ENV === 'production' &&
         process.env.NEXT_PUBLIC_APP_ENV === 'production'
 
+        console.log('isRealProd', isRealProd, process.env.NODE_ENV, process.env.NEXT_PUBLIC_APP_ENV);
+        
     // 🍪 Cookie auth ONLY in real production
     if (isRealProd && pathname.startsWith('/user')) {
         const token = req.cookies.get('auth_token')?.value

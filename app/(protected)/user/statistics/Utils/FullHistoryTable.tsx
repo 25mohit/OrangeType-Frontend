@@ -16,7 +16,7 @@ import { TestState } from '@/slices/testSlice'
 const FullHistoryTable = () => {
 
     const columns = [
-        { label: 'Date & Time', width: '25%' },
+        { label: 'Date & Time', width: '30%' },
         { label: 'Duration', width: '15%' },
         { label: 'Net WPM', width: '15%' },
         { label: 'Raw WPM', width: '15%' },
@@ -164,72 +164,76 @@ const FullHistoryTable = () => {
     ]
 
     return (
-        <div className='flex flex-col items-center gap-5'>
+        <div className='flex flex-col gap-5'>
             {
                 resultsLoading ?
-                    <ApiWaitLoader /> :
+                    <div className='flex items-center justify-center'>
+                        <ApiWaitLoader />
+                    </div> :
                     testResults?.length > 0 ?
                         <>
-                            <table className="w-full border border-collapse table-fixed">
-                                <thead>
-                                    <tr className="border-b">
+                            <div className='w-full overflow-x-auto'>
+                                <table className="min-w-full border border-collapse table-fixed">
+                                    <thead>
+                                        <tr className="border-b">
+                                            {
+                                                columns?.map((column, index) => <th key={index} className={`border border-[#3A3F3C] px-4 py-2 text-[14px] text-left w-[${column.width}]`}>{column.label}</th>
+                                                )
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
                                         {
-                                            columns?.map((column, index) => <th key={index} className={`border border-[#3A3F3C] px-4 py-2 text-[14px] text-left w-[${column.width || '25%'}]`}>{column.label}</th>
+                                            testResults?.map((data: any, index: number) =>
+                                                <tr key={index} className="group hover:bg-[#1c1f1d] transition">
+                                                    <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm whitespace-nowrap">{moment(data.createdAt).format('DD-MM-YYYY hh:mm a')}</td>
+                                                    <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.duration}s</td>
+                                                    <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.netWpm}</td>
+                                                    <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.rawWpm}</td>
+                                                    <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.accuracy}%</td>
+                                                    <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.totalKeyPressed}</td>
+                                                    <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">
+                                                        <Dropdown menu={{ items: correctWordItems }}>
+                                                            {data.correctWords?.length}
+                                                        </Dropdown>
+                                                    </td>
+                                                    <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">
+                                                        <Dropdown menu={{ items: WrongWordItems }}>
+                                                            {data.wrongWords?.length}
+                                                        </Dropdown>
+                                                    </td>
+                                                    <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm text-center">{data.completed ? <Tag color="green" variant="solid">Completed</Tag> : <Tag variant='solid' color="volcano">Not Comp.</Tag>}</td>
+                                                    <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2">
+                                                        <div className='flex items-center gap-4'>
+                                                            <span className='cursor-pointer text-[12px]'>View</span>
+                                                            <div className='flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200'>
+                                                                <ShareIcon style={{ cursor: 'pointer' }} width={16} height={16} />
+                                                                <Dropdown menu={{
+                                                                    items: exportMenu, onClick: ({ key }) => {
+                                                                        if (key === 'export-pdf') {
+                                                                            handlePDFExport(data)
+                                                                        }
+
+                                                                        if (key === 'export-csv') {
+                                                                            exportResultToCSV(data!)
+                                                                        }
+                                                                    }
+                                                                }}>
+                                                                    <DownArrow className='cursor-pointer' style={{ cursor: 'pointer' }} width={16} height={16} />
+                                                                </Dropdown>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
                                             )
                                         }
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {
-                                        testResults?.map((data: any, index: number) =>
-                                            <tr key={index} className="group hover:bg-[#1c1f1d] transition">
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{moment(data.createdAt).format('DD-MM-YYYY hh:mm a')}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.duration}s</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.netWpm}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.rawWpm}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.accuracy}%</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.totalKeyPressed}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">
-                                                    <Dropdown menu={{ items: correctWordItems }}>
-                                                        {data.correctWords?.length}
-                                                    </Dropdown>
-                                                </td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">
-                                                    <Dropdown menu={{ items: WrongWordItems }}>
-                                                        {data.wrongWords?.length}
-                                                    </Dropdown>
-                                                </td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm text-center">{data.completed ? <Tag color="green" variant="solid">Completed</Tag> : <Tag variant='solid' color="volcano">Not Comp.</Tag>}</td>
-                                                <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2">
-                                                    <div className='flex items-center gap-4'>
-                                                        <span className='cursor-pointer text-[12px]'>View</span>
-                                                        <div className='flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200'>
-                                                            <ShareIcon style={{ cursor: 'pointer' }} width={16} height={16} />
-                                                            <Dropdown menu={{
-                                                                items: exportMenu, onClick: ({ key }) => {
-                                                                    if (key === 'export-pdf') {
-                                                                        handlePDFExport(data)
-                                                                    }
-
-                                                                    if (key === 'export-csv') {
-                                                                        exportResultToCSV(data!)
-                                                                    }
-                                                                }
-                                                            }}>
-                                                                <DownArrow className='cursor-pointer' style={{ cursor: 'pointer' }} width={16} height={16} />
-                                                            </Dropdown>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        )
-                                    }
-                                </tbody>
-                            </table>
+                                    </tbody>
+                                </table>
+                            </div>
                             <footer className='w-full'>
-                                <div className="flex items-center justify-between w-full ">
+                                <div className="flex flex-wrap items-center justify-between w-full">
                                     <span className="text-xs text-gray-400">
-                                        Showing {(pagination.page - 1) * pagination.limit + 1}–
+                                        Showing {(pagination.page - 1) * pagination.limit + 1}-
                                         {Math.min(pagination.page * pagination.limit, pagination.totalRecords)} of {pagination.totalRecords} results
                                     </span>
                                     <ReactPaginate
@@ -261,7 +265,7 @@ const FullHistoryTable = () => {
                                         breakLinkClassName="flex items-center justify-center w-full h-full"
                                         disabledClassName="opacity-40 cursor-not-allowed"
                                     />
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex  max-sm:mt-2 max-sm:mx-auto items-center gap-2">
                                         <span className="text-xs text-gray-400">Rows per page</span>
 
                                         <select

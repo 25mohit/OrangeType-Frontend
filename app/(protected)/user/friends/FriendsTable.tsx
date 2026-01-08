@@ -8,18 +8,20 @@ import {
     DotMenu,
     ReportIcon,
 } from '@/app/icons';
-import { getFriendsList, unFriend } from '@/slices/friendsSlice';
+import { getExistingFriends, unFriend } from '@/slices/friendsSlice';
 import { AppDispatch, RootState } from '@/store/store';
 import { Dropdown, type MenuProps } from 'antd';
+import Lottie from 'lottie-react';
 import { useEffect, useState } from 'react';
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 import ReactPaginate from 'react-paginate';
 import { useDispatch, useSelector } from 'react-redux';
+import lottieLoading from "@/app/assets/lotties/small-loading.json";
 
 const columns = [
     { label: 'Name', width: '25%' },
-    { label: 'Friends', width: '10%' },
-    { label: 'Followers', width: '10%' },
+    { label: 'Friends', width: '15%' },
+    { label: 'Followers', width: '15%' },
     { label: 'Following', width: '15%' },
     { label: 'Total Tests', width: '15%' },
     { label: 'WPM', width: '10%' },
@@ -36,10 +38,10 @@ const FriendsTable = () => {
     const dispatch = useDispatch<AppDispatch>();
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
         (state: RootState) => state.friends
-    );    
+    );
 
     useEffect(() => {
-        dispatch(getFriendsList({ page: currentPage, limit: 10 }));
+        dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
     }, [currentPage]);
 
     const onPageChange = (event: { selected: number }) => {
@@ -47,16 +49,17 @@ const FriendsTable = () => {
     };
 
     const items: MenuProps['items'] = [
-        { key: '1', label: <CrossIconUnfriend 
+        {
+            key: '1', label: <CrossIconUnfriend
             // onClick={() => dispatch(unFriend({ friendId: dt?._id || '' }))}
-             />
-         },
+            />
+        },
         { key: '2', label: <AngryIcon />, disabled: true },
         { key: '3', label: <ReportIcon /> },
     ];
 
     return (
-        <div className="flex w-full flex-col items-center gap-5">
+        <div className="flex w-full overflow-x-auto flex-col gap-5">
             {/* ================= TABLE ================= */}
             <table className="w-full border-separate border-spacing-y-3">
                 <thead>
@@ -64,7 +67,7 @@ const FriendsTable = () => {
                         {columns.map((column, index) => (
                             <th
                                 key={index}
-                                className="text-disabled text-left pb-1"
+                                className="text-disabled whitespace-nowrap text-left pb-1"
                                 style={{ width: column.width }}
                             >
                                 {column.label}
@@ -109,11 +112,17 @@ const FriendsTable = () => {
                 <span className='h-88 flex flex-col items-center justify-center text-gray-300'>No Friends</span>
             )}
 
-            {/* {
+            {
                 isFriendsLoading && <span className='h-88 flex flex-col items-center justify-center'>
-                    <TypingLoader />
+                    {/* <TypingLoader /> */}
+                    <Lottie
+                        animationData={lottieLoading}
+                        loop
+                        autoplay
+                        className="w-20 h-20 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                    />
                 </span>
-            } */}
+            }
             {/* ================= PAGINATION ================= */}
             {friends?.pagination?.totalPages > 1 && (
                 <ReactPaginate

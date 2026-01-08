@@ -26,6 +26,7 @@ import { RefreshIcon } from '../../icons'
 // import { sentenceListPool1 as sentenceListPool } from './snaps/lang/sentenceListPool1'
 import { getWords } from './snaps/words/getWords'
 import { Difficulty } from './snaps/words/languages/en/easy'
+import { setActiveMenu } from '@/slices/featuresSelectorSlice'
 
 interface TypedChar {
     char: string
@@ -152,7 +153,7 @@ const Thanos = () => {
 
         const enc = encryptData(latestTest as any)
         sessionStorage.setItem('r', JSON.stringify(enc))
-
+        dispatch(setActiveMenu(null))
         redirect('/test-result')
     }
 
@@ -191,6 +192,7 @@ const Thanos = () => {
                 dispatch(startTest(test.duration))
                 sessionStorage.removeItem('r')
                 setRemainingTime(test.duration)
+                dispatch(setActiveMenu(null))
                 hasStartedRef.current = true
             }
 

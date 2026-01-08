@@ -6,11 +6,11 @@ import { decryptData, encryptData } from "@/lib/encryption.server";
 
 interface UserState {
     isLoading: boolean;
-    isAchiveLoading: boolean;
+    // isAchiveLoading: boolean;
     isError: boolean;
     userError: string | null;
     userProfile: any | null;
-    userAchiveError: string | null;
+    // userAchiveError: string | null;
     userAchivements: any | null;
     isSocialLoading: boolean;
     socialError: string | null;
@@ -35,11 +35,11 @@ interface UserState {
 
 const initialState: UserState = {
     isLoading: false,
-    isAchiveLoading: false,
+    // isAchiveLoading: false,
     isError: false,
     userError: null,
     userProfile: null,
-    userAchiveError: null,
+    // userAchiveError: null,
     userAchivements: null,
     isSocialLoading: false,
     socialError: null,
@@ -78,18 +78,18 @@ export const getUserProfile = createAsyncThunk(
 );
 
 // Get User Achievements
-export const getUserAchivements = createAsyncThunk(
-    "user/getUserAchivements",
-    async (username: string, thunkAPI) => {
-        try {
-            const res = await axiosInstance.get(`/api/profile/${username}/achievements`);
+// export const getUserAchivements = createAsyncThunk(
+//     "user/getUserAchivements",
+//     async (username: string, thunkAPI) => {
+//         try {
+//             const res = await axiosInstance.get(`/api/profile/${username}/achievements`);
 
-            return await decryptData(res.data);
-        } catch (error: any) {
-            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch user profile");
-        }
-    }
-);
+//             return await decryptData(res.data);
+//         } catch (error: any) {
+//             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch user profile");
+//         }
+//     }
+// );
 
 // Add Social Media Links
 export const addSocialMedia = createAsyncThunk(
@@ -215,19 +215,19 @@ const userSlice = createSlice({
         })
 
         // User Achievements
-        builder.addCase(getUserAchivements.pending, (state) => {
-            state.isAchiveLoading = true;
-            state.isError = false;
-        });
-        builder.addCase(getUserAchivements.fulfilled, (state, action: PayloadAction<any>) => {
-            state.isAchiveLoading = false;
-            state.userAchivements = action.payload;
-        });
-        builder.addCase(getUserAchivements.rejected, (state, action) => {
-            state.isAchiveLoading = false;
-            state.isError = true;
-            state.userAchiveError = action.payload as string;
-        })
+        // builder.addCase(getUserAchivements.pending, (state) => {
+        //     state.isAchiveLoading = true;
+        //     state.isError = false;
+        // });
+        // builder.addCase(getUserAchivements.fulfilled, (state, action: PayloadAction<any>) => {
+        //     state.isAchiveLoading = false;
+        //     state.userAchivements = action.payload;
+        // });
+        // builder.addCase(getUserAchivements.rejected, (state, action) => {
+        //     state.isAchiveLoading = false;
+        //     state.isError = true;
+        //     state.userAchiveError = action.payload as string;
+        // })
 
         // Social Media Links
         builder.addCase(addSocialMedia.pending, (state) => {

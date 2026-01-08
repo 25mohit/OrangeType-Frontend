@@ -145,14 +145,14 @@ export default function NotificationPanel({
                             <Divider />
 
                             {/* Notifications */}
-                            <section>
+                            {/* <section>
                                 <p className="text-white/60 mb-2">Notifications</p>
                                 <p className="text-xs text-white/30">
                                     Nothing to show here
                                 </p>
-                            </section>
+                            </section> */}
 
-                            <Divider />
+                            {/* <Divider /> */}
 
                             {/* Announcements */}
                             {/* <section>

@@ -51,8 +51,8 @@ const FeaturesSelector = () => {
         : 'Content'
         }`
     },
-    { key: 'difficulty', label: `${selected.difficulty ? `Diff. ${selected.difficulty}` : 'Difficulty'}` },
-    { key: 'category', label: `${selected.category ? `Cat. ${selected.category}` : 'Category'}` },
+    { key: 'difficulty', label: `Difficulty ${selected.difficulty ? `- ${selected.difficulty}` : ''}` },
+    { key: 'category', label: `Category ${selected.category ? `- ${selected.category}` : ''}` },
     { key: 'custom', label: 'Custom' },
   ] as const
 
@@ -72,7 +72,7 @@ const FeaturesSelector = () => {
         return null
     }
   }
-
+  
   return (
     <div ref={containerRef} className={`relative left-1/2 -translate-x-1/2 -top-20 bg-surface w-fit ${activeMenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-xl px-4 max-md:py-2 py-3 transition-opacity z-10 duration-300 ease-in-out ${isRunning ? 'hidden' : ''}`}>
       {/* OPTIONS */}
@@ -86,7 +86,7 @@ const FeaturesSelector = () => {
           return (
             <div key={opt.key} title={opt.key.toUpperCase()} className='flex items-center'>
               <button
-                onClick={() => dispatch(setActiveMenu(activeMenu ? null : opt.key))}
+                onClick={() => dispatch(setActiveMenu(activeMenu === opt.key ? null : opt.key))}
                 className={`relative flex items-center cursor-pointer gap-1 transition-colors
                 ${hasSelection ? 'text-primary' : 'text-disabled'}
               `}
