@@ -40,7 +40,7 @@ const AchivementsSection = () => {
                                             return IconComponent ? (
                                                 <div className='w-full h-full relative'>
                                                     <IconComponent className='w-full h-full' />
-                                                    <span className='absolute bottom-1 right-1 bg-white text-black px-1.5 py-0.5 text-xs rounded-xl'>{item.earnedHistory.length}</span>
+                                                    <span className='absolute bottom-1 right-1 bg-white text-black px-1.5 py-0.5 text-xs rounded-xl'>1</span>
                                                 </div>
                                             ) : null;
                                         })() : <AchivementBlank />}
