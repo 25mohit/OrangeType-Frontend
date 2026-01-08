@@ -3,7 +3,7 @@ import { RootState } from '@/store/store'
 import Link from 'next/link'
 import { BsDatabaseFillDash } from 'react-icons/bs'
 import { IoMdInformationCircleOutline } from 'react-icons/io'
-import { MdLockOutline } from 'react-icons/md'
+import { MdLockOutline, MdSpeed } from 'react-icons/md'
 import { SiCodeblocks } from 'react-icons/si'
 import { TiMessageTyping } from 'react-icons/ti'
 import { useSelector } from 'react-redux'
@@ -47,6 +47,11 @@ const Footer = () => {
           {/* <PrivacyIcon className='w-4' /> */}
           <MdLockOutline className='text-[12px]' />
           Privacy Policy
+        </Link>
+        <Link href="/typing-speed-test" target="_self" rel="noopener" className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1'>
+          {/* <PrivacyIcon className='w-4' /> */}
+          <MdSpeed className='text-[12px]' />
+          Typing Test
         </Link>
       </div>
       <span className='text-[10px] text-gray-600 select-none'>© 2025 OrangeType. All rights reserved.</span>
