@@ -1,22 +1,21 @@
 import ApiWaitLoader from '@/app/components/Loaders/ApiWaitLoader';
 import { AchivementBlank, AchivementShield } from '@/app/icons'
-import { getUserAchivements } from '@/slices/userSlice';
 import { AppDispatch, RootState } from '@/store/store';
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
-import { AchiveList } from './AchivementsInfo';
 import { Popover } from 'antd';
+import { getUserAchivements } from '@/slices/statisticsSlice';
+import { AchivementIcons } from './Icons';
 
-const TOTAL_SLOTS = 18; // 9 × 2
-
-const AchivementsSection = ({ hasAchivement }: { hasAchivement: number }) => {
+const AchivementsSection = () => {
 
     const dispatch = useDispatch<AppDispatch>();
-    const { isAchiveLoading, isError, userAchiveError, userAchivements } = useSelector((state: RootState) => state.user);
+
+    const { achivement, isAchivementLoading, achivementError } = useSelector((state: RootState) => state.statistics);
 
     useEffect(() => {
-        hasAchivement > 0 && dispatch(getUserAchivements('mohit'))
-    }, [hasAchivement])
+        dispatch(getUserAchivements())
+    }, [])
 
     return (
         <>
@@ -24,22 +23,30 @@ const AchivementsSection = ({ hasAchivement }: { hasAchivement: number }) => {
                 <h2 className='text-[18px] text-disabled'>Achivements</h2>
             </div>
             {
-                isAchiveLoading ?
+                isAchivementLoading ?
                     <div className='w-full flex justify-center'>
                         <ApiWaitLoader />
                     </div> :
                     <div className="px-4 py-8">
                         <div className="grid grid-cols-9 gap-y-8 gap-x-4 place-items-center">
-                            {AchiveList.map((item, index) => (
-                                <Popover key={index} placement="top" title={item.name} content={<div>
-                                    {/* <h3>{item.name}</h3> */}
-                                    <p>{item.description}</p>
-                                </div>}>
+                            {achivement?.achievements?.map((item: any, index: number) => (
+                                // <Popover key={index} placement="top" title={item.name} content={<div>
+                                //     <p>{item.description}</p>
+                                // </div>}>
 
-                                <div key={index} className="cursor-pointer">
-                                    <AchivementBlank />
-                                </div>
-                                </Popover>
+                                    <div key={index} className="cursor-pointer w-20 h-20">
+                                        {item.earnedHistory.length > 0 ? (() => {
+                                            const IconComponent = AchivementIcons[item.id as keyof typeof AchivementIcons];
+                                            return IconComponent ? (
+                                                <div className='w-full h-full relative'>
+                                                    <IconComponent className='w-full h-full' />
+                                                    <span className='absolute bottom-1 right-1 bg-white text-black px-1.5 py-0.5 text-xs rounded-xl'>{item.earnedHistory.length}</span>
+                                                </div>
+                                            ) : null;
+                                        })() : <AchivementBlank />}
+                                        {/* <AchivementBlank /> */}
+                                    </div>
+                                // </Popover>
                             ))}
                         </div>
                     </div>

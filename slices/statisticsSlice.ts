@@ -8,12 +8,18 @@ interface statsState {
     statistics: any | null,
     statisticsError: any | null,
     isStatisticsLoading: boolean
+    isAchivementLoading: boolean
+    achivementError: any | null
+    achivement: any | null
 }
 
 const initialState: statsState = {
     isStatisticsLoading: false,
     statisticsError: null,
-    statistics: []
+    statistics: [],
+    isAchivementLoading: false,
+    achivementError: null,
+    achivement: []
 };
 
 // Get User Profile
@@ -26,6 +32,20 @@ export const getStatisticsOverview = createAsyncThunk(
             return await decryptData(res.data);
         } catch (error: any) {
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch statistics");
+        }
+    }
+);
+
+// Get User Profile
+export const getUserAchivements = createAsyncThunk(
+    "user/getUserAchivements",
+    async (_, thunkAPI) => {
+        try {
+            const res = await axiosInstance.get(`/api/stats/achievements`);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch achievements");
         }
     }
 );
@@ -48,6 +68,19 @@ const statisticsSlice = createSlice({
         builder.addCase(getStatisticsOverview.rejected, (state, action) => {
             state.isStatisticsLoading = false;
             state.statisticsError = action.payload as string;
+        });
+
+        // Get Statistics List
+        builder.addCase(getUserAchivements.pending, (state) => {
+            state.isAchivementLoading = true;
+        });
+        builder.addCase(getUserAchivements.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isAchivementLoading = false;
+            state.achivement = action.payload;
+        });
+        builder.addCase(getUserAchivements.rejected, (state, action) => {
+            state.isAchivementLoading = false;
+            state.achivementError = action.payload as string;
         });
 
     }

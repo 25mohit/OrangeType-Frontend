@@ -15,6 +15,7 @@ import { useParams } from 'next/navigation'
 import { Image as ANTDImage, Dropdown, MenuProps, message, Tooltip } from 'antd';
 import ProfileUpdate from './component/ProfileUpdate'
 import { GiAmericanFootballPlayer } from 'react-icons/gi'
+import { getUserAchivements } from '@/slices/statisticsSlice'
 
 const Profile = () => {
   const params = useParams();
@@ -29,7 +30,7 @@ const Profile = () => {
 
   const dispatch = useDispatch<AppDispatch>();
   const { isLoading, userProfile } = useSelector((state: RootState) => state.user);
-
+  
   useEffect(() => {
     dispatch(getUserProfile(username))
   }, [])
@@ -265,7 +266,7 @@ const Profile = () => {
         </section>
         <section>
           <CardLayout className=' flex flex-col pb-6 w-full'>
-            <AchivementsSection hasAchivement={userProfile?.counts?.achievements} />
+            <AchivementsSection />
           </CardLayout>
         </section>
       </div>
