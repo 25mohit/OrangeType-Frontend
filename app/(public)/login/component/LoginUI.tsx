@@ -213,7 +213,6 @@ const LoginUI = () => {
   ) => {
     try {
       setSocialLoading(provider)
-      const platform = getPlatform()
 
       await signIn(provider, {
         redirect: false, // 🔑 prevents auto redirect

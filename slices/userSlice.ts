@@ -66,9 +66,9 @@ const initialState: UserState = {
 // Get User Profile
 export const getUserProfile = createAsyncThunk(
     "user/getUserProfile",
-    async (username: string, thunkAPI) => {
+    async (public_id: string, thunkAPI) => {
         try {
-            const res = await axiosInstance.get(`/api/profile/${username}`);
+            const res = await axiosInstance.get(`/api/profile/${public_id}`);
 
             return await decryptData(res.data);
         } catch (error: any) {
@@ -211,6 +211,7 @@ const userSlice = createSlice({
         builder.addCase(getUserProfile.rejected, (state, action) => {
             state.isLoading = false;
             state.isError = true;
+            state.userProfile = null;
             state.userError = action.payload as string;
         })
 

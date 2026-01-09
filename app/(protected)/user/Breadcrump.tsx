@@ -18,7 +18,7 @@ interface BreadcrumbOption {
 const Breadcrump = () => {
     const pathname = usePathname()
 
-    const [username, setUsername] = useState('')
+    const [publicId, setPublicId] = useState('')
     const { isLoggedInUser } = useSelector((state: RootState) => state.auth);
     
     useEffect(() => {
@@ -26,20 +26,20 @@ const Breadcrump = () => {
         if (!u) return;
 
         const d = JSON.parse(u || '{}');
-        const de = decryptData(d) as { username: string }
+        const de = decryptData(d) as { publicId: string }
         if (de && Object.keys(de).length > 0) {
-            setUsername(de.username)
+            setPublicId(de.publicId)
         }
     }, [])
 
     useEffect(() => {
-        if(!username?.length && isLoggedInUser && Object.keys(isLoggedInUser).length > 0){
-            setUsername(isLoggedInUser.username)
+        if(!publicId?.length && isLoggedInUser && Object.keys(isLoggedInUser).length > 0){
+            setPublicId(isLoggedInUser.publicId)
         }
     },[isLoggedInUser])
     
     const options: BreadcrumbOption[] = [
-        { key: 'pf', label: 'Profile', icon: UserIcon, link: `/user/profile/${username}` },
+        { key: 'pf', label: 'Profile', icon: UserIcon, link: `/user/profile/${publicId}` },
         { key: 'st', label: 'Statistics', icon: StatsIcon, link: '/user/statistics' },
         { key: 'fr', label: 'Friends', icon: UserGroupIcon, link: '/user/friends' },
         { key: 'as', label: 'Account Settings', icon: AccountSettingIcon, link: '/user/account-settings' },

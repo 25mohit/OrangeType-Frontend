@@ -19,7 +19,7 @@ import { getUserAchivements } from '@/slices/statisticsSlice'
 
 const Profile = () => {
   const params = useParams();
-  const username = params.username as string;
+  const publicId = params.publicId as string;
 
   const [value, setValue] = useState('')
   const [profieImg, setProfieImg] = useState<string>('')
@@ -32,16 +32,18 @@ const Profile = () => {
   const { isLoading, userProfile } = useSelector((state: RootState) => state.user);
   
   useEffect(() => {
-    dispatch(getUserProfile(username))
+    dispatch(getUserProfile(publicId))
   }, [])
+
+  console.log('userProfile', userProfile)
 
   useEffect(() => {
     if (userProfile && Object.keys(userProfile).length > 0) {
       sessionStorage.setItem('v', JSON.stringify(encryptData(userProfile.socialLinks)));
       sessionStorage.setItem('m', JSON.stringify(encryptData(userProfile.mobile)));
       setProfieImg(userProfile?.avatar)
-      if (username) {
-        sessionStorage.setItem('u', JSON.stringify(encryptData({ username })));
+      if (publicId) {
+        sessionStorage.setItem('u', JSON.stringify(encryptData({ publicId })));
       }
     }
   }, [userProfile])
@@ -63,7 +65,7 @@ const Profile = () => {
     }
   }, [isActive])
 
-  const profileUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/user/profile/${username}`
+  const profileUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/user/profile/${publicId}`
   const shareText = `Check out my typing profile on OrangeType 🚀`
   const handleCopyLink = async () => {
     await navigator.clipboard.writeText(profileUrl)
