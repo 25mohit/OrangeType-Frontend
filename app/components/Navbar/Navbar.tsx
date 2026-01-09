@@ -101,6 +101,8 @@ export default function Navbar() {
   //   };
   // }, [openNotification]);
 
+  console.log('isLoggedInUser', isLoggedInUser);
+  
   return (
     <>
       <header className="sticky top-0 z-50 w-full">
@@ -130,7 +132,7 @@ export default function Navbar() {
                   <BellIcon className="max-sm:w-4"/>
                   {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
                 </span>
-                <Link href={`${isLoggedInUser?.username ? `/user/profile/${isLoggedInUser.username}` : '/login'}`} className="flex items-center gap-2 text-white/70">
+                <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className="flex items-center gap-2 text-white/70">
                   <UserIcon className="max-sm:w-4" />
                   <span className="text-sm max-sm:text-[12px]">{isLoggedInUser.username}</span>
                 </Link>
