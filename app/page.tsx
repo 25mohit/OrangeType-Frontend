@@ -1,5 +1,24 @@
+import { Metadata } from "next";
 import HomeLayout from "./components/Utils/HomeLayout";
 
+export const metadata: Metadata = {
+  title: "Free Typing Speed Test & Practice | Improve WPM Online – OrangeType",
+  description:
+    "Test your typing speed online for free with OrangeType. Practice typing, measure WPM and accuracy, track progress, and improve your typing skills with real-time feedback.",
+
+  alternates: {
+    canonical: "https://orangetype.in/",
+  },
+
+  openGraph: {
+    title: "Free Typing Speed Test & Practice – OrangeType",
+    description:
+      "Practice typing online with real-time WPM and accuracy tracking. Improve your typing speed for free using OrangeType.",
+    url: "https://orangetype.in/",
+    siteName: "OrangeType",
+    type: "website",
+  },
+};
 export default function Home() {
 
   return (

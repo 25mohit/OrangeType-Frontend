@@ -27,7 +27,7 @@ type HtmlToImageOptions =
 
 const TestResult = () => {
     const screenshotRef = useRef<HTMLDivElement>(null)
-    const [isCapturing, setIsCapturing] = useState(false)
+    // const [isCapturing, setIsCapturing] = useState(false)
 
     const [result, setResult] = useState<TestState | null>(null)
     const [isUserLoggedIn, setisUserLoggedIn] = useState(false)
@@ -79,38 +79,38 @@ const TestResult = () => {
         }
     }, [])
 
-    const keystrokesWords =
-        result?.keystrokes
-            ?.slice(0, MAX_KEYSTROKES)
-            .map((k, index) => ({
-                key: index.toString(),
-                label: (
-                    <div className='flex justify-between w-28'>
-                        <span className="text-gray-800 font-medium">
-                            {k.key}
-                        </span>
-                        <span>{k.time.toFixed(1)}s</span>
-                    </div>
-                ),
-            })) || [];
+    // const keystrokesWords =
+    //     result?.keystrokes
+    //         ?.slice(0, MAX_KEYSTROKES)
+    //         .map((k, index) => ({
+    //             key: index.toString(),
+    //             label: (
+    //                 <div className='flex justify-between w-28'>
+    //                     <span className="text-gray-800 font-medium">
+    //                         {k.key}
+    //                     </span>
+    //                     <span>{k.time.toFixed(1)}s</span>
+    //                 </div>
+    //             ),
+    //         })) || [];
 
-    if (result?.keystrokes?.length || 0 > MAX_KEYSTROKES) {
-        keystrokesWords.push({
-            key: 'view-all',   // ✅ HERE is the key you asked about
-            label: (
-                <div className="text-primary text-sm text-center cursor-pointer">
-                    View all keystrokes
-                </div>
-            ),
-        });
-    }
+    // if (result?.keystrokes?.length || 0 > MAX_KEYSTROKES) {
+    //     keystrokesWords.push({
+    //         key: 'view-all',   // ✅ HERE is the key you asked about
+    //         label: (
+    //             <div className="text-primary text-sm text-center cursor-pointer">
+    //                 View all keystrokes
+    //             </div>
+    //         ),
+    //     });
+    // }
 
     useEffect(() => {
         if (result && Object.keys(result).length > 0) {
             dispatch(saveTestResult({ ...result, isCompleted: true }))
         }
     }, [result])
-    
+
     const formatDateTime = () => {
         const d = new Date()
 
@@ -273,7 +273,7 @@ const TestResult = () => {
                         <span className="text-xs text-white/50" id="screenshot-datetime" />
                     </div>
                 </div>
-                <div className={`h-full flex min-w-4xl gap-10 mx-auto ${isCapturing ? 'mt-20' : ''}`}>
+                <div className="h-full flex min-w-4xl gap-10 mx-auto">
                     <div className='flex flex-col items-center w-full'>
                         <h4 className='text-disabled font-normal text-xl'>WPM</h4>
                         <h1 className='text-primary text-5xl font-bold'>{result?.netWPM}</h1>
@@ -335,29 +335,9 @@ const TestResult = () => {
                         </div> */}
                             <div className='flex flex-col items-center'>
                                 <h5 className='text-disabled'>Keystrokes</h5>
-                                <Dropdown
-                                    menu={{
-                                        items: keystrokesWords,
-                                        onClick: ({ key }) => {
-                                            if (key === 'view-all') {
-                                                if (isUserLoggedIn) {
-                                                    redirect('/user/statistics/view-all'); // 👈 your route
-                                                } else {
-                                                    setShowLoginPopup(true)
-                                                }
-                                            }
-                                        },
-                                        style: {
-                                            maxHeight: 450,
-                                            overflowY: 'auto',
-                                        },
-                                    }}
-                                >
-                                    <p className='text-primary text-xl cursor-pointer font-extrabold'>
-                                        {result?.keystrokes?.length}
-                                    </p>
-                                    { }
-                                </Dropdown>
+                                <p className='text-primary text-xl cursor-pointer font-extrabold'>
+                                    {result?.keystrokes?.length}
+                                </p>
 
                             </div>
                         </div>

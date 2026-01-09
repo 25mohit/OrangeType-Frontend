@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   },
 
   alternates: {
-    canonical: '/write-us',
+    canonical: '/write-to-us',
   },
 
   openGraph: {
