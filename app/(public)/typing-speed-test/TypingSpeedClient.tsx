@@ -6,7 +6,7 @@ import TypingChart from "./typing-chart";
 
 export default function TypingSpeedClient() {
     return (
-        <section className="max-w-5xl mx-auto px-6 pb-24 space-y-12">
+        <section className="max-w-4xl mx-auto mx-auto px-10 max-sm:px-5 xl:px-0 pb-24 space-y-12">
             {/* FEATURES */}
             <div className="grid md:grid-cols-3 gap-6">
                 <Feature

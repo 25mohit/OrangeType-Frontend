@@ -211,6 +211,7 @@ const userSlice = createSlice({
         builder.addCase(getUserProfile.rejected, (state, action) => {
             state.isLoading = false;
             state.isError = true;
+            state.userProfile = null;
             state.userError = action.payload as string;
         })
 

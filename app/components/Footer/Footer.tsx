@@ -38,10 +38,9 @@ const Footer = () => {
           {/* <InfoIcon className='w-4' /> */}
           <SiCodeblocks className='text-[12px]' />
           Features</Link>
-        <Link className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1' href="/data-deletion">
-          {/* <InfoIcon className='w-4' /> */}
+        {/* <Link className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1' href="/data-deletion">
           <BsDatabaseFillDash className='text-[12px]'/>
-          Data Deletion</Link>
+          Data Deletion</Link> */}
         {/* <Link className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1' href="/teams"><TeamsIcon /> Team</Link> */}
         <Link href="/privacy-policy" target="_self" rel="noopener" className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1'>
           {/* <PrivacyIcon className='w-4' /> */}
