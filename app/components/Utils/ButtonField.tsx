@@ -57,7 +57,7 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
                 </span>
             ) : (
                 <>
-                    <span className="flex items-center">{icon}</span>
+                    {icon && <span className="flex items-center">{icon}</span>}
                     <span>{label}</span>
                 </>
 
