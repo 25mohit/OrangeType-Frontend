@@ -100,16 +100,14 @@ export default function Navbar() {
   //     document.body.style.overflowX = '';
   //   };
   // }, [openNotification]);
-
-  console.log('isLoggedInUser', isLoggedInUser);
   
   return (
     <>
       <header className="sticky top-0 z-50 w-full">
         <div className="relative w-full backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-7xl px-10 max-sm:px-5 xl:px-0 items-center justify-between">
+          <div className="mx-auto flex max-sm:pt-4 min-h-16 max-w-7xl px-10 max-sm:px-5 xl:px-0 justify-between">
             {/* Left */}
-            <div className="flex items-center ">
+            <div className="flex items-center max-sm:items-start">
               <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-fit cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
             </div>
 
@@ -126,15 +124,15 @@ export default function Navbar() {
 
             {/* Right */}
             {(isLoggedIn && isLoggedInUser) ?
-              <div className={`flex items-center gap-5 max-sm:gap-2 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+              <div className={`flex w-fit items-center max-sm:items-start gap-5 max-sm:gap-3 max-sm:pt-1.5 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
 
                 <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
-                  <BellIcon className="max-sm:w-4"/>
+                  <BellIcon className=""/>
                   {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
                 </span>
-                <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className="flex items-center gap-2 text-white/70">
-                  <UserIcon className="max-sm:w-4" />
-                  <span className="text-sm max-sm:text-[12px]">{isLoggedInUser.username}</span>
+                <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex ${isLoggedInUser?.username?.length > 17 ? 'flex-col' : 'items-center'} gap-2 text-white/70`}>
+                  <UserIcon className="" />
+                  <span className={`text-sm ${isLoggedInUser?.username?.length > 17 ? 'max-sm:text-[12px]' : ''}`}>{isLoggedInUser.username}</span>
                 </Link>
 
               </div> :

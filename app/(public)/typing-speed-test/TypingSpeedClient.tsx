@@ -6,7 +6,7 @@ import TypingChart from "./typing-chart";
 
 export default function TypingSpeedClient() {
     return (
-        <section className="max-w-4xl mx-auto mx-auto px-10 max-sm:px-5 xl:px-0 pb-24 space-y-12">
+        <section className="flex flex-col gap-8">
             {/* FEATURES */}
             <div className="grid md:grid-cols-3 gap-6">
                 <Feature
@@ -36,7 +36,7 @@ export default function TypingSpeedClient() {
             >
                 <a
                     href="/"
-                    className="inline-block bg-orange-600 hover:bg-orange-700 text-white px-8 py-3 rounded-xl"
+                    className="inline-block bg-orange-600 hover:bg-orange-700 text-white px-8 text-md max-sm:text-sm py-3 rounded-xl"
                 >
                     Start Free Typing Test
                 </a>
