@@ -28,7 +28,10 @@ const AchivementsSection = () => {
                         <ApiWaitLoader />
                     </div> :
                     <div className="px-4 py-8">
-                        <div className="grid grid-cols-9 gap-y-8 gap-x-4 place-items-center">
+                        <div className="grid grid-cols-3 
+sm:grid-cols-4 
+md:grid-cols-6 
+lg:grid-cols-9 gap-y-8 gap-x-4 place-items-center">
                             {achivement?.achievements?.map((item: any, index: number) => (
                                 <Popover key={index} placement="top" title={item.name} content={<div>
                                     <p>{item.description}</p>
