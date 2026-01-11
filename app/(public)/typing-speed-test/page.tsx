@@ -5,7 +5,7 @@ const CONTAINER = "max-w-4xl mx-auto px-10 max-sm:px-5 py-10 xl:px-0";
 
 export default function TypingSpeedTestPage() {
     return (
-        <main className="bg-black text-gray-300">
+        <main className={`${CONTAINER} flex flex-col gap-8 bg-black text-gray-300`}>
 
             {/* ================= FAQ SCHEMA ================= */}
             <script
@@ -39,8 +39,8 @@ export default function TypingSpeedTestPage() {
             />
 
             {/* ================= HERO / INTRO ================= */}
-            <section className={`${CONTAINER}  space-y-8`}>
-                <h1 className="text-4xl font-semibold text-white">
+            <section className={`text-secondary flex flex-col gap-8`}>
+                <h1 className="text-5xl max-sm:text-3xl font-bold leading-tight">
                     Free Typing Speed Test – Check Your WPM, Accuracy & Consistency Online
                 </h1>
 
@@ -68,7 +68,7 @@ export default function TypingSpeedTestPage() {
             </section>
 
             {/* ================= CORE SEO CONTENT ================= */}
-            <section className={`${CONTAINER} space-y-20`}>
+            <section className={`flex flex-col gap-8`}>
 
                 <SeoBlock
                     title="What Is a Typing Speed Test?"
@@ -84,9 +84,9 @@ realistic picture of a user’s actual typing ability.
 Typing speed tests are widely used by students, professionals, data entry
 operators, programmers, writers, and competitive typists to evaluate
 keyboard proficiency, productivity, and improvement over time.`}
-      />
+                />
 
-      <SeoBlock
+                <SeoBlock
                     title="How Is Typing Speed (WPM) Calculated?"
                     text={`Typing speed is calculated using a standardized formula where every
           five characters (including spaces) are counted as one word. The total
@@ -171,7 +171,7 @@ keyboard proficiency, productivity, and improvement over time.`}
             <TypingSpeedClient />
 
             {/* ================= EXTENDED SEO / FAQs ================= */}
-            <section className={`${CONTAINER} space-y-20`}>
+            <section className={`flex flex-col gap-8`}>
 
                 <SeoBlock
                     title="Is Typing Speed Important for Jobs?"
@@ -236,7 +236,7 @@ keyboard proficiency, productivity, and improvement over time.`}
 
 function SeoBlock({ title, text }: { title: string; text: string }) {
     return (
-        <section className="space-y-4">
+        <section className="flex flex-col gap-4">
             <h2 className="text-2xl font-semibold text-primary">{title}</h2>
             <p className="text-gray-400">{text}</p>
         </section>

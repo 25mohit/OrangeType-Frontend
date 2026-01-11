@@ -94,15 +94,14 @@ const FEATURES = [
     },
 ];
 
-const CONTAINER = "max-w-7xl mx-auto mx-auto px-10 max-sm:px-5 xl:px-0";
 
 export default function FeaturesPage() {
     return (
         <PageLayout>
-            <main className="text-white my-16 xl:px-0 px-10 max-sm:px-5">
+            <main className={`w-full flex flex-col gap-15 px-10 max-sm:px-5 xl:px-0 text-white my-16`}>
 
                 {/* HERO */}
-                <section className={`text-center ${CONTAINER} space-y-4 mb-20`}>
+                <section className={`text-center  space-y-4`}>
                     <h1 className="text-5xl max-sm:text-3xl font-bold leading-tight">
                         Powerful Features Built for Typing Improvement
                     </h1>
@@ -114,7 +113,7 @@ export default function FeaturesPage() {
                 </section>
 
                 {/* FEATURE GRID */}
-                <section className={`grid sm:grid-cols-2 lg:grid-cols-3 gap-6 ${CONTAINER}`}>
+                <section className={`grid sm:grid-cols-2 lg:grid-cols-3 gap-6 `}>
                     {FEATURES.map((f, i) => (
                         <div
                             key={i}
@@ -127,7 +126,7 @@ export default function FeaturesPage() {
                     ))}
                 </section>
 
-                <section className={`${CONTAINER} mt-12`}>
+                <section className={``}>
                     <h2 className="text-xl font-semibold text-white mb-4">
                         About Achievements
                     </h2>
@@ -155,7 +154,7 @@ export default function FeaturesPage() {
                     </div>
                 </section>
 
-                <section className={`${CONTAINER} mt-10`}>
+                <section className={``}>
                     <h3 className="text-lg font-semibold text-primary mb-4">
                         Types of Achievements
                     </h3>
@@ -203,14 +202,14 @@ export default function FeaturesPage() {
                     </ul>
                 </section>
 
-                <section className={`${CONTAINER} mt-10`}>
+                <section className={``}>
                     <p className="text-sm text-gray-500">
                         Tip: Focus on accuracy and consistency to unlock achievements faster.
                         Speed improvements naturally follow disciplined practice.
                     </p>
                 </section>
 
-                <section className={`${CONTAINER} mt-10 space-y-6`}>
+                <section className={` space-y-6`}>
                     <h2 className="text-3xl font-semibold text-primary">
                         A Complete Typing Practice Ecosystem
                     </h2>
@@ -229,7 +228,7 @@ export default function FeaturesPage() {
                     </p>
                 </section>
 
-                <section className={`${CONTAINER} mt-10 space-y-6`}>
+                <section className={` space-y-6`}>
                     <h2 className="text-2xl font-semibold text-primary">
                         Real-Time Analytics & Performance Tracking
                     </h2>
@@ -248,7 +247,7 @@ export default function FeaturesPage() {
                     </p>
                 </section>
 
-                <section className={`${CONTAINER} mt-10 space-y-6`}>
+                <section className={` space-y-6`}>
                     <h2 className="text-2xl font-semibold text-primary">
                         Social & Competitive Typing Features
                     </h2>
@@ -266,7 +265,7 @@ export default function FeaturesPage() {
                     </p>
                 </section>
 
-                <section className={`${CONTAINER} mt-10 space-y-6`}>
+                <section className={` space-y-6`}>
                     <h2 className="text-2xl font-semibold text-primary">
                         Accuracy-First Typing Improvement
                     </h2>
@@ -284,7 +283,7 @@ export default function FeaturesPage() {
                     </p>
                 </section>
 
-                <section className={`${CONTAINER} mt-10 space-y-4`}>
+                <section className={` space-y-4`}>
                     <p className="text-secondary">
                         Want to experience these features in action? Try the{" "}
                         <Link
@@ -299,7 +298,7 @@ export default function FeaturesPage() {
 
 
                 {/* SEO CONTENT */}
-                <section className={`${CONTAINER} mt-10 space-y-12`}>
+                <section className={` space-y-12`}>
                     <SeoBlock
                         title="Why OrangeType Is Different from Basic Typing Tests"
                         text="Unlike basic typing speed tests that only show final WPM, OrangeType focuses on accuracy, consistency, and long-term improvement. With real-time feedback, progress analytics, and social comparison, users can understand their typing habits and improve efficiently."
@@ -312,10 +311,10 @@ export default function FeaturesPage() {
                 </section>
 
                 {/* CTA */}
-                <section className="text-center mt-15">
+                <section className="text-center ">
                     <Link
                         href="/"
-                        className="inline-block bg-primary hover:bg-primary/90 text-white px-10 py-4 rounded-xl font-medium"
+                        className="inline-block bg-primary hover:bg-primary/90 text-white px-10 max-sm:px-4 py-4 max-sm:py-2 rounded-xl max-sm:rounded-lg max-sm:text-sm font-medium"
                     >
                         Try the Free Typing Speed Test
                     </Link>

@@ -106,7 +106,7 @@ export default function NotificationPanel({
 
                     {/* Panel */}
                     <motion.aside
-                        className="fixed right-0 top-0 z-50 h-screen w-[390px] bg-surface text-white flex flex-col shadow-2xl"
+                        className="fixed right-0 top-0 z-50 h-screen w-[390px] max-sm:w-[90vw] bg-surface text-white flex flex-col shadow-2xl"
                         variants={panelVariants}
                         initial="hidden"
                         animate="visible"
