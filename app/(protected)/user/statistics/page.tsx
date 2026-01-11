@@ -18,7 +18,6 @@ const ProfileStatistics = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { statistics, isStatisticsLoading, statisticsError } = useSelector((state: RootState) => state.statistics);
 
-  console.log('statistics', statistics, isStatisticsLoading, statisticsError)
   useEffect(() => {
     dispatch(getStatisticsOverview())
   }, [])

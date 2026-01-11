@@ -35,8 +35,6 @@ const Profile = () => {
     dispatch(getUserProfile(publicId))
   }, [])
 
-  console.log('userProfile', userProfile)
-
   useEffect(() => {
     if (userProfile && Object.keys(userProfile).length > 0) {
       sessionStorage.setItem('v', JSON.stringify(encryptData(userProfile.socialLinks)));

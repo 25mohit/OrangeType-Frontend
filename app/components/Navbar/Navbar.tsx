@@ -100,8 +100,6 @@ export default function Navbar() {
   //     document.body.style.overflowX = '';
   //   };
   // }, [openNotification]);
-
-  console.log('isLoggedInUser', isLoggedInUser);
   
   return (
     <>
