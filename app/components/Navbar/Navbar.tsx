@@ -89,19 +89,6 @@ export default function Navbar() {
     (n: any) => n.isRead === false
   );
 
-  // useEffect(() => {
-  //   if (openNotification) {
-  //     document.body.style.overflowX = 'hidden';
-  //   } else {
-  //     document.body.style.overflowX = '';
-  //   }
-
-  //   return () => {
-  //     document.body.style.overflowX = '';
-  //   };
-  // }, [openNotification]);
-  
-  console.log('isLoggedInUser', isLoggedInUser)
   return (
     <>
       <header className="sticky top-0 z-50 w-full">
