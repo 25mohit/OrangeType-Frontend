@@ -537,6 +537,34 @@ const Thanos = () => {
         setCharIndex(0)
         // setOffsetY(0)
         // setIsAnimating(false)
+        hasStartedRef.current = false
+
+        const l1 = generateSentence(sentenceListPool, {
+            maxWords: 10,
+            maxChars: 80,
+            category: selected.category,
+            content: selected.content,
+        })
+
+        const l2 = generateSentence(sentenceListPool, {
+            maxWords: 10,
+            maxChars: 80,
+            category: selected.category,
+            content: selected.content,
+        })
+
+        const l3 = generateSentence(sentenceListPool, {
+            maxWords: 10,
+            maxChars: 80,
+            category: selected.category,
+            content: selected.content,
+        })
+
+        setBuffer([
+            { text: l1, chars: splitLine(l1) }, // active
+            { text: l2, chars: splitLine(l2) }, // next
+            { text: l3 },                       // hidden buffer
+        ])
     }, [selected.category, selected.content, selected.difficulty])
 
     const handleReset = () => {
@@ -635,7 +663,7 @@ const Thanos = () => {
                     </div>
                 </div>
                 <Tooltip title="Reload Test" placement='top'>
-                    <FaRedoAlt onClick={handleReset} className="cursor-pointer text-secondary"/>
+                    <FaRedoAlt onClick={handleReset} className="cursor-pointer text-secondary" />
                 </Tooltip>
             </div>
         </section>
