@@ -78,8 +78,8 @@ const Thanos = () => {
 
     const [typedChars, setTypedChars] = useState<TypedChar[]>([])
     const [charIndex, setCharIndex] = useState(0)
-    const [isAnimating, setIsAnimating] = useState(false)
-    const [offsetY, setOffsetY] = useState(0)
+    // const [isAnimating, setIsAnimating] = useState(false)
+    // const [offsetY, setOffsetY] = useState(0)
     const [remainingTime, setRemainingTime] = useState<number>(test.duration)
     const [customIndex, setCustomIndex] = useState(0)
 
@@ -139,16 +139,16 @@ const Thanos = () => {
         dispatch,
     ])
     const finalizeTest = (elapsedSeconds: number) => {
+        dispatch(stopTest())
         dispatch(completeTest())
         dispatch(calculateResult())
-
-        dispatch(stopTest())
 
         const latestTest = {
             ...testRef.current,
             duration: elapsedSeconds, // ✅ overwrite duration
             actualDuration: elapsedSeconds, // optional but recommended
             isCompleted: true,
+            selectedOption: selected,
         }
 
         const enc = encryptData(latestTest as any)
@@ -197,7 +197,7 @@ const Thanos = () => {
             }
 
             dispatch(recordKeyPress())
-            if (isAnimating) return
+            // if (isAnimating) return
 
             if (e.key === 'Backspace') {
                 if (charIndex === 0) return
@@ -315,7 +315,7 @@ const Thanos = () => {
                 finalizeWordIfNeeded()
                 activeWordMistakeRef.current = null
 
-                dispatch(completedLine())
+                // dispatch(completedLine())
 
                 // 🟣 CUSTOM MODE
                 if (customLines.length > 0) {
@@ -334,8 +334,8 @@ const Thanos = () => {
                         return
                     }
 
-                    setIsAnimating(true)
-                    setOffsetY(-LINE_HEIGHT)
+                    // setIsAnimating(true)
+                    // setOffsetY(-LINE_HEIGHT)
 
                     setTimeout(() => {
                         setLines([
@@ -343,25 +343,25 @@ const Thanos = () => {
                             customLines[nextCustomIndex + 1] || '',
                         ])
                         setCustomIndex(nextCustomIndex)
-                        setOffsetY(0)
-                        setIsAnimating(false)
-                    }, 400)
+                        // setOffsetY(0)
+                        // setIsAnimating(false)
+                    }, 1)
 
                     return
                 }
 
                 // 🔵 NORMAL MODE
-                setIsAnimating(true)
-                setOffsetY(-LINE_HEIGHT)
+                // setIsAnimating(true)
+                // setOffsetY(-LINE_HEIGHT)
 
                 setTimeout(() => {
                     setLines((prev) => [
                         prev[1],
                         generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
                     ])
-                    setOffsetY(0)
-                    setIsAnimating(false)
-                }, 400)
+                    // setOffsetY(0)
+                    // setIsAnimating(false)
+                }, 1)
             }
 
         }
@@ -371,7 +371,7 @@ const Thanos = () => {
     }, [
         charIndex,
         typedChars,
-        isAnimating,
+        // isAnimating,
         sentenceListPool,
         selected.time,
         dispatch,
@@ -450,8 +450,8 @@ const Thanos = () => {
         ])
         setTypedChars([])
         setCharIndex(0)
-        setOffsetY(0)
-        setIsAnimating(false)
+        // setOffsetY(0)
+        // setIsAnimating(false)
     }, [selected.category, selected.content, selected.difficulty])
 
     const handleReset = () => {
@@ -461,8 +461,8 @@ const Thanos = () => {
         setTypedChars([])
         setRemainingTime(test.duration)
         setCharIndex(0)
-        setIsAnimating(false)
-        setOffsetY(0)
+        // setIsAnimating(false)
+        // setOffsetY(0)
 
         setLines([
             generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
@@ -477,11 +477,11 @@ const Thanos = () => {
                 <div className="p-2 h-18.75">
                     <div
                         className="w-full duration-300"
-                        style={{
-                            transition: isAnimating
-                                ? 'transform 300ms ease-in-out'
-                                : 'none',
-                        }}
+                        // style={{
+                        //     transition: isAnimating
+                        //         ? 'transform 300ms ease-in-out'
+                        //         : 'none',
+                        // }}
                     >
                         {/* CURRENT LINE */}
                         <div className="h-10 justify-center flex flex-wrap text-2xl font-mono">

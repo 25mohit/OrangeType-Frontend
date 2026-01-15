@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { ContentFilter } from './featuresSelectorSlice'
 
 export interface Keystroke {
     key: string
@@ -47,6 +48,14 @@ export interface TestState {
     rawWPM: number
     netWPM: number
     accuracy: number
+    selectedOption?: {
+        time?: string
+        category?: string
+        custom?: string
+        difficulty?: string
+        content: ContentFilter[]
+        customText?: string | null
+    }
 }
 
 const initialState: TestState = {
@@ -125,7 +134,7 @@ const testSlice = createSlice({
 
         },
         completeTest(state) {
-            state.isRunning = false
+            // state.isRunning = false
             state.isCompleted = true   // ✅ ONLY when timer ends
         },
         recordKeystroke(

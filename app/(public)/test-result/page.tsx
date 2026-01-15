@@ -107,7 +107,7 @@ const TestResult = () => {
 
     useEffect(() => {
         if (result && Object.keys(result).length > 0) {
-            dispatch(saveTestResult({ ...result, isCompleted: true }))
+            dispatch(saveTestResult(result))
         }
     }, [result])
 
@@ -130,6 +130,7 @@ const TestResult = () => {
         return `${date}, ${time}`
     }
 
+    console.log('result', result)
     const takeScreenshot = async () => {
         if (!screenshotRef.current) return
 
@@ -286,6 +287,11 @@ const TestResult = () => {
                         <h4 className='text-disabled font-normal text-xl'>Time</h4>
                         <h1 className='text-primary text-5xl font-bold'>{result?.duration}s</h1>
                     </div>
+                </div>
+                <div className='flex justify-center items-center text-sm mt-4 text-secondary gap-8'>
+                    <h2>Difficulty : {result?.selectedOption?.difficulty}</h2>
+                    {result?.selectedOption?.category && <h2>Category : {result?.selectedOption?.category}</h2>}
+                    {result?.selectedOption?.content && result.selectedOption.content.length > 0 && <h2 className='capitalize'>Content : {result.selectedOption.content.join(', ')}</h2>}
                 </div>
                 {/* <div className='h-full'>
                     <div className='flex flex-col gap-2'>
