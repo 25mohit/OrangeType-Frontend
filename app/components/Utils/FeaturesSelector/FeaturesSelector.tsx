@@ -16,6 +16,7 @@ import { Tooltip } from 'antd'
 import { useEffect, useRef } from 'react'
 import { resetDuration } from '@/slices/testSlice'
 import DifficultySection from './sections/DifficultySection'
+import { FaUndoAlt } from 'react-icons/fa'
 
 export type MenuKey = 'time' | 'content' | 'category' | 'custom' | 'difficulty'
 
@@ -72,7 +73,7 @@ const FeaturesSelector = () => {
         return null
     }
   }
-  
+
   return (
     <div ref={containerRef} className={`relative left-1/2 -translate-x-1/2 -top-20 bg-surface w-fit ${activeMenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-xl px-4 max-md:py-2 py-3 transition-opacity z-10 duration-300 ease-in-out ${isRunning ? 'hidden' : ''}`}>
       {/* OPTIONS */}
@@ -105,7 +106,8 @@ const FeaturesSelector = () => {
           )
         })}
         <Tooltip title="Reset" placement='top'>
-          <RefreshIcon onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer ml-3" />
+          <FaUndoAlt onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer text-secondary ml-3"/>
+          {/* <RefreshIcon onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer ml-3" /> */}
         </Tooltip>
       </div>
 

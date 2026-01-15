@@ -107,7 +107,7 @@ const TestResult = () => {
 
     useEffect(() => {
         if (result && Object.keys(result).length > 0) {
-            dispatch(saveTestResult({ ...result, isCompleted: true }))
+            dispatch(saveTestResult(result))
         }
     }, [result])
 
@@ -130,6 +130,7 @@ const TestResult = () => {
         return `${date}, ${time}`
     }
 
+    console.log('result', result)
     const takeScreenshot = async () => {
         if (!screenshotRef.current) return
 
@@ -287,6 +288,11 @@ const TestResult = () => {
                         <h1 className='text-primary text-5xl font-bold'>{result?.duration}s</h1>
                     </div>
                 </div>
+                <div className='flex justify-center items-center text-sm mt-4 text-secondary gap-8'>
+                    <h2>Difficulty : {result?.selectedOption?.difficulty}</h2>
+                    {result?.selectedOption?.category && <h2>Category : {result?.selectedOption?.category}</h2>}
+                    {result?.selectedOption?.content && result.selectedOption.content.length > 0 && <h2 className='capitalize'>Content : {result.selectedOption.content.join(', ')}</h2>}
+                </div>
                 {/* <div className='h-full'>
                     <div className='flex flex-col gap-2'>
                         <div className='flex items-center gap-3'>
@@ -308,7 +314,7 @@ const TestResult = () => {
                         <div className='flex px-3 items-center justify-between'>
                             <div className='flex flex-col items-center'>
                                 <h5 className='text-disabled'>Total Words</h5>
-                                <p className='text-primary text-xl font-extrabold'>{result?.netWPM}</p>
+                                <p className='text-primary text-xl font-extrabold'>{(result?.correctWords?.length ?? 0) + (result?.wrongWords?.length ?? 0)}</p>
                             </div>
                             <div className='flex flex-col items-center'>
                                 <h5 className='text-disabled'>RAW WPM</h5>

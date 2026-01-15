@@ -231,7 +231,7 @@ const FullHistoryTable = () => {
                                 </table>
                             </div>
                             <footer className='w-full'>
-                                <div className="flex flex-wrap items-center justify-between w-full">
+                                <div className="flex max-sm:justify-center max-sm:gap-3 flex-wrap items-center justify-between w-full">
                                     <span className="text-xs text-gray-400">
                                         Showing {(pagination.page - 1) * pagination.limit + 1}-
                                         {Math.min(pagination.page * pagination.limit, pagination.totalRecords)} of {pagination.totalRecords} results
@@ -265,7 +265,7 @@ const FullHistoryTable = () => {
                                         breakLinkClassName="flex items-center justify-center w-full h-full"
                                         disabledClassName="opacity-40 cursor-not-allowed"
                                     />
-                                    <div className="flex  max-sm:mt-2 max-sm:mx-auto items-center gap-2">
+                                    <div className="flex max-sm:mx-auto items-center gap-2">
                                         <span className="text-xs text-gray-400">Rows per page</span>
 
                                         <select

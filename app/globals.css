@@ -62,8 +62,9 @@ body {
 }
 
 .cursor-blink {
-  border-bottom-width: 2px;
-  border-bottom-style: solid;
+  /* border-width: 3px; */
+  /* border-bottom-style: solid; */
+  border-bottom: 3px solid white;
   animation: cursorBlink 800ms steps(1) infinite;
 }
 
