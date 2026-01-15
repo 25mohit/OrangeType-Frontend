@@ -84,9 +84,9 @@ const testSlice = createSlice({
     name: 'test',
     initialState,
     reducers: {
-        startTest(state, action: PayloadAction<number>) {
+        startTest(state) {
             state.startedAt = Date.now()
-            state.duration = action.payload
+            // state.duration = 30
             state.isRunning = true
             state.isCompleted = false
             state.totalCharsServed = 0
