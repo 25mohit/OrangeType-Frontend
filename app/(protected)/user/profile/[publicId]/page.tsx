@@ -30,7 +30,7 @@ const Profile = () => {
 
   const dispatch = useDispatch<AppDispatch>();
   const { isLoading, userProfile } = useSelector((state: RootState) => state.user);
-  
+
   useEffect(() => {
     dispatch(getUserProfile(publicId))
   }, [])
@@ -220,22 +220,22 @@ const Profile = () => {
                 <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Tests</span>
               </Link>
             </div>
-            <div className='flex justify-center items-center gap-8 mb-2'>
-              {
-                userProfile && Object.keys(userProfile?.socialLinks).length > 0 ?
+            {
+              userProfile && Object.keys(userProfile?.socialLinks).length > 0 ?
+                <div className='flex justify-center items-center gap-8 mb-2'>
                   <>
                     {userProfile?.socialLinks?.twitter && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.twitter || ""}><XIcon /></Link>}
                     {userProfile?.socialLinks?.facebook && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link>}
                     {userProfile?.socialLinks?.instagram && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.instagram || ""}><InstagramIcon /></Link>}
                   </>
-                  :
-                  isLoading ? <>
-                    <Skeleton className='h-10.75 w-10.75' />
-                    <Skeleton className='h-10.75 w-10.75' />
-                    <Skeleton className='h-10.75 w-10.75' />
-                  </> : <></>
-              }
-            </div>
+                </div>
+                :
+                isLoading ? <div className='flex justify-center items-center gap-8 mb-2'>
+                  <Skeleton className='h-10.75 w-10.75' />
+                  <Skeleton className='h-10.75 w-10.75' />
+                  <Skeleton className='h-10.75 w-10.75' />
+                </div> : <></>
+            }
           </CardLayout>
           <CardLayout className='py-2.5 max-md:w-full flex flex-col pb-6 w-1/2'>
             <div className='flex px-6 pb-2.5 items-center justify-between border-b border-gray-500'>
