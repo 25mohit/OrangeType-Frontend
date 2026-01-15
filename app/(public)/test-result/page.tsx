@@ -314,7 +314,7 @@ const TestResult = () => {
                         <div className='flex px-3 items-center justify-between'>
                             <div className='flex flex-col items-center'>
                                 <h5 className='text-disabled'>Total Words</h5>
-                                <p className='text-primary text-xl font-extrabold'>{result?.netWPM}</p>
+                                <p className='text-primary text-xl font-extrabold'>{(result?.correctWords?.length ?? 0) + (result?.wrongWords?.length ?? 0)}</p>
                             </div>
                             <div className='flex flex-col items-center'>
                                 <h5 className='text-disabled'>RAW WPM</h5>

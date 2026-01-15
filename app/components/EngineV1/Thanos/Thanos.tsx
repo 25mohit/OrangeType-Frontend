@@ -27,11 +27,16 @@ import { RefreshIcon } from '../../icons'
 import { getWords } from './snaps/words/getWords'
 import { Difficulty } from './snaps/words/languages/en/easy'
 import { setActiveMenu } from '@/slices/featuresSelectorSlice'
+import { FaRedoAlt } from 'react-icons/fa'
 
 interface TypedChar {
     char: string
     status: 'correct' | 'wrong' | 'pending'
     typed?: any
+}
+interface LineBuffer {
+    text: string
+    chars?: TypedChar[] // present only for split lines
 }
 
 const LINE_HEIGHT = 40
@@ -71,10 +76,17 @@ const Thanos = () => {
             .filter(Boolean)
         : []
 
-    const [lines, setLines] = useState<string[]>(() => [
-        generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
-        generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
-    ])
+    const splitLine = (line: string): TypedChar[] =>
+        line.split('').map(char => ({
+            char,
+            status: 'pending',
+        }))
+
+
+    // const [lines, setLines] = useState<string[]>(() => [
+    //     generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+    //     generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+    // ])
 
     const [typedChars, setTypedChars] = useState<TypedChar[]>([])
     const [charIndex, setCharIndex] = useState(0)
@@ -82,35 +94,60 @@ const Thanos = () => {
     // const [offsetY, setOffsetY] = useState(0)
     const [remainingTime, setRemainingTime] = useState<number>(test.duration)
     const [customIndex, setCustomIndex] = useState(0)
+    const [buffer, setBuffer] = useState<LineBuffer[]>(() => {
+        const l1 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
+        const l2 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
+        const l3 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
 
-    const currentLine = lines[0]
+        return [
+            { text: l1, chars: splitLine(l1) }, // active
+            { text: l2, chars: splitLine(l2) }, // next
+            { text: l3 }                        // hidden buffer
+        ]
+    })
+
+    console.log('buffer', buffer)
+    // const currentLine = lines[0]
 
     /* Init typed chars */
-    useEffect(() => {
-        if (!currentLine) return
-        setTypedChars(
-            currentLine.split('').map((char) => ({
-                char,
-                status: 'pending',
-            }))
-        )
-        setCharIndex(0)
-    }, [currentLine])
+    // useEffect(() => {
+    //     if (!currentLine) return
+    //     setTypedChars(
+    //         currentLine.split('').map((char) => ({
+    //             char,
+    //             status: 'pending',
+    //         }))
+    //     )
+    //     setCharIndex(0)
+    // }, [currentLine])
 
 
     useEffect(() => {
         testRef.current = test
     }, [test])
 
+    // const getWordRange = (index: number) => {
+    //     let start = index
+    //     let end = index
+
+    //     while (start > 0 && typedChars[start - 1]?.char !== ' ') start--
+    //     while (end < typedChars.length && typedChars[end]?.char !== ' ') end++
+
+    //     return { start, end: end - 1 }
+    // }
+
     const getWordRange = (index: number) => {
+        const chars = buffer[0].chars!
+
         let start = index
         let end = index
 
-        while (start > 0 && typedChars[start - 1]?.char !== ' ') start--
-        while (end < typedChars.length && typedChars[end]?.char !== ' ') end++
+        while (start > 0 && chars[start - 1].char !== ' ') start--
+        while (end < chars.length && chars[end].char !== ' ') end++
 
         return { start, end: end - 1 }
     }
+
 
     const finalizeWordIfNeeded = () => {
         const wordData = activeWordMistakeRef.current
@@ -209,23 +246,32 @@ const Thanos = () => {
                         index: charIndex - 1,
                     })
                 )
-                setTypedChars((prev) => {
+                setBuffer(prev => {
                     const copy = [...prev]
-                    copy[charIndex - 1].status = 'pending'
+                    const chars = [...copy[0].chars!]
+                    chars[charIndex - 1].status = 'pending'
+                    copy[0] = { ...copy[0], chars }
                     return copy
                 })
+
                 setCharIndex((prev) => prev - 1)
                 return
             }
 
             if (e.key.length !== 1) return
-            if (charIndex >= typedChars.length) return
+            const activeChars = buffer[0].chars!
 
-            const expected = typedChars[charIndex].char
+            if (charIndex >= activeChars.length) return
+            // if (charIndex >= typedChars.length) return
+
+            // const expected = typedChars[charIndex].char
+            const expected = activeChars[charIndex].char
+
             const isCharCorrect = e.key === expected
             // ❌ Wrong character → accumulate into active word
             if (!isCharCorrect) {
                 const { start, end } = getWordRange(charIndex)
+                const chars = buffer[0].chars!
 
                 // Initialize new word buffer if needed
                 if (
@@ -235,13 +281,15 @@ const Thanos = () => {
                     activeWordMistakeRef.current = {
                         start,
                         end,
-                        word: typedChars.slice(start, end + 1).map(c => c.char).join(''),
+                        // word: typedChars.slice(start, end + 1).map(c => c.char).join(''),
+                        word: chars.slice(start, end + 1).map(c => c.char).join(''),
                         wrongLetters: [],
                         saved: false,
                     }
                 }
 
                 const relativeIndex = charIndex - start
+                // const chars = buffer[0].chars!
 
                 // Avoid duplicate letter entries
                 if (
@@ -251,7 +299,7 @@ const Thanos = () => {
                 ) {
                     activeWordMistakeRef.current.wrongLetters.push({
                         index: relativeIndex,
-                        expected: typedChars[charIndex].char,
+                        expected: chars[charIndex].char,
                         typed: e.key,
                     })
                 }
@@ -265,19 +313,38 @@ const Thanos = () => {
                     index: charIndex,
                 })
             )
-            setTypedChars((prev) => {
+            // setTypedChars((prev) => {
+            //     const copy = [...prev]
+            //     copy[charIndex] = {
+            //         ...copy[charIndex],
+            //         status: isCharCorrect ? 'correct' : 'wrong',
+            //         typed: e.key,
+            //     }
+            //     return copy
+            // })
+            setBuffer(prev => {
                 const copy = [...prev]
-                copy[charIndex] = {
-                    ...copy[charIndex],
+                const chars = [...copy[0].chars!]
+
+                chars[charIndex] = {
+                    ...chars[charIndex],
                     status: isCharCorrect ? 'correct' : 'wrong',
                     typed: e.key,
                 }
+
+                copy[0] = { ...copy[0], chars }
                 return copy
             })
+
             // ✅ WORD COMPLETION LOGIC (NO SPACE REQUIRED)
+            // const isWordEnd =
+            //     typedChars[charIndex + 1]?.char === ' ' ||
+            //     charIndex + 1 === typedChars.length
+
+            const chars = buffer[0].chars!
             const isWordEnd =
-                typedChars[charIndex + 1]?.char === ' ' ||
-                charIndex + 1 === typedChars.length
+                chars[charIndex + 1]?.char === ' ' ||
+                charIndex + 1 === chars.length
 
             if (isWordEnd) {
                 const { start, end } = getWordRange(charIndex)
@@ -310,12 +377,29 @@ const Thanos = () => {
             setCharIndex(nextIndex)
 
             /* Line completed */
-            if (nextIndex === typedChars.length) {
+            if (nextIndex === buffer[0].chars!.length) {
+                // if (nextIndex === typedChars.length) {
 
                 finalizeWordIfNeeded()
                 activeWordMistakeRef.current = null
 
                 // dispatch(completedLine())
+
+                setBuffer(prev => {
+                    const newThird = generateSentence(sentenceListPool, {
+                        maxWords: 10,
+                        maxChars: 80,
+                        category: selected.category,
+                        content: selected.content,
+                    })
+
+                    return [
+                        prev[1], // 👈 already split → becomes active
+                        { text: prev[2].text, chars: splitLine(prev[2].text) }, // split NOW
+                        { text: newThird }, // string only
+                    ]
+                })
+                setCharIndex(0)
 
                 // 🟣 CUSTOM MODE
                 if (customLines.length > 0) {
@@ -338,10 +422,10 @@ const Thanos = () => {
                     // setOffsetY(-LINE_HEIGHT)
 
                     setTimeout(() => {
-                        setLines([
-                            customLines[nextCustomIndex],
-                            customLines[nextCustomIndex + 1] || '',
-                        ])
+                        // setLines([
+                        //     customLines[nextCustomIndex],
+                        //     customLines[nextCustomIndex + 1] || '',
+                        // ])
                         setCustomIndex(nextCustomIndex)
                         // setOffsetY(0)
                         // setIsAnimating(false)
@@ -354,29 +438,21 @@ const Thanos = () => {
                 // setIsAnimating(true)
                 // setOffsetY(-LINE_HEIGHT)
 
-                setTimeout(() => {
-                    setLines((prev) => [
-                        prev[1],
-                        generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
-                    ])
-                    // setOffsetY(0)
-                    // setIsAnimating(false)
-                }, 1)
+                // setTimeout(() => {
+                //     setLines((prev) => [
+                //         prev[1],
+                //         generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+                //     ])
+                //     // setOffsetY(0)
+                //     // setIsAnimating(false)
+                // }, 1)
             }
 
         }
 
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [
-        charIndex,
-        typedChars,
-        // isAnimating,
-        sentenceListPool,
-        selected.time,
-        dispatch,
-        test.isRunning,
-    ])
+    }, [charIndex, buffer, sentenceListPool, test.isRunning])
 
     /* Timer */
     useEffect(() => {
@@ -417,9 +493,18 @@ const Thanos = () => {
         if (!customText) return
 
         setCustomIndex(0)
-        setLines([customLines[0] || '', customLines[1] || ''])
-        setTypedChars([])
+        // setLines([customLines[0] || '', customLines[1] || ''])
+        // setTypedChars([])
         setCharIndex(0)
+        const l1 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
+        const l2 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
+        const l3 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
+
+        setBuffer([
+            { text: l1, chars: splitLine(l1) },
+            { text: l2, chars: splitLine(l2) },
+            { text: l3 },
+        ])
         hasStartedRef.current = false
     }, [customText])
 
@@ -434,21 +519,21 @@ const Thanos = () => {
     useEffect(() => {
         if (sentenceListPool.length < 2) return
 
-        setLines([
-            generateSentence(sentenceListPool, {
-                category: selected.category,
-                content: selected.content,
-                maxWords: 10,
-                maxChars: 80,
-            }),
-            generateSentence(sentenceListPool, {
-                category: selected.category,
-                content: selected.content,
-                maxWords: 10,
-                maxChars: 80,
-            }),
-        ])
-        setTypedChars([])
+        // setLines([
+        //     generateSentence(sentenceListPool, {
+        //         category: selected.category,
+        //         content: selected.content,
+        //         maxWords: 10,
+        //         maxChars: 80,
+        //     }),
+        //     generateSentence(sentenceListPool, {
+        //         category: selected.category,
+        //         content: selected.content,
+        //         maxWords: 10,
+        //         maxChars: 80,
+        //     }),
+        // ])
+        // setTypedChars([])
         setCharIndex(0)
         // setOffsetY(0)
         // setIsAnimating(false)
@@ -458,15 +543,41 @@ const Thanos = () => {
         dispatch(resetTest())
 
         hasStartedRef.current = false
-        setTypedChars([])
+        // setTypedChars([])
         setRemainingTime(test.duration)
         setCharIndex(0)
         // setIsAnimating(false)
         // setOffsetY(0)
 
-        setLines([
-            generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
-            generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+        // setLines([
+        //     generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+        //     generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
+        // ])
+        const l1 = generateSentence(sentenceListPool, {
+            maxWords: 10,
+            maxChars: 80,
+            category: selected.category,
+            content: selected.content,
+        })
+
+        const l2 = generateSentence(sentenceListPool, {
+            maxWords: 10,
+            maxChars: 80,
+            category: selected.category,
+            content: selected.content,
+        })
+
+        const l3 = generateSentence(sentenceListPool, {
+            maxWords: 10,
+            maxChars: 80,
+            category: selected.category,
+            content: selected.content,
+        })
+
+        setBuffer([
+            { text: l1, chars: splitLine(l1) }, // active
+            { text: l2, chars: splitLine(l2) }, // next
+            { text: l3 },                       // hidden buffer
         ])
     }
 
@@ -477,15 +588,15 @@ const Thanos = () => {
                 <div className="p-2 h-18.75">
                     <div
                         className="w-full duration-300"
-                        // style={{
-                        //     transition: isAnimating
-                        //         ? 'transform 300ms ease-in-out'
-                        //         : 'none',
-                        // }}
+                    // style={{
+                    //     transition: isAnimating
+                    //         ? 'transform 300ms ease-in-out'
+                    //         : 'none',
+                    // }}
                     >
                         {/* CURRENT LINE */}
                         <div className="h-10 justify-center flex flex-wrap text-2xl font-mono">
-                            {typedChars.map((item, index) => {
+                            {/* {typedChars.map((item, index) => {
                                 let color = 'text-gray-500 mb-2'
                                 if (item.status === 'correct') color = 'text-white'
                                 if (item.status === 'wrong') color = 'text-red-500'
@@ -499,17 +610,32 @@ const Thanos = () => {
                                         {item.char === ' ' ? '\u00A0' : item.char}
                                     </span>
                                 )
+                            })} */}
+                            {buffer[0].chars!.map((item, index) => {
+                                let color = 'text-gray-500'
+                                if (item.status === 'correct') color = 'text-white'
+                                if (item.status === 'wrong') color = 'text-red-500'
+
+                                return (
+                                    <span
+                                        key={index}
+                                        className={`${color} ${index === charIndex ? 'cursor-blink' : ''}`}
+                                    >
+                                        {item.char === ' ' ? '\u00A0' : item.char}
+                                    </span>
+                                )
                             })}
                         </div>
 
                         {/* NEXT LINE */}
                         <div className="h-10 text-center font-medium text-2xl mt-1 font-mono text-gray-500">
-                            {lines[1]}
+                            {/* {lines[1]} */}
+                            {buffer[1].text}
                         </div>
                     </div>
                 </div>
-                <Tooltip title="Reset Test" placement='top'>
-                    <RefreshIcon onClick={handleReset} className="cursor-pointer" />
+                <Tooltip title="Reload Test" placement='top'>
+                    <FaRedoAlt onClick={handleReset} className="cursor-pointer text-secondary"/>
                 </Tooltip>
             </div>
         </section>
