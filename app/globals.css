@@ -47,11 +47,16 @@ body {
     transform: rotate(360deg);
   }
 }
+
 @keyframes cursorBlink {
-  0%, 50% {
+
+  0%,
+  50% {
     border-color: white;
   }
-  51%, 100% {
+
+  51%,
+  100% {
     border-color: transparent;
   }
 }
@@ -61,4 +66,8 @@ body {
   /* border-bottom-style: solid; */
   border-bottom: 3px solid white;
   animation: cursorBlink 800ms steps(1) infinite;
+}
+
+.ant-table-body {
+  overflow-y: auto !important;
 }
