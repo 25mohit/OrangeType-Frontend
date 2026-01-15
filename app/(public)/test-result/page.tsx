@@ -130,7 +130,6 @@ const TestResult = () => {
         return `${date}, ${time}`
     }
 
-    console.log('result', result)
     const takeScreenshot = async () => {
         if (!screenshotRef.current) return
 
@@ -233,7 +232,6 @@ const TestResult = () => {
             generatedAt: formatDateTime()
         })
     }
-
 
     const exportMenu: MenuProps['items'] = [
         {

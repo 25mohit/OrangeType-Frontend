@@ -106,7 +106,7 @@ const Thanos = () => {
         ]
     })
 
-    console.log('buffer', buffer)
+    // console.log('buffer', buffer)
     // const currentLine = lines[0]
 
     /* Init typed chars */
@@ -349,10 +349,12 @@ const Thanos = () => {
             if (isWordEnd) {
                 const { start, end } = getWordRange(charIndex)
 
-                const word = typedChars
-                    .slice(start, end + 1)
-                    .map(c => c.char)
-                    .join('')
+                // const word = typedChars
+                //     .slice(start, end + 1)
+                //     .map(c => c.char)
+                //     .join('')
+                const chars = buffer[0].chars!
+                const word = chars.slice(start, end + 1).map(c => c.char).join('')
 
                 // ❌ wrong word (already tracked mistakes)
                 if (activeWordMistakeRef.current) {
