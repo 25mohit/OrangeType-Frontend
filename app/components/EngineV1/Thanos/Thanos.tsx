@@ -194,7 +194,6 @@ const Thanos = () => {
         redirect('/test-result')
     }
 
-    console.log('test', test)
     /* Keyboard handler */
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
