@@ -226,7 +226,7 @@ const Thanos = () => {
             // ✅ Start test only once
             if (!test.isRunning && !hasStartedRef.current && isAlphabetKey(e.key)
             ) {
-                dispatch(startTest(test.duration))
+                dispatch(startTest())
                 sessionStorage.removeItem('r')
                 setRemainingTime(test.duration)
                 dispatch(setActiveMenu(null))
@@ -480,7 +480,7 @@ const Thanos = () => {
                 finalizeTest(test.duration)
 
             }
-        }, 200)
+        }, 10)
 
         return () => clearInterval(interval)
     }, [test.isRunning, test.startedAt, test.duration, dispatch])
