@@ -3,7 +3,7 @@ import PageLayout from '@/app/Layout/PageLayout'
 import { OrangeTypeLogo, RefreshIcon } from '../../icons'
 import { Dropdown, MenuProps, Tooltip } from 'antd'
 import { useEffect, useRef, useState } from 'react'
-import { decryptData } from '@/lib/encryption.server'
+import { decryptData, encryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
 import { TestState } from '@/slices/testSlice'
 import { useDispatch, useSelector } from 'react-redux'
@@ -106,10 +106,26 @@ const TestResult = () => {
     // }
 
     useEffect(() => {
-        if (result && Object.keys(result).length > 0) {
+        if (!result || Object.keys(result).length === 0) return
+
+        const rawSession = sessionStorage.getItem('s')
+        const rawLocal = localStorage.getItem('s')
+
+        // ✅ FIRST TIME: storage missing → save + dispatch
+        if (!rawSession || !rawLocal) {
+            console.log('no session or local → saving & dispatching')
+
+            const encrypted = JSON.stringify(encryptData({ s: true }))
+            sessionStorage.setItem('s', encrypted)
+            localStorage.setItem('s', encrypted)
+
             dispatch(saveTestResult(result))
+            return
         }
-    }, [result])
+
+    }, [result, dispatch])
+
+
 
     const formatDateTime = () => {
         const d = new Date()
