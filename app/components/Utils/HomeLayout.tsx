@@ -53,7 +53,7 @@ const HomeLayout = () => {
     }, [isLoggedInUser]);
 
 
-    const isMedium = useMinBreakpoint('md')
+    const isMedium = useMinBreakpoint('sm')
     if (!mounted) return <MainLoading />
 
 
@@ -61,7 +61,7 @@ const HomeLayout = () => {
         <>
             {true ?
                 <div className='flex max-w-[90vw] p-1 w-full flex-col'>
-                    <FeaturesSelector />
+                    {isMedium && <FeaturesSelector />}
                     <Thanos />
                 </div> :
                 <div className='text-disabled flex flex-col text-sm gap-2 h-full items-center justify-center text-center px-10'>

@@ -5,7 +5,6 @@ import TimeSection from './sections/TimeSection'
 import ContentSection from './sections/ContentSection'
 import CategorySection from './sections/CategorySection'
 import CustomeSection from './sections/CustomeSection'
-import { RefreshIcon } from '../../icons'
 import {
   setActiveMenu,
   resetAll,

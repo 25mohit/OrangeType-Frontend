@@ -12,11 +12,13 @@ import { useDispatch, useSelector } from 'react-redux'
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
 import Lottie from 'lottie-react'
 import { useMinBreakpoint } from '@/app/hooks/useScreenSize'
-
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
 interface NotificationPanelProps {
     open: boolean
     onClose: () => void
     notification: any
+    profileUrl: string
 }
 
 const panelVariants = {
@@ -36,6 +38,7 @@ export default function NotificationPanel({
     open,
     onClose,
     notification,
+    profileUrl
 }: NotificationPanelProps) {
     const dispatch = useDispatch<AppDispatch>();
 
@@ -90,7 +93,7 @@ export default function NotificationPanel({
         }
     }, [open]);
 
-    const isMedium = useMinBreakpoint('sm')    
+    const isMedium = useMinBreakpoint('sm')
 
     return (
         <AnimatePresence onExitComplete={() => {
@@ -120,7 +123,7 @@ export default function NotificationPanel({
                     >
                         {/* Header */}
                         <div className="h-14 px-4 flex items-center justify-between border-b border-white/10">
-                            {isLoggedInUser?.username && !isMedium ? <div className="text-sm font-semibold flex flex-col text-orange-400">
+                            {isLoggedInUser?.username && !isMedium ? <div onClick={() => {onClose(); redirect(profileUrl)}} className="text-sm font-semibold flex flex-col text-orange-400">
                                 {isLoggedInUser?.username}
                                 <span className="text-xs text-gray-500">{isLoggedInUser?.email}</span>
                             </div> : <span className="text-sm font-semibold text-orange-400">

@@ -22,8 +22,6 @@ import { encryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
 import { generateSentence } from './utils/generateSentence'
 import { saveTestResult } from '@/slices/testThunk'
-import { RefreshIcon } from '../../icons'
-// import { sentenceListPool1 as sentenceListPool } from './snaps/lang/sentenceListPool1'
 import { getWords } from './snaps/words/getWords'
 import { Difficulty } from './snaps/words/languages/en/easy'
 import { setActiveMenu } from '@/slices/featuresSelectorSlice'
@@ -724,14 +722,14 @@ const Thanos = () => {
     }, [buffer[0].text])
 
     return (
-        <section className="flex flex-col bgyellow-400 w-full justify-center">
+        <section className="flex flex-col w-full justify-center">
             <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
             <div className={`w-full flex flex-col justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
                 <div className="p-2 h-18.75">
                     <div
-                        className="w-full flex flex-col gap-3 b-blue-400">
+                        className="w-full flex flex-col gap-3 max-sm:gap-0 p-1">
                         {/* CURRENT LINE */}
-                        <div ref={lineRef} className="h-10 justify-center flex flex-wrap text-3xl font-mono">
+                        <div ref={lineRef} className="h-10 max-sm:h-8 justify-center flex flex-wrap text-3xl max-sm:text-xl font-mono">
                             {/* {typedChars.map((item, index) => {
                                 let color = 'text-gray-500 mb-2'
                                 if (item.status === 'correct') color = 'text-white'
@@ -764,7 +762,7 @@ const Thanos = () => {
                         </div>
 
                         {/* NEXT LINE */}
-                        <div className="h-10 leading-8.5 w-full overflow-hidden text-center font-medium text-3xl font-mono text-gray-500">
+                        <div className="h-10 max-sm:h-8 leading-8.5 w-full overflow-hidden text-center font-medium text-3xl max-sm:text-xl font-mono text-gray-500">
                             {/* {lines[1]} */}
                             {buffer[1].text}
                         </div>
