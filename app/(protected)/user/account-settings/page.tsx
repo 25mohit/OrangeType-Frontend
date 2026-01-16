@@ -248,6 +248,8 @@ const AccountSettings = () => {
     // signOut({ redirect: true, callbackUrl: '/login' })
   }
   
+  console.log('isValidPassRes', isValidPassRes, socialRes);
+  
   return (
     <section>
       <div className='flex max-md:flex-col gap-5'>
@@ -255,7 +257,7 @@ const AccountSettings = () => {
           <CardLayout className='p-4 flex flex-col gap-5 pb-6'>
             <h3 className='text-xl font-semibold'>Change Password</h3>
             <div className='flex flex-col gap-4'>
-              <UsernameInputField disabled={socialRes?.user?.type !== 'web'} value={passwordForm.old} onChange={(e) => handlePasswordChange('old', e.target.value)}
+              <UsernameInputField disabled={socialRes !== null && socialRes?.user?.type !== 'web'} value={passwordForm.old} onChange={(e) => handlePasswordChange('old', e.target.value)}
                 loading={checkPassLoading || false} label='Enter your old Password' />
               <InputField value={passwordForm.new} onChange={(e) => handlePasswordChange('new', e.target.value)} disabled={!isValidPassRes?.success} label='Enter your new Password' type="password" />
               <InputField value={passwordForm.confirm} onChange={(e) => handlePasswordChange('confirm', e.target.value)} disabled={!isValidPassRes?.success} label='Confirm your new Password' type="password" />
