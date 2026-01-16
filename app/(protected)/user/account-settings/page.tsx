@@ -42,8 +42,6 @@ const AccountSettings = () => {
   const dispatch = useDispatch<AppDispatch>()
   const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes } = useSelector((state: RootState) => state.user);
   const { logoutResponse, checkPassLoading, isValidPassRes, passError, isUpdateRes, updatePassErr, updatePassLoad, socialRes } = useSelector((state: RootState) => state.auth);
-
-  console.log('usernameRes',usernameRes);
   
   useEffect(() => {
     if (socialResponse && Object.keys(socialResponse).length > 0 && socialResponse.success) {
@@ -138,8 +136,6 @@ const AccountSettings = () => {
     const d = v !== 'null' && decryptData(JSON.parse(v)) as { facebook?: string; instagram?: string; twitter?: string };
     const d2 = m !== 'null' && decryptData(mo) as any
     const d3 = u !== 'null' && decryptData(us) as { username: string }
-
-    console.log('us', us, d3);
     
     if (d2 && d2.length > 0) {
       setMobile(d2);

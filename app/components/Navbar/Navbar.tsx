@@ -15,6 +15,7 @@ import { checkLoginStatus, isJwtExpired, LoggedInUser } from "@/lib/function";
 import { BellIcon, OrangeTypeLogo } from "@/app/icons";
 import NotificationPanel from "./components/NotificationPanel";
 import { getNotification } from "@/slices/notificationAuth";
+import { Twirl as Hamburger } from 'hamburger-react'
 
 export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -28,8 +29,7 @@ export default function Navbar() {
   );
   const { isRunning } = useSelector((state: RootState) => state.test)
   const { notification } = useSelector((state: RootState) => state.notifyAuth)
-  
-  console.log("isLoggedInUser", isLoggedInUser  )
+
   const checkAuth = async () => {
     const data = await checkLoginStatus()
     // ✅ HANDLE NULL FIRST
@@ -113,31 +113,24 @@ export default function Navbar() {
 
             {/* Right */}
             {(isLoggedIn && isLoggedInUser) ?
-              <div className={`flex w-fit ${isLoggedInUser?.username?.length > 15 ? 'items-start mt-2' : 'items-center'} gap-5 max-sm:gap-1 h-fit max-sm:pt-1.5 transition-opacity duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+              <div className={`flex max-sm:hidden w-fit gap-3 h-fit ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
 
                 <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
-                  <BellIcon className=""/>
+                  <BellIcon className="" />
                   {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
                 </span>
-                <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex ${isLoggedInUser?.username?.length > 15 ? 'max-sm:flex-col ' : ''} items-center gap-2 text-white/70`}>
+                <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2 text-white/70`}>
                   <UserIcon />
-                  <span className={`text-sm ${isLoggedInUser?.username?.length > 15 ? 'max-sm:text-[12px]' : ''}`}>{isLoggedInUser.username}</span>
+                  <span className="text-sm">{isLoggedInUser.username}</span>
                 </Link>
 
               </div> :
               <Link className={`transition-opacity flex items-center duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} href='/login'>
-                {/* <button
-                  onClick={() => setOpenNotification(true)}
-                  className="text-white"
-                >
-                  <BellIcon className="h-5 w-5" />
-
-                  <span className="h-4 w-4 bg-orange-500 rounded-full" >N</span>
-                </button> */}
-                {/* <BellIcon className="h-5 w-5" /> */}
                 <UserIcon className="h-5 w-5" />
               </Link>}
-
+            <div className="max-sm:block hidden">
+              <Hamburger size={23} color="rgba(255, 255, 255, 0.8)" toggled={openNotification} toggle={setOpenNotification} />
+            </div>
           </div>
           <NotificationPanel notification={notification} open={openNotification} onClose={() => setOpenNotification(false)} />
 
