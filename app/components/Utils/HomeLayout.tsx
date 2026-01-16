@@ -60,7 +60,7 @@ const HomeLayout = () => {
     return (
         <>
             {true ?
-                <div className='flex bg-purple-400 max-w-[90vw] p-1 w-full flex-col'>
+                <div className='flex max-w-[90vw] p-1 w-full flex-col'>
                     <FeaturesSelector />
                     <Thanos />
                 </div> :

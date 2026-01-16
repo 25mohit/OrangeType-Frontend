@@ -247,9 +247,7 @@ const AccountSettings = () => {
     signOut({ redirect: false })
     // signOut({ redirect: true, callbackUrl: '/login' })
   }
-  
-  console.log('isValidPassRes', isValidPassRes, socialRes);
-  
+    
   return (
     <section>
       <div className='flex max-md:flex-col gap-5'>
