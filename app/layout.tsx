@@ -29,6 +29,14 @@ export const metadata: Metadata = {
     template: "%s | OrangeType",
   },
   description: "OrangeType is a free typing practice platform to improve typing speed, accuracy and WPM with real-time tests.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   keywords: [
     "typing practice",
     "typing speed test",

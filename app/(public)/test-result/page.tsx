@@ -113,7 +113,6 @@ const TestResult = () => {
 
         // ✅ FIRST TIME: storage missing → save + dispatch
         if (!rawSession || !rawLocal) {
-            console.log('no session or local → saving & dispatching')
 
             const encrypted = JSON.stringify(encryptData({ s: true }))
             sessionStorage.setItem('s', encrypted)
