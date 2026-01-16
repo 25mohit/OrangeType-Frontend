@@ -22,19 +22,32 @@ const ProfileStatistics = () => {
   useEffect(() => {
     dispatch(getStatisticsOverview())
   }, [])
+
   const formatDuration = (seconds: number) => {
+    if (!seconds || seconds <= 0) return '0s'
+
     const d = moment.duration(seconds, 'seconds')
+
+    const years = Math.floor(d.asYears())
+    d.subtract(moment.duration(years, 'years'))
+
+    const months = Math.floor(d.asMonths())
+    d.subtract(moment.duration(months, 'months'))
 
     const days = Math.floor(d.asDays())
     const hours = d.hours()
     const minutes = d.minutes()
     const secs = d.seconds()
 
-    if (days > 0) return `${days}d ${hours}h ${minutes}m`
+    if (years > 0) return `${years}y ${months}mo`
+    if (months > 0) return `${months}mo ${days}d`
+    if (days > 0) return `${days}d ${hours}h`
     if (hours > 0) return `${hours}h ${minutes}m`
     if (minutes > 0) return `${minutes}m ${secs}s`
+
     return `${secs}s`
   }
+
   const radius = 45
   const circumference = 2 * Math.PI * radius
   const accuracy = statistics?.avgAccuracy ?? 0
@@ -201,7 +214,7 @@ const ProfileStatistics = () => {
           </CardLayout> */}
           <CardLayout className='h-32 max-sm:h-26 ov'>
             <div className='flex h-full items-center pl-4.25 gap-4'>
-              <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
+              <div title={`${statistics?.totalTimePlayed} seconds`} className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
                 {!isStatisticsLoading ? formatDuration(statistics?.totalTimePlayed || 0) : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
               <div className='flex flex-col text-[17px] max-sm:flex-row gap-2'>
