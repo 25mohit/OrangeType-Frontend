@@ -263,7 +263,41 @@ const Thanos = () => {
             if (e.key.length !== 1) return
             const activeChars = buffer[0].chars!
 
+            if (e.key === ' ' && charIndex >= activeChars.length) {
+                finalizeWordIfNeeded()
+                activeWordMistakeRef.current = null
+
+                setBuffer(prev => {
+                    const newThird = generateSentence(sentenceListPool, {
+                        maxWords: 10,
+                        maxChars: 80,
+                        category: selected.category,
+                        content: selected.content,
+                    })
+
+                    return [
+                        prev[1], // 2nd becomes 1st
+                        { text: prev[2].text, chars: splitLine(prev[2].text) }, // 3rd becomes 2nd
+                        { text: newThird }, // New 3rd
+                    ]
+                })
+                setCharIndex(0)
+
+                // Handle Custom Mode Index
+                if (customLines.length > 0) {
+                    const nextCustomIndex = customIndex + 1
+                    if (nextCustomIndex >= customLines.length) {
+                        const elapsed = (Date.now() - test.startedAt!) / 1000
+                        finalizeTest(Number(elapsed.toFixed(2)))
+                        return
+                    }
+                    setCustomIndex(nextCustomIndex)
+                }
+                return // Exit after swapping
+            }
+
             if (charIndex >= activeChars.length) return
+            if (e.key.length !== 1) return
             // if (charIndex >= typedChars.length) return
 
             // const expected = typedChars[charIndex].char
@@ -374,7 +408,6 @@ const Thanos = () => {
                 activeWordMistakeRef.current = null
             }
 
-
             dispatch(recordChar(isCharCorrect ? 'correct' : 'wrong'))
 
             const nextIndex = charIndex + 1
@@ -389,21 +422,21 @@ const Thanos = () => {
 
                 // dispatch(completedLine())
 
-                setBuffer(prev => {
-                    const newThird = generateSentence(sentenceListPool, {
-                        maxWords: 10,
-                        maxChars: 80,
-                        category: selected.category,
-                        content: selected.content,
-                    })
+                // setBuffer(prev => {
+                //     const newThird = generateSentence(sentenceListPool, {
+                //         maxWords: 10,
+                //         maxChars: 80,
+                //         category: selected.category,
+                //         content: selected.content,
+                //     })
 
-                    return [
-                        prev[1], // 👈 already split → becomes active
-                        { text: prev[2].text, chars: splitLine(prev[2].text) }, // split NOW
-                        { text: newThird }, // string only
-                    ]
-                })
-                setCharIndex(0)
+                //     return [
+                //         prev[1], // 👈 already split → becomes active
+                //         { text: prev[2].text, chars: splitLine(prev[2].text) }, // split NOW
+                //         { text: newThird }, // string only
+                //     ]
+                // })
+                // setCharIndex(0)
 
                 // 🟣 CUSTOM MODE
                 if (customLines.length > 0) {
