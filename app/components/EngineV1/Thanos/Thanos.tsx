@@ -36,6 +36,7 @@ interface TypedChar {
 }
 interface LineBuffer {
     text: string
+    visibleText?: string
     chars?: TypedChar[] // present only for split lines
 }
 
@@ -645,22 +646,93 @@ const Thanos = () => {
             { text: l3 },                       // hidden buffer
         ])
     }
+    // const measureCanvas = document.createElement('canvas')
+    // const ctx = measureCanvas.getContext('2d')!
+    // console.log('ctx', ctx);
+
+    const canvasRef = useRef<HTMLCanvasElement | null>(null)
+    const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
+
+    useEffect(() => {
+        canvasRef.current = document.createElement('canvas')
+        ctxRef.current = canvasRef.current.getContext('2d')
+    }, [])
+
+    const lineRef = useRef<HTMLDivElement>(null)
+
+    function getVisibleWordCount(
+        text: string,
+        containerWidth: number
+    ) {
+        const ctx = ctxRef.current
+        if (!ctx || !lineRef.current) return 0
+
+        const style = window.getComputedStyle(lineRef.current)
+
+        ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+
+        const words = text.split(' ')
+        let usedWidth = 0
+        let count = 0
+
+        for (let i = 0; i < words.length; i++) {
+            const chunk = i === 0 ? words[i] : ' ' + words[i]
+
+            const w = ctx.measureText(chunk).width
+
+            if (usedWidth + w > containerWidth) {
+                // always allow at least 1 word
+                return count === 0 ? 1 : count
+            }
+
+            usedWidth += w
+            count++
+        }
+
+        return count
+    }
+    console.log('canvas font:', ctxRef.current?.font, buffer)
+
+    useEffect(() => {
+        const handleResize = () => {
+            if (!lineRef.current) return
+
+            const width = lineRef.current.clientWidth
+            console.log('width', width);
+            const fullText = buffer[0].text
+
+            const wordCount = getVisibleWordCount(fullText, width)
+            console.log('wordCount', wordCount);
+            const visibleText = fullText
+                .split(' ')
+                .slice(0, wordCount)
+                .join(' ')
+            console.log('visibleText', visibleText);
+            setBuffer(prev => {
+                const copy = [...prev]
+                copy[0] = {
+                    ...copy[0],
+                    visibleText,
+                    chars: splitLine(visibleText),
+                }
+                return copy
+            })
+        }
+
+        handleResize()
+        window.addEventListener('resize', handleResize)
+        return () => window.removeEventListener('resize', handleResize)
+    }, [buffer[0].text])
 
     return (
-        <section className="flex flex-col justify-center">
+        <section className="flex flex-col bg-yellow-400 w-full justify-center">
             <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
-            <div className={`w-315 flex flex-col justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
+            <div className={`bg-red-400 w-full flex flex-col justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
                 <div className="p-2 h-18.75">
                     <div
-                        className="w-full duration-300"
-                    // style={{
-                    //     transition: isAnimating
-                    //         ? 'transform 300ms ease-in-out'
-                    //         : 'none',
-                    // }}
-                    >
+                        className="w-full bg-blue-400">
                         {/* CURRENT LINE */}
-                        <div className="h-10 justify-center flex flex-wrap text-2xl font-mono">
+                        <div ref={lineRef} className="h-10 bg-green-400 justify-center flex flex-wrap text-2xl font-mono">
                             {/* {typedChars.map((item, index) => {
                                 let color = 'text-gray-500 mb-2'
                                 if (item.status === 'correct') color = 'text-white'
@@ -693,7 +765,7 @@ const Thanos = () => {
                         </div>
 
                         {/* NEXT LINE */}
-                        <div className="h-10 text-center font-medium text-2xl mt-1 font-mono text-gray-500">
+                        <div className="h-10 leading-8.5 bg-orange-400 w-full overflow-hidden text-center font-medium text-2xl mt-1 font-mono text-gray-500">
                             {/* {lines[1]} */}
                             {buffer[1].text}
                         </div>
