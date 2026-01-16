@@ -228,6 +228,8 @@ const Thanos = () => {
             ) {
                 dispatch(startTest())
                 sessionStorage.removeItem('r')
+                sessionStorage.removeItem('s')
+                localStorage.removeItem('s')
                 setRemainingTime(test.duration)
                 dispatch(setActiveMenu(null))
                 hasStartedRef.current = true

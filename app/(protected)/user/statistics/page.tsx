@@ -10,6 +10,7 @@ import { AppDispatch, RootState } from '@/store/store'
 import { getStatisticsOverview } from '@/slices/statisticsSlice'
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
 import Lottie from 'lottie-react'
+import moment from 'moment'
 
 const ProfileStatistics = () => {
   const [isSplit, setIsSplit] = useState(false)
@@ -21,6 +22,24 @@ const ProfileStatistics = () => {
   useEffect(() => {
     dispatch(getStatisticsOverview())
   }, [])
+  const formatDuration = (seconds: number) => {
+    const d = moment.duration(seconds, 'seconds')
+
+    const days = Math.floor(d.asDays())
+    const hours = d.hours()
+    const minutes = d.minutes()
+    const secs = d.seconds()
+
+    if (days > 0) return `${days}d ${hours}h ${minutes}m`
+    if (hours > 0) return `${hours}h ${minutes}m`
+    if (minutes > 0) return `${minutes}m ${secs}s`
+    return `${secs}s`
+  }
+  const radius = 45
+  const circumference = 2 * Math.PI * radius
+  const accuracy = statistics?.avgAccuracy ?? 0
+
+  const offset = circumference * (1 - accuracy / 100)
 
   return (
     <div className='flex max-lg:flex-col w-full gap-5'>
@@ -45,7 +64,7 @@ const ProfileStatistics = () => {
             </div>
           </CardLayout>
           <CardLayout
-            className="
+            className=" h-32
                 basis-1/3
                 transition-all
               "
@@ -57,38 +76,41 @@ const ProfileStatistics = () => {
                 autoplay
                 className="w-20 h-20 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
               /> : <>
-                <div className="w-16 h-16 progress-high">
+                <div className="w-16 h-16 relative">
                   <svg viewBox="0 0 100 100" className="-rotate-90">
+                    {/* Background */}
                     <circle
                       cx="50"
                       cy="50"
-                      r="45"
+                      r={radius}
                       fill="none"
                       stroke="#1f2937"
                       strokeWidth="10"
                     />
 
+                    {/* Progress */}
                     <circle
-                      className="progress transition-all duration-500"
                       cx="50"
                       cy="50"
-                      r="45"
+                      r={radius}
                       fill="none"
                       strokeWidth="10"
                       strokeLinecap="round"
-                      strokeDasharray="283"
-                      stroke-dashoffset="70"
+                      stroke="#22c55e" // green
+                      strokeDasharray={circumference}
+                      strokeDashoffset={offset}
+                      className="transition-all duration-700 ease-out"
                     />
                   </svg>
 
                 </div>
-                <span className='absolute top-[23%] italic'>{statistics?.avgAccuracy}%</span>
+                <span className='absolute top-[30%] text-[10px] italic'>{statistics?.avgAccuracy}%</span>
                 <p className='text-6'>Accuracy</p>
               </>}
             </div>
           </CardLayout>
           <CardLayout
-            className="
+            className=" h-32
                 basis-1/3
                 transition-all overflow-hidden
               "
@@ -131,34 +153,34 @@ const ProfileStatistics = () => {
           </CardLayout>
         </div>
         <div className='grid grid-cols-3 max-md:grid-cols-2 max-sm:grid-cols-1 gap-5'>
-          <CardLayout className='h-32'>
-            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
+          <CardLayout className='h-32 max-sm:h-26 ov'>
+            <div className='flex h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
                 {!isStatisticsLoading ? statistics?.maxWpm : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
-              <div className='flex flex-col text-[17px] '>
+              <div className='flex flex-col text-[17px] max-sm:flex-row gap-2'>
                 <p>Highest</p>
                 <p> WPM</p>
               </div>
             </div>
           </CardLayout>
-          <CardLayout className='h-32'>
-            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
+          <CardLayout className='h-32 max-sm:h-26 ov'>
+            <div className='flex h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
                 {!isStatisticsLoading ? statistics?.bestAccuracy : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
-              <div className='flex flex-col text-[17px] '>
+              <div className='flex flex-col text-[17px] max-sm:flex-row gap-2'>
                 <p>Best</p>
                 <p>Accuracy</p>
               </div>
             </div>
           </CardLayout>
-          <CardLayout className='h-32'>
-            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
+          <CardLayout className='h-32 max-sm:h-26 ov'>
+            <div className='flex h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
                 {!isStatisticsLoading ? statistics?.avgKeystrokes : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
-              <div className='flex flex-col text-[17px] '>
+              <div className='flex flex-col text-[17px] max-sm:flex-row gap-2'>
                 <p>Average</p>
                 <p>Keystrokes</p>
               </div>
@@ -166,30 +188,30 @@ const ProfileStatistics = () => {
           </CardLayout>
         </div>
         <div className='grid grid-cols-3 max-md:grid-cols-2 max-sm:grid-cols-1 gap-5'>
-          {/* <CardLayout className='h-32'>
-            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
+          {/* <CardLayout className='h-32 max-sm:h-26 ov'>
+            <div className='flex h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
                 {!isStatisticsLoading ? statistics?.totalTests : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
-              <div className='flex flex-col text-[17px] '>
+              <div className='flex flex-col text-[17px] max-sm:flex-row gap-2'>
                 <p>Backspace</p>
                 <p>Rate</p>
               </div>
             </div>
           </CardLayout> */}
-          <CardLayout className='h-32'>
-            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
+          <CardLayout className='h-32 max-sm:h-26 ov'>
+            <div className='flex h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
-                {!isStatisticsLoading ? statistics?.totalTimePlayed : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+                {!isStatisticsLoading ? formatDuration(statistics?.totalTimePlayed || 0) : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
-              <div className='flex flex-col text-[17px] '>
+              <div className='flex flex-col text-[17px] max-sm:flex-row gap-2'>
                 <p>Time</p>
                 <p>Played</p>
               </div>
             </div>
           </CardLayout>
-          <CardLayout className='h-32'>
-            <div className='flex max-md:justify-center h-full items-center pl-4.25 gap-4'>
+          <CardLayout className='h-32 max-sm:h-26 overflow-hidden'>
+            <div className='flex h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
                 {!isStatisticsLoading ? `${statistics?.consistencyScore}%` : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
