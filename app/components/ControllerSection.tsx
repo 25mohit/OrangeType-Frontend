@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RefreshIcon } from "./icons";
+import { FaRedoAlt } from "react-icons/fa";
 
 type TopTab = "Time" | "Content" | "Category" | "Custom";
 type TimePreset = "15s" | "30s" | "1m" | "Custom";
@@ -137,7 +137,8 @@ const topLabel = (t: TopTab) => {
           aria-label="Refresh"
           onClick={resetAll} // ✅ change: full reset
         >
-          <RefreshIcon className="h-5 w-5" />
+          <FaRedoAlt className="text-lg text-secondary hover:text-white" />
+          {/* <RefreshIcon className="h-5 w-5" /> */}
         </button>
       </div>
 
