@@ -6,7 +6,7 @@ import InputField from '@/app/components/Utils/InputField'
 import UsernameInputField from '@/app/components/Utils/UsernameInputField'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import { decryptData } from '@/lib/encryption.server'
-import { checkCurrentPasswordForUpdate, clearAuthState, logoutUser, updateCurrentPassword } from '@/slices/authSlice'
+import { checkCurrentPasswordForUpdate, clearAuthState, logoutUser, updateCurrentPassword, updateUsernameAfterUpdate } from '@/slices/authSlice'
 import { showNotification } from '@/slices/notificationSlice'
 import { addMobileNumber, addSocialMedia, addUserName, resetUserState } from '@/slices/userSlice'
 import { AppDispatch, RootState } from '@/store/store'
@@ -43,6 +43,8 @@ const AccountSettings = () => {
   const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes } = useSelector((state: RootState) => state.user);
   const { logoutResponse, checkPassLoading, isValidPassRes, passError, isUpdateRes, updatePassErr, updatePassLoad, socialRes } = useSelector((state: RootState) => state.auth);
 
+  console.log('usernameRes',usernameRes);
+  
   useEffect(() => {
     if (socialResponse && Object.keys(socialResponse).length > 0 && socialResponse.success) {
       dispatch(showNotification({
@@ -71,6 +73,7 @@ const AccountSettings = () => {
         type: "success",
         placement: "bottomRight",
       }))
+      dispatch(updateUsernameAfterUpdate({username}))
     }
     if (isValidPassRes && Object.keys(isValidPassRes).length > 0 && isValidPassRes.success) {
       dispatch(showNotification({
@@ -136,6 +139,8 @@ const AccountSettings = () => {
     const d2 = m !== 'null' && decryptData(mo) as any
     const d3 = u !== 'null' && decryptData(us) as { username: string }
 
+    console.log('us', us, d3);
+    
     if (d2 && d2.length > 0) {
       setMobile(d2);
     }

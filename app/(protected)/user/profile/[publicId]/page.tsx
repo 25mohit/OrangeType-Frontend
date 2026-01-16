@@ -41,7 +41,7 @@ const Profile = () => {
       sessionStorage.setItem('m', JSON.stringify(encryptData(userProfile.mobile)));
       setProfieImg(userProfile?.avatar)
       if (publicId) {
-        sessionStorage.setItem('u', JSON.stringify(encryptData({ publicId })));
+        sessionStorage.setItem('u', JSON.stringify(encryptData({ publicId, username: userProfile?.username })));
       }
     }
   }, [userProfile])

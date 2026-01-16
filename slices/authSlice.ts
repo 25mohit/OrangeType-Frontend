@@ -227,6 +227,9 @@ const authSlice = createSlice({
         ) => {
             state.isLoggedInUser = action.payload.user
         },
+        updateUsernameAfterUpdate: (state, action: PayloadAction<{username: string}>) => {
+            state.isLoggedInUser = {...state.isLoggedInUser, username: action.payload.username}
+        },
     },
     extraReducers: (builder) => {
         // Register
@@ -372,7 +375,7 @@ const authSlice = createSlice({
     },
 });
 
-export const { clearAuthState, setAuthFromStorage, logout } = authSlice.actions;
+export const { clearAuthState, setAuthFromStorage, logout, updateUsernameAfterUpdate } = authSlice.actions;
 export default authSlice.reducer;
 
 // Selector
