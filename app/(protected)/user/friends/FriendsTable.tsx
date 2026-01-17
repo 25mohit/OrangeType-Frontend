@@ -18,7 +18,7 @@ import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 import ReactPaginate from 'react-paginate';
 import { useDispatch, useSelector } from 'react-redux';
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
-import { socket } from '@/lib/socket';
+import { getSocket } from '@/lib/socket';
 
 const columns = [
     { label: 'Name', width: '25%' },
@@ -60,12 +60,13 @@ const FriendsTable = () => {
         { key: '3', label: <ReportIcon /> },
     ];
 
+    const socket = getSocket()
     const challengeFriendHandler = (dt: any) => {
         console.log('socket connected?', socket.connected, socket.id)
-        console.log('emitting match:request', dt?._id)
+        console.log('emitting match:request', dt,dt?.id)
 
         socket.emit('match:request', {
-            toUserId: dt?._id
+            toUserId: dt?.id
         })
     }
     return (

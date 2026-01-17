@@ -1,5 +1,12 @@
-import { io } from 'socket.io-client'
+import { io, Socket } from 'socket.io-client'
 
-export const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL, {
-    autoConnect: false
-})
+let socket: Socket | null = null
+
+export const getSocket = () => {
+    if (!socket) {
+        socket = io(process.env.NEXT_PUBLIC_SOCKET_URL!, {
+            autoConnect: false,
+        })
+    }
+    return socket
+}

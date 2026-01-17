@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { socket } from '@/lib/socket'
+import { getSocket } from '@/lib/socket'
 
 export default function SocketProvider({
     children,
@@ -15,6 +15,8 @@ export default function SocketProvider({
             console.warn('⏳ No token yet, skipping socket connect')
             return
         }
+        const socket = getSocket()
+
         socket.auth = { token }
 
         socket.connect()
@@ -27,9 +29,15 @@ export default function SocketProvider({
             console.error('❌ socket error', err.message)
         })
 
+        // socket.on('match:incoming', ({ from }) => {
+        //     console.log('📩 Incoming match request from', from)
+        //     // open modal / toast / global store
+        // })
+
         return () => {
             socket.off('connect')
-            socket.disconnect()
+            // socket.off('match:incoming')
+            // socket.disconnect()
         }
     }, [])
 

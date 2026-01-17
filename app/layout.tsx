@@ -9,6 +9,7 @@ import SessionProvider from "@/providers/SessionProvider";
 import Script from "next/script";
 import GlobalLoader from "./components/Utils/GlobalLoader";
 import SocketProvider from "@/providers/SocketProvider";
+import { MatchProvider } from "@/context/MatchContext";
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 
@@ -116,9 +117,11 @@ export default function RootLayout({
             <NotificationProvider />
             <GlobalLoader />
             <SocketProvider>
-              <Navbar />
-              {children}
-              <Footer />
+              <MatchProvider>
+                <Navbar />
+                {children}
+                <Footer />
+              </MatchProvider>
             </SocketProvider>
           </ReduxProvider>
         </SessionProvider>
