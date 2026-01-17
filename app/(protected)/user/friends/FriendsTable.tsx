@@ -8,6 +8,7 @@ import {
     DotMenu,
     ReportIcon,
 } from '@/app/icons';
+
 import { getExistingFriends, unFriend } from '@/slices/friendsSlice';
 import { AppDispatch, RootState } from '@/store/store';
 import { Dropdown, type MenuProps } from 'antd';
@@ -17,6 +18,7 @@ import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 import ReactPaginate from 'react-paginate';
 import { useDispatch, useSelector } from 'react-redux';
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
+import { socket } from '@/lib/socket';
 
 const columns = [
     { label: 'Name', width: '25%' },
@@ -28,7 +30,7 @@ const columns = [
     { label: 'Accuracy', width: '10%' },
     // { label: 'Total Matches', width: '10%' },
     // { label: 'Win %', width: '7%' },
-    // { label: 'Challenge', width: '10%' },
+    { label: 'Challenge', width: '15%' },
     // { label: '', width: '20%' },
 ];
 
@@ -58,6 +60,14 @@ const FriendsTable = () => {
         { key: '3', label: <ReportIcon /> },
     ];
 
+    const challengeFriendHandler = (dt: any) => {
+        console.log('socket connected?', socket.connected, socket.id)
+        console.log('emitting match:request', dt?._id)
+
+        socket.emit('match:request', {
+            toUserId: dt?._id
+        })
+    }
     return (
         <div className="flex w-full overflow-x-auto flex-col gap-5">
             {/* ================= TABLE ================= */}
@@ -89,12 +99,13 @@ const FriendsTable = () => {
                                 <td>{dt.accuracy}</td>
                                 {/* <td>{dt.totalMatches}</td> */}
                                 {/* <td>{dt.winPercentage}</td> */}
-                                {/* <td className="flex justify-center">
+                                <td className="flex justify-center">
                                     <ChallengeIcon
+                                        onClick={() => challengeFriendHandler(dt)}
                                         className="cursor-pointer"
                                         style={{ fill: '#B65D1D' }}
                                     />
-                                </td> */}
+                                </td>
                                 {/* <td>
                                     <Dropdown menu={{ items }} placement="topLeft" arrow>
                                         <span className="cursor-pointer inline-block">
