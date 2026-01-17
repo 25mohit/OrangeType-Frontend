@@ -2,54 +2,102 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 import { getSocket } from '@/lib/socket'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/store/store'
+import { matchAccepted, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
+import { useRouter } from 'next/navigation'
+import AnimatedCountdown from '@/app/components/Utils/AnimatedCountdown'
 
-type MatchContextType = {
-    incomingMatch: string | null
-    setIncomingMatch: React.Dispatch<React.SetStateAction<string | null>>
-}
+// type MatchContextType = {
+//     incomingMatch: string | null
+//     matchId: string | null
+//     countdown: number | null
+//     matchStarted: boolean
+//     setIncomingMatch: React.Dispatch<React.SetStateAction<string | null>>
+// }
 
-const MatchContext = createContext<MatchContextType | null>(null)
+// const MatchContext = createContext<MatchContextType | null>(null)
 
 export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
-    const [incomingMatch, setIncomingMatch] = useState<string | null>(null)
-    console.log('incomingMatch', incomingMatch)
+    // const [incomingMatch, setIncomingMatch] = useState<string | null>(null)
+
+    // const [matchId, setMatchId] = useState<string | null>(null)
+    // const [countdown, setCountdown] = useState<number | null>(null)
+    // const [matchStarted, setMatchStarted] = useState(false)
+
+    // console.log('incomingMatch', incomingMatch)
+    // console.log('matchId', matchId)
+    // console.log('countdown', countdown)
+    // console.log('matchStarted', matchStarted)
+
+    const dispatch = useDispatch<AppDispatch>()
+    const router = useRouter()
+
+    const countdown = useSelector(
+        (state: RootState) => state.challenge.countdown
+    )
+
+    console.log('countdown', countdown);
 
     useEffect(() => {
         const socket = getSocket()
-        if (!socket.connected) {
-            socket.once('connect', () => {
-                attachListeners(socket)
-            })
-        } else {
-            attachListeners(socket)
-        }
-        function attachListeners(socket: any) {
-            console.log('🟢 Attaching match listeners')
 
-            socket.on('match:incoming', ({ from }: { from: string }) => {
-                console.log('📩 Incoming match request from', from)
-                setIncomingMatch(from)
+        const attach = () => {
+            // incoming request
+            socket.on('match:incoming', ({ from }) => {
+                dispatch(setIncomingMatch(from))
+            })
+
+            // match accepted
+            socket.on('match:accepted', ({ matchId, countdown }) => {
+                // setMatchId(matchId)
+                // setCountdown(countdown)
+                // setMatchStarted(false)
+                dispatch(matchAccepted({ matchId, countdown }))
+                router.push('/')
+            })
+
+            // countdown tick
+            socket.on('match:countdown', ({ counter }) => {
+                // setCountdown(counter)
+                dispatch(updateCountdown(counter))
+            })
+
+            // start match
+            socket.on('match:start', ({ matchId }) => {
+                // setCountdown(null)
+                // setMatchStarted(true)
+                // setMatchId(matchId)
+                router.push('/')
+                dispatch(startMatch(matchId))
             })
         }
+
+        if (socket.connected) attach()
+        else socket.once('connect', attach)
 
         return () => {
             socket.off('match:incoming')
+            socket.off('match:accepted')
+            socket.off('match:countdown')
+            socket.off('match:start')
         }
     }, [])
 
     return (
-        <MatchContext.Provider value={{ incomingMatch, setIncomingMatch }}>
+        <>
+            <AnimatedCountdown value={countdown || 0} />
             {children}
-        </MatchContext.Provider>
+        </>
     )
 }
 
-export const useMatch = () => {
-    const context = useContext(MatchContext)
+// export const useMatch = () => {
+//     const context = useContext(MatchContext)
 
-    if (!context) {
-        throw new Error('useMatch must be used within a MatchProvider')
-    }
+//     if (!context) {
+//         throw new Error('useMatch must be used within a MatchProvider')
+//     }
 
-    return context
-}
+//     return context
+// }

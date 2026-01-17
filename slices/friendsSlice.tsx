@@ -24,6 +24,9 @@ interface UserState {
     unFriendLoading: boolean;
     unFriendErr: string | null;
     unFriendRes: any | null;
+    isFriendProfileLoading: boolean;
+    friendProfileError: string | null;
+    friendProfile: any | null;
 }
 
 const initialState: UserState = {
@@ -46,6 +49,9 @@ const initialState: UserState = {
     unFriendLoading: false,
     unFriendErr: null,
     unFriendRes: null,
+    isFriendProfileLoading: false,
+    friendProfileError: null,
+    friendProfile: null,
 };
 
 // Get Existing Friend
@@ -62,6 +68,22 @@ export const getExistingFriends = createAsyncThunk(
             return await decryptData(res.data);
         } catch (error: any) {
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch friends");
+        }
+    }
+);
+
+// Get Friend Profile
+export const getFriendProfile = createAsyncThunk(
+    "user/getFriendProfile",
+    async ({ friendId = '' }: { friendId?: string },
+        thunkAPI
+    ) => {
+        try {
+            const res = await axiosInstance.get(`/api/friend/${friendId}/profile`);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch friend profile");
         }
     }
 );
@@ -190,6 +212,21 @@ const friendsSlice = createSlice({
             state.isFriendsLoading = false;
             state.isError = true;
             state.friendsError = action.payload as string;
+        });
+
+        // Get Friend Profile
+        builder.addCase(getFriendProfile.pending, (state) => {
+            state.isFriendProfileLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(getFriendProfile.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isFriendProfileLoading = false;
+            state.friendProfile = action.payload.data;
+        });
+        builder.addCase(getFriendProfile.rejected, (state, action) => {
+            state.isFriendProfileLoading = false;
+            state.isError = true;
+            state.friendProfileError = action.payload as string;
         });
 
         // Search New Friends

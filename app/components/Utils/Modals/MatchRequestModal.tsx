@@ -1,33 +1,55 @@
 'use client'
 
-import { useMatch } from '@/context/MatchContext'
 import { getSocket } from '@/lib/socket'
+import { Image, Modal } from 'antd'
+import ButtonField from '../ButtonField'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/store/store'
+import { useEffect } from 'react'
+import { getFriendProfile } from '@/slices/friendsSlice'
+import moment from 'moment'
+import { setIncomingMatch } from '@/slices/challengeSlice'
 
 export default function MatchRequestModal() {
-    const { incomingMatch, setIncomingMatch } = useMatch()
+    // const { incomingMatch, setIncomingMatch } = useMatch()
 
-    console.log('incomingMatch', incomingMatch)
-    if (!incomingMatch) return null
-
+    // console.log('incomingMatch', incomingMatch)
+    const dispatch = useDispatch<AppDispatch>()
     const socket = getSocket()
+
+    const incomingMatch = useSelector(
+        (state: RootState) => state.challenge.incomingMatch
+    )
+    // if (!incomingMatch) return null
+
+    const { friendProfile, isFriendProfileLoading, friendProfileError } = useSelector((state: RootState) => state.friends)
+
+    useEffect(() => {
+        if (incomingMatch) {
+            dispatch(getFriendProfile({ friendId: incomingMatch }))
+        }
+    }, [incomingMatch])
+
+    console.log('friendProfile', friendProfile)
+
     return (
-        <div className="modal">
-            <p>Friend wants to challenge you!</p>
-
-            <button
-                onClick={() => {
+        <Modal title="Friend wants to challenge you!" footer={null} open={!!incomingMatch} onCancel={() => setIncomingMatch(null)}>
+            {/* <h2 className='text-primary text-2xl'>Friend wants to challenge you!</h2> */}
+            <div className='flex my-5 items-center gap-3'>
+                <Image src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${friendProfile?.avatar}`} alt={friendProfile?.name} width={65} height={65} className='rounded-2xl shadow-xl' />
+                <div className='flex flex-col'>
+                    <h3 className='text-primary text-2xl font-semibold'>{friendProfile?.username}</h3>
+                    <span className='text-disabled text-sm'>{friendProfile?.email}</span>
+                    <span className='text-disabled text-xs'>Friend since {moment(friendProfile?.createdAt).format('MMM D, YYYY')}</span>
+                </div>
+            </div>
+            <div className='flex w-full justify-center gap-3'>
+                <ButtonField small className='bg-success' label='Accept' onClick={() => {
                     socket.emit('match:accept', { fromUserId: incomingMatch })
-                    setIncomingMatch(null)
-                }}
-            >
-                Accept
-            </button>
-
-            <button
-                onClick={() => setIncomingMatch(null)}
-            >
-                Reject
-            </button>
-        </div>
+                    dispatch(setIncomingMatch(null))
+                }} />
+                <ButtonField small danger label='Reject' onClick={() => dispatch(setIncomingMatch(null))} />
+            </div>
+        </Modal>
     )
 }

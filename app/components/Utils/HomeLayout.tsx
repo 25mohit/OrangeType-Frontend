@@ -13,7 +13,10 @@ import { checkSystemHealth } from '@/slices/systemServices';
 const HomeLayout = () => {
     const mounted = useMounted()
     const dispatch = useDispatch<AppDispatch>();
-
+    const challengeActive = useSelector(
+        (state: RootState) => state.challenge.challengeActive
+    )
+    console.log('challengeActive', challengeActive);
     // const { isHealthRes } = useSelector((state: RootState) => state.system);
     const { isLoggedInUser, user } = useSelector(
         (state: RootState) => state.auth
@@ -61,7 +64,7 @@ const HomeLayout = () => {
         <>
             {true ?
                 <div className='flex max-w-[90vw] p-1 w-full flex-col'>
-                    {isMedium && <FeaturesSelector />}
+                    {isMedium && !challengeActive && <FeaturesSelector />}
                     <Thanos />
                 </div> :
                 <div className='text-disabled flex flex-col text-sm gap-2 h-full items-center justify-center text-center px-10'>
