@@ -723,7 +723,7 @@ const Thanos = () => {
 
     return (
         <section className="flex flex-col w-full justify-center">
-            <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
+            <h1 className='text-5xl text-white w-fit mx-auto my-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
             <div className={`w-full flex flex-col justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
                 <div className="p-2 h-18.75">
                     <div
@@ -762,7 +762,7 @@ const Thanos = () => {
                         </div>
 
                         {/* NEXT LINE */}
-                        <div className="h-10 max-sm:h-8 leading-8.5 w-full overflow-hidden text-center font-medium text-3xl max-sm:text-xl font-mono text-gray-500">
+                        <div className="h-10 max-sm:h-8 w-full overflow-hidden text-center font-medium text-3xl max-sm:text-xl font-mono text-gray-500">
                             {/* {lines[1]} */}
                             {buffer[1].text}
                         </div>

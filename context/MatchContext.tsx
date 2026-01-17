@@ -33,11 +33,11 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
     const dispatch = useDispatch<AppDispatch>()
     const router = useRouter()
 
-    const countdown = useSelector(
-        (state: RootState) => state.challenge.countdown
+    const { countdown, matchStarted, challengeActive, matchId, incomingMatch } = useSelector(
+        (state: RootState) => state.challenge
     )
 
-    console.log('countdown', countdown);
+    console.log('countdown', countdown, matchStarted, challengeActive, matchId, incomingMatch);
 
     useEffect(() => {
         const socket = getSocket()

@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/store/store';
 import { useEffect } from 'react';
 import { checkSystemHealth } from '@/slices/systemServices';
+import ChallengeStats from './ChallengeStats';
 
 const HomeLayout = () => {
     const mounted = useMounted()
@@ -65,6 +66,7 @@ const HomeLayout = () => {
             {true ?
                 <div className='flex max-w-[90vw] p-1 w-full flex-col'>
                     {isMedium && !challengeActive && <FeaturesSelector />}
+                    {challengeActive && <ChallengeStats />}
                     <Thanos />
                 </div> :
                 <div className='text-disabled flex flex-col text-sm gap-2 h-full items-center justify-center text-center px-10'>

@@ -14,7 +14,6 @@ const initialState: ChallengeState = {
   countdown: null,
   matchStarted: false,
   challengeActive: false,
-
 }
 
 const matchSlice = createSlice({
