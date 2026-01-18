@@ -6,7 +6,7 @@ import { decryptData } from "@/lib/encryption.server";
 type DecryptedError = {
     message?: string
 }
-interface notifyInterface{
+interface notifyInterface {
     isLoading: boolean;
     isError: boolean;
     errorMessage: string | null;
@@ -47,7 +47,7 @@ export const markAsRead = createAsyncThunk(
         try {
             const res = await axiosInstance.patch(`/api/notification/${notifyId}/read`);
             const decrypt = await decryptData(res.data)
-
+            thunkAPI.dispatch(getNotification());
             return decrypt;
         } catch (error: any) {
             const decrypt = await decryptData<DecryptedError>(error.response.data)
@@ -77,7 +77,7 @@ const notificationSlice = createSlice({
             state.isError = true;
             state.errorMessage = action.payload as string;
         });
-        
+
         builder.addCase(markAsRead.pending, (state) => {
             state.markAsReadLoading = true;
             state.isError = false;

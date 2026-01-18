@@ -195,7 +195,7 @@ const FriendRequest = ({ content, accpetReqstLoading, rejectReqstLoading }: { co
     useEffect(() => {
         if (markAsReadRes && Object.keys(markAsReadRes).length > 0) {
             setLoadingId(null);
-            dispatch(getNotification());
+            // dispatch(getNotification());
         }
 
         if (markAsReadErr) {

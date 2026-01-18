@@ -767,7 +767,7 @@ const Thanos = () => {
                         </div>
 
                         {/* NEXT LINE */}
-                        <div className={`h-10 ${isTest ? 'bg-red-500' : ''} max-sm:h-8 w-full overflow-hidden text-center font-medium text-3xl max-sm:text-xl font-mono text-gray-500`}>
+                        <div className={`h-10 ${isTest ? 'bg-red-500' : ''} max-sm:h-8 w-full overflow-hidden text-center text-3xl max-sm:text-xl font-mono text-gray-500`}>
                             {/* {lines[1]} */}
                             {buffer[1].text}
                         </div>
