@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { getSocket } from '@/lib/socket'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
-import { matchAccepted, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
+import { matchAccepted, playerJoined, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
 import { useRouter } from 'next/navigation'
 import AnimatedCountdown from '@/app/components/Utils/AnimatedCountdown'
 
@@ -37,7 +37,7 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
         (state: RootState) => state.challenge
     )
 
-    console.log('countdown', countdown, matchStarted, challengeActive, matchId, incomingMatch);
+    // console.log('countdown', matchStarted, challengeActive, matchId, incomingMatch);
 
     useEffect(() => {
         const socket = getSocket()
@@ -61,6 +61,11 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             socket.on('match:countdown', ({ counter }) => {
                 // setCountdown(counter)
                 dispatch(updateCountdown(counter))
+            })
+            socket.on('match:player_joined', (data: any) => {
+                // setCountdown(counter)
+                console.log('match:player_joined', data)
+                dispatch(playerJoined(data))
             })
 
             // start match

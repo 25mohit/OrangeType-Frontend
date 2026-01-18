@@ -91,7 +91,7 @@ const FriendsTable = () => {
                     {!isFriendsLoading &&
                         friends?.data?.map((dt: any, index: number) => (
                             <tr key={index} className="text-gray-300">
-                                <td>{dt.name}</td>
+                                <td>{dt.name} {dt.id}</td>
                                 <td>{dt.friends}</td>
                                 <td>{dt.followers}</td>
                                 <td>{dt.following}</td>

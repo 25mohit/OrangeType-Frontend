@@ -5,13 +5,14 @@ import { Image, Modal } from 'antd'
 import ButtonField from '../ButtonField'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { getFriendProfile } from '@/slices/friendsSlice'
 import moment from 'moment'
 import { setIncomingMatch } from '@/slices/challengeSlice'
 
 export default function MatchRequestModal() {
     // const { incomingMatch, setIncomingMatch } = useMatch()
+    const [incomingMatchId, setIncomingMatchId] = useState('')
 
     // console.log('incomingMatch', incomingMatch)
     const dispatch = useDispatch<AppDispatch>()
@@ -26,14 +27,15 @@ export default function MatchRequestModal() {
 
     useEffect(() => {
         if (incomingMatch) {
+            setIncomingMatchId(incomingMatch)
             dispatch(getFriendProfile({ friendId: incomingMatch }))
         }
     }, [incomingMatch])
 
-    console.log('friendProfile', friendProfile)
+    console.log('friendProfile', friendProfile, incomingMatch)
 
     return (
-        <Modal title="Friend wants to challenge you!" footer={null} open={!!incomingMatch} onCancel={() => setIncomingMatch(null)}>
+        <Modal title="Friend wants to challenge you!" footer={null} open={!!incomingMatchId} onCancel={() => setIncomingMatchId('')}>
             {/* <h2 className='text-primary text-2xl'>Friend wants to challenge you!</h2> */}
             <div className='flex my-5 items-center gap-3'>
                 <Image src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${friendProfile?.avatar}`} alt={friendProfile?.name} width={65} height={65} className='rounded-2xl shadow-xl' />
@@ -46,9 +48,9 @@ export default function MatchRequestModal() {
             <div className='flex w-full justify-center gap-3'>
                 <ButtonField small className='bg-success' label='Accept' onClick={() => {
                     socket.emit('match:accept', { fromUserId: incomingMatch })
-                    dispatch(setIncomingMatch(null))
+                    setIncomingMatchId('')
                 }} />
-                <ButtonField small danger label='Reject' onClick={() => dispatch(setIncomingMatch(null))} />
+                <ButtonField small danger label='Reject' onClick={() => setIncomingMatchId('')} />
             </div>
         </Modal>
     )

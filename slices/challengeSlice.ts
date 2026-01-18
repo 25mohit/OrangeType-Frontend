@@ -6,6 +6,7 @@ type ChallengeState = {
   countdown: number | null
   matchStarted: boolean
   challengeActive: boolean
+  playerJoined: { fronPlayerId: string; toPlayerId: string } | null
 }
 
 const initialState: ChallengeState = {
@@ -14,6 +15,7 @@ const initialState: ChallengeState = {
   countdown: null,
   matchStarted: false,
   challengeActive: false,
+  playerJoined: null,
 }
 
 const matchSlice = createSlice({
@@ -38,14 +40,16 @@ const matchSlice = createSlice({
     updateCountdown(state, action: PayloadAction<number>) {
       state.countdown = action.payload
       state.challengeActive = true
-
     },
     startMatch(state, action: PayloadAction<string>) {
       state.matchStarted = true
       state.matchId = action.payload
       state.countdown = null
       state.challengeActive = true
-
+    },
+    playerJoined(state, action: PayloadAction<{ fronPlayerId: string; toPlayerId: string }>) {
+      state.playerJoined = action.payload
+      state.challengeActive = true
     },
     resetMatch(state) {
       return initialState
@@ -59,6 +63,7 @@ export const {
   updateCountdown,
   startMatch,
   resetMatch,
+  playerJoined,
 } = matchSlice.actions
 
 export default matchSlice.reducer
