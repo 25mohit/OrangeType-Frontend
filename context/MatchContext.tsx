@@ -7,6 +7,7 @@ import { AppDispatch, RootState } from '@/store/store'
 import { matchAccepted, playerJoined, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
 import { useRouter } from 'next/navigation'
 import AnimatedCountdown from '@/app/components/Utils/AnimatedCountdown'
+import { updateAvailability, updateOpponentProgress } from '@/slices/opponentSlice'
 
 // type MatchContextType = {
 //     incomingMatch: string | null
@@ -44,12 +45,12 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
 
         const attach = () => {
             // incoming request
-            socket.on('match:incoming', ({ from }) => {
+            socket.on('match:incoming', ({ from }: { from: string }) => {
                 dispatch(setIncomingMatch(from))
             })
 
             // match accepted
-            socket.on('match:accepted', ({ matchId, countdown }) => {
+            socket.on('match:accepted', ({ matchId, countdown }: { matchId: string, countdown: number }) => {
                 // setMatchId(matchId)
                 // setCountdown(countdown)
                 // setMatchStarted(false)
@@ -57,19 +58,39 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
                 router.push('/')
             })
 
+            socket.on('match:opponent-progress', ({ userId, progress }: { userId: string, progress: { words: number, accuracy: number, netWPM: number } }) => {
+                // console.log('match:opponent-progress', userId, progress)
+                dispatch(updateOpponentProgress({ userId, progress }))
+            })
+
+            // socket.on('user:availability', ({ userId, available }: { userId: string, available: boolean }) => {
+            //     console.log('user:availability', userId, available)
+            //     dispatch(updateAvailability({ userId, available }))
+            // })
+
+            socket.on('presence:snapshot', (users: { userId: string, available: boolean }[]) => {
+                users.forEach(({ userId, available }) => {
+                    dispatch(updateAvailability({ userId, available }))
+                })
+            })
+            socket.on(
+                'user:availability',
+                ({ userId, available }: { userId: string; available: boolean }) => {
+                    dispatch(updateAvailability({ userId, available }))
+                }
+            )
             // countdown tick
-            socket.on('match:countdown', ({ counter }) => {
+            socket.on('match:countdown', ({ counter }: { counter: number }) => {
                 // setCountdown(counter)
                 dispatch(updateCountdown(counter))
             })
             socket.on('match:player_joined', (data: any) => {
                 // setCountdown(counter)
-                console.log('match:player_joined', data)
                 dispatch(playerJoined(data))
             })
 
             // start match
-            socket.on('match:start', ({ matchId }) => {
+            socket.on('match:start', ({ matchId }: { matchId: string }) => {
                 // setCountdown(null)
                 // setMatchStarted(true)
                 // setMatchId(matchId)

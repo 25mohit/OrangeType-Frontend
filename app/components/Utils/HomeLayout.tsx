@@ -17,8 +17,7 @@ const HomeLayout = () => {
     const challengeActive = useSelector(
         (state: RootState) => state.challenge.challengeActive
     )
-    console.log('challengeActive', challengeActive);
-    // const { isHealthRes } = useSelector((state: RootState) => state.system);
+
     const { isLoggedInUser, user } = useSelector(
         (state: RootState) => state.auth
     );

@@ -32,7 +32,7 @@ export default function MatchRequestModal() {
         }
     }, [incomingMatch])
 
-    console.log('friendProfile', friendProfile, incomingMatch)
+    // console.log('friendProfile', friendProfile, incomingMatch)
 
     return (
         <Modal title="Friend wants to challenge you!" footer={null} open={!!incomingMatchId} onCancel={() => setIncomingMatchId('')}>

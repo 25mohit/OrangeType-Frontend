@@ -9,8 +9,8 @@ export default function SocketProvider({
     children: React.ReactNode
 }) {
     useEffect(() => {
-        console.log('socket connecting...', process.env.NEXT_PUBLIC_SOCKET_URL)
         const token = localStorage.getItem('auth_token')
+        console.log('socket connecting...', process.env.NEXT_PUBLIC_API_URL, token)
         if (!token) {
             console.warn('⏳ No token yet, skipping socket connect')
             return
@@ -25,7 +25,8 @@ export default function SocketProvider({
             console.log('✅ socket connected', socket.id)
         })
 
-        socket.on('connect_error', (err) => {
+        
+        socket.on('connect_error', (err: any) => {
             console.error('❌ socket error', err.message)
         })
 

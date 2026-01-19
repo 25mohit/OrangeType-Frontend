@@ -26,6 +26,7 @@ import { getWords } from './snaps/words/getWords'
 import { Difficulty } from './snaps/words/languages/en/easy'
 import { setActiveMenu } from '@/slices/featuresSelectorSlice'
 import { FaRedoAlt } from 'react-icons/fa'
+import { getSocket } from '@/lib/socket'
 
 interface TypedChar {
     char: string
@@ -46,12 +47,37 @@ const Thanos = () => {
     const hasStartedRef = useRef(false)
 
     const test = useSelector((state: RootState) => state.test)
-    const { challengeActive } = useSelector(
+    const { challengeActive, matchId, matchStarted } = useSelector(
         (state: RootState) => state.challenge
     )
+    const socket = getSocket()
+
+    useEffect(() => {
+        if (!challengeActive || !matchStarted || !matchId) return
+        if (!test.isRunning) return
+
+        const interval = setInterval(() => {
+            const {
+                // totalWordsTyped,
+                accuracy,
+                netWPM,
+            } = testRef.current
+
+            socket.emit('match:progress', {
+                matchId,
+                progress: {
+                    // words: totalWordsTyped,
+                    accuracy: Number(accuracy.toFixed(2)),
+                    netWPM: Number(netWPM.toFixed(2)),
+                },
+            })
+        }, 300) // ✅ throttle
+
+        return () => clearInterval(interval)
+    }, [challengeActive, matchStarted, matchId])
+
     const testRef = useRef(test)
 
-    console.log('challengeActive', challengeActive)
     const activeWordMistakeRef = useRef<{
         start: number
         end: number
@@ -179,8 +205,11 @@ const Thanos = () => {
         test.isRunning,
         dispatch,
     ])
+
     const finalizeTest = (elapsedSeconds: number) => {
         dispatch(stopTest())
+        socket.emit('presence:free')
+
         dispatch(completeTest())
         dispatch(calculateResult())
 
@@ -231,6 +260,8 @@ const Thanos = () => {
             if (!test.isRunning && !hasStartedRef.current && isAlphabetKey(e.key)
             ) {
                 dispatch(startTest())
+                socket.emit('presence:busy')
+
                 sessionStorage.removeItem('r')
                 sessionStorage.removeItem('s')
                 localStorage.removeItem('s')
@@ -659,6 +690,14 @@ const Thanos = () => {
     useEffect(() => {
         canvasRef.current = document.createElement('canvas')
         ctxRef.current = canvasRef.current.getContext('2d')
+
+        const handleUnload = () => {
+            socket.emit('presence:free')
+            socket.disconnect()
+        }
+
+        window.addEventListener('beforeunload', handleUnload)
+        return () => window.removeEventListener('beforeunload', handleUnload)
     }, [])
 
     const lineRef = useRef<HTMLDivElement>(null)
@@ -710,7 +749,7 @@ const Thanos = () => {
                 .slice(0, wordCount)
                 .join(' ')
 
-                setBuffer(prev => {
+            setBuffer(prev => {
                 const copy = [...prev]
                 copy[0] = {
                     ...copy[0],
@@ -774,13 +813,13 @@ const Thanos = () => {
                     </div>
                 </div>
                 {
-                    !challengeActive && (
+                    matchStarted && (
                         <Tooltip title="Reload Test" placement='top'>
                             <FaRedoAlt onClick={handleReset} className="cursor-pointer text-secondary" />
                         </Tooltip>
                     )
                 }
-                
+
             </div>
         </section>
     )

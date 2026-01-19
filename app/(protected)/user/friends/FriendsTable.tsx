@@ -62,9 +62,7 @@ const FriendsTable = () => {
 
     const socket = getSocket()
     const challengeFriendHandler = (dt: any) => {
-        console.log('socket connected?', socket.connected, socket.id)
-        console.log('emitting match:request', dt,dt?.id)
-
+      
         socket.emit('match:request', {
             toUserId: dt?.id
         })
@@ -91,7 +89,7 @@ const FriendsTable = () => {
                     {!isFriendsLoading &&
                         friends?.data?.map((dt: any, index: number) => (
                             <tr key={index} className="text-gray-300">
-                                <td>{dt.name} {dt.id}</td>
+                                <td>{dt.name}</td>
                                 <td>{dt.friends}</td>
                                 <td>{dt.followers}</td>
                                 <td>{dt.following}</td>
