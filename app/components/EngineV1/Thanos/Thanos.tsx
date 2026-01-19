@@ -813,7 +813,7 @@ const Thanos = () => {
                     </div>
                 </div>
                 {
-                    matchStarted && (
+                    !matchStarted && (
                         <Tooltip title="Reload Test" placement='top'>
                             <FaRedoAlt onClick={handleReset} className="cursor-pointer text-secondary" />
                         </Tooltip>
