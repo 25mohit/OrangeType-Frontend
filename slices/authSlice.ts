@@ -74,9 +74,15 @@ export const registerUser = createAsyncThunk(
             const res = await axiosInstance.post("/api/auth/register", data);
             return await decryptData(res.data);
         } catch (error: any) {
-            const decrypt = await decryptData<DecryptedError>(error.response.data)
+            console.log('error', error);
+            if (error.response.data.message !== null) {
+                return thunkAPI.rejectWithValue(error.response.data.message);
+            } else {
+                const decrypt = await decryptData<DecryptedError>(error.response.data)
 
-            return thunkAPI.rejectWithValue(decrypt?.message || "Register failed");
+                console.log('decrypt', decrypt, error);
+                return thunkAPI.rejectWithValue(decrypt?.message || "Register failed");
+            }
         }
     }
 );
@@ -227,8 +233,15 @@ const authSlice = createSlice({
         ) => {
             state.isLoggedInUser = action.payload.user
         },
-        updateUsernameAfterUpdate: (state, action: PayloadAction<{username: string}>) => {
-            state.isLoggedInUser = {...state.isLoggedInUser, username: action.payload.username}
+        updateUsernameAfterUpdate: (state, action: PayloadAction<{ username: string }>) => {
+            state.isLoggedInUser = { ...state.isLoggedInUser, username: action.payload.username }
+        },
+        resetRegisterState: (state) => {
+            state.user = null;
+            state.isLoading = false;
+            state.isError = false;
+            state.errorMessage = null;
+            state.isValidUserName = null;
         },
     },
     extraReducers: (builder) => {
@@ -375,7 +388,7 @@ const authSlice = createSlice({
     },
 });
 
-export const { clearAuthState, setAuthFromStorage, logout, updateUsernameAfterUpdate } = authSlice.actions;
+export const { clearAuthState, setAuthFromStorage, logout, updateUsernameAfterUpdate, resetRegisterState } = authSlice.actions;
 export default authSlice.reducer;
 
 // Selector

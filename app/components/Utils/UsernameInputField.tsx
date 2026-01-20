@@ -98,7 +98,7 @@ const UsernameInputField: React.FC<UsernameInputFieldProps> = ({
                 {label}
             </label>
             {
-                (!isEditable && isValidUserName && Object.keys(isValidUserName).length > 0) && <div className='flex absolute right-3 top-1/2 -translate-y-1/2 items-center gap-4 text-sm'>
+                (!isEditable && isValidUserName && Object.keys(isValidUserName).length > 0) && <div className='flex absolute right-3 top-1/2 -translate-y-1/2 items-center gap-4 text-xs'>
                     <span onClick={onUpdateHandler} className='cursor-pointer text-gray-400 hover:text-gray-200'>Update</span>
                     {
                         isValidUserName.available ?
