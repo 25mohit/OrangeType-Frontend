@@ -24,7 +24,7 @@ const page = () => {
                             </div>
                         </div>
                     </div>
-                    <div className='flex flex-col items-center gap-1'>
+                    <div className='flex flex-col items-center gap-1 border-l border-r border-white/10 px-6'>
                         <span className='text-primary text-xl font-bold'>30s</span>
                         <span className='whitespace-nowrap text-sm text-secondary'>Difficulty : Easy</span>
                         <span className='whitespace-nowrap text-sm text-secondary'>Category : General</span>
