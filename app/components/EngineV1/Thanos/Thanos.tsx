@@ -210,21 +210,28 @@ const Thanos = () => {
         dispatch(stopTest())
         socket.emit('presence:free')
 
+        alert(`challengeActive: ${challengeActive}`)
         dispatch(completeTest())
-        dispatch(calculateResult())
 
-        const latestTest = {
-            ...testRef.current,
-            duration: elapsedSeconds, // ✅ overwrite duration
-            actualDuration: elapsedSeconds, // optional but recommended
-            isCompleted: true,
-            selectedOption: selected,
+        if (!challengeActive) {
+            dispatch(calculateResult())
+
+            const latestTest = {
+                ...testRef.current,
+                duration: elapsedSeconds, // ✅ overwrite duration
+                actualDuration: elapsedSeconds, // optional but recommended
+                isCompleted: true,
+                selectedOption: selected,
+            }
+
+            const enc = encryptData(latestTest as any)
+            sessionStorage.setItem('r', JSON.stringify(enc))
+            dispatch(setActiveMenu(null))
+            redirect('/test-result')
+        } else {
+            redirect('/challenge-result')
+
         }
-
-        const enc = encryptData(latestTest as any)
-        sessionStorage.setItem('r', JSON.stringify(enc))
-        dispatch(setActiveMenu(null))
-        redirect('/test-result')
     }
 
     /* Keyboard handler */
