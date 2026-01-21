@@ -1,0 +1,69 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+
+type ChallengeState = {
+  incomingMatch: string | null
+  matchId: string | null
+  countdown: number | null
+  matchStarted: boolean
+  challengeActive: boolean
+  playerJoined: { fronPlayerId: string; toPlayerId: string } | null
+}
+
+const initialState: ChallengeState = {
+  incomingMatch: null,
+  matchId: null,
+  countdown: null,
+  matchStarted: false,
+  challengeActive: false,
+  playerJoined: null,
+}
+
+const matchSlice = createSlice({
+  name: 'match',
+  initialState,
+  reducers: {
+    setIncomingMatch(state, action: PayloadAction<string | null>) {
+      state.incomingMatch = action.payload
+      state.challengeActive = !!action.payload
+
+    },
+    matchAccepted(
+      state,
+      action: PayloadAction<{ matchId: string; countdown: number }>
+    ) {
+      state.matchId = action.payload.matchId
+      state.countdown = action.payload.countdown
+      state.matchStarted = false
+      state.challengeActive = true
+
+    },
+    updateCountdown(state, action: PayloadAction<number>) {
+      state.countdown = action.payload
+      state.challengeActive = true
+    },
+    startMatch(state, action: PayloadAction<string>) {
+      state.matchStarted = true
+      state.matchId = action.payload
+      state.countdown = null
+      state.challengeActive = true
+    },
+    playerJoined(state, action: PayloadAction<{ fronPlayerId: string; toPlayerId: string }>) {
+      state.playerJoined = action.payload
+      state.challengeActive = true
+    },
+    resetMatch(state) {
+      return initialState
+    },
+  },
+})
+
+export const {
+  setIncomingMatch,
+  matchAccepted,
+  updateCountdown,
+  startMatch,
+  resetMatch,
+  playerJoined,
+} = matchSlice.actions
+
+export default matchSlice.reducer

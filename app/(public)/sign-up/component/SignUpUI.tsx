@@ -6,7 +6,7 @@ import Link from 'next/link'
 import InputField from '@/app/components/Utils/InputField'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
-import { checkUserName, clearAuthState, registerUser } from '@/slices/authSlice'
+import { checkUserName, clearAuthState, registerUser, resetRegisterState } from '@/slices/authSlice'
 import ButtonField from '@/app/components/Utils/ButtonField'
 import { showNotification } from '@/slices/notificationSlice'
 import { redirect } from 'next/navigation'
@@ -19,6 +19,7 @@ import register1 from "@/app/assets/lotties/register1.json";
 import register2 from "@/app/assets/lotties/register2.json";
 import register3 from "@/app/assets/lotties/register3.json";
 import SelectField from '@/app/components/Utils/SelectField'
+import { countries } from './countriesList'
 
 type FormErrors = {
     username: boolean
@@ -26,6 +27,8 @@ type FormErrors = {
     mobile: boolean
     password: boolean
     confirmPassword: boolean
+    // country: boolean
+    termsAndConditions: boolean
 }
 export const isValidMobile = (mobile: string) =>
     /^\d{10}$/.test(mobile)
@@ -76,7 +79,9 @@ const SignUpUI = () => {
         mobile: '',
         password: '',
         confirmPassword: '',
-        type: 'web'
+        country: 'IN',
+        type: 'web',
+        termsAndConditions: false,
     })
     const [errors, setErrors] = useState<FormErrors>({
         email: false,
@@ -84,6 +89,8 @@ const SignUpUI = () => {
         password: false,
         confirmPassword: false,
         username: false,
+        termsAndConditions: false,
+        // country: false,
     })
 
     const isValidEmail = (email: string) =>
@@ -101,6 +108,8 @@ const SignUpUI = () => {
                     placement: "bottomRight",
                 }))
             }
+            dispatch(resetRegisterState())
+
         }
         if (errorMessage && errorMessage?.length && errorMessage !== null) {
             dispatch(showNotification({
@@ -108,6 +117,7 @@ const SignUpUI = () => {
                 type: "error",
                 placement: "bottomRight",
             }))
+            dispatch(resetRegisterState())
         }
         if (user && Object.keys(user).length > 0 && user.success) {
             dispatch(showNotification({
@@ -129,7 +139,9 @@ const SignUpUI = () => {
             mobile: false,
             password: false,
             confirmPassword: false,
-            username: false
+            username: false,
+            termsAndConditions: false,
+            // country: false,
         }
 
         // Username validation
@@ -155,6 +167,9 @@ const SignUpUI = () => {
             newErrors.password = true
             newErrors.confirmPassword = true
         }
+        // if (!signUpForm.country) {
+        //     newErrors.country = true
+        // }
 
         setErrors(newErrors)
 
@@ -166,7 +181,13 @@ const SignUpUI = () => {
         const isValid = validateForm()
 
         if (!isValid) return
-        dispatch(registerUser({...signUpForm, mobile: signUpForm.mobile.length ? signUpForm.mobile : undefined}))
+
+        if (!signUpForm.termsAndConditions) {
+            setErrors({ ...errors, 'termsAndConditions': true })
+            return
+        }
+
+        dispatch(registerUser({ ...signUpForm, mobile: signUpForm.mobile.length ? signUpForm.mobile : undefined }))
     }
 
     const debouncedCheckUsername = useRef(
@@ -209,16 +230,17 @@ const SignUpUI = () => {
                         <UsernameInputField isValidUserName={isValidUserName} loading={checkUsernameLoading || false} disabled={isValidUserName?.available} error={errors.username} label="User name" value={signUpForm.username} onChange={onUsernameChange} />
                         <InputField error={errors.email} label="Email" type="email" value={signUpForm.email} onChange={(e) => setSignUpForm({ ...signUpForm, 'email': e.target.value })} />
                         <div className='flex gap-6 items-center'>
-                            <SelectField label='Country' value="ind" options={[{ label: '+91 India', value: 'ind' }]} />
-                            <InputField className='w-full' error={errors.mobile} label="Mobile (optional)" type="number" min={0} value={signUpForm.mobile} onChange={(e) => setSignUpForm({ ...signUpForm, 'mobile': e.target.value.slice(0,10) })} />
+                            <SelectField label='Country' value={signUpForm.country} options={countries} onChange={(e) => setSignUpForm({ ...signUpForm, 'country': e.target.value })} />
+                            <InputField className='w-full' error={errors.mobile} label="Mobile (optional)" type="number" min={0} value={signUpForm.mobile} onChange={(e) => setSignUpForm({ ...signUpForm, 'mobile': e.target.value.slice(0, 10) })} />
                         </div>
                         <InputField error={errors.password} label="Password" type="password" value={signUpForm.password} onChange={(e) => setSignUpForm({ ...signUpForm, 'password': e.target.value })} />
                         <InputField error={errors.confirmPassword} label="Confirm Password" type="password" value={signUpForm.confirmPassword} onChange={(e) => setSignUpForm({ ...signUpForm, 'confirmPassword': e.target.value })} />
-                        <div className="flex items-center justify-between text-[14px]">
+                        <div className="flex flex-col w-full justify-between text-[14px]">
                             <div className="flex gap-2 items-center">
-                                <input type="checkbox" name="" id="" />
-                                <span>I agree to all the <Link className='text-primary' href="/terms-&-conditions">Terms</Link> and <Link className='text-primary' href="privacy-policy">Privacy Policy</Link></span>
+                                <input checked={signUpForm.termsAndConditions} onChange={(e) => setSignUpForm({ ...signUpForm, 'termsAndConditions': e.target.checked })} type="checkbox" name="terms-and-conditions" id="terms-and-conditions" />
+                                <label htmlFor="terms-and-conditions">I agree to all the <Link className='text-primary' href="/terms-&-conditions">Terms</Link> and <Link className='text-primary' href="privacy-policy">Privacy Policy</Link></label>
                             </div>
+                            {errors.termsAndConditions && <span className="text-error text-xs">Please agree to the terms and conditions</span>}
                         </div>
                     </div>
                     <div className="flex flex-col items-center gap-3">

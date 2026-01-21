@@ -1,0 +1,129 @@
+'use client'
+
+import { createContext, useContext, useEffect, useState } from 'react'
+import { getSocket } from '@/lib/socket'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/store/store'
+import { matchAccepted, playerJoined, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
+import { useRouter } from 'next/navigation'
+import AnimatedCountdown from '@/app/components/Utils/AnimatedCountdown'
+import { updateAvailability, updateOpponentProgress } from '@/slices/opponentSlice'
+
+// type MatchContextType = {
+//     incomingMatch: string | null
+//     matchId: string | null
+//     countdown: number | null
+//     matchStarted: boolean
+//     setIncomingMatch: React.Dispatch<React.SetStateAction<string | null>>
+// }
+
+// const MatchContext = createContext<MatchContextType | null>(null)
+
+export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
+    // const [incomingMatch, setIncomingMatch] = useState<string | null>(null)
+
+    // const [matchId, setMatchId] = useState<string | null>(null)
+    // const [countdown, setCountdown] = useState<number | null>(null)
+    // const [matchStarted, setMatchStarted] = useState(false)
+
+    // console.log('incomingMatch', incomingMatch)
+    // console.log('matchId', matchId)
+    // console.log('countdown', countdown)
+    // console.log('matchStarted', matchStarted)
+
+    const dispatch = useDispatch<AppDispatch>()
+    const router = useRouter()
+
+    const { countdown, matchStarted, challengeActive, matchId, incomingMatch } = useSelector(
+        (state: RootState) => state.challenge
+    )
+
+    // console.log('countdown', matchStarted, challengeActive, matchId, incomingMatch);
+
+    useEffect(() => {
+        const socket = getSocket()
+
+        const attach = () => {
+            // incoming request
+            socket.on('match:incoming', ({ from }: { from: string }) => {
+                dispatch(setIncomingMatch(from))
+            })
+
+            // match accepted
+            socket.on('match:accepted', ({ matchId, countdown }: { matchId: string, countdown: number }) => {
+                // setMatchId(matchId)
+                // setCountdown(countdown)
+                // setMatchStarted(false)
+                dispatch(matchAccepted({ matchId, countdown }))
+                router.push('/')
+            })
+
+            socket.on('match:opponent-progress', ({ userId, progress }: { userId: string, progress: { words: number, accuracy: number, netWPM: number } }) => {
+                // console.log('match:opponent-progress', userId, progress)
+                dispatch(updateOpponentProgress({ userId, progress }))
+            })
+
+            // socket.on('user:availability', ({ userId, available }: { userId: string, available: boolean }) => {
+            //     console.log('user:availability', userId, available)
+            //     dispatch(updateAvailability({ userId, available }))
+            // })
+
+            socket.on('presence:snapshot', (users: { userId: string, available: boolean }[]) => {
+                users.forEach(({ userId, available }) => {
+                    dispatch(updateAvailability({ userId, available }))
+                })
+            })
+            socket.on(
+                'user:availability',
+                ({ userId, available }: { userId: string; available: boolean }) => {
+                    dispatch(updateAvailability({ userId, available }))
+                }
+            )
+            // countdown tick
+            socket.on('match:countdown', ({ counter }: { counter: number }) => {
+                // setCountdown(counter)
+                dispatch(updateCountdown(counter))
+            })
+            socket.on('match:player_joined', (data: any) => {
+                // setCountdown(counter)
+                dispatch(playerJoined(data))
+            })
+
+            // start match
+            socket.on('match:start', ({ matchId }: { matchId: string }) => {
+                // setCountdown(null)
+                // setMatchStarted(true)
+                // setMatchId(matchId)
+                router.push('/')
+                dispatch(startMatch(matchId))
+            })
+        }
+
+        if (socket.connected) attach()
+        else socket.once('connect', attach)
+
+        return () => {
+            socket.off('match:incoming')
+            socket.off('match:accepted')
+            socket.off('match:countdown')
+            socket.off('match:start')
+        }
+    }, [])
+
+    return (
+        <>
+            <AnimatedCountdown value={countdown || 0} />
+            {children}
+        </>
+    )
+}
+
+// export const useMatch = () => {
+//     const context = useContext(MatchContext)
+
+//     if (!context) {
+//         throw new Error('useMatch must be used within a MatchProvider')
+//     }
+
+//     return context
+// }

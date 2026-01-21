@@ -12,7 +12,7 @@ import password4 from "@/app/assets/lotties/password4.json";
 import password3 from "@/app/assets/lotties/password3.json";
 import password2 from "@/app/assets/lotties/password2.json";
 import password1 from "@/app/assets/lotties/password1.json";
-
+import { redirect } from "next/navigation";
 const slides = [
     {
         id: 1,
@@ -108,6 +108,7 @@ const ForgotPasswordUI = () => {
                             onChange={(e) => setSignInForm({ ...signInForm, 'email': e.target.value })} />
                     </div>
                     <div className="flex flex-col items-center gap-3">
+                        <ButtonField outlined onClick={() => redirect('/login')} label="Back to login" className="w-full" />
                         <ButtonField loading={forgotLoading} onClick={handleSubmit} label="Submit" className="w-full" />
                     </div>
                     {/* <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">

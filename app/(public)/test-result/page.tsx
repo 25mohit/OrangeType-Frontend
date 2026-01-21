@@ -1,6 +1,6 @@
 'use client'
 import PageLayout from '@/app/Layout/PageLayout'
-import { OrangeTypeLogo, RefreshIcon } from '../../icons'
+import { OrangeTypeLogo } from '../../icons'
 import { Dropdown, MenuProps, Tooltip } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { decryptData, encryptData } from '@/lib/encryption.server'
@@ -18,6 +18,7 @@ import * as htmlToImage from 'html-to-image'
 // import type { Options } from 'html-to-image'
 import ResultGraph from './components/ResultGraph'
 import { exportResultPDF } from '@/app/components/Utils/Funcitons'
+import { FaRedoAlt } from 'react-icons/fa'
 
 const MAX_KEYSTROKES = 30;
 type HtmlToImageOptions =
@@ -271,7 +272,7 @@ const TestResult = () => {
     return (
         <PageLayout>
             {/* <MainLoading /> */}
-            <div data-screenshot-root ref={screenshotRef} className={`relative text-white min-h-[calc(100vh-6.5rem)] flex flex-col justify-between p-2 px-10 xl:px-0`}>
+            <div data-screenshot-root ref={screenshotRef} className={`relative w-full text-white min-h-[calc(100vh-6.5rem)] flex flex-col justify-between p-2 px-10 max-sm:px-5 xl:px-0`}>
                 <div
                     id="screenshot-branding"
                     className="fixed mx-auto w-full top-0 left-0 h-16 max-w-7xl px-10 max-sm:px-5 hidden
@@ -287,21 +288,21 @@ const TestResult = () => {
                         <span className="text-xs text-white/50" id="screenshot-datetime" />
                     </div>
                 </div>
-                <div className="h-full flex min-w-4xl gap-10 mx-auto">
+                <div className="h-full max-sm:my-4 flex min-w-4xl max-sm:gap-2 max-sm:justify-between max-lg:min-w-full gap-10 mx-auto">
                     <div className='flex flex-col items-center w-full'>
-                        <h4 className='text-disabled font-normal text-xl'>WPM</h4>
-                        <h1 className='text-primary text-5xl font-bold'>{result?.netWPM}</h1>
+                        <h4 className='text-disabled font-normal text-xl max-sm:text-lg'>WPM</h4>
+                        <h1 className='text-primary text-5xl max-sm:text-3xl font-bold'>{result?.netWPM}</h1>
                     </div>
                     <div className='flex flex-col items-center w-full'>
-                        <h4 className='text-disabled font-normal text-xl'>Accuracy</h4>
-                        <h1 className='text-primary text-5xl font-bold'>{result?.accuracy}%</h1>
+                        <h4 className='text-disabled font-normal text-xl max-sm:text-lg'>Accuracy</h4>
+                        <h1 className='text-primary text-5xl max-sm:text-3xl font-bold'>{result?.accuracy}%</h1>
                     </div>
                     <div className='flex flex-col items-center w-full'>
-                        <h4 className='text-disabled font-normal text-xl'>Time</h4>
-                        <h1 className='text-primary text-5xl font-bold'>{result?.duration}s</h1>
+                        <h4 className='text-disabled font-normal text-xl max-sm:text-lg'>Time</h4>
+                        <h1 className='text-primary text-5xl max-sm:text-3xl font-bold'>{result?.duration}s</h1>
                     </div>
                 </div>
-                <div className='flex justify-center items-center text-sm mt-4 text-secondary gap-8'>
+                <div className='flex max-sm:my-2 justify-center items-center text-sm max-sm:text-xs mt-4 text-secondary gap-8'>
                     <h2>Difficulty : {result?.selectedOption?.difficulty}</h2>
                     {result?.selectedOption?.category && <h2>Category : {result?.selectedOption?.category}</h2>}
                     {result?.selectedOption?.content && result.selectedOption.content.length > 0 && <h2 className='capitalize'>Content : {result.selectedOption.content.join(', ')}</h2>}
@@ -319,54 +320,55 @@ const TestResult = () => {
                     </div>
                 </div> */}
                 {result && <ResultGraph result={result} />}
-                <div className='flex flex-col gap-3'>
+                <div className='flex flex-col gap-3 max-sm:mt-4'>
                     <div className='h-full flex flex-col gap-8'>
                         {/* <div className='flex flex-col gap-3'>
                         {result && <TimelineBar result={result} totalTime={30} />}
                     </div> */}
-                        <div className='flex px-3 items-center justify-between'>
+                        <div className='flex px-3 flex-wrap items-center max-sm:justify-left justify-between'>
                             <div className='flex flex-col items-center'>
-                                <h5 className='text-disabled'>Total Words</h5>
-                                <p className='text-primary text-xl font-extrabold'>{(result?.correctWords?.length ?? 0) + (result?.wrongWords?.length ?? 0)}</p>
+                                <h5 className='text-disabled max-sm:text-sm'>Total Words</h5>
+                                <p className='text-primary text-xl max-sm:text-lg font-extrabold'>{(result?.correctWords?.length ?? 0) + (result?.wrongWords?.length ?? 0)}</p>
                             </div>
                             <div className='flex flex-col items-center'>
-                                <h5 className='text-disabled'>RAW WPM</h5>
-                                <p className='text-primary text-xl font-extrabold'>{result?.rawWPM}</p>
+                                <h5 className='text-disabled max-sm:text-sm'>RAW WPM</h5>
+                                <p className='text-primary text-xl max-sm:text-lg font-extrabold'>{result?.rawWPM}</p>
                             </div>
                             <div className='flex flex-col items-center'>
-                                <h5 className='text-disabled'>Correct Words</h5>
-                                <p className='text-primary text-xl font-extrabold'>{result?.correctWords.length}</p>
+                                <h5 className='text-disabled max-sm:text-sm'>Correct Words</h5>
+                                <p className='text-primary text-xl max-sm:text-lg font-extrabold'>{result?.correctWords.length}</p>
                             </div>
                             <div className='flex flex-col items-center'>
-                                <h5 className='text-disabled'>Wrong Words</h5>
-                                <p className='text-primary text-xl font-extrabold'>{result?.wrongWords.length}</p>
+                                <h5 className='text-disabled max-sm:text-sm'>Wrong Words</h5>
+                                <p className='text-primary text-xl max-sm:text-lg font-extrabold'>{result?.wrongWords.length}</p>
                             </div>
                             {/* <div className='flex flex-col items-center'>
-                            <h5 className='text-disabled'>Correct Word</h5>
+                            <h5 className='text-disabled max-sm:text-sm'>Correct Word</h5>
                             <Dropdown menu={{
                                 items: correctWordItems, style: {
                                     maxHeight: 450,
                                     overflowY: 'auto',
                                 }
                             }}>
-                                <p className='text-primary text-xl cursor-pointer font-extrabold'>{result?.correctWords?.length}</p>
+                                <p className='text-primary text-xl max-sm:text-lg cursor-pointer font-extrabold'>{result?.correctWords?.length}</p>
                             </Dropdown>
                         </div> */}
                             <div className='flex flex-col items-center'>
-                                <h5 className='text-disabled'>Keystrokes</h5>
-                                <p className='text-primary text-xl cursor-pointer font-extrabold'>
+                                <h5 className='text-disabled max-sm:text-sm'>Keystrokes</h5>
+                                <p className='text-primary text-xl max-sm:text-lg cursor-pointer font-extrabold'>
                                     {result?.keystrokes?.length}
                                 </p>
 
                             </div>
                         </div>
                     </div>
-                    <div className='h-full my-4 flex flex-col items-center justify-center  gap-3'>
+                    <div className='h-full max-sm:mb-6 my-4 flex flex-col items-center justify-center gap-3'>
 
                         <Tooltip title="Test Again" placement='top'>
-                            <RefreshIcon onClick={() => redirect('/')} className='w-8 h-8 cursor-pointer' />
+                            <FaRedoAlt onClick={() => redirect('/')} className='text-lg text-secondary hover:text-white cursor-pointer' />
+                            {/* <RefreshIcon onClick={() => redirect('/')} className='w-8 h-8 cursor-pointer' /> */}
                         </Tooltip>
-                        <div className='text-sm flex gap-4 text-disabled'>
+                        <div className='text-sm max-sm:text-xs max-sm:flex-col max-sm:gap-1 flex gap-4 text-disabled'>
                             <Dropdown menu={{
                                 items: exportMenu, onClick: ({ key }) => {
                                     if (key === 'download-png') {

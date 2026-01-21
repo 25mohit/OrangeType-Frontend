@@ -4,6 +4,7 @@ type Option = {
     label: string
     value: string
     disabled?: boolean
+    search?: string
 }
 
 type SelectFieldProps = React.SelectHTMLAttributes<HTMLSelectElement> & {
@@ -51,6 +52,21 @@ const SelectField: React.FC<SelectFieldProps> = ({
                         : 'border-[#3A3F3C] focus:border-orange-500'
                     }
         `}
+                onKeyDown={(e) => {
+                    const key = e.key.toLowerCase()
+                    if (!/^[a-z]$/.test(key)) return
+
+                    const match = options.find(opt =>
+                        opt.search?.startsWith(key)
+                    )
+
+                    if (match) {
+                        ; (e.currentTarget as HTMLSelectElement).value = match.value
+                        e.currentTarget.dispatchEvent(
+                            new Event('change', { bubbles: true })
+                        )
+                    }
+                }}
             >
                 {/* Placeholder option */}
                 <option value="" disabled hidden />
@@ -59,6 +75,7 @@ const SelectField: React.FC<SelectFieldProps> = ({
                         key={opt.value}
                         value={opt.value}
                         disabled={opt.disabled}
+                        data-search={opt.search}
                         className="bg-[#1c1f1d]"
                     >
                         {opt.label}

@@ -8,6 +8,9 @@ import NotificationProvider from "@/lib/NotificationProvider";
 import SessionProvider from "@/providers/SessionProvider";
 import Script from "next/script";
 import GlobalLoader from "./components/Utils/GlobalLoader";
+import SocketProvider from "@/providers/SocketProvider";
+import { MatchProvider } from "@/context/MatchContext";
+import MatchRequestModal from "./components/Utils/Modals/MatchRequestModal";
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 
@@ -114,9 +117,14 @@ export default function RootLayout({
           <ReduxProvider>
             <NotificationProvider />
             <GlobalLoader />
-            <Navbar />
-            {children}
-            <Footer />
+            <SocketProvider>
+              <MatchProvider>
+                <MatchRequestModal />
+                <Navbar />
+                {children}
+                <Footer />
+              </MatchProvider>
+            </SocketProvider>
           </ReduxProvider>
         </SessionProvider>
       </body>

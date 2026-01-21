@@ -22,12 +22,11 @@ import { encryptData } from '@/lib/encryption.server'
 import { redirect } from 'next/navigation'
 import { generateSentence } from './utils/generateSentence'
 import { saveTestResult } from '@/slices/testThunk'
-import { RefreshIcon } from '../../icons'
-// import { sentenceListPool1 as sentenceListPool } from './snaps/lang/sentenceListPool1'
 import { getWords } from './snaps/words/getWords'
 import { Difficulty } from './snaps/words/languages/en/easy'
 import { setActiveMenu } from '@/slices/featuresSelectorSlice'
 import { FaRedoAlt } from 'react-icons/fa'
+import { getSocket } from '@/lib/socket'
 
 interface TypedChar {
     char: string
@@ -48,6 +47,35 @@ const Thanos = () => {
     const hasStartedRef = useRef(false)
 
     const test = useSelector((state: RootState) => state.test)
+    const { challengeActive, matchId, matchStarted } = useSelector(
+        (state: RootState) => state.challenge
+    )
+    const socket = getSocket()
+
+    useEffect(() => {
+        if (!challengeActive || !matchStarted || !matchId) return
+        if (!test.isRunning) return
+
+        const interval = setInterval(() => {
+            const {
+                // totalWordsTyped,
+                accuracy,
+                netWPM,
+            } = testRef.current
+
+            socket.emit('match:progress', {
+                matchId,
+                progress: {
+                    // words: totalWordsTyped,
+                    accuracy: Number(accuracy.toFixed(2)),
+                    netWPM: Number(netWPM.toFixed(2)),
+                },
+            })
+        }, 300) // ✅ throttle
+
+        return () => clearInterval(interval)
+    }, [challengeActive, matchStarted, matchId])
+
     const testRef = useRef(test)
 
     const activeWordMistakeRef = useRef<{
@@ -107,6 +135,7 @@ const Thanos = () => {
         ]
     })
 
+    const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
     // console.log('buffer', buffer)
     // const currentLine = lines[0]
 
@@ -176,23 +205,33 @@ const Thanos = () => {
         test.isRunning,
         dispatch,
     ])
+
     const finalizeTest = (elapsedSeconds: number) => {
         dispatch(stopTest())
+        socket.emit('presence:free')
+
+        alert(`challengeActive: ${challengeActive}`)
         dispatch(completeTest())
-        dispatch(calculateResult())
 
-        const latestTest = {
-            ...testRef.current,
-            duration: elapsedSeconds, // ✅ overwrite duration
-            actualDuration: elapsedSeconds, // optional but recommended
-            isCompleted: true,
-            selectedOption: selected,
+        if (!challengeActive) {
+            dispatch(calculateResult())
+
+            const latestTest = {
+                ...testRef.current,
+                duration: elapsedSeconds, // ✅ overwrite duration
+                actualDuration: elapsedSeconds, // optional but recommended
+                isCompleted: true,
+                selectedOption: selected,
+            }
+
+            const enc = encryptData(latestTest as any)
+            sessionStorage.setItem('r', JSON.stringify(enc))
+            dispatch(setActiveMenu(null))
+            redirect('/test-result')
+        } else {
+            redirect('/challenge-result')
+
         }
-
-        const enc = encryptData(latestTest as any)
-        sessionStorage.setItem('r', JSON.stringify(enc))
-        dispatch(setActiveMenu(null))
-        redirect('/test-result')
     }
 
     /* Keyboard handler */
@@ -228,6 +267,8 @@ const Thanos = () => {
             if (!test.isRunning && !hasStartedRef.current && isAlphabetKey(e.key)
             ) {
                 dispatch(startTest())
+                socket.emit('presence:busy')
+
                 sessionStorage.removeItem('r')
                 sessionStorage.removeItem('s')
                 localStorage.removeItem('s')
@@ -656,6 +697,14 @@ const Thanos = () => {
     useEffect(() => {
         canvasRef.current = document.createElement('canvas')
         ctxRef.current = canvasRef.current.getContext('2d')
+
+        const handleUnload = () => {
+            socket.emit('presence:free')
+            socket.disconnect()
+        }
+
+        window.addEventListener('beforeunload', handleUnload)
+        return () => window.removeEventListener('beforeunload', handleUnload)
     }, [])
 
     const lineRef = useRef<HTMLDivElement>(null)
@@ -707,7 +756,7 @@ const Thanos = () => {
                 .slice(0, wordCount)
                 .join(' ')
 
-                setBuffer(prev => {
+            setBuffer(prev => {
                 const copy = [...prev]
                 copy[0] = {
                     ...copy[0],
@@ -724,14 +773,14 @@ const Thanos = () => {
     }, [buffer[0].text])
 
     return (
-        <section className="flex flex-col bgyellow-400 w-full justify-center">
-            <h1 className='text-5xl text-white w-fit mx-auto mb-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
-            <div className={`w-full flex flex-col justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
-                <div className="p-2 h-18.75">
+        <section className="flex flex-col w-full justify-center">
+            <h1 className='text-5xl text-white w-fit mx-auto my-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
+            <div className={`w-full flex p-1 flex-col ${isTest ? 'bg-red-100' : ''} justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
+                <div className={`p-2 ${isTest ? 'bg-orange-400' : ''}`}>
                     <div
-                        className="w-full flex flex-col gap-3 b-blue-400">
+                        className="w-full ${isTest ? 'bg-red-300' : ''} flex flex-col gap-3 max-sm:gap-0 p-1">
                         {/* CURRENT LINE */}
-                        <div ref={lineRef} className="h-10 justify-center flex flex-wrap text-3xl font-mono">
+                        <div ref={lineRef} className={`h-10 ${isTest ? 'bg-red-400' : ''} max-sm:h-8 justify-center flex flex-wrap text-3xl max-sm:text-xl font-mono`}>
                             {/* {typedChars.map((item, index) => {
                                 let color = 'text-gray-500 mb-2'
                                 if (item.status === 'correct') color = 'text-white'
@@ -753,26 +802,31 @@ const Thanos = () => {
                                 if (item.status === 'wrong') color = 'text-red-500'
 
                                 return (
-                                    <span
+                                    <h1
                                         key={index}
                                         className={`${color} ${index === charIndex ? 'cursor-blink' : ''}`}
                                     >
                                         {item.char === ' ' ? '\u00A0' : item.char}
-                                    </span>
+                                    </h1>
                                 )
                             })}
                         </div>
 
                         {/* NEXT LINE */}
-                        <div className="h-10 leading-8.5 w-full overflow-hidden text-center font-medium text-3xl font-mono text-gray-500">
+                        <h1 className={`h-10 ${isTest ? 'bg-red-500' : ''} max-sm:h-8 w-full overflow-hidden text-center text-3xl max-sm:text-xl font-mono text-gray-500`}>
                             {/* {lines[1]} */}
                             {buffer[1].text}
-                        </div>
+                        </h1>
                     </div>
                 </div>
-                <Tooltip title="Reload Test" placement='top'>
-                    <FaRedoAlt onClick={handleReset} className="cursor-pointer text-secondary" />
-                </Tooltip>
+                {
+                    !matchStarted && (
+                        <Tooltip title="Reload Test" placement='top'>
+                            <FaRedoAlt onClick={handleReset} className="cursor-pointer text-secondary" />
+                        </Tooltip>
+                    )
+                }
+
             </div>
         </section>
     )

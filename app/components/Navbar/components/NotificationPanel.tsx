@@ -11,11 +11,14 @@ import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
 import Lottie from 'lottie-react'
-
+import { useMinBreakpoint } from '@/app/hooks/useScreenSize'
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
 interface NotificationPanelProps {
     open: boolean
     onClose: () => void
     notification: any
+    profileUrl: string
 }
 
 const panelVariants = {
@@ -35,10 +38,12 @@ export default function NotificationPanel({
     open,
     onClose,
     notification,
+    profileUrl
 }: NotificationPanelProps) {
     const dispatch = useDispatch<AppDispatch>();
 
     const { accpetReqstRes, accpetReqstLoading, accpetReqstErr, rejectReqstRes, rejectReqstLoading, rejectReqstErr } = useSelector((state: RootState) => state.friends);
+    const { isLoggedInUser } = useSelector((state: RootState) => state.auth)
 
     useEffect(() => {
         if (accpetReqstErr && accpetReqstErr?.length && accpetReqstErr !== null) {
@@ -87,6 +92,9 @@ export default function NotificationPanel({
             document.body.style.overflowX = 'hidden';
         }
     }, [open]);
+
+    const isMedium = useMinBreakpoint('sm')
+
     return (
         <AnimatePresence onExitComplete={() => {
             // 🔥 Remove overflow ONLY after exit animation ends
@@ -115,9 +123,12 @@ export default function NotificationPanel({
                     >
                         {/* Header */}
                         <div className="h-14 px-4 flex items-center justify-between border-b border-white/10">
-                            <span className="text-sm font-semibold text-orange-400">
+                            {isLoggedInUser?.username && !isMedium ? <div onClick={() => {onClose(); redirect(profileUrl)}} className="text-sm font-semibold flex flex-col text-orange-400">
+                                {isLoggedInUser?.username}
+                                <span className="text-xs text-gray-500">{isLoggedInUser?.email}</span>
+                            </div> : <span className="text-sm font-semibold text-orange-400">
                                 🔔 Notifications
-                            </span>
+                            </span>}
 
                             {/* Close button (NO ICON LIB) */}
                             <button
@@ -184,7 +195,7 @@ const FriendRequest = ({ content, accpetReqstLoading, rejectReqstLoading }: { co
     useEffect(() => {
         if (markAsReadRes && Object.keys(markAsReadRes).length > 0) {
             setLoadingId(null);
-            dispatch(getNotification());
+            // dispatch(getNotification());
         }
 
         if (markAsReadErr) {

@@ -8,15 +8,17 @@ import {
     DotMenu,
     ReportIcon,
 } from '@/app/icons';
+
 import { getExistingFriends, unFriend } from '@/slices/friendsSlice';
 import { AppDispatch, RootState } from '@/store/store';
-import { Dropdown, type MenuProps } from 'antd';
+import { Dropdown, message, type MenuProps } from 'antd';
 import Lottie from 'lottie-react';
 import { useEffect, useState } from 'react';
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 import ReactPaginate from 'react-paginate';
 import { useDispatch, useSelector } from 'react-redux';
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
+import { getSocket } from '@/lib/socket';
 
 const columns = [
     { label: 'Name', width: '25%' },
@@ -28,12 +30,13 @@ const columns = [
     { label: 'Accuracy', width: '10%' },
     // { label: 'Total Matches', width: '10%' },
     // { label: 'Win %', width: '7%' },
-    // { label: 'Challenge', width: '10%' },
+    { label: 'Challenge', width: '15%' },
     // { label: '', width: '20%' },
 ];
 
 const FriendsTable = () => {
     const [currentPage, setCurrentPage] = useState(1);
+    const [challengingUserId, setChallengingUserId] = useState<string | null>(null)
 
     const dispatch = useDispatch<AppDispatch>();
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
@@ -57,7 +60,44 @@ const FriendsTable = () => {
         { key: '2', label: <AngryIcon />, disabled: true },
         { key: '3', label: <ReportIcon /> },
     ];
+    const socket = getSocket()
 
+    useEffect(() => {
+
+        const clearLoading = () => {
+            setChallengingUserId(null)
+        }
+
+        socket.on('match:accepted', clearLoading)
+        socket.on('match:rejected', clearLoading)
+        socket.on('match:timeout', clearLoading)
+
+        return () => {
+            socket.off('match:accepted', clearLoading)
+            socket.off('match:rejected', clearLoading)
+            socket.off('match:timeout', clearLoading)
+        }
+    }, [])
+
+    const challengeFriendHandler = (dt: any) => {
+        if (challengingUserId) return // 🚫 block double click
+
+        setChallengingUserId(dt.id)
+
+        socket.emit(
+            'match:request',
+            { toUserId: dt.id },
+            (res: { ok: boolean; message?: string }) => {
+                if (res?.ok) {
+                    message.success(res.message || 'Challenge request sent')
+                    setChallengingUserId(null)
+                } else {
+                    message.error(res?.message || 'Failed to send request')
+                    setChallengingUserId(null)
+                }
+            }
+        )
+    }
     return (
         <div className="flex w-full overflow-x-auto flex-col gap-5">
             {/* ================= TABLE ================= */}
@@ -91,10 +131,29 @@ const FriendsTable = () => {
                                 {/* <td>{dt.winPercentage}</td> */}
                                 {/* <td className="flex justify-center">
                                     <ChallengeIcon
+                                        onClick={() => challengeFriendHandler(dt)}
                                         className="cursor-pointer"
                                         style={{ fill: '#B65D1D' }}
                                     />
                                 </td> */}
+                                <td className="flex justify-center">
+                                    {challengingUserId === dt.id ? (
+                                        // <Lottie
+                                        //     animationData={lottieLoading}
+                                        //     loop
+                                        //     autoplay
+                                        //     className="w-8 h-8"
+                                        // />
+                                        <span className="h-4.5 w-4.5 rounded-full border-2 border-gray-600 border-t-white animate-spin" />
+                                    ) : (
+                                        <ChallengeIcon
+                                            onClick={() => challengeFriendHandler(dt)}
+                                            className={`cursor-pointer ${challengingUserId ? 'opacity-40 cursor-not-allowed' : ''
+                                                }`}
+                                            style={{ fill: '#B65D1D' }}
+                                        />
+                                    )}
+                                </td>
                                 {/* <td>
                                     <Dropdown menu={{ items }} placement="topLeft" arrow>
                                         <span className="cursor-pointer inline-block">

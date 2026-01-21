@@ -13,6 +13,7 @@ interface ButtonFieldProps {
     danger?: boolean
     small?: boolean
     icon?: React.ReactNode
+    outlined?: boolean
 }
 
 const ButtonField: React.FC<ButtonFieldProps> = ({
@@ -25,7 +26,8 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
     className = '',
     danger,
     icon,
-    small = false
+    small = false,
+    outlined = false
 }) => {
     return (
         <button
@@ -39,8 +41,8 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
         flex items-center justify-center ${label ? 'gap-2' : ''}
         rounded-lg
         ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}
-        ${!danger ? 'bg-primary' : 'bg-error'}
-        text-white
+        ${!danger ? outlined ? 'bg-background-black border border-primary text-primary' : 'bg-primary text-white' : 'bg-error'}
+        
         font-medium
         shadow-lg
         transition-all duration-200
