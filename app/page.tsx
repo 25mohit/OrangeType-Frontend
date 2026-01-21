@@ -4,7 +4,7 @@ import HomeLayout from "./components/Utils/HomeLayout";
 export const metadata: Metadata = {
   title: "Free Typing Speed Test & Practice | Improve WPM Online – OrangeType",
   description:
-    "Test your typing speed online for free with OrangeType. Practice typing, measure WPM and accuracy, track progress, and improve your typing skills with real-time feedback.",
+    "Free online typing speed test by OrangeType. Practice typing, track WPM & accuracy, and improve your typing skills in real time.",
 
   alternates: {
     canonical: "https://orangetype.in/",
@@ -16,6 +16,14 @@ export const metadata: Metadata = {
       "Practice typing online with real-time WPM and accuracy tracking. Improve your typing speed for free using OrangeType.",
     url: "https://orangetype.in/",
     siteName: "OrangeType",
+    images: [
+      {
+        url: "https://orangetype.in/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "OrangeType - Free Typing Speed Test",
+      },
+    ],
     type: "website",
   },
 };

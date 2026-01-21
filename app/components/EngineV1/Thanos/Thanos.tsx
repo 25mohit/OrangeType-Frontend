@@ -802,21 +802,21 @@ const Thanos = () => {
                                 if (item.status === 'wrong') color = 'text-red-500'
 
                                 return (
-                                    <span
+                                    <h1
                                         key={index}
                                         className={`${color} ${index === charIndex ? 'cursor-blink' : ''}`}
                                     >
                                         {item.char === ' ' ? '\u00A0' : item.char}
-                                    </span>
+                                    </h1>
                                 )
                             })}
                         </div>
 
                         {/* NEXT LINE */}
-                        <div className={`h-10 ${isTest ? 'bg-red-500' : ''} max-sm:h-8 w-full overflow-hidden text-center text-3xl max-sm:text-xl font-mono text-gray-500`}>
+                        <h1 className={`h-10 ${isTest ? 'bg-red-500' : ''} max-sm:h-8 w-full overflow-hidden text-center text-3xl max-sm:text-xl font-mono text-gray-500`}>
                             {/* {lines[1]} */}
                             {buffer[1].text}
-                        </div>
+                        </h1>
                     </div>
                 </div>
                 {

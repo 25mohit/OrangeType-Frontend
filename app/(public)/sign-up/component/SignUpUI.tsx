@@ -181,7 +181,7 @@ const SignUpUI = () => {
         const isValid = validateForm()
 
         if (!isValid) return
-        console.log('signUpForm', signUpForm.termsAndConditions);
+
         if (!signUpForm.termsAndConditions) {
             setErrors({ ...errors, 'termsAndConditions': true })
             return
@@ -198,7 +198,6 @@ const SignUpUI = () => {
         }, 500)
     ).current
 
-    console.log('errors', errors);
     useEffect(() => {
         return () => {
             debouncedCheckUsername.cancel()
