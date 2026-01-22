@@ -1,8 +1,15 @@
+'use client'
+
 import PageLayout from '@/app/Layout/PageLayout'
 import React from 'react'
 import DataChart from './components/DataChart'
+import { useSelector } from 'react-redux'
+import { RootState } from '@/store/store'
 
 const page = () => {
+    const { players, timeline, winnerId, finalized, matchId } = useSelector((state: RootState) => state.challengeResult)
+
+    console.log('asd7878', players, timeline, winnerId, finalized, matchId)
     return (
         <PageLayout>
             <section className='max-w-7xl w-full mx-auto px-10 max-sm:px-5 xl:px-0 my-5 flex flex-col gap-4'>

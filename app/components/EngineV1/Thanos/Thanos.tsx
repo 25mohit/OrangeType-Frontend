@@ -27,6 +27,7 @@ import { Difficulty } from './snaps/words/languages/en/easy'
 import { setActiveMenu } from '@/slices/featuresSelectorSlice'
 import { FaRedoAlt } from 'react-icons/fa'
 import { getSocket } from '@/lib/socket'
+import { addTimelinePoint } from '@/slices/challengeResultSlice'
 
 interface TypedChar {
     char: string
@@ -71,6 +72,14 @@ const Thanos = () => {
                     netWPM: Number(netWPM.toFixed(2)),
                 },
             })
+            
+            // 👇 ADD THIS
+            dispatch(addTimelinePoint({
+                time: Date.now(),
+                userId: '', // from auth
+                netWPM,
+                accuracy,
+            }))
         }, 300) // ✅ throttle
 
         return () => clearInterval(interval)
@@ -228,10 +237,25 @@ const Thanos = () => {
             sessionStorage.setItem('r', JSON.stringify(enc))
             dispatch(setActiveMenu(null))
             redirect('/test-result')
-        } else {
-            redirect('/challenge-result')
-
         }
+        // else {
+        //     redirect('/challenge-result')
+
+        // }
+
+        console.log('testRef.current', testRef.current)
+        // 🔴 CHALLENGE FLOW
+        socket.emit('match:complete', {
+            matchId,
+            stats: {
+                netWPM: testRef.current.netWPM,
+                accuracy: testRef.current.accuracy,
+                correctChars: testRef.current.correctChars,
+                wrongChars: testRef.current.wrongChars,
+            },
+        })
+
+        redirect('/challenge-result')
     }
 
     /* Keyboard handler */
@@ -256,6 +280,8 @@ const Thanos = () => {
                 if (test && Object.keys(test).length > 0) {
                     dispatch(saveTestResult({ ...test, isCompleted: false }))
                 }
+                socket.emit('presence:free')
+                socket.disconnect()
                 return
             }
 
@@ -780,7 +806,7 @@ const Thanos = () => {
                     <div
                         className="w-full ${isTest ? 'bg-red-300' : ''} flex flex-col gap-3 max-sm:gap-0 p-1">
                         {/* CURRENT LINE */}
-                        <div ref={lineRef} className={`h-10 ${isTest ? 'bg-red-400' : ''} max-sm:h-8 justify-center flex flex-wrap text-3xl max-sm:text-xl font-mono`}>
+                        <h1 ref={lineRef} className={`h-10 ${isTest ? 'bg-red-400' : ''} max-sm:h-8 justify-center flex flex-wrap text-3xl max-sm:text-xl font-mono`}>
                             {/* {typedChars.map((item, index) => {
                                 let color = 'text-gray-500 mb-2'
                                 if (item.status === 'correct') color = 'text-white'
@@ -802,15 +828,15 @@ const Thanos = () => {
                                 if (item.status === 'wrong') color = 'text-red-500'
 
                                 return (
-                                    <h1
+                                    <span
                                         key={index}
                                         className={`${color} ${index === charIndex ? 'cursor-blink' : ''}`}
                                     >
                                         {item.char === ' ' ? '\u00A0' : item.char}
-                                    </h1>
+                                    </span>
                                 )
                             })}
-                        </div>
+                        </h1>
 
                         {/* NEXT LINE */}
                         <h1 className={`h-10 ${isTest ? 'bg-red-500' : ''} max-sm:h-8 w-full overflow-hidden text-center text-3xl max-sm:text-xl font-mono text-gray-500`}>
