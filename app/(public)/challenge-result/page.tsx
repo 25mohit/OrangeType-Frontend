@@ -1,15 +1,64 @@
 'use client'
 
 import PageLayout from '@/app/Layout/PageLayout'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import DataChart from './components/DataChart'
 import { useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
+import { setDefaultResultOrder } from 'dns'
 
 const page = () => {
-    const { players, timeline, winnerId, finalized, matchId } = useSelector((state: RootState) => state.challengeResult)
 
+    const [result, setResult] = useState({})
+
+    const { players, timeline, winnerId, finalized, matchId } = useSelector((state: RootState) => state.challengeResult)
+    const { isLoggedInUser } = useSelector(
+        (state: RootState) => state.auth
+    );
     console.log('asd7878', players, timeline, winnerId, finalized, matchId)
+
+    useEffect(() => {
+        // if (players.length > 0 && timeline?.length) {
+        //     const playersStats: { owner: any, opponent: any } = { owner: null, opponent: null }
+        //     players.forEach((player) => {
+        //         if (player.userId === isLoggedInUser?._id) {
+        //             playersStats.owner = player
+        //         } else {
+        //             playersStats.opponent = player
+        //         }
+        //         return player
+        //     })
+        //     setResult((prev) => { return { ...prev, playersStats } })
+        // }
+        // if (timeline?.length) {
+        //     setResult((prev) => { return { ...prev, timeline } })
+        // }
+        if (!players.length && !timeline?.length) return
+
+        setResult((prev) => {
+            const next: { players: any, timeline: any } = { ...prev, players: null, timeline: null }
+
+            const playersStats: { owner: any, opponent: any } = { owner: null, opponent: null }
+
+            players.forEach((player) => {
+                if (player.userId === isLoggedInUser?._id) {
+                    playersStats.owner = player
+                } else {
+                    playersStats.opponent = player
+                }
+                // return player
+            })
+            next.players = playersStats
+
+            if (timeline?.length) {
+                next.timeline = timeline
+            }
+
+            return next
+        })
+    }, [players, timeline])
+
+    console.log('result', result)
     return (
         <PageLayout>
             <section className='max-w-7xl w-full mx-auto px-10 max-sm:px-5 xl:px-0 my-5 flex flex-col gap-4'>

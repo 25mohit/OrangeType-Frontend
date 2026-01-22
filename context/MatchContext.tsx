@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation'
 import AnimatedCountdown from '@/app/components/Utils/AnimatedCountdown'
 import { updateAvailability, updateOpponentProgress } from '@/slices/opponentSlice'
 import { addTimelinePoint, setMatchResult } from '@/slices/challengeResultSlice'
+// import { encryptData } from '@/lib/encryption.server'
 
 // type MatchContextType = {
 //     incomingMatch: string | null
@@ -110,6 +111,8 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
 
             socket.on('match:result', ({ matchId, players, winnerId }) => {
                 console.log('match:result', matchId, players, winnerId)
+                // const d = encryptData(players)
+                // sessionStorage.setItem('r', JSON.stringify(d))
                 dispatch(setMatchResult({
                     matchId,
                     players,
