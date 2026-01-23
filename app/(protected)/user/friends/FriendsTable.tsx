@@ -11,7 +11,7 @@ import {
 
 import { getExistingFriends, unFriend } from '@/slices/friendsSlice';
 import { AppDispatch, RootState } from '@/store/store';
-import { Dropdown, message, type MenuProps } from 'antd';
+import { Button, Dropdown, message, Segmented, Select, type MenuProps } from 'antd';
 import Lottie from 'lottie-react';
 import { useEffect, useState } from 'react';
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
@@ -19,6 +19,7 @@ import ReactPaginate from 'react-paginate';
 import { useDispatch, useSelector } from 'react-redux';
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
 import { getSocket } from '@/lib/socket';
+import CheckableTag from 'antd/es/tag/CheckableTag';
 
 const columns = [
     { label: 'Name', width: '25%' },
@@ -30,13 +31,21 @@ const columns = [
     { label: 'Accuracy', width: '10%' },
     // { label: 'Total Matches', width: '10%' },
     // { label: 'Win %', width: '7%' },
-    { label: 'Challenge', width: '15%' },
+    // { label: 'Challenge', width: '15%' },
     // { label: '', width: '20%' },
 ];
+type ChallengeConfig = {
+    time?: number
+    difficulty?: 'easy' | 'medium' | 'hard'
+    category?: string
+}
 
 const FriendsTable = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [challengingUserId, setChallengingUserId] = useState<string | null>(null)
+
+    const [openForUser, setOpenForUser] = useState<string | null>(null)
+    const [challengeConfig, setChallengeConfig] = useState<ChallengeConfig>({})
 
     const dispatch = useDispatch<AppDispatch>();
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
@@ -98,6 +107,131 @@ const FriendsTable = () => {
             }
         )
     }
+
+    const sendChallenge = (dt: any) => {
+        const { time, difficulty, category } = challengeConfig
+
+        if (!time || !difficulty || !category) {
+            message.warning('Please select all options')
+            return
+        }
+
+        setChallengingUserId(dt.id)
+
+        socket.emit(
+            'match:request',
+            {
+                toUserId: dt.id,
+                selectOptions: {
+                    time,
+                    difficulty,
+                    category
+                },
+            },
+            (res: { ok: boolean; message?: string }) => {
+                setChallengingUserId(null)
+                setOpenForUser(null)
+                setChallengeConfig({})
+
+                res?.ok
+                    ? message.success(res.message || 'Challenge sent')
+                    : message.error(res?.message || 'Failed to send request')
+            }
+        )
+    }
+    console.log('challengeConfig', challengeConfig)
+
+    const getChallengeMenu = (dt: any): MenuProps => ({
+        items: [
+            {
+                key: 'challenge',
+                disabled: true, // keep dropdown open
+                label: (
+                    <div className="flex flex-col gap-3 w-60">
+
+                        {/* TIME */}
+                        <div>
+                            <div className="text-xs text-gray-400 mb-1.5">Time</div>
+                            <Segmented
+                                size="small"
+                                block
+                                value={challengeConfig.time ?? null}
+                                onChange={(v) =>
+                                    setChallengeConfig((p) => ({ ...p, time: v as number }))
+                                }
+                                options={[
+                                    { label: '15s', value: 15 },
+                                    { label: '30s', value: 30 },
+                                    { label: '60s', value: 60 },
+                                    { label: '2m', value: 120 },
+                                    { label: '3m', value: 180 },
+                                    { label: '5m', value: 300 },
+                                ]}
+                            />
+                        </div>
+
+                        {/* DIFFICULTY */}
+                        <div>
+                            <div className="text-xs text-gray-400 mb-1.5">Difficulty</div>
+                            <Segmented
+                                size="small"
+                                // block
+                                value={challengeConfig.difficulty ?? null}
+                                onChange={(v) =>
+                                    setChallengeConfig((p) => ({
+                                        ...p,
+                                        difficulty: v as any,
+                                    }))
+                                }
+                                options={[
+                                    { label: 'Easy', value: 'easy' },
+                                    { label: 'Medium', value: 'medium' },
+                                    { label: 'Hard', value: 'hard' },
+                                ]}
+                            />
+                        </div>
+
+                        {/* CATEGORY */}
+                        <div>
+                            <div className="text-xs text-gray-400 mb-1.5">Category</div>
+                            <div className="flex gap-2 flex-wrap">
+                                <Segmented
+                                    size="small"
+                                    value={challengeConfig.category ?? null}
+                                    onChange={(v) =>
+                                        setChallengeConfig((p) => ({
+                                            ...p,
+                                            category: v as any,
+                                        }))
+                                    }
+                                    options={[
+                                        { label: 'General', value: 'general' },
+                                        { label: 'Code', value: 'code' },
+                                        { label: 'Quotes', value: 'quotes' },
+                                    ]}
+                                />
+                            </div>
+                        </div>
+
+                        {/* SEND */}
+                        <Button
+                            size="small"
+                            type="primary"
+                            disabled={
+                                !challengeConfig.time ||
+                                !challengeConfig.difficulty ||
+                                !challengeConfig.category
+                            }
+                            onClick={() => sendChallenge(dt)}
+                        >
+                            Send Challenge
+                        </Button>
+                    </div>
+                ),
+            },
+        ],
+    })
+
     return (
         <div className="flex w-full overflow-x-auto flex-col gap-5">
             {/* ================= TABLE ================= */}
@@ -127,37 +261,25 @@ const FriendsTable = () => {
                                 <td>{dt.totalTests}</td>
                                 <td>{dt.wpm}</td>
                                 <td>{dt.accuracy}</td>
-                                {/* <td>{dt.totalMatches}</td> */}
-                                {/* <td>{dt.winPercentage}</td> */}
                                 {/* <td className="flex justify-center">
-                                    <ChallengeIcon
-                                        onClick={() => challengeFriendHandler(dt)}
-                                        className="cursor-pointer"
-                                        style={{ fill: '#B65D1D' }}
-                                    />
-                                </td> */}
-                                <td className="flex justify-center">
-                                    {challengingUserId === dt.id ? (
-                                        // <Lottie
-                                        //     animationData={lottieLoading}
-                                        //     loop
-                                        //     autoplay
-                                        //     className="w-8 h-8"
-                                        // />
-                                        <span className="h-4.5 w-4.5 rounded-full border-2 border-gray-600 border-t-white animate-spin" />
-                                    ) : (
-                                        <ChallengeIcon
-                                            onClick={() => challengeFriendHandler(dt)}
-                                            className={`cursor-pointer ${challengingUserId ? 'opacity-40 cursor-not-allowed' : ''
-                                                }`}
-                                            style={{ fill: '#B65D1D' }}
-                                        />
-                                    )}
-                                </td>
-                                {/* <td>
-                                    <Dropdown menu={{ items }} placement="topLeft" arrow>
-                                        <span className="cursor-pointer inline-block">
-                                            <DotMenu />
+                                    <Dropdown
+                                        open={openForUser === dt.id}
+                                        onOpenChange={(open) => {
+                                            setOpenForUser(open ? dt.id : null)
+                                            setChallengeConfig({})
+                                        }}
+                                        trigger={['click']}
+                                        menu={getChallengeMenu(dt)}
+                                    >
+                                        <span>
+                                            {challengingUserId === dt.id ? (
+                                                <span className="h-4.5 w-4.5 rounded-full border-2 border-gray-600 border-t-white animate-spin" />
+                                            ) : (
+                                                <ChallengeIcon
+                                                    className="cursor-pointer"
+                                                    style={{ fill: '#B65D1D' }}
+                                                />
+                                            )}
                                         </span>
                                     </Dropdown>
                                 </td> */}

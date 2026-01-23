@@ -40,6 +40,7 @@ const challengeResultSlice = createSlice({
             matchId: string
             players: PlayerStats[]
             winnerId: string
+            timeline: TimelinePoint[]
         }>) {
             state.matchId = action.payload.matchId
             state.players = action.payload.players

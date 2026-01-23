@@ -51,11 +51,16 @@ const Thanos = () => {
     const { challengeActive, matchId, matchStarted } = useSelector(
         (state: RootState) => state.challenge
     )
+    const { isLoggedInUser } = useSelector(
+        (state: RootState) => state.auth
+    )
+    console.log('isLoggedInUser', isLoggedInUser, challengeActive, matchId, matchStarted);
+
     const socket = getSocket()
 
     useEffect(() => {
         if (!challengeActive || !matchStarted || !matchId) return
-        if (!test.isRunning) return
+        // if (!test.isRunning) return
 
         const interval = setInterval(() => {
             const {
@@ -63,6 +68,10 @@ const Thanos = () => {
                 accuracy,
                 netWPM,
             } = testRef.current
+
+            console.log('testRef.current', testRef.current);
+            if (!testRef.current.isRunning) return
+            console.log('match.service loaded for socket', socket.id)
 
             socket.emit('match:progress', {
                 matchId,
@@ -72,11 +81,11 @@ const Thanos = () => {
                     netWPM: Number(netWPM.toFixed(2)),
                 },
             })
-            
+
             // 👇 ADD THIS
             dispatch(addTimelinePoint({
                 time: Date.now(),
-                userId: '', // from auth
+                userId: isLoggedInUser?._id, // from auth
                 netWPM,
                 accuracy,
             }))

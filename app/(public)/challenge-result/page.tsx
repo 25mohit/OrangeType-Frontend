@@ -6,16 +6,23 @@ import DataChart from './components/DataChart'
 import { useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 import { setDefaultResultOrder } from 'dns'
+import { TimelinePoint } from '@/slices/challengeResultSlice'
+
+interface Result {
+    owner: any
+    opponent: any
+    timeline: TimelinePoint[]
+}
 
 const page = () => {
 
-    const [result, setResult] = useState({})
+    const [result, setResult] = useState<Result>({ owner: null, opponent: null, timeline: [] })
 
     const { players, timeline, winnerId, finalized, matchId } = useSelector((state: RootState) => state.challengeResult)
     const { isLoggedInUser } = useSelector(
         (state: RootState) => state.auth
     );
-    console.log('asd7878', players, timeline, winnerId, finalized, matchId)
+    console.log('asd7878', players, timeline, winnerId, finalized, matchId, isLoggedInUser?._id)
 
     useEffect(() => {
         // if (players.length > 0 && timeline?.length) {
@@ -35,10 +42,15 @@ const page = () => {
         // }
         if (!players.length && !timeline?.length) return
 
+        console.log('Loggin from useEffect Challenge Result Page')
         setResult((prev) => {
-            const next: { players: any, timeline: any } = { ...prev, players: null, timeline: null }
+            // const next: { players: any, timeline: any } = { ...prev, players: null, timeline: null }
 
-            const playersStats: { owner: any, opponent: any } = { owner: null, opponent: null }
+            // const playersStats: { owner: any, opponent: any } = { owner: null, opponent: null }
+            const playersStats: { owner: any; opponent: any } = {
+                owner: prev.owner,
+                opponent: prev.opponent,
+            }
 
             players.forEach((player) => {
                 if (player.userId === isLoggedInUser?._id) {
@@ -48,15 +60,20 @@ const page = () => {
                 }
                 // return player
             })
-            next.players = playersStats
+            // next.players = playersStats
 
-            if (timeline?.length) {
-                next.timeline = timeline
+            // if (timeline?.length) {
+            //     next.timeline = timeline
+            // }
+
+            // return next
+            return {
+                owner: playersStats.owner,
+                opponent: playersStats.opponent,
+                timeline: timeline?.length ? timeline : prev.timeline,
             }
-
-            return next
         })
-    }, [players, timeline])
+    }, [players, timeline, isLoggedInUser])
 
     console.log('result', result)
     return (
@@ -65,18 +82,26 @@ const page = () => {
                 <div className='border flex items-center justify-between w-full border-white/10 rounded-lg py-4 px-6'>
                     <div className='flex w-1/2 flex-col gap-3'>
                         <h3 className='text-lg'>You</h3>
-                        <div className='flex items-center gap-15 bg-full'>
-                            <div>
-                                <p className='text-secondary'>WPM</p>
-                                <h1 className='text-3xl text-primary font-bold'>0</h1>
+                        <div className='flex items-center gap-7 bg-full justify-between pr-6'>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-secondary text-sm'>WPM</p>
+                                <h1 className='text-2xl text-primary font-bold'>{result.owner?.netWPM || '-'}</h1>
                             </div>
-                            <div>
-                                <p className='text-secondary'>Accuracy</p>
-                                <h1 className='text-3xl text-primary font-bold'>0%</h1>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-secondary text-sm'>Accuracy</p>
+                                <h1 className='text-2xl text-primary font-bold'>{result.owner?.accuracy || '-'}%</h1>
                             </div>
-                            <div>
-                                <p className='text-secondary'>Time</p>
-                                <h1 className='text-3xl text-primary font-bold'>28s</h1>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-secondary text-sm'>Time</p>
+                                <h1 className='text-2xl text-primary font-bold'>28s</h1>
+                            </div>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-secondary text-sm'>Correct Char</p>
+                                <h1 className='text-2xl text-primary font-bold'>{result.owner?.correctChars || '-'}</h1>
+                            </div>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-secondary text-sm'>Wrong Char</p>
+                                <h1 className='text-2xl text-primary font-bold'>{result.owner?.wrongChars || '-'}</h1>
                             </div>
                         </div>
                     </div>
@@ -87,18 +112,26 @@ const page = () => {
                     </div>
                     <div className='flex w-1/2 flex-col gap-3 text-end'>
                         <h3 className='text-lg'>Opponent</h3>
-                        <div className='flex items-center gap-15 w-full justify-end'>
-                            <div>
-                                <p className='text-secondary'>WPM</p>
-                                <h1 className='text-3xl text-primary font-bold'>0</h1>
+                        <div className='flex items-center gap-7 w-full justify-between pl-6'>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-secondary text-sm'>WPM</p>
+                                <h1 className='text-2xl text-primary font-bold'>{result.opponent?.netWPM || '-'}</h1>
                             </div>
-                            <div>
-                                <p className='text-secondary'>Accuracy</p>
-                                <h1 className='text-3xl text-primary font-bold'>0%</h1>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-secondary text-sm'>Accuracy</p>
+                                <h1 className='text-2xl text-primary font-bold'>{result.opponent?.accuracy || '-'}%</h1>
                             </div>
-                            <div>
-                                <p className='text-secondary'>Time</p>
-                                <h1 className='text-3xl text-primary font-bold'>28s</h1>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-secondary text-sm'>Time</p>
+                                <h1 className='text-2xl text-primary font-bold'>28s</h1>
+                            </div>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-secondary text-sm'>Correct Char</p>
+                                <h1 className='text-2xl text-primary font-bold'>{result.opponent?.correctChars || '-'}</h1>
+                            </div>
+                            <div className='flex flex-col items-center'>
+                                <p className='text-secondary text-sm'>Wrong Char</p>
+                                <h1 className='text-2xl text-primary font-bold'>{result.opponent?.wrongChars || '-'}</h1>
                             </div>
                         </div>
                     </div>

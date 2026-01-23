@@ -91,7 +91,7 @@ const ForgotPasswordUI = () => {
 
     const handleSubmit = () => {
         // (Optional) validate email here
-        dispatch(forgotPassword({ emUIail: signInForm.email }));
+        dispatch(forgotPassword({ email: signInForm.email }));
     }
     
     return (

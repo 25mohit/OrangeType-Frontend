@@ -47,7 +47,8 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
 
         const attach = () => {
             // incoming request
-            socket.on('match:incoming', ({ from }: { from: string }) => {
+            socket.on('match:incoming', ({ from, selectOptions }: { from: string, selectOptions: { time: number, difficulty: string, category: string } }) => {
+                console.log('match:incoming', from, selectOptions)
                 dispatch(setIncomingMatch(from))
             })
 
@@ -61,7 +62,7 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             })
 
             socket.on('match:opponent-progress', ({ userId, progress }: { userId: string, progress: { words: number, accuracy: number, netWPM: number } }) => {
-                // console.log('match:opponent-progress', userId, progress)
+                console.log('match:opponent-progress', userId, progress)
                 dispatch(updateOpponentProgress({ userId, progress }))
                 dispatch(addTimelinePoint({
                     time: Date.now(),
@@ -109,14 +110,15 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
                 dispatch(startMatch(matchId))
             })
 
-            socket.on('match:result', ({ matchId, players, winnerId }) => {
-                console.log('match:result', matchId, players, winnerId)
+            socket.on('match:result', ({ matchId, players, winnerId, timeline }) => {
+                console.log('match:result', matchId, players, winnerId, timeline)
                 // const d = encryptData(players)
                 // sessionStorage.setItem('r', JSON.stringify(d))
                 dispatch(setMatchResult({
                     matchId,
                     players,
                     winnerId,
+                    timeline
                 }))
             })
             
