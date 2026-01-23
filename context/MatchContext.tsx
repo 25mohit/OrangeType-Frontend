@@ -8,6 +8,8 @@ import { matchAccepted, playerJoined, setIncomingMatch, startMatch, updateCountd
 import { useRouter } from 'next/navigation'
 import AnimatedCountdown from '@/app/components/Utils/AnimatedCountdown'
 import { updateAvailability, updateOpponentProgress } from '@/slices/opponentSlice'
+import { addTimelinePoint, setMatchResult } from '@/slices/challengeResultSlice'
+// import { encryptData } from '@/lib/encryption.server'
 
 // type MatchContextType = {
 //     incomingMatch: string | null
@@ -45,7 +47,8 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
 
         const attach = () => {
             // incoming request
-            socket.on('match:incoming', ({ from }: { from: string }) => {
+            socket.on('match:incoming', ({ from, selectOptions }: { from: string, selectOptions: { time: number, difficulty: string, category: string } }) => {
+                console.log('match:incoming', from, selectOptions)
                 dispatch(setIncomingMatch(from))
             })
 
@@ -59,8 +62,14 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             })
 
             socket.on('match:opponent-progress', ({ userId, progress }: { userId: string, progress: { words: number, accuracy: number, netWPM: number } }) => {
-                // console.log('match:opponent-progress', userId, progress)
+                console.log('match:opponent-progress', userId, progress)
                 dispatch(updateOpponentProgress({ userId, progress }))
+                dispatch(addTimelinePoint({
+                    time: Date.now(),
+                    userId,
+                    netWPM: progress.netWPM,
+                    accuracy: progress.accuracy,
+                }))
             })
 
             // socket.on('user:availability', ({ userId, available }: { userId: string, available: boolean }) => {
@@ -82,10 +91,12 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             // countdown tick
             socket.on('match:countdown', ({ counter }: { counter: number }) => {
                 // setCountdown(counter)
+                console.log('match:countdown', counter)
                 dispatch(updateCountdown(counter))
             })
             socket.on('match:player_joined', (data: any) => {
                 // setCountdown(counter)
+                console.log('match:player_joined', data)
                 dispatch(playerJoined(data))
             })
 
@@ -94,9 +105,23 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
                 // setCountdown(null)
                 // setMatchStarted(true)
                 // setMatchId(matchId)
+                console.log('match:start', matchId)
                 router.push('/')
                 dispatch(startMatch(matchId))
             })
+
+            socket.on('match:result', ({ matchId, players, winnerId, timeline }) => {
+                console.log('match:result', matchId, players, winnerId, timeline)
+                // const d = encryptData(players)
+                // sessionStorage.setItem('r', JSON.stringify(d))
+                dispatch(setMatchResult({
+                    matchId,
+                    players,
+                    winnerId,
+                    timeline
+                }))
+            })
+            
         }
 
         if (socket.connected) attach()
