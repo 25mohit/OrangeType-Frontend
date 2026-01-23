@@ -205,14 +205,14 @@ const SetPassword = () => {
         )
     } else {
         return (
-            <div className="h-140 my-10 flex flex-col items-center justify-center">
+            <div className="max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-6.5rem)] flex flex-col items-center justify-center">
                 <Lottie
                     animationData={notFountJson}
                     loop
                     autoplay
-                    className="w-200 h-200"
+                    className="w-200"
                 />
-                <h1 className="text-gray-300 -mt-20 mb-20 select-none text-3xl font-bold">Not allowed to Perform this Action</h1>
+                <h1 className="text-gray-300 select-none text-2xl font-bold">Not allowed to Perform this Action</h1>
             </div>
         )
     }
