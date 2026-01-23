@@ -22,6 +22,7 @@ interface ChallengeResultState {
     timeline: TimelinePoint[]
     winnerId: string | null
     finalized: boolean
+    selection: { time: string, difficulty: string, category: string } | null
 }
 
 const initialState: ChallengeResultState = {
@@ -30,6 +31,7 @@ const initialState: ChallengeResultState = {
     timeline: [],
     winnerId: null,
     finalized: false,
+    selection: null,
 }
 
 const challengeResultSlice = createSlice({
@@ -41,11 +43,13 @@ const challengeResultSlice = createSlice({
             players: PlayerStats[]
             winnerId: string
             timeline: TimelinePoint[]
+            selection: { time: string, difficulty: string, category: string } | null
         }>) {
             state.matchId = action.payload.matchId
             state.players = action.payload.players
             state.winnerId = action.payload.winnerId
             state.finalized = true
+            state.selection = action.payload.selection
         },
 
         addTimelinePoint(state, action: PayloadAction<TimelinePoint>) {

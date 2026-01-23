@@ -69,9 +69,9 @@ const Thanos = () => {
                 netWPM,
             } = testRef.current
 
-            console.log('testRef.current', testRef.current);
+            // console.log('testRef.current', testRef.current);
             if (!testRef.current.isRunning) return
-            console.log('match.service loaded for socket', socket.id)
+            // console.log('match.service loaded for socket', socket.id)
 
             socket.emit('match:progress', {
                 matchId,
@@ -116,7 +116,7 @@ const Thanos = () => {
 
     const sentenceListPool = getWords(language, difficulty as Difficulty)
 
-    console.log('selected', selected, test)
+    // console.log('selected', selected, test)
     const customLines = customText
         ? customText
             .split('\n')
@@ -253,7 +253,7 @@ const Thanos = () => {
 
         // }
 
-        console.log('testRef.current', testRef.current)
+        // console.log('testRef.current', testRef.current)
         // 🔴 CHALLENGE FLOW
         socket.emit('match:complete', {
             matchId,

@@ -18,11 +18,11 @@ const page = () => {
 
     const [result, setResult] = useState<Result>({ owner: null, opponent: null, timeline: [] })
 
-    const { players, timeline, winnerId, finalized, matchId } = useSelector((state: RootState) => state.challengeResult)
+    const { players, timeline, winnerId, finalized, matchId, selection } = useSelector((state: RootState) => state.challengeResult)
     const { isLoggedInUser } = useSelector(
         (state: RootState) => state.auth
     );
-    console.log('asd7878', players, timeline, winnerId, finalized, matchId, isLoggedInUser?._id)
+    console.log('asd7878', players, timeline, winnerId, finalized, matchId, isLoggedInUser?._id, selection)
 
     useEffect(() => {
         // if (players.length > 0 && timeline?.length) {
@@ -106,9 +106,9 @@ const page = () => {
                         </div>
                     </div>
                     <div className='flex flex-col items-center gap-1 border-l border-r border-white/10 px-6'>
-                        <span className='text-primary text-xl font-bold'>30s</span>
-                        <span className='whitespace-nowrap text-sm text-secondary'>Difficulty : Easy</span>
-                        <span className='whitespace-nowrap text-sm text-secondary'>Category : General</span>
+                        <span className='text-primary text-xl font-bold'>{selection?.time}</span>
+                        <span className='whitespace-nowrap text-sm text-secondary'>Difficulty : {selection?.difficulty}</span>
+                        <span className='whitespace-nowrap text-sm text-secondary'>Category : {selection?.category}</span>
                     </div>
                     <div className='flex w-1/2 flex-col gap-3 text-end'>
                         <h3 className='text-lg'>Opponent</h3>

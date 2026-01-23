@@ -45,13 +45,16 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
 
     // console.log('countdown', matchStarted, challengeActive, matchId, incomingMatch);
     const { challengeSelectionData } = useSelector((state: RootState) => state.challenge)
+    const { activeMenu, selected } = useSelector((state: RootState) => state.features)
 
-    console.log('challengeSelectionData-2', challengeSelectionData)
+    console.log('challengeSelectionData-2', challengeSelectionData, activeMenu, selected)
     const challengeSelectionRef = useRef(challengeSelectionData)
+    const featuresSelectionRef = useRef(selected)
 
     useEffect(() => {
         challengeSelectionRef.current = challengeSelectionData
-    }, [challengeSelectionData])
+        featuresSelectionRef.current = selected
+    }, [challengeSelectionData, selected])
 
     useEffect(() => {
         const socket = getSocket()
@@ -145,11 +148,15 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
                 console.log('match:result', matchId, players, winnerId, timeline)
                 // const d = encryptData(players)
                 // sessionStorage.setItem('r', JSON.stringify(d))
+                const selection = featuresSelectionRef.current
+
+                console.log('selection-1', selection)
                 dispatch(setMatchResult({
                     matchId,
                     players,
                     winnerId,
-                    timeline
+                    timeline,
+                    selection: { time: selection?.time || '', difficulty: selection?.difficulty || '', category: selection?.category || '' },
                 }))
             })
 
