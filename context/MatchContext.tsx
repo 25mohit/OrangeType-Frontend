@@ -9,6 +9,9 @@ import { useRouter } from 'next/navigation'
 import AnimatedCountdown from '@/app/components/Utils/AnimatedCountdown'
 import { updateAvailability, updateOpponentProgress } from '@/slices/opponentSlice'
 import { addTimelinePoint, setMatchResult } from '@/slices/challengeResultSlice'
+import { setMenuSelection } from '@/slices/featuresSelectorSlice'
+import { setDuration } from '@/slices/testSlice'
+import { parseTimeToSeconds } from '@/app/components/Utils/FeaturesSelector/sections/TimeSection'
 // import { encryptData } from '@/lib/encryption.server'
 
 // type MatchContextType = {
@@ -50,6 +53,11 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             socket.on('match:incoming', ({ from, selectOptions }: { from: string, selectOptions: { time: number, difficulty: string, category: string } }) => {
                 console.log('match:incoming', from, selectOptions)
                 dispatch(setIncomingMatch(from))
+
+                dispatch(setDuration(parseTimeToSeconds(selectOptions.time.toString())))
+                // dispatch(setMenuSelection({menu:'time', value: selectOptions.time.toString()}))
+                dispatch(setMenuSelection({menu:'difficulty', value: selectOptions.difficulty}))
+                dispatch(setMenuSelection({menu:'category', value: selectOptions.category}))
             })
 
             // match accepted

@@ -31,11 +31,11 @@ const columns = [
     { label: 'Accuracy', width: '10%' },
     // { label: 'Total Matches', width: '10%' },
     // { label: 'Win %', width: '7%' },
-    // { label: 'Challenge', width: '15%' },
+    { label: 'Challenge', width: '15%' },
     // { label: '', width: '20%' },
 ];
 type ChallengeConfig = {
-    time?: number
+    time?: string
     difficulty?: 'easy' | 'medium' | 'hard'
     category?: string
 }
@@ -147,7 +147,7 @@ const FriendsTable = () => {
                 key: 'challenge',
                 disabled: true, // keep dropdown open
                 label: (
-                    <div className="flex flex-col gap-3 w-60">
+                    <div className="flex flex-col gap-3 w-67">
 
                         {/* TIME */}
                         <div>
@@ -155,17 +155,17 @@ const FriendsTable = () => {
                             <Segmented
                                 size="small"
                                 block
-                                value={challengeConfig.time ?? null}
+                                value={challengeConfig.time ?? ''}
                                 onChange={(v) =>
-                                    setChallengeConfig((p) => ({ ...p, time: v as number }))
+                                    setChallengeConfig((p) => ({ ...p, time: v as string }))
                                 }
                                 options={[
-                                    { label: '15s', value: 15 },
-                                    { label: '30s', value: 30 },
-                                    { label: '60s', value: 60 },
-                                    { label: '2m', value: 120 },
-                                    { label: '3m', value: 180 },
-                                    { label: '5m', value: 300 },
+                                    { label: '15s', value: '15s' },
+                                    { label: '30s', value: '30s' },
+                                    { label: '1m', value: '1m' },
+                                    { label: '2m', value: '2m' },
+                                    { label: '3m', value: '3m' },
+                                    { label: '5m', value: '5m' },
                                 ]}
                             />
                         </div>
@@ -205,9 +205,10 @@ const FriendsTable = () => {
                                         }))
                                     }
                                     options={[
-                                        { label: 'General', value: 'general' },
-                                        { label: 'Code', value: 'code' },
-                                        { label: 'Quotes', value: 'quotes' },
+                                        { label: 'Normal', value: 'normal' },
+                                        { label: 'Corporate', value: 'corporate' },
+                                        { label: 'Govt.Jobs', value: 'govt' },
+                                        { label: 'Coding', value: 'coding' },
                                     ]}
                                 />
                             </div>
@@ -261,7 +262,7 @@ const FriendsTable = () => {
                                 <td>{dt.totalTests}</td>
                                 <td>{dt.wpm}</td>
                                 <td>{dt.accuracy}</td>
-                                {/* <td className="flex justify-center">
+                                <td className="flex justify-center">
                                     <Dropdown
                                         open={openForUser === dt.id}
                                         onOpenChange={(open) => {
@@ -282,7 +283,7 @@ const FriendsTable = () => {
                                             )}
                                         </span>
                                     </Dropdown>
-                                </td> */}
+                                </td>
                             </tr>
                         ))}
                 </tbody>

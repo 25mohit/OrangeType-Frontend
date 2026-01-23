@@ -54,7 +54,7 @@ const Thanos = () => {
     const { isLoggedInUser } = useSelector(
         (state: RootState) => state.auth
     )
-    console.log('isLoggedInUser', isLoggedInUser, challengeActive, matchId, matchStarted);
+    // console.log('isLoggedInUser', isLoggedInUser, challengeActive, matchId, matchStarted, test);
 
     const socket = getSocket()
 
@@ -116,6 +116,7 @@ const Thanos = () => {
 
     const sentenceListPool = getWords(language, difficulty as Difficulty)
 
+    console.log('selected', selected, test)
     const customLines = customText
         ? customText
             .split('\n')
