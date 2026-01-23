@@ -12,32 +12,46 @@ import { AppDispatch, RootState } from "@/store/store"
 import { clearAuthState, resetPassword } from "@/slices/authSlice"
 import { showNotification } from "@/slices/notificationSlice"
 import { redirect } from 'next/navigation'
+import register1 from "@/app/assets/lotties/register1.json";
+import register2 from "@/app/assets/lotties/register2.json";
+import register3 from "@/app/assets/lotties/register3.json";
 
 const slides = [
     {
-        id: 1,
-        src: 'https://images.unsplash.com/photo-1510511459019-5dda7724fd87?q=80&w=900',
-        alt: 'Hacker using laptop in dark environment',
-    },
-    {
         id: 2,
-        src: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=900',
-        alt: 'Cybersecurity and hacking concept',
+        asset: <Lottie
+            animationData={register3}
+            loop
+            autoplay
+            className="w-250 h-250"
+        />
     },
     {
         id: 3,
-        src: 'https://images.unsplash.com/photo-1526378722484-bd91ca387e72?q=80&w=900',
-        alt: 'Code and hacking screen',
+        asset: <Lottie
+            animationData={register2}
+            loop
+            autoplay
+            className="w-100 h-100"
+        />
     },
     {
         id: 4,
-        src: 'https://images.unsplash.com/photo-1548092372-0d1bd40894a3?q=80&w=900',
-        alt: 'Anonymous hacker and cyber attack concept',
+        asset: <Lottie
+            animationData={register1}
+            loop
+            autoplay
+            className="w-100 h-100"
+        />
     },
     {
         id: 5,
-        src: 'https://images.unsplash.com/photo-1603791440384-56cd371ee9a7?q=80&w=900',
-        alt: 'Dark cybersecurity workspace',
+        asset: <Lottie
+            animationData={register3}
+            loop
+            autoplay
+            className="w-100 h-100"
+        />
     },
 ]
 
@@ -149,8 +163,8 @@ const SetPassword = () => {
     }
     if (isValid) {
         return (
-            <section className='flex pt-5 text-white max-w-7xl mx-auto gap-18'>
-                <div className='w-1/2 flex flex-col justify-center'>
+            <section className='flex max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-6.5rem)] pt-5 text-white max-w-7xl max-lg:flex-col max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
+                <div className='w-1/2 flex flex-col max-md:my-auto justify-center max-lg:w-3/4 max-lg:mx-auto max-md:w-full'>
                     <section className="flex flex-col gap-6">
                         <div className="flex flex-col gap-4">
                             <h1 className="text-3xl">Set a password</h1>
@@ -177,25 +191,12 @@ const SetPassword = () => {
                                     !signInForm.rePassword ||
                                     signInForm.password !== signInForm.rePassword
                                 } onClick={onClickHandler} label="Set password" className="w-full" />
+                            <ButtonField outlined onClick={() => redirect('/login')} label="Back to login" className="w-full" />
+
                         </div>
-                        <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">
-                            <span className="w-full h-[0.1px] bg-gray-700" />Or login with
-                            <span className="w-full h-[0.1px] bg-gray-700" />
-                        </div>
-                        {/* <div className="flex w-full items-center gap-3">
-                            <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
-                                <GoogleIcon />
-                            </div>
-                            <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
-                                <FacebookLogo />
-                            </div>
-                            <div className="flex-1 justify-center flex rounded-lg h-11 items-center cursor-pointer border-gray-500 border">
-                                <AppleLogo />
-                            </div>
-                        </div> */}
                     </section>
                 </div>
-                <div className='w-1/2'>
+                <div className='w-1/2 flex flex-col justify-center max-lg:w-3/4 max-lg:mx-auto max-md:hidden'>
                     <section className="rounded-3xl">
                         <ImageSlider slides={slides} />
                     </section>
