@@ -20,6 +20,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
 import { getSocket } from '@/lib/socket';
 import CheckableTag from 'antd/es/tag/CheckableTag';
+import { setChallengeSelectionData } from '@/slices/challengeSlice';
 
 const columns = [
     { label: 'Name', width: '25%' },
@@ -51,7 +52,9 @@ const FriendsTable = () => {
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
         (state: RootState) => state.friends
     );
+    const { challengeSelectionData } = useSelector((state: RootState) => state.challenge)
 
+    console.log('challengeSelectionData-1', challengeSelectionData)
     useEffect(() => {
         dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
     }, [currentPage]);
@@ -60,15 +63,6 @@ const FriendsTable = () => {
         setCurrentPage(event.selected + 1); // ReactPaginate is 0-based
     };
 
-    const items: MenuProps['items'] = [
-        {
-            key: '1', label: <CrossIconUnfriend
-            // onClick={() => dispatch(unFriend({ friendId: dt?._id || '' }))}
-            />
-        },
-        { key: '2', label: <AngryIcon />, disabled: true },
-        { key: '3', label: <ReportIcon /> },
-    ];
     const socket = getSocket()
 
     useEffect(() => {
@@ -87,26 +81,6 @@ const FriendsTable = () => {
             socket.off('match:timeout', clearLoading)
         }
     }, [])
-
-    const challengeFriendHandler = (dt: any) => {
-        if (challengingUserId) return // 🚫 block double click
-
-        setChallengingUserId(dt.id)
-
-        socket.emit(
-            'match:request',
-            { toUserId: dt.id },
-            (res: { ok: boolean; message?: string }) => {
-                if (res?.ok) {
-                    message.success(res.message || 'Challenge request sent')
-                    setChallengingUserId(null)
-                } else {
-                    message.error(res?.message || 'Failed to send request')
-                    setChallengingUserId(null)
-                }
-            }
-        )
-    }
 
     const sendChallenge = (dt: any) => {
         const { time, difficulty, category } = challengeConfig
@@ -138,8 +112,9 @@ const FriendsTable = () => {
                     : message.error(res?.message || 'Failed to send request')
             }
         )
+        dispatch(setChallengeSelectionData({ time, difficulty, category }))
     }
-    console.log('challengeConfig', challengeConfig)
+    // console.log('challengeConfig', challengeConfig)
 
     const getChallengeMenu = (dt: any): MenuProps => ({
         items: [

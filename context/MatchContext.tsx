@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { getSocket } from '@/lib/socket'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
@@ -44,28 +44,51 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
     )
 
     // console.log('countdown', matchStarted, challengeActive, matchId, incomingMatch);
+    const { challengeSelectionData } = useSelector((state: RootState) => state.challenge)
+
+    console.log('challengeSelectionData-2', challengeSelectionData)
+    const challengeSelectionRef = useRef(challengeSelectionData)
+
+    useEffect(() => {
+        challengeSelectionRef.current = challengeSelectionData
+    }, [challengeSelectionData])
 
     useEffect(() => {
         const socket = getSocket()
 
         const attach = () => {
             // incoming request
+
             socket.on('match:incoming', ({ from, selectOptions }: { from: string, selectOptions: { time: number, difficulty: string, category: string } }) => {
                 console.log('match:incoming', from, selectOptions)
                 dispatch(setIncomingMatch(from))
 
                 dispatch(setDuration(parseTimeToSeconds(selectOptions.time.toString())))
-                // dispatch(setMenuSelection({menu:'time', value: selectOptions.time.toString()}))
-                dispatch(setMenuSelection({menu:'difficulty', value: selectOptions.difficulty}))
-                dispatch(setMenuSelection({menu:'category', value: selectOptions.category}))
+                dispatch(setMenuSelection({ menu: 'time', value: selectOptions.time.toString() }))
+                dispatch(setMenuSelection({ menu: 'difficulty', value: selectOptions.difficulty }))
+                dispatch(setMenuSelection({ menu: 'category', value: selectOptions.category }))
             })
 
             // match accepted
             socket.on('match:accepted', ({ matchId, countdown }: { matchId: string, countdown: number }) => {
+                const selection = challengeSelectionRef.current
+
                 // setMatchId(matchId)
                 // setCountdown(countdown)
                 // setMatchStarted(false)
+                console.log('challengeSelectionData-3', selection)
                 dispatch(matchAccepted({ matchId, countdown }))
+
+                if (selection) {
+                    dispatch(setDuration(parseTimeToSeconds(selection.time.toString())))
+                    dispatch(setMenuSelection({ menu: 'time', value: selection.time.toString() }))
+                    dispatch(setMenuSelection({ menu: 'difficulty', value: selection.difficulty }))
+                    dispatch(setMenuSelection({ menu: 'category', value: selection.category }))
+                }
+                // dispatch(setDuration(parseTimeToSeconds(challengeSelectionData?.time.toString() || '')))
+                // dispatch(setMenuSelection({ menu: 'time', value: challengeSelectionData?.time.toString() || '' }))
+                // dispatch(setMenuSelection({ menu: 'difficulty', value: challengeSelectionData?.difficulty || '' }))
+                // dispatch(setMenuSelection({ menu: 'category', value: challengeSelectionData?.category || '' }))
                 router.push('/')
             })
 
@@ -129,7 +152,7 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
                     timeline
                 }))
             })
-            
+
         }
 
         if (socket.connected) attach()
