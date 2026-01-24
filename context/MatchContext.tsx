@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { getSocket } from '@/lib/socket'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
-import { clearIncomingMatch, matchAccepted, playerJoined, rejectMatchByReceiver, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
+import { clearIncomingMatch, matchAccepted, playerJoined, rejectMatchByReceiver, setChallengeRequestActive, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
 import { useRouter } from 'next/navigation'
 import AnimatedCountdown from '@/app/components/Utils/AnimatedCountdown'
 import { updateAvailability, updateOpponentProgress } from '@/slices/opponentSlice'
@@ -76,6 +76,7 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
                 dispatch(rejectMatchByReceiver(to))
                 message.error('Request rejected')
                 setRequestTimer({ active: false, counter: 120, toUserId: null })
+                dispatch(setChallengeRequestActive(false))
                 // dispatch(clearIncomingMatch())
             });
 
@@ -90,16 +91,19 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             })
 
             socket.on("match:request_timer", ({ toUserId, counter }) => {
+                dispatch(setChallengeRequestActive(true))
                 setRequestTimer({ active: true, counter, toUserId })
             })
 
             socket.on("match:request_timeout", ({ toUserId }) => {
                 setRequestTimer({ active: false, counter: 120, toUserId: null })
                 message.error("Challenge request timed out")
+                dispatch(setChallengeRequestActive(false))
             })
 
             socket.on("match:request_cancelled_sender", ({ reason }) => {
                 setRequestTimer({ active: false, counter: 120, toUserId: null })
+                dispatch(setChallengeRequestActive(false))
 
                 if (reason === "accepted") {
                     message.success("Challenge accepted ✅")
@@ -247,7 +251,7 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
         return () => window.removeEventListener("beforeunload", handler)
     }, [requestTimer.active, incomingMatch, challengeActive, matchStarted])
 
-    console.log('requestTimer', requestTimer)
+    console.log('requestTimer', requestTimer, incomingMatch, challengeActive, matchStarted)
     return (
         <>
             {requestTimer.active && requestTimer.toUserId && (
