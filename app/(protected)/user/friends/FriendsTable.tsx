@@ -52,9 +52,9 @@ const FriendsTable = () => {
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
         (state: RootState) => state.friends
     );
-    const { challengeSelectionData } = useSelector((state: RootState) => state.challenge)
+    const { challengeSelectionData , incomingMatch, challengeActive} = useSelector((state: RootState) => state.challenge)
 
-    console.log('challengeSelectionData-1', challengeSelectionData)
+    console.log('challengeSelectionData-1', challengeSelectionData, incomingMatch, challengeActive)
     useEffect(() => {
         dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
     }, [currentPage]);

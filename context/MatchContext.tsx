@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { getSocket } from '@/lib/socket'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
-import { matchAccepted, playerJoined, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
+import { clearIncomingMatch, matchAccepted, playerJoined, rejectMatchByReceiver, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
 import { useRouter } from 'next/navigation'
 import AnimatedCountdown from '@/app/components/Utils/AnimatedCountdown'
 import { updateAvailability, updateOpponentProgress } from '@/slices/opponentSlice'
@@ -12,6 +12,7 @@ import { addTimelinePoint, setMatchResult } from '@/slices/challengeResultSlice'
 import { setMenuSelection } from '@/slices/featuresSelectorSlice'
 import { setDuration } from '@/slices/testSlice'
 import { parseTimeToSeconds } from '@/app/components/Utils/FeaturesSelector/sections/TimeSection'
+import { message } from 'antd'
 // import { encryptData } from '@/lib/encryption.server'
 
 // type MatchContextType = {
@@ -61,6 +62,15 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
 
         const attach = () => {
             // incoming request
+            socket.on("match:rejected", ({  to }) => {
+                // remove request popup
+                // update state that request is cancelled
+                console.log("Request rejected by:", to);
+                dispatch(clearIncomingMatch())
+                dispatch(rejectMatchByReceiver(to))
+                message.error('Request rejected')
+                // dispatch(clearIncomingMatch())
+            });
 
             socket.on('match:incoming', ({ from, selectOptions }: { from: string, selectOptions: { time: number, difficulty: string, category: string } }) => {
                 console.log('match:incoming', from, selectOptions)
@@ -170,6 +180,7 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             socket.off('match:accepted')
             socket.off('match:countdown')
             socket.off('match:start')
+            socket.off('match:rejected')
         }
     }, [])
 
