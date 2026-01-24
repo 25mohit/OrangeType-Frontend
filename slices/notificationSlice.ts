@@ -7,6 +7,7 @@ interface NotificationState {
   type: "success" | "error" | "info" | "warning";
   placement: "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
   visible: boolean;
+  duration: number;
 }
 
 const initialState: NotificationState = {
@@ -15,6 +16,7 @@ const initialState: NotificationState = {
   type: "info",
   placement: "topRight",
   visible: false,
+  duration: 3,
 };
 
 const notificationSlice = createSlice({

@@ -147,6 +147,7 @@ const LoginUI = () => {
         message: errorMessage || 'Error',
         type: "error",
         placement: "bottomRight",
+        duration: 20
       }))
       dispatch(clearAuthState())
     }
@@ -155,6 +156,7 @@ const LoginUI = () => {
         message: socialErr || 'Error',
         type: "error",
         placement: "bottomRight",
+        duration: 20
       }))
       signOut({ redirect: false })
       dispatch(clearAuthState())
