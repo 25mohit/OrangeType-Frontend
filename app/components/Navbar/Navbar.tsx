@@ -96,7 +96,7 @@ export default function Navbar() {
         <div className="relative w-full backdrop-blur">
           <div className="mx-auto items-center flex h-16 max-w-7xl px-10 max-sm:px-5 xl:px-0 justify-between">
             {/* Left */}
-            <div className="flex h-fit items-center">
+            <div className="flex h-fit bg-red-500 items-center">
               <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-fit cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
             </div>
 

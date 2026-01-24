@@ -8,7 +8,7 @@ import { AppDispatch, RootState } from '@/store/store'
 import { useEffect, useState } from 'react'
 import { getFriendProfile } from '@/slices/friendsSlice'
 import moment from 'moment'
-import { setIncomingMatch } from '@/slices/challengeSlice'
+import { clearIncomingMatch, setIncomingMatch } from '@/slices/challengeSlice'
 
 export default function MatchRequestModal() {
     // const { incomingMatch, setIncomingMatch } = useMatch()
@@ -25,7 +25,7 @@ export default function MatchRequestModal() {
 
     const { friendProfile, isFriendProfileLoading, friendProfileError } = useSelector((state: RootState) => state.friends)
     const { selected } = useSelector((state: RootState) => state.features)
-    console.log('selected', selected)
+    console.log('selected', selected, incomingMatch, incomingMatchId)
 
     useEffect(() => {
         if (incomingMatch) {
@@ -36,8 +36,15 @@ export default function MatchRequestModal() {
 
     // console.log('friendProfile', friendProfile, incomingMatch)
 
+    const onCancel = () => {
+        socket.emit("match:reject", { fromUserId: incomingMatch }, (res: any) => {
+            console.log("reject ack", res);
+        });
+        dispatch(clearIncomingMatch())
+        setIncomingMatchId('')
+    }
     return (
-        <Modal title="Friend wants to challenge you!" footer={null} open={!!incomingMatchId} onCancel={() => setIncomingMatchId('')}>
+        <Modal title="Friend wants to challenge you!" footer={null} open={!!incomingMatchId} onCancel={onCancel}>
             {/* <h2 className='text-primary text-2xl'>Friend wants to challenge you!</h2> */}
             <div className='flex my-5 items-center gap-3'>
                 <Image src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${friendProfile?.avatar}`} alt={friendProfile?.name} width={70} height={70} className='rounded-2xl shadow-xl' />
@@ -59,7 +66,7 @@ export default function MatchRequestModal() {
                     socket.emit('match:accept', { fromUserId: incomingMatch })
                     setIncomingMatchId('')
                 }} />
-                <ButtonField small danger label='Reject' onClick={() => setIncomingMatchId('')} />
+                <ButtonField small danger label='Reject' onClick={onCancel} />
             </div>
         </Modal>
     )
