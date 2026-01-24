@@ -8,7 +8,7 @@ import { clearNotification } from "@/slices/notificationSlice";
 
 const NotificationProvider = () => {
     const dispatch = useDispatch<AppDispatch>();
-    const { message, description, type, placement, visible } = useSelector(
+    const { message, description, type, placement, visible, duration } = useSelector(
         (state: RootState) => state.notification
     );
 
@@ -20,7 +20,7 @@ const NotificationProvider = () => {
                 title: message,
                 description,
                 placement,
-                duration: 3,
+                duration,
             });
             dispatch(clearNotification());
         }

@@ -65,6 +65,7 @@ export default function MatchRequestModal() {
                 <ButtonField small className='bg-success' label='Accept' onClick={() => {
                     socket.emit('match:accept', { fromUserId: incomingMatch })
                     setIncomingMatchId('')
+                    dispatch(clearIncomingMatch())
                 }} />
                 <ButtonField small danger label='Reject' onClick={onCancel} />
             </div>
