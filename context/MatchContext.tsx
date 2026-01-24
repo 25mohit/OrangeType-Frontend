@@ -231,6 +231,22 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
         }
     }, [])
 
+    useEffect(() => {
+        const shouldBlock =
+            requestTimer.active || !!incomingMatch || challengeActive || matchStarted
+
+        const handler = (e: BeforeUnloadEvent) => {
+            if (!shouldBlock) return
+
+            e.preventDefault()
+            e.returnValue = "" // ✅ required for Chrome
+        }
+
+        window.addEventListener("beforeunload", handler)
+
+        return () => window.removeEventListener("beforeunload", handler)
+    }, [requestTimer.active, incomingMatch, challengeActive, matchStarted])
+
     console.log('requestTimer', requestTimer)
     return (
         <>
