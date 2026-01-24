@@ -229,7 +229,6 @@ const Thanos = () => {
         dispatch(stopTest())
         socket.emit('presence:free')
 
-        alert(`challengeActive: ${challengeActive}`)
         dispatch(completeTest())
 
         if (!challengeActive) {
