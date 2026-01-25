@@ -104,7 +104,7 @@ export default function NotificationPanel({
                 <>
                     {/* Overlay */}
                     <motion.div
-                        className="fixed h-screen inset-0 z-40 bg-black/60"
+                        className={`fixed h-screen inset-0 z-40 bg-black/60`}
                         variants={overlayVariants}
                         initial="hidden"
                         animate="visible"
@@ -114,7 +114,7 @@ export default function NotificationPanel({
 
                     {/* Panel */}
                     <motion.aside
-                        className="fixed right-0 top-0 z-50 h-screen w-[390px] max-sm:w-[90vw] bg-surface text-white flex flex-col shadow-2xl"
+                        className="fixed right-0 top-0 max-sm:top-14 rounded-tl-2xl rounded-bl-2xl z-50 max-sm:h-[calc(100vh-64px)] h-screen w-[390px] max-sm:w-[90vw] bg-surface text-white flex flex-col shadow-2xl"
                         variants={panelVariants}
                         initial="hidden"
                         animate="visible"
@@ -133,7 +133,7 @@ export default function NotificationPanel({
                             {/* Close button (NO ICON LIB) */}
                             <button
                                 onClick={onClose}
-                                className="text-white/60 hover:text-white text-lg leading-none"
+                                className="text-white/60 max-sm:hidden hover:text-white text-lg leading-none"
                             >
                                 ×
                             </button>

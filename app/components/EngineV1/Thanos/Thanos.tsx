@@ -28,6 +28,7 @@ import { setActiveMenu } from '@/slices/featuresSelectorSlice'
 import { FaRedoAlt } from 'react-icons/fa'
 import { getSocket } from '@/lib/socket'
 import { addTimelinePoint } from '@/slices/challengeResultSlice'
+import { clearIncomingMatch, stopRunningChallenge } from '@/slices/challengeSlice'
 
 interface TypedChar {
     char: string
@@ -228,6 +229,8 @@ const Thanos = () => {
     const finalizeTest = (elapsedSeconds: number) => {
         dispatch(stopTest())
         socket.emit('presence:free')
+        dispatch(clearIncomingMatch())
+        dispatch(stopRunningChallenge())
 
         dispatch(completeTest())
 
@@ -284,6 +287,9 @@ const Thanos = () => {
             if (e.key === 'Escape' && test.isRunning) {
                 dispatch(calculateResult())
                 dispatch(stopTest())
+                dispatch(clearIncomingMatch())
+                dispatch(stopRunningChallenge())
+
                 hasStartedRef.current = true // prevent auto-restart
 
                 if (test && Object.keys(test).length > 0) {

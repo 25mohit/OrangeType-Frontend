@@ -52,8 +52,10 @@ const FriendsTable = () => {
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
         (state: RootState) => state.friends
     );
-    const { challengeSelectionData , incomingMatch, challengeActive} = useSelector((state: RootState) => state.challenge)
+    const { challengeSelectionData, incomingMatch, challengeActive, challengeRequestActive } = useSelector((state: RootState) => state.challenge)
+    const disableChallenges = challengeRequestActive || !!incomingMatch || challengeActive
 
+    console.log('challengeRequestActive', challengeRequestActive, disableChallenges)
     console.log('challengeSelectionData-1', challengeSelectionData, incomingMatch, challengeActive)
     useEffect(() => {
         dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
@@ -208,6 +210,10 @@ const FriendsTable = () => {
         ],
     })
 
+    console.log('friends', friends)
+
+    const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
+    console.log('isTest', isTest)
     return (
         <div className="flex w-full overflow-x-auto flex-col gap-5">
             {/* ================= TABLE ================= */}
@@ -230,14 +236,17 @@ const FriendsTable = () => {
                     {!isFriendsLoading &&
                         friends?.data?.map((dt: any, index: number) => (
                             <tr key={index} className="text-gray-300">
-                                <td>{dt.name}</td>
+                                <td className='flex flex-col'>
+                                    {dt.name}
+                                    {isTest && <span className='text-[12px] text-gray-400'>{dt.email}</span>}
+                                </td>
                                 <td>{dt.friends}</td>
                                 <td>{dt.followers}</td>
                                 <td>{dt.following}</td>
                                 <td>{dt.totalTests}</td>
                                 <td>{dt.wpm}</td>
                                 <td>{dt.accuracy}</td>
-                                <td className="flex justify-center">
+                                <td>
                                     <Dropdown
                                         open={openForUser === dt.id}
                                         onOpenChange={(open) => {
