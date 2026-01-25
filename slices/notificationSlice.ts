@@ -30,6 +30,7 @@ const notificationSlice = createSlice({
         description?: string;
         type?: NotificationState["type"];
         placement?: NotificationState["placement"];
+        duration?: NotificationState["duration"];
       }>
     ) => {
       state.message = action.payload.message;
@@ -37,6 +38,7 @@ const notificationSlice = createSlice({
       state.type = action.payload.type || "info";
       state.placement = action.payload.placement || "topRight";
       state.visible = true;
+      state.duration = action.payload.duration || 3;
     },
     clearNotification: (state) => {
       state.visible = false;
