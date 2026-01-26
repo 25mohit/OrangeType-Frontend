@@ -241,7 +241,7 @@ const FriendsTable = () => {
                                 <td className='flex flex-col'>
                                     {dt.name}
                                     {isTest && <span className='text-[12px] text-gray-400'>{dt.email}</span>}
-                                    {dt.id}
+                                    {/* {dt.id} */}
                                 </td>
                                 <td>{dt.friends}</td>
                                 {/* <td>{dt.followers}</td>
