@@ -10,7 +10,7 @@ import Script from "next/script";
 import GlobalLoader from "./components/Utils/GlobalLoader";
 import SocketProvider from "@/providers/SocketProvider";
 import { MatchProvider } from "@/context/MatchContext";
-import MatchRequestModal from "./components/Utils/Modals/MatchRequestModal";
+import ChallengeRequestModal from "./components/Utils/Modals/ChallengeRequestModal";
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 
@@ -119,7 +119,7 @@ export default function RootLayout({
             <GlobalLoader />
             <SocketProvider>
               <MatchProvider>
-                <MatchRequestModal />
+                <ChallengeRequestModal />
                 <Navbar />
                 {children}
                 <Footer />

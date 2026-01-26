@@ -36,7 +36,7 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
                                     friends?.data?.map((data: any, index: number) => <tr className='text-sm' key={index}>
                                         <td className='my-1 flex items-center gap-2'>
                                             {/* <div className='flex items-center gap-2'> */}
-                                            {data.avatar && <Image width={40} height={40} className='rounded-3xl' src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${data.avatar}`} />}
+                                            {data.avatar && <Image width={40} height={40} className='rounded-3xl' src={`${process.env.NEXT_PUBLIC_AWS_S3_ENDPOINT}${data.avatar}`} />}
                                             {data.name}
                                             {/* </div> */}
                                         </td>

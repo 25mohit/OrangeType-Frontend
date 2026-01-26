@@ -153,7 +153,7 @@ const Profile = () => {
               {/* INNER CONTAINER */}
               <div className="relative z-10 w-full h-full rounded-full ">
                 {!isLoading && (profieImg !== null && profieImg !== undefined) ? <ANTDImage
-                  src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${profieImg}`}
+                  src={`${process.env.NEXT_PUBLIC_AWS_S3_ENDPOINT}${profieImg}`}
                   alt="User Profile Logo"
                   className="object-cover rounded-full"
                   height="100%"
@@ -180,10 +180,13 @@ const Profile = () => {
             <div className='flex flex-col items-center'>
               {
                 userProfile?.username ?
-                  <h3 title={userProfile?.email} className='text-lg font-bold'>{userProfile?.username}</h3>
-                  : <Skeleton className='h-5 w-25 mb-2' />
+                <div className='flex items-center gap-2'>
+                <h3 title={userProfile?.email} className='text-lg font-bold'>{userProfile?.username}</h3>
+                <span className='text-tertiary text-[10px]'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
+                </div>
+                : <Skeleton className='h-5 w-25 mb-2' />
               }
-              <span className='text-tertiary text-[12px]'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
+              <span className='text-tertiary text-[12px]'>{userProfile?.email}</span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 my-5 gap-4.5 w-full">
 

@@ -25,8 +25,8 @@ import { setChallengeSelectionData } from '@/slices/challengeSlice';
 const columns = [
     { label: 'Name', width: '25%' },
     { label: 'Friends', width: '15%' },
-    { label: 'Followers', width: '15%' },
-    { label: 'Following', width: '15%' },
+    // { label: 'Followers', width: '15%' },
+    // { label: 'Following', width: '15%' },
     { label: 'Total Tests', width: '15%' },
     { label: 'WPM', width: '10%' },
     { label: 'Accuracy', width: '10%' },
@@ -57,6 +57,8 @@ const FriendsTable = () => {
 
     console.log('challengeRequestActive', challengeRequestActive, disableChallenges)
     console.log('challengeSelectionData-1', challengeSelectionData, incomingMatch, challengeActive)
+    console.log('friends', friends)
+    
     useEffect(() => {
         dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
     }, [currentPage]);
@@ -239,13 +241,14 @@ const FriendsTable = () => {
                                 <td className='flex flex-col'>
                                     {dt.name}
                                     {isTest && <span className='text-[12px] text-gray-400'>{dt.email}</span>}
+                                    {dt.id}
                                 </td>
                                 <td>{dt.friends}</td>
-                                <td>{dt.followers}</td>
-                                <td>{dt.following}</td>
+                                {/* <td>{dt.followers}</td>
+                                <td>{dt.following}</td> */}
                                 <td>{dt.totalTests}</td>
-                                <td>{dt.wpm}</td>
-                                <td>{dt.accuracy}</td>
+                                <td title="Average Net WPM">{dt.avgNetWpm}</td>
+                                <td title="Average Accuracy">{dt.accuracy}</td>
                                 <td>
                                     <Dropdown
                                         open={openForUser === dt.id}
