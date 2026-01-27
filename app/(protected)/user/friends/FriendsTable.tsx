@@ -60,7 +60,7 @@ const FriendsTable = () => {
     console.log('challengeRequestActive', challengeRequestActive, disableChallenges)
     console.log('challengeSelectionData-1', challengeSelectionData, incomingMatch, challengeActive)
     console.log('friends', friends)
-    
+
     useEffect(() => {
         dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
     }, [currentPage]);
@@ -256,7 +256,10 @@ const FriendsTable = () => {
                         friends?.data?.map((dt: any, index: number) => (
                             <tr key={index} className="text-gray-300">
                                 <td className='flex flex-col'>
-                                    {dt.name}
+                                    <div className='flex items-center gap-1.5'>
+                                        <span title={onlineFriends.includes(dt.id) ? 'Online' : 'Offline'} className={`${onlineFriends.includes(dt.id) ? 'bg-success' : 'bg-error'} w-2 h-2 rounded-full`} />
+                                        {dt.name}
+                                    </div>
                                     {isTest && <span className='text-[12px] text-gray-400'>{dt.email}</span>}
                                     {/* {dt.id} */}
                                 </td>
