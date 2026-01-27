@@ -47,6 +47,8 @@ const FriendsTable = () => {
 
     const [openForUser, setOpenForUser] = useState<string | null>(null)
     const [challengeConfig, setChallengeConfig] = useState<ChallengeConfig>({})
+    const [onlineFriends, setOnlineFriends] = useState<string[]>([])
+    const [busyFriends, setBusyFriends] = useState<string[]>([])
 
     const dispatch = useDispatch<AppDispatch>();
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
@@ -212,10 +214,25 @@ const FriendsTable = () => {
         ],
     })
 
-    console.log('friends', friends)
+    // console.log('friends', friends)
 
     const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
-    console.log('isTest', isTest)
+    // console.log('isTest', isTest)
+
+    useEffect(() => {
+        if (friends?.data?.length > 0) {
+            socket.emit("presence:get_friends_status", { friendIds: friends?.data?.map((dt: any) => dt.id) }, (res: { ok: boolean; onlineFriends: string[]; busyFriends: string[] }) => {
+                if (!res?.ok) return;
+                console.log('res-95', res)
+
+                setOnlineFriends(res.onlineFriends); // array of ids
+                setBusyFriends(res.busyFriends);     // array of ids
+            });
+        }
+    }, [friends])
+
+    console.log('onlineFriends', friends, onlineFriends, busyFriends)
+
     return (
         <div className="flex w-full overflow-x-auto flex-col gap-5">
             {/* ================= TABLE ================= */}

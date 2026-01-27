@@ -65,7 +65,7 @@ const matchSlice = createSlice({
       return initialState
     },
     rejectMatchByReceiver(state, action: PayloadAction<string>) {
-      state.incomingMatch = null
+      state.incomingMatch = null  
       state.challengeActive = false
     },
     setChallengeRequestActive: (state, action) => {

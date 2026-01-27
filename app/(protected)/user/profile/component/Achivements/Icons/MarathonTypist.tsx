@@ -13,25 +13,25 @@ const MarathonTypist = ({ className }: MarathonTypistProps) => {
 
   <defs>
     <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#06141A"/>
-      <stop offset="1" stop-color="#020617"/>
+      <stop offset="0" stopColor="#06141A"/>
+      <stop offset="1" stopColor="#020617"/>
     </linearGradient>
 
     <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#5EEAD4"/>
-      <stop offset="0.5" stop-color="#22D3EE"/>
-      <stop offset="1" stop-color="#0369A1"/>
+      <stop offset="0" stopColor="#5EEAD4"/>
+      <stop offset="0.5" stopColor="#22D3EE"/>
+      <stop offset="1" stopColor="#0369A1"/>
     </linearGradient>
 
     <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ECFEFF"/>
-      <stop offset="0.55" stop-color="#22D3EE"/>
-      <stop offset="1" stop-color="#0E7490"/>
+      <stop offset="0" stopColor="#ECFEFF"/>
+      <stop offset="0.55" stopColor="#22D3EE"/>
+      <stop offset="1" stopColor="#0E7490"/>
     </linearGradient>
 
     <filter id={`${id}-softShadow`} x="-30%" y="-30%" width="160%" height="160%">
       <feDropShadow dx="0" dy="14" stdDeviation="16"
-        flood-color="#000" flood-opacity="0.45"/>
+        floodColor="#000" floodOpacity="0.45"/>
     </filter>
 
     <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
@@ -47,9 +47,9 @@ const MarathonTypist = ({ className }: MarathonTypistProps) => {
   <g filter={`url(#${id}-softShadow)`}>
     <circle cx="256" cy="256" r="220" fill={`url(#${id}-bg)`}/>
     <circle cx="256" cy="256" r="220"
-      fill="none" stroke={`url(#${id}-ring)`} stroke-width="18"/>
+      fill="none" stroke={`url(#${id}-ring)`} strokeWidth="18"/>
     <circle cx="256" cy="256" r="192"
-      fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+      fill="none" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="2"/>
   </g>
 
   
@@ -57,18 +57,18 @@ const MarathonTypist = ({ className }: MarathonTypistProps) => {
     <circle cx="256" cy="256" r="132"
       fill="#020617"
       stroke="#22D3EE"
-      stroke-opacity="0.45"
-      stroke-width="8"/>
+      strokeOpacity="0.45"
+      strokeWidth="8"/>
 
     <circle cx="256" cy="256" r="104"
       fill="none"
       stroke="#FFFFFF"
-      stroke-opacity="0.08"
-      stroke-width="2"/>
+      strokeOpacity="0.08"
+      strokeWidth="2"/>
 
     
-    <g stroke="#ECFEFF" stroke-opacity="0.35"
-      stroke-width="4" stroke-linecap="round">
+    <g stroke="#ECFEFF" strokeOpacity="0.35"
+      strokeWidth="4" strokeLinecap="round">
       <path d="M256 128v24"/>
       <path d="M256 360v24"/>
       <path d="M128 256h24"/>
@@ -83,10 +83,10 @@ const MarathonTypist = ({ className }: MarathonTypistProps) => {
     <g filter={`url(#${id}-glow)`}>
       <circle cx="256" cy="256" r="10" fill="#ECFEFF"/>
       <path d="M256 256v-58"
-        stroke={`url(#${id}-accent)`} stroke-width="8" stroke-linecap="round"/>
+        stroke={`url(#${id}-accent)`} strokeWidth="8" strokeLinecap="round"/>
       <path d="M256 256l48 28"
-        stroke="#ECFEFF" stroke-width="6"
-        stroke-linecap="round" opacity="0.9"/>
+        stroke="#ECFEFF" strokeWidth="6"
+        strokeLinecap="round" opacity="0.9"/>
     </g>
   </g>
 

@@ -13,25 +13,25 @@ const LightningTypist = ({ className }: LightningTypistProps) => {
 
             <defs>
                 <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#020617" />
-                    <stop offset="1" stop-color="#0B1220" />
+                    <stop offset="0" stopColor="#020617" />
+                    <stop offset="1" stopColor="#0B1220" />
                 </linearGradient>
 
                 <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#67E8F9" />
-                    <stop offset="0.5" stop-color="#22D3EE" />
-                    <stop offset="1" stop-color="#0EA5E9" />
+                    <stop offset="0" stopColor="#67E8F9" />
+                    <stop offset="0.5" stopColor="#22D3EE" />
+                    <stop offset="1" stopColor="#0EA5E9" />
                 </linearGradient>
 
                 <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#E0F2FE" />
-                    <stop offset="0.55" stop-color="#22D3EE" />
-                    <stop offset="1" stop-color="#0369A1" />
+                    <stop offset="0" stopColor="#E0F2FE" />
+                    <stop offset="0.55" stopColor="#22D3EE" />
+                    <stop offset="1" stopColor="#0369A1" />
                 </linearGradient>
 
                 <filter id={`${id}-softShadow`} x="-30%" y="-30%" width="160%" height="160%">
                     <feDropShadow dx="0" dy="14" stdDeviation="16"
-                        flood-color="#000" flood-opacity="0.45" />
+                        floodColor="#000" floodOpacity="0.45" />
                 </filter>
 
                 <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
@@ -47,19 +47,19 @@ const LightningTypist = ({ className }: LightningTypistProps) => {
             <g filter={`url(#${id}-softShadow)`}>
                 <circle cx="256" cy="256" r="220" fill={`url(#${id}-bg)`} />
                 <circle cx="256" cy="256" r="220"
-                    fill="none" stroke={`url(#${id}-ring)`} stroke-width="18" />
+                    fill="none" stroke={`url(#${id}-ring)`} strokeWidth="18" />
                 <circle cx="256" cy="256" r="192"
-                    fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2" />
+                    fill="none" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="2" />
             </g>
 
             
             <g opacity="0.9">
-                <path d="M64 282h160" stroke="#22D3EE" stroke-width="12"
-                    stroke-linecap="round" opacity="0.35" />
-                <path d="M48 314h200" stroke="#67E8F9" stroke-width="10"
-                    stroke-linecap="round" opacity="0.28" />
-                <path d="M86 346h140" stroke="#22D3EE" stroke-width="8"
-                    stroke-linecap="round" opacity="0.22" />
+                <path d="M64 282h160" stroke="#22D3EE" strokeWidth="12"
+                    strokeLinecap="round" opacity="0.35" />
+                <path d="M48 314h200" stroke="#67E8F9" strokeWidth="10"
+                    strokeLinecap="round" opacity="0.28" />
+                <path d="M86 346h140" stroke="#22D3EE" strokeWidth="8"
+                    strokeLinecap="round" opacity="0.22" />
             </g>
 
             
@@ -67,18 +67,18 @@ const LightningTypist = ({ className }: LightningTypistProps) => {
                 <circle cx="256" cy="256" r="126"
                     fill="#020617"
                     stroke="#22D3EE"
-                    stroke-opacity="0.6"
-                    stroke-width="8" />
+                    strokeOpacity="0.6"
+                    strokeWidth="8" />
 
                 <circle cx="256" cy="256" r="96"
                     fill="none"
                     stroke="#FFFFFF"
-                    stroke-opacity="0.08"
-                    stroke-width="2" />
+                    strokeOpacity="0.08"
+                    strokeWidth="2" />
 
                 
-                <g stroke="#E0F2FE" stroke-opacity="0.35"
-                    stroke-width="4" stroke-linecap="round">
+                <g stroke="#E0F2FE" strokeOpacity="0.35"
+                    strokeWidth="4" strokeLinecap="round">
                     <path d="M256 138v22" />
                     <path d="M164 174l14 18" />
                     <path d="M348 174l-14 18" />

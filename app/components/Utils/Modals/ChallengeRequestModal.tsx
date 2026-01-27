@@ -25,7 +25,7 @@ export default function ChallengeRequestModal() {
 
     const { friendProfile, isFriendProfileLoading, friendProfileError } = useSelector((state: RootState) => state.friends)
     const { selected } = useSelector((state: RootState) => state.features)
-    console.log('selected', selected, incomingMatch, incomingMatchId)
+    // console.log('selected', selected, incomingMatch, incomingMatchId)
 
     useEffect(() => {
         if (incomingMatch) {
