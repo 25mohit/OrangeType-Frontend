@@ -268,7 +268,7 @@ const FriendsTable = () => {
                                 <td>{dt.following}</td> */}
                                 <td>{dt.totalTests}</td>
                                 <td title="Average Net WPM">{dt.avgNetWpm}</td>
-                                <td title="Average Accuracy">{dt.accuracy}</td>
+                                <td title="Average Accuracy">{dt.accuracy}%</td>
                                 <td>
                                     <Dropdown
                                         open={openForUser === dt.id}
