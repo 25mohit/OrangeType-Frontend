@@ -260,7 +260,7 @@ const FriendsTable = () => {
                                         <span title={onlineFriends.includes(dt.id) ? 'Online' : 'Offline'} className={`${onlineFriends.includes(dt.id) ? 'bg-success' : 'bg-error'} w-2 h-2 rounded-full`} />
                                         {dt.name}
                                     </div>
-                                    {isTest && <span className='text-[12px] text-gray-400'>{dt.email}</span>}
+                                    {/* {isTest && <span className='text-[12px] text-gray-400'>{dt.email}</span>} */}
                                     {/* {dt.id} */}
                                 </td>
                                 <td>{dt.friends}</td>
@@ -271,6 +271,7 @@ const FriendsTable = () => {
                                 <td title="Average Accuracy">{dt.accuracy}%</td>
                                 <td>
                                     <Dropdown
+                                        disabled={!onlineFriends.includes(dt.id)}
                                         open={openForUser === dt.id}
                                         onOpenChange={(open) => {
                                             setOpenForUser(open ? dt.id : null)
@@ -285,7 +286,7 @@ const FriendsTable = () => {
                                             ) : (
                                                 <ChallengeIcon
                                                     className="cursor-pointer"
-                                                    style={{ fill: '#B65D1D' }}
+                                                    style={{ fill: onlineFriends.includes(dt.id) ? '#B65D1D' : '#666666' }}
                                                 />
                                             )}
                                         </span>
