@@ -19,12 +19,16 @@ import StudentsTable from './Table/StudentsTable'
 import TeachersTable from './Table/TeachersTable'
 import AdminTable from './Table/AdminTable'
 import { getDashboardOverview, getOrganizationDetail } from '@/slices/organizationSlice'
+import { FaUser, FaUserCheck } from 'react-icons/fa'
+import { LuUser, LuUserCheck } from 'react-icons/lu'
 
 const OrganizationUserUI = () => {
   const [profieImg, setProfieImg] = useState<string>('')
   const [profileUpdateView, setProfileUpdateView] = useState(false)
+
   const { isLoading, userProfile } = useSelector((state: RootState) => state.user);
   const { isCurrentOrgLoading, currentOrganization: org, dashboardOverview, isDashboardOverviewLoading } = useSelector((state: RootState) => state.organization);
+ 
   const params = useParams();
   const publicId = params.publicId as string;
   const dispatch = useDispatch<AppDispatch>();
@@ -123,7 +127,7 @@ const OrganizationUserUI = () => {
     dispatch(getOrganizationDetail())
     dispatch(getDashboardOverview())
   }, [])
-  console.log('dashboardOverview',dashboardOverview,isDashboardOverviewLoading)
+  console.log('dashboardOverview',dashboardOverview,org)
 
   const getRoleName = (role: string) => {
     switch (role) {
@@ -203,10 +207,17 @@ const OrganizationUserUI = () => {
           </div>
           <div className='flex gap-2'>
             <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
-              <PiStudent className='text-3xl text-primary' />
+              <LuUser className='text-3xl text-primary' />
               <div className='flex flex-col'>
                 <h2>{dashboardOverview?.totalStudents}</h2>
-                <span className='text-tertiary text-sm'>Students</span>
+                <span className='text-tertiary text-sm'>All Students</span>
+              </div>
+            </section>
+            <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
+              <LuUserCheck className='text-3xl text-primary' />
+              <div className='flex flex-col'>
+                <h2>{dashboardOverview?.activeStudents}</h2>
+                <span className='text-tertiary text-sm'>Active Students</span>
               </div>
             </section>
             <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>

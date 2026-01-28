@@ -125,7 +125,7 @@ export default function Navbar() {
                   </span>
                   <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2 text-white/70`}>
                     {
-                      isLoggedInUser?.isOrg ?
+                      isLoggedInUser?.orgDetails?.role === 'org_admin' ?
                         <GoOrganization className="text-2xl" />
                         :
                         <LuUser className="text-2xl" />
@@ -139,9 +139,9 @@ export default function Navbar() {
                 </div>
               </>
               :
-              <Link className={`transition-opacity flex items-center duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} href='/login'>
+              <Link className={`transition-opacity flex text-white items-center duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} href='/login'>
                 {
-                  isLoggedInUser?.isOrg ?
+                  isLoggedInUser?.orgDetails?.role === 'org_admin' ?
                     <GoOrganization className="text-2xl" />
                     :
                     <LuUser className="h-5 w-5" />
