@@ -1,12 +1,16 @@
-import { GetProp, Table, TableProps } from 'antd'
+import { getAllStudents } from '@/slices/organizationSlice';
+import { AppDispatch, RootState } from '@/store/store';
+import { Empty, GetProp, Table, TableProps } from 'antd'
 import { ColumnsType, SorterResult } from 'antd/es/table/interface';
-import React, { useState } from 'react'
+import moment from 'moment';
+import React, { useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux';
 
 interface DataType {
     name: string;
-    gender: string;
     email: string;
     id: string;
+    username: string;
 }
 const columns: ColumnsType<DataType> = [
     {
@@ -16,14 +20,26 @@ const columns: ColumnsType<DataType> = [
         sorter: (a, b) => a.name.localeCompare(b.name),
     },
     {
-        title: 'Role',
-        dataIndex: 'role',
-        key: 'role',
+        title: 'Username',
+        dataIndex: 'username',
+        key: 'username',
+        sorter: (a, b) => a.username.localeCompare(b.username),
+
     },
     {
         title: 'Email',
         dataIndex: 'email',
         key: 'email',
+        sorter: (a, b) => a.email.localeCompare(b.email),
+
+    },
+    {
+        title: 'Created On',
+        dataIndex: 'createdAt',
+        key: 'createdAt',
+        render: (text) => {
+            return <span>{moment(text).format('DD MMM YYYY')}</span>
+        },
     },
     {
         title: 'Actions',
@@ -40,51 +56,6 @@ interface TableParams {
     sortOrder?: SorterResult<any>['order'];
     filters?: Parameters<GetProp<TableProps, 'onChange'>>[1];
 }
-
-const data = [
-    {
-        name: 'John Doe',
-        gender: 'Male',
-        email: 'john.doe@example.com',
-        id: '1',
-    },
-    {
-        name: 'Jane Doe',
-        gender: 'Female',
-        email: 'jane.doe@example.com',
-        id: '2',
-    },
-    {
-        name: 'Jim Doe',
-        gender: 'Male',
-        email: 'jim.doe@example.com',
-        id: '3',
-    },
-    {
-        name: 'Jill Doe',
-        gender: 'Female',
-        email: 'jill.doe@example.com',
-        id: '4',
-    },
-    {
-        name: 'Jack Doe',
-        gender: 'Male',
-        email: 'jack.doe@example.com',
-        id: '5',
-    },
-    {
-        name: 'Jill Doe',
-        gender: 'Female',
-        email: 'jill.doe@example.com',
-        id: '6',
-    },
-    {
-        name: 'Jack Doe',
-        gender: 'Male',
-        email: 'jack.doe@example.com',
-        id: '7',
-    },
-]
 
 const StudentsTable = () => {
     const [loading, setLoading] = useState(false);
@@ -110,18 +81,33 @@ const StudentsTable = () => {
             sortOrder: s.order,
         });
     };
+    const dispatch = useDispatch<AppDispatch>();
+
+    const { isStudentsLoading, students } = useSelector((state: RootState) => state.organization);
+
+    useEffect(() => {
+        dispatch(getAllStudents())
+    }, [])
+
+    console.log('students', students)
 
     return (
-        <div>
-            <Table<DataType>
-                className="dark-ant-table"
-                columns={columns}
-                rowKey={(record) => record.id}
-                dataSource={data}
-                pagination={tableParams.pagination}
-                loading={loading}
-                onChange={handleTableChange}
-            />
+        <div className='min-h-40'>
+            {
+                students?.length ?
+                    <Table<DataType>
+                        className="dark-ant-table"
+                        columns={columns}
+                        rowKey={(record) => record.id}
+                        dataSource={students}
+                        pagination={tableParams.pagination}
+                        loading={loading}
+                        onChange={handleTableChange}
+                    />
+                    : (
+                        <Empty description={<span style={{ color: "gray" }}>No students found</span>} />
+                    )
+            }
         </div>
     )
 }

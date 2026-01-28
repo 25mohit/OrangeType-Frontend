@@ -1,6 +1,6 @@
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import React, { useEffect, useState } from 'react'
-import { Image as ANTDImage, Dropdown, MenuProps, message, Skeleton, Tabs, TabsProps, Tooltip } from 'antd'
+import { Image as ANTDImage, Dropdown, MenuProps, message, Skeleton, Tabs, TabsProps, Tag, Tooltip } from 'antd'
 import { GiAmericanFootballPlayer } from 'react-icons/gi'
 import { EditPencilIcon, ShareIcon } from '@/app/icons'
 import { useDispatch, useSelector } from 'react-redux'
@@ -18,12 +18,13 @@ import { getUserProfile } from '@/slices/userSlice'
 import StudentsTable from './Table/StudentsTable'
 import TeachersTable from './Table/TeachersTable'
 import AdminTable from './Table/AdminTable'
+import { getDashboardOverview, getOrganizationDetail } from '@/slices/organizationSlice'
 
 const OrganizationUserUI = () => {
   const [profieImg, setProfieImg] = useState<string>('')
   const [profileUpdateView, setProfileUpdateView] = useState(false)
   const { isLoading, userProfile } = useSelector((state: RootState) => state.user);
-
+  const { isCurrentOrgLoading, currentOrganization: org, dashboardOverview, isDashboardOverviewLoading } = useSelector((state: RootState) => state.organization);
   const params = useParams();
   const publicId = params.publicId as string;
   const dispatch = useDispatch<AppDispatch>();
@@ -95,11 +96,11 @@ const OrganizationUserUI = () => {
   };
 
   const items: TabsProps['items'] = [
-    {
-      key: '1',
-      label: 'All Members',
-      children: <AllMemberTable />,
-    },
+    // {
+    //   key: '1',
+    //   label: 'All Members',
+    //   children: <AllMemberTable />,
+    // },
     {
       key: '2',
       label: 'Students',
@@ -116,11 +117,22 @@ const OrganizationUserUI = () => {
       children: <AdminTable />,
     },
   ];
-  
+
   useEffect(() => {
     dispatch(getUserProfile(publicId))
+    dispatch(getOrganizationDetail())
+    dispatch(getDashboardOverview())
   }, [])
-  console.log('userProfile', isLoading, userProfile)
+  console.log('dashboardOverview',dashboardOverview,isDashboardOverviewLoading)
+
+  const getRoleName = (role: string) => {
+    switch (role) {
+      case 'org_admin':
+        return 'Organization Admin'
+      case 'teacher':
+        return 'Teacher'
+    }
+  }
   return (
     <div className='flex gap-[20]'>
       <CardLayout className='p-4 h-fit max-md:w-full relative flex flex-col items-center gap-5 pb-6 w-1/4'>
@@ -167,12 +179,13 @@ const OrganizationUserUI = () => {
           {
             userProfile?.username ?
               <>
-                <h3 title={userProfile?.email} className='text-lg  font-bold'>{userProfile?.username}</h3>
+                <h3 title={org?.orgId?.code} className='text-lg  font-bold'>{userProfile?.username}</h3>
                 <span className='text-tertiary text-[10px]'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
               </>
               : <Skeleton className='h-5 w-25 mb-2' />
           }
           <span className='text-tertiary text-[12px]'>{userProfile?.email}</span>
+          <Tag color='green' variant='solid'>{getRoleName(org?.role)}</Tag>
         </div>
       </CardLayout>
       <section className='max-md:w-full relative flex flex-col items-center gap-5 pb-6 w-3/4'>
@@ -192,31 +205,31 @@ const OrganizationUserUI = () => {
             <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
               <PiStudent className='text-3xl text-primary' />
               <div className='flex flex-col'>
-                <h2>120</h2>
+                <h2>{dashboardOverview?.totalStudents}</h2>
                 <span className='text-tertiary text-sm'>Students</span>
               </div>
             </section>
             <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
               <PiChalkboardTeacherFill className='text-3xl text-success' />
               <div className='flex flex-col'>
-                <h2>120</h2>
+                <h2>{dashboardOverview?.totalTeachers}</h2>
                 <span className='text-tertiary text-sm'>Teachers</span>
               </div>
             </section>
             <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
               <RiAdminLine className='text-3xl text-warning' />
               <div className='flex flex-col'>
-                <h2>120</h2>
-                <span className='text-tertiary text-sm'>Admins</span>
+                <h2>{dashboardOverview?.totalPractices}</h2>
+                <span className='text-tertiary text-sm'>Practices</span>
               </div>
             </section>
-            <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
+            {/* <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
               <MdOutlinePendingActions className='text-3xl text-tertiary' />
               <div className='flex flex-col'>
                 <h2>120</h2>
                 <span className='text-tertiary text-sm'>Pending Invites</span>
               </div>
-            </section>
+            </section> */}
           </div>
 
         </CardLayout>
