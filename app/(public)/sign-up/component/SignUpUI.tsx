@@ -22,6 +22,7 @@ import { countries } from './countriesList'
 import { FaGithub, FaGitlab, FaGoogle } from 'react-icons/fa'
 import { FaXTwitter } from 'react-icons/fa6'
 import { signIn } from 'next-auth/react'
+import { registerOrganization } from '@/slices/organizationSlice'
 
 type FormErrors = {
     username: boolean
@@ -31,6 +32,7 @@ type FormErrors = {
     confirmPassword: boolean
     // country: boolean
     termsAndConditions: boolean
+    orgName: boolean
 }
 export const isValidMobile = (mobile: string) =>
     /^\d{10}$/.test(mobile)
@@ -95,8 +97,8 @@ const SignUpUI = () => {
         confirmPassword: false,
         username: false,
         termsAndConditions: false,
+        orgName: false,
 
-        // country: false,
     })
 
   const [socialLoading, setSocialLoading] = useState<
@@ -108,6 +110,7 @@ const SignUpUI = () => {
 
     const dispatch = useDispatch<AppDispatch>();
     const { isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName } = useSelector((state: RootState) => state.auth);
+    const { isorganizationLoading, organizationError, organizationRes } = useSelector((state: RootState) => state.organization);
 
     useEffect(() => {
         if (isValidUserName && Object.keys(isValidUserName).length > 0) {
@@ -117,8 +120,14 @@ const SignUpUI = () => {
                     type: "error",
                     placement: "bottomRight",
                 }))
+            } else {
+                dispatch(showNotification({
+                    message: 'Username available',
+                    type: "success",
+                    placement: "bottomRight",
+                }))
             }
-            dispatch(resetRegisterState())
+            // dispatch(resetRegisterState())
 
         }
         if (errorMessage && errorMessage?.length && errorMessage !== null) {
@@ -143,6 +152,8 @@ const SignUpUI = () => {
 
     }, [user, errorMessage, isValidUserName])
 
+    console.log("isorganizationLoading", isorganizationLoading, organizationError, organizationRes, errors, isValidUserName, checkUsernameLoading)
+
     const validateForm = () => {
         const newErrors = {
             email: false,
@@ -151,6 +162,8 @@ const SignUpUI = () => {
             confirmPassword: false,
             username: false,
             termsAndConditions: false,
+            orgName: false,
+
             // country: false,
         }
 
@@ -177,9 +190,11 @@ const SignUpUI = () => {
             newErrors.password = true
             newErrors.confirmPassword = true
         }
-        // if (!signUpForm.country) {
-        //     newErrors.country = true
-        // }
+        
+  // ✅ Organization Name required only for organization
+  if (signUpForm.usertype === "organization" && !signUpForm.orgName.trim()) {
+    newErrors.orgName = true
+  }
 
         setErrors(newErrors)
 
@@ -197,7 +212,18 @@ const SignUpUI = () => {
             return
         }
 
-        dispatch(registerUser({ ...signUpForm, mobile: signUpForm.mobile.length ? signUpForm.mobile : undefined }))
+        const payload = {
+            ...signUpForm,
+            mobile: signUpForm.mobile.length ? signUpForm.mobile : undefined,
+          }
+
+        console.log("payload", payload)
+        // ✅ dispatch based on usertype
+  if (signUpForm.usertype === "organization") {
+    dispatch(registerOrganization(payload))
+  } else {
+    dispatch(registerUser(payload))
+  }
     }
 
     const debouncedCheckUsername = useRef(
@@ -266,13 +292,13 @@ const SignUpUI = () => {
                     <div className="flex flex-col gap-6">
                         <div className='flex gap-6'>
 
-                        <UsernameInputField className='w-1/2' isValidUserName={isValidUserName} loading={checkUsernameLoading || false} disabled={isValidUserName?.available} error={errors.username} label="User name" value={signUpForm.username} onChange={onUsernameChange} />
+                        <UsernameInputField className='w-1/2' isValidUserName={isValidUserName} loading={checkUsernameLoading || false}  error={errors.username} label="User name" value={signUpForm.username} onChange={onUsernameChange} />
                         <SelectField className='w-1/2' label='User Type' options={userTypes} value={signUpForm.usertype} onChange={(e) => setSignUpForm({ ...signUpForm, 'usertype': e.target.value })} />
                         </div>
                         {
                             signUpForm.usertype === 'organization' && (
                             <div className='flex gap-6'>
-                                <InputField className='w-1/2' label='Organization Name' value={signUpForm.orgName} onChange={(e) => setSignUpForm({ ...signUpForm, 'orgName': e.target.value })} />
+                                <InputField error={errors.orgName} className='w-1/2' label='Organization Name' value={signUpForm.orgName} onChange={(e) => setSignUpForm({ ...signUpForm, 'orgName': e.target.value })} />
                                 <InputField className='w-1/2' label='Address (optional)' value={signUpForm.address} onChange={(e) => setSignUpForm({ ...signUpForm, 'address': e.target.value })} />
                             </div>
 
