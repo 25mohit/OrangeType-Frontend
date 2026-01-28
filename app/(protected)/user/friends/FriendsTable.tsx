@@ -25,8 +25,8 @@ import { setChallengeSelectionData } from '@/slices/challengeSlice';
 const columns = [
     { label: 'Name', width: '25%' },
     { label: 'Friends', width: '15%' },
-    { label: 'Followers', width: '15%' },
-    { label: 'Following', width: '15%' },
+    // { label: 'Followers', width: '15%' },
+    // { label: 'Following', width: '15%' },
     { label: 'Total Tests', width: '15%' },
     { label: 'WPM', width: '10%' },
     { label: 'Accuracy', width: '10%' },
@@ -47,6 +47,8 @@ const FriendsTable = () => {
 
     const [openForUser, setOpenForUser] = useState<string | null>(null)
     const [challengeConfig, setChallengeConfig] = useState<ChallengeConfig>({})
+    const [onlineFriends, setOnlineFriends] = useState<string[]>([])
+    const [busyFriends, setBusyFriends] = useState<string[]>([])
 
     const dispatch = useDispatch<AppDispatch>();
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
@@ -57,6 +59,8 @@ const FriendsTable = () => {
 
     console.log('challengeRequestActive', challengeRequestActive, disableChallenges)
     console.log('challengeSelectionData-1', challengeSelectionData, incomingMatch, challengeActive)
+    console.log('friends', friends)
+
     useEffect(() => {
         dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
     }, [currentPage]);
@@ -210,10 +214,25 @@ const FriendsTable = () => {
         ],
     })
 
-    console.log('friends', friends)
+    // console.log('friends', friends)
 
     const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
-    console.log('isTest', isTest)
+    // console.log('isTest', isTest)
+
+    useEffect(() => {
+        if (friends?.data?.length > 0) {
+            socket.emit("presence:get_friends_status", { friendIds: friends?.data?.map((dt: any) => dt.id) }, (res: { ok: boolean; onlineFriends: string[]; busyFriends: string[] }) => {
+                if (!res?.ok) return;
+                console.log('res-95', res)
+
+                setOnlineFriends(res.onlineFriends); // array of ids
+                setBusyFriends(res.busyFriends);     // array of ids
+            });
+        }
+    }, [friends])
+
+    console.log('onlineFriends', friends, onlineFriends, busyFriends)
+
     return (
         <div className="flex w-full overflow-x-auto flex-col gap-5">
             {/* ================= TABLE ================= */}
@@ -237,17 +256,22 @@ const FriendsTable = () => {
                         friends?.data?.map((dt: any, index: number) => (
                             <tr key={index} className="text-gray-300">
                                 <td className='flex flex-col'>
-                                    {dt.name}
-                                    {isTest && <span className='text-[12px] text-gray-400'>{dt.email}</span>}
+                                    <div className='flex items-center gap-1.5'>
+                                        <span title={onlineFriends.includes(dt.id) ? 'Online' : 'Offline'} className={`${onlineFriends.includes(dt.id) ? 'bg-success' : 'bg-error'} w-2 h-2 rounded-full`} />
+                                        {dt.name}
+                                    </div>
+                                    {/* {isTest && <span className='text-[12px] text-gray-400'>{dt.email}</span>} */}
+                                    {/* {dt.id} */}
                                 </td>
                                 <td>{dt.friends}</td>
-                                <td>{dt.followers}</td>
-                                <td>{dt.following}</td>
+                                {/* <td>{dt.followers}</td>
+                                <td>{dt.following}</td> */}
                                 <td>{dt.totalTests}</td>
-                                <td>{dt.wpm}</td>
-                                <td>{dt.accuracy}</td>
+                                <td title="Average Net WPM">{dt.avgNetWpm}</td>
+                                <td title="Average Accuracy">{dt.accuracy}%</td>
                                 <td>
                                     <Dropdown
+                                        disabled={!onlineFriends.includes(dt.id)}
                                         open={openForUser === dt.id}
                                         onOpenChange={(open) => {
                                             setOpenForUser(open ? dt.id : null)
@@ -262,7 +286,7 @@ const FriendsTable = () => {
                                             ) : (
                                                 <ChallengeIcon
                                                     className="cursor-pointer"
-                                                    style={{ fill: '#B65D1D' }}
+                                                    style={{ fill: onlineFriends.includes(dt.id) ? '#B65D1D' : '#666666' }}
                                                 />
                                             )}
                                         </span>

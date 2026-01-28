@@ -13,25 +13,25 @@ const NearPerfect = ({ className }: NearPerfectProps) => {
 
   <defs>
     <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B1020"/>
-      <stop offset="1" stop-color="#020617"/>
+      <stop offset="0" stopColor="#0B1020"/>
+      <stop offset="1" stopColor="#020617"/>
     </linearGradient>
 
     <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6EE7B7"/>
-      <stop offset="0.55" stop-color="#34D399"/>
-      <stop offset="1" stop-color="#FACC15"/>
+      <stop offset="0" stopColor="#6EE7B7"/>
+      <stop offset="0.55" stopColor="#34D399"/>
+      <stop offset="1" stopColor="#FACC15"/>
     </linearGradient>
 
     <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ECFDF5"/>
-      <stop offset="0.55" stop-color="#34D399"/>
-      <stop offset="1" stop-color="#A16207"/>
+      <stop offset="0" stopColor="#ECFDF5"/>
+      <stop offset="0.55" stopColor="#34D399"/>
+      <stop offset="1" stopColor="#A16207"/>
     </linearGradient>
 
     <filter id={`${id}-softShadow`} x="-30%" y="-30%" width="160%" height="160%">
       <feDropShadow dx="0" dy="14" stdDeviation="16"
-        flood-color="#000" flood-opacity="0.45"/>
+        floodColor="#000" floodOpacity="0.45"/>
     </filter>
 
     <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
@@ -47,9 +47,9 @@ const NearPerfect = ({ className }: NearPerfectProps) => {
   <g filter={`url(#${id}-softShadow)`}>
     <circle cx="256" cy="256" r="220" fill={`url(#${id}-bg)`}/>
     <circle cx="256" cy="256" r="220"
-      fill="none" stroke={`url(#${id}-ring)`} stroke-width="18"/>
+      fill="none" stroke={`url(#${id}-ring)`} strokeWidth="18"/>
     <circle cx="256" cy="256" r="192"
-      fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+      fill="none" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="2"/>
   </g>
 
   
@@ -57,36 +57,36 @@ const NearPerfect = ({ className }: NearPerfectProps) => {
     <circle cx="256" cy="256" r="130"
       fill="#020617"
       stroke="#34D399"
-      stroke-opacity="0.45"
-      stroke-width="8"/>
+      strokeOpacity="0.45"
+      strokeWidth="8"/>
 
     <circle cx="256" cy="256" r="100"
       fill="none"
       stroke="#FFFFFF"
-      stroke-opacity="0.08"
-      stroke-width="2"/>
+      strokeOpacity="0.08"
+      strokeWidth="2"/>
 
     
     <g transform="rotate(45 256 256)">
       <rect x="196" y="196" width="120" height="120" rx="14"
         fill="none"
         stroke="#6EE7B7"
-        stroke-opacity="0.35"
-        stroke-width="6"/>
+        strokeOpacity="0.35"
+        strokeWidth="6"/>
     </g>
 
     
     <circle cx="256" cy="256" r="72"
       fill="none"
       stroke="#6EE7B7"
-      stroke-opacity="0.28"
-      stroke-width="6"/>
+      strokeOpacity="0.28"
+      strokeWidth="6"/>
 
     <circle cx="256" cy="256" r="42"
       fill="none"
       stroke="#6EE7B7"
-      stroke-opacity="0.32"
-      stroke-width="6"/>
+      strokeOpacity="0.32"
+      strokeWidth="6"/>
 
     
     <g filter={`url(#${id}-glow)`}>

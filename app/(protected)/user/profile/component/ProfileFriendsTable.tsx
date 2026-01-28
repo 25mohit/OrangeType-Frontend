@@ -16,6 +16,7 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
         dispatch(getExistingFriends({ page: 1, limit: 10 }));
     }, [])
 
+
     return (
         <div className='px-6 flex flex-col items-center'>
             {
@@ -36,7 +37,7 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
                                     friends?.data?.map((data: any, index: number) => <tr className='text-sm' key={index}>
                                         <td className='my-1 flex items-center gap-2'>
                                             {/* <div className='flex items-center gap-2'> */}
-                                            {data.avatar && <Image width={40} height={40} className='rounded-3xl' src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${data.avatar}`} />}
+                                            {data.avatar && <Image width={40} height={40} className='rounded-3xl' src={`${process.env.NEXT_PUBLIC_AWS_S3_ENDPOINT}${data.avatar}`} />}
                                             {data.name}
                                             {/* </div> */}
                                         </td>
@@ -48,10 +49,9 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
                             </tbody>
                         </table>
                         {
-                            !friends?.data && <>
-                                <span className='h-full my-33 text-gray-300'>No Friends</span>
+                            !friends?.data?.length ? <span className='h-full my-33 text-gray-300'>No Friends</span>
+                                :
                                 <Link href={`${friends?.data ? '/user/friends' : ''}`} className={`text-sm text-disabled flex items-center gap-2 hover:text-gray-400 ${!isFriends ? 'cursor-not-allowed' : ''}`}>View all Friends <RightArrow style={{ fill: '#6F6E69' }} /></Link>
-                            </>
                         }
                     </>
             }

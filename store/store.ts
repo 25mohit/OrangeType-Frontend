@@ -1,6 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { setAxiosStore } from "@/lib/axios";
-import { authReducer, challengeReducer, challengeResultReducer, featuresReducer, friendsReducer, notificationAuthReducer, notificationReducer, opponentReducer, statisticsReducer, systemServicesReducer, testReducer, testThunk, uiReducer, userReducer } from "../slices";
+import { authReducer, challengeReducer, challengeResultReducer, featuresReducer, friendsReducer, notificationAuthReducer, notificationReducer, opponentReducer, organizationReducer, statisticsReducer, systemServicesReducer, testReducer, testThunk, uiReducer, userReducer } from "../slices";
 
 export const store = configureStore({
     reducer: {
@@ -18,6 +18,7 @@ export const store = configureStore({
         challenge: challengeReducer,
         opponent: opponentReducer,
         challengeResult: challengeResultReducer,
+        organization: organizationReducer,
     },
 });
 

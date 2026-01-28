@@ -13,25 +13,25 @@ const Unstoppable = ({ className }: UnstoppableProps) => {
 
             <defs>
                 <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#160A0A" />
-                    <stop offset="1" stop-color="#020617" />
+                    <stop offset="0" stopColor="#160A0A" />
+                    <stop offset="1" stopColor="#020617" />
                 </linearGradient>
 
                 <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#F97316" />
-                    <stop offset="0.5" stop-color="#EF4444" />
-                    <stop offset="1" stop-color="#7F1D1D" />
+                    <stop offset="0" stopColor="#F97316" />
+                    <stop offset="0.5" stopColor="#EF4444" />
+                    <stop offset="1" stopColor="#7F1D1D" />
                 </linearGradient>
 
                 <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#FFF7ED" />
-                    <stop offset="0.55" stop-color="#FB923C" />
-                    <stop offset="1" stop-color="#C2410C" />
+                    <stop offset="0" stopColor="#FFF7ED" />
+                    <stop offset="0.55" stopColor="#FB923C" />
+                    <stop offset="1" stopColor="#C2410C" />
                 </linearGradient>
 
                 <filter id={`${id}-softShadow`} x="-30%" y="-30%" width="160%" height="160%">
                     <feDropShadow dx="0" dy="16" stdDeviation="18"
-                        flood-color="#000" flood-opacity="0.5" />
+                        floodColor="#000" floodOpacity="0.5" />
                 </filter>
 
                 <filter id={`${id}-glow`} x="-60%" y="-60%" width="220%" height="220%">
@@ -47,9 +47,9 @@ const Unstoppable = ({ className }: UnstoppableProps) => {
             <g filter={`url(#${id}-softShadow)`}>
                 <circle cx="256" cy="256" r="220" fill={`url(#${id}-bg)`} />
                 <circle cx="256" cy="256" r="220"
-                    fill="none" stroke={`url(#${id}-ring)`} stroke-width="18" />
+                    fill="none" stroke={`url(#${id}-ring)`} strokeWidth="18" />
                 <circle cx="256" cy="256" r="192"
-                    fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2" />
+                    fill="none" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="2" />
             </g>
 
             
@@ -57,14 +57,14 @@ const Unstoppable = ({ className }: UnstoppableProps) => {
                 <circle cx="256" cy="256" r="136"
                     fill="#020617"
                     stroke="#EF4444"
-                    stroke-opacity="0.45"
-                    stroke-width="9" />
+                    strokeOpacity="0.45"
+                    strokeWidth="9" />
 
                 <circle cx="256" cy="256" r="108"
                     fill="none"
                     stroke="#FFFFFF"
-                    stroke-opacity="0.08"
-                    stroke-width="2" />
+                    strokeOpacity="0.08"
+                    strokeWidth="2" />
 
                 
                 <g filter={`url(#${id}-glow)`}>

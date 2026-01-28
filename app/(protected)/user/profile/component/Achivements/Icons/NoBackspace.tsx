@@ -13,25 +13,25 @@ const NoBackspace = ({ className }: NoBackspaceProps) => {
 
   <defs>
     <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B1220"/>
-      <stop offset="1" stop-color="#020617"/>
+      <stop offset="0" stopColor="#0B1220"/>
+      <stop offset="1" stopColor="#020617"/>
     </linearGradient>
 
     <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#A5B4FC"/>
-      <stop offset="0.5" stop-color="#6366F1"/>
-      <stop offset="1" stop-color="#312E81"/>
+      <stop offset="0" stopColor="#A5B4FC"/>
+      <stop offset="0.5" stopColor="#6366F1"/>
+      <stop offset="1" stopColor="#312E81"/>
     </linearGradient>
 
     <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#EEF2FF"/>
-      <stop offset="0.55" stop-color="#6366F1"/>
-      <stop offset="1" stop-color="#4338CA"/>
+      <stop offset="0" stopColor="#EEF2FF"/>
+      <stop offset="0.55" stopColor="#6366F1"/>
+      <stop offset="1" stopColor="#4338CA"/>
     </linearGradient>
 
     <filter id={`${id}-softShadow`} x="-30%" y="-30%" width="160%" height="160%">
       <feDropShadow dx="0" dy="14" stdDeviation="16"
-        flood-color="#000" flood-opacity="0.45"/>
+        floodColor="#000" floodOpacity="0.45"/>
     </filter>
 
     <filter id={`${id}-glow`} x="-55%" y="-55%" width="210%" height="210%">
@@ -47,9 +47,9 @@ const NoBackspace = ({ className }: NoBackspaceProps) => {
   <g filter={`url(#${id}-softShadow)`}>
     <circle cx="256" cy="256" r="220" fill={`url(#${id}-bg)`}/>
     <circle cx="256" cy="256" r="220"
-      fill="none" stroke={`url(#${id}-ring)`} stroke-width="18"/>
+      fill="none" stroke={`url(#${id}-ring)`} strokeWidth="18"/>
     <circle cx="256" cy="256" r="192"
-      fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+      fill="none" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="2"/>
   </g>
 
   
@@ -58,14 +58,14 @@ const NoBackspace = ({ className }: NoBackspaceProps) => {
     <rect x="134" y="178" width="244" height="156" rx="22"
       fill="#020617"
       stroke="#6366F1"
-      stroke-opacity="0.5"
-      stroke-width="8"/>
+      strokeOpacity="0.5"
+      strokeWidth="8"/>
 
     <rect x="154" y="198" width="204" height="116" rx="18"
       fill="#0B1220"
       stroke="#FFFFFF"
-      stroke-opacity="0.08"
-      stroke-width="2"/>
+      strokeOpacity="0.08"
+      strokeWidth="2"/>
 
     
     <g filter={`url(#${id}-glow)`}>
@@ -75,8 +75,8 @@ const NoBackspace = ({ className }: NoBackspaceProps) => {
         fill="#FFFFFF" opacity="0.08"/>
       <path d="M270 278l26 26M296 278l-26 26"
         stroke="#0B1220"
-        stroke-width="8"
-        stroke-linecap="round"
+        strokeWidth="8"
+        strokeLinecap="round"
         opacity="0.9"/>
     </g>
 
@@ -86,15 +86,15 @@ const NoBackspace = ({ className }: NoBackspaceProps) => {
         fill="#0B1220"
         opacity="0.92"
         stroke="#A5B4FC"
-        stroke-width="4"/>
+        strokeWidth="4"/>
       <path d="M312 208l36-36"
         stroke="#EF4444"
-        stroke-width="8"
-        stroke-linecap="round"/>
+        strokeWidth="8"
+        strokeLinecap="round"/>
       <circle cx="330" cy="190" r="18"
         fill="none"
         stroke="#A5B4FC"
-        stroke-width="3"
+        strokeWidth="3"
         opacity="0.9"/>
     </g>
   </g>

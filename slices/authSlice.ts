@@ -155,6 +155,7 @@ export const checkUserName = createAsyncThunk(
     async (param: string, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/auth/check-username/${param}`);
+            console.log("res", res)
             return res.data;
         } catch (error: any) {
             return thunkAPI.rejectWithValue(error.response?.data?.message || "logout failed");

@@ -215,8 +215,10 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
                     selection: { time: selection?.time || '', difficulty: selection?.difficulty || '', category: selection?.category || '' },
                 }))
             })
+            
 
         }
+
 
         if (socket.connected) attach()
         else socket.once('connect', attach)
