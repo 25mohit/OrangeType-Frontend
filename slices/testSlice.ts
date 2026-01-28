@@ -96,6 +96,7 @@ const testSlice = createSlice({
             state.wrongWords = []
             state.correctWords = []
             state.keystrokes = []
+            state.totalKeyPresses = 0
         },
         stopTest(state) {
             state.isRunning = false
