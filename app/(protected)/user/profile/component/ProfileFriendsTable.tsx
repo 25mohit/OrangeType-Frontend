@@ -16,6 +16,7 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
         dispatch(getExistingFriends({ page: 1, limit: 10 }));
     }, [])
 
+
     return (
         <div className='px-6 flex flex-col items-center'>
             {
@@ -48,10 +49,9 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
                             </tbody>
                         </table>
                         {
-                            !friends?.data && <>
-                                <span className='h-full my-33 text-gray-300'>No Friends</span>
+                            !friends?.data?.length ? <span className='h-full my-33 text-gray-300'>No Friends</span>
+                                :
                                 <Link href={`${friends?.data ? '/user/friends' : ''}`} className={`text-sm text-disabled flex items-center gap-2 hover:text-gray-400 ${!isFriends ? 'cursor-not-allowed' : ''}`}>View all Friends <RightArrow style={{ fill: '#6F6E69' }} /></Link>
-                            </>
                         }
                     </>
             }

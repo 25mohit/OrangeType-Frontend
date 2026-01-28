@@ -101,9 +101,9 @@ const SignUpUI = () => {
 
     })
 
-  const [socialLoading, setSocialLoading] = useState<
-  "google" | "github" | "facebook" | "gitlab" | "twitter" | null
->(null)
+    const [socialLoading, setSocialLoading] = useState<
+        "google" | "github" | "facebook" | "gitlab" | "twitter" | null
+    >(null)
 
     const isValidEmail = (email: string) =>
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -149,8 +149,26 @@ const SignUpUI = () => {
             dispatch(clearAuthState())
             redirect(`/login`)
         }
-
-    }, [user, errorMessage, isValidUserName])
+        if (organizationRes && Object.keys(organizationRes).length > 0 && organizationRes.success) {
+            dispatch(showNotification({
+                message: organizationRes.message,
+                type: "success",
+                placement: "bottomRight",
+            }))
+            const a = encryptData({ email: signUpForm.email });
+            sessionStorage.setItem('b', JSON.stringify(a));
+            dispatch(clearAuthState())
+            redirect(`/login`)
+        }
+        if (organizationError && organizationError?.length && organizationError !== null) {
+            dispatch(showNotification({
+                message: organizationError || 'Error',
+                type: "error",
+                placement: "bottomRight",
+            }))
+            dispatch(resetRegisterState())
+        }
+    }, [user, errorMessage, isValidUserName, organizationRes, organizationError])
 
     console.log("isorganizationLoading", isorganizationLoading, organizationError, organizationRes, errors, isValidUserName, checkUsernameLoading)
 
@@ -190,11 +208,11 @@ const SignUpUI = () => {
             newErrors.password = true
             newErrors.confirmPassword = true
         }
-        
-  // ✅ Organization Name required only for organization
-  if (signUpForm.usertype === "organization" && !signUpForm.orgName.trim()) {
-    newErrors.orgName = true
-  }
+
+        // ✅ Organization Name required only for organization
+        if (signUpForm.usertype === "organization" && !signUpForm.orgName.trim()) {
+            newErrors.orgName = true
+        }
 
         setErrors(newErrors)
 
@@ -215,15 +233,15 @@ const SignUpUI = () => {
         const payload = {
             ...signUpForm,
             mobile: signUpForm.mobile.length ? signUpForm.mobile : undefined,
-          }
+        }
 
         console.log("payload", payload)
         // ✅ dispatch based on usertype
-  if (signUpForm.usertype === "organization") {
-    dispatch(registerOrganization(payload))
-  } else {
-    dispatch(registerUser(payload))
-  }
+        if (signUpForm.usertype === "organization") {
+            dispatch(registerOrganization(payload))
+        } else {
+            dispatch(registerUser(payload))
+        }
     }
 
     const debouncedCheckUsername = useRef(
@@ -254,27 +272,27 @@ const SignUpUI = () => {
         { label: 'Organization', value: 'organization' },
     ]
 
-  const handleSocialLogin = async (
-    provider: "google" | "github" | "facebook" | "gitlab" | "twitter"
-  ) => {
-    try {
-      setSocialLoading(provider)
+    const handleSocialLogin = async (
+        provider: "google" | "github" | "facebook" | "gitlab" | "twitter"
+    ) => {
+        try {
+            setSocialLoading(provider)
 
-      await signIn(provider, {
-        redirect: false, // 🔑 prevents auto redirect
-      })
-    } catch (err) {
-      dispatch(
-        showNotification({
-          message: "Social login failed",
-          type: "error",
-          placement: "bottomRight",
-        })
-      )
-    } finally {
-      setSocialLoading(null)
+            await signIn(provider, {
+                redirect: false, // 🔑 prevents auto redirect
+            })
+        } catch (err) {
+            dispatch(
+                showNotification({
+                    message: "Social login failed",
+                    type: "error",
+                    placement: "bottomRight",
+                })
+            )
+        } finally {
+            setSocialLoading(null)
+        }
     }
-  }
 
     return (
         <section className='flex max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-6.5rem)] pt-5 text-white max-w-7xl max-lg:flex-col-reverse max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
@@ -292,18 +310,18 @@ const SignUpUI = () => {
                     <div className="flex flex-col gap-6">
                         <div className='flex gap-6'>
 
-                        <UsernameInputField className='w-1/2' isValidUserName={isValidUserName} loading={checkUsernameLoading || false}  error={errors.username} label="User name" value={signUpForm.username} onChange={onUsernameChange} />
-                        <SelectField className='w-1/2' label='User Type' options={userTypes} value={signUpForm.usertype} onChange={(e) => setSignUpForm({ ...signUpForm, 'usertype': e.target.value })} />
+                            <UsernameInputField className='w-1/2' isValidUserName={isValidUserName} loading={checkUsernameLoading || false} error={errors.username} label="User name" value={signUpForm.username} onChange={onUsernameChange} />
+                            <SelectField className='w-1/2' label='User Type' options={userTypes} value={signUpForm.usertype} onChange={(e) => setSignUpForm({ ...signUpForm, 'usertype': e.target.value })} />
                         </div>
                         {
                             signUpForm.usertype === 'organization' && (
-                            <div className='flex gap-6'>
-                                <InputField error={errors.orgName} className='w-1/2' label='Organization Name' value={signUpForm.orgName} onChange={(e) => setSignUpForm({ ...signUpForm, 'orgName': e.target.value })} />
-                                <InputField className='w-1/2' label='Address (optional)' value={signUpForm.address} onChange={(e) => setSignUpForm({ ...signUpForm, 'address': e.target.value })} />
-                            </div>
+                                <div className='flex gap-6'>
+                                    <InputField error={errors.orgName} className='w-1/2' label='Organization Name' value={signUpForm.orgName} onChange={(e) => setSignUpForm({ ...signUpForm, 'orgName': e.target.value })} />
+                                    <InputField className='w-1/2' label='Address (optional)' value={signUpForm.address} onChange={(e) => setSignUpForm({ ...signUpForm, 'address': e.target.value })} />
+                                </div>
 
                             )
-}
+                        }
                         <InputField error={errors.email} label="Email" type="email" value={signUpForm.email} onChange={(e) => setSignUpForm({ ...signUpForm, 'email': e.target.value })} />
                         <div className='flex gap-6 items-center'>
                             <SelectField label='Country' value={signUpForm.country} options={countries} onChange={(e) => setSignUpForm({ ...signUpForm, 'country': e.target.value })} />
@@ -320,35 +338,35 @@ const SignUpUI = () => {
                         </div>
                     </div>
                     <div className="flex flex-col items-center gap-3">
-                        <ButtonField loading={isLoading} className='w-full' onClick={onRegisterHandler} label='Create account' />
+                        <ButtonField disabled={isLoading || isorganizationLoading} loading={isLoading || isorganizationLoading} className='w-full' onClick={onRegisterHandler} label='Create account' />
                         <span className="text-[14px] font-semibold text-gray-200">Already have an account? <Link href="login" className="text-primary">Login</Link></span>
                     </div>
                     <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">
-            <span className="w-full h-[0.1px] bg-gray-700" />Or sign up with
-            <span className="w-full h-[0.1px] bg-gray-700" />
-          </div>
-          <div className="flex w-full items-center gap-3">
-            {/* <Tooltip color="orange" title="Login with Google" placement="top"> */}
-            <div onClick={() => handleSocialLogin('google')} className={`hover:text-primary ${socialLoading === 'google' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <FaGoogle />
-            </div>
-            {/* </Tooltip> */}
-            {/* <Tooltip color="orange" title="Login with Github" placement="top"> */}
-            <div onClick={() => signIn('github')} className={`hover:text-primary ${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <FaGithub />
-            </div>
-            {/* </Tooltip> */}
-            {/* <Tooltip color="orange" title="Login with Gitlab" placement="top"> */}
-            <div onClick={() => signIn('gitlab')} className={`hover:text-primary ${socialLoading === 'gitlab' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <FaGitlab />
-            </div>
-            {/* </Tooltip> */}
-            {/* <Tooltip color="orange" title="Login with X" placement="top"> */}
-            <div onClick={() => signIn('twitter')} className={`hover:text-primary ${socialLoading === 'twitter' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-              <FaXTwitter />
-            </div>
-            {/* </Tooltip> */}
-          </div>
+                        <span className="w-full h-[0.1px] bg-gray-700" />Or sign up with
+                        <span className="w-full h-[0.1px] bg-gray-700" />
+                    </div>
+                    <div className="flex w-full items-center gap-3">
+                        {/* <Tooltip color="orange" title="Login with Google" placement="top"> */}
+                        <div onClick={() => handleSocialLogin('google')} className={`hover:text-primary ${socialLoading === 'google' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+                            <FaGoogle />
+                        </div>
+                        {/* </Tooltip> */}
+                        {/* <Tooltip color="orange" title="Login with Github" placement="top"> */}
+                        <div onClick={() => signIn('github')} className={`hover:text-primary ${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+                            <FaGithub />
+                        </div>
+                        {/* </Tooltip> */}
+                        {/* <Tooltip color="orange" title="Login with Gitlab" placement="top"> */}
+                        <div onClick={() => signIn('gitlab')} className={`hover:text-primary ${socialLoading === 'gitlab' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+                            <FaGitlab />
+                        </div>
+                        {/* </Tooltip> */}
+                        {/* <Tooltip color="orange" title="Login with X" placement="top"> */}
+                        <div onClick={() => signIn('twitter')} className={`hover:text-primary ${socialLoading === 'twitter' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
+                            <FaXTwitter />
+                        </div>
+                        {/* </Tooltip> */}
+                    </div>
                 </section>
             </div>
         </section>

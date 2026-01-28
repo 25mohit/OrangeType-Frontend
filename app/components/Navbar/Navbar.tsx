@@ -16,6 +16,8 @@ import { BellIcon, OrangeTypeLogo } from "@/app/icons";
 import NotificationPanel from "./components/NotificationPanel";
 import { getNotification } from "@/slices/notificationAuth";
 import { Twirl as Hamburger } from 'hamburger-react'
+import { LuUser } from "react-icons/lu";
+import { GoOrganization } from "react-icons/go";
 
 export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -72,6 +74,7 @@ export default function Navbar() {
     }
   }, [isLoggedInUser])
 
+  console.log('isLoggedInUser', isLoggedInUser)
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
       if (logoutResponse?.success) {
@@ -121,7 +124,12 @@ export default function Navbar() {
                     {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
                   </span>
                   <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2 text-white/70`}>
-                    <UserIcon />
+                    {
+                      isLoggedInUser?.isOrg ?
+                        <GoOrganization className="text-2xl" />
+                        :
+                        <LuUser className="text-2xl" />
+                    }
                     <span className="text-sm">{isLoggedInUser.username}</span>
                   </Link>
 
@@ -132,7 +140,12 @@ export default function Navbar() {
               </>
               :
               <Link className={`transition-opacity flex items-center duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} href='/login'>
-                <UserIcon className="h-5 w-5" />
+                {
+                  isLoggedInUser?.isOrg ?
+                    <GoOrganization className="text-2xl" />
+                    :
+                    <LuUser className="h-5 w-5" />
+                }
               </Link>}
           </div>
           <NotificationPanel profileUrl={`/user/profile/${isLoggedInUser?.publicId || ''}`} notification={notification} open={openNotification} onClose={() => setOpenNotification(false)} />
