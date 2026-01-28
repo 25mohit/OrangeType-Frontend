@@ -93,6 +93,9 @@ const AllMemberTable = () => {
         pagination: {
             current: 1,
             pageSize: 5,
+            total: data.length, // ✅ total records
+            showSizeChanger: false,
+            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
         },
     });
 
@@ -104,7 +107,11 @@ const AllMemberTable = () => {
         const s = sorter as SorterResult<DataType>;
 
         setTableParams({
-            pagination,
+            pagination: {
+                ...pagination,
+                total: data.length, // ✅ keep total always
+                showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
+            },
             filters,
             sortField: s.field,
             sortOrder: s.order,

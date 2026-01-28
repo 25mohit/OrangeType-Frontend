@@ -193,28 +193,28 @@ const OrganizationUserUI = () => {
               <PiStudent className='text-3xl text-primary' />
               <div className='flex flex-col'>
                 <h2>120</h2>
-                <span className='text-tertiary'>Students</span>
+                <span className='text-tertiary text-sm'>Students</span>
               </div>
             </section>
             <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
               <PiChalkboardTeacherFill className='text-3xl text-success' />
               <div className='flex flex-col'>
                 <h2>120</h2>
-                <span className='text-tertiary'>Teachers</span>
+                <span className='text-tertiary text-sm'>Teachers</span>
               </div>
             </section>
             <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
               <RiAdminLine className='text-3xl text-warning' />
               <div className='flex flex-col'>
                 <h2>120</h2>
-                <span className='text-tertiary'>Admins</span>
+                <span className='text-tertiary text-sm'>Admins</span>
               </div>
             </section>
             <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
               <MdOutlinePendingActions className='text-3xl text-tertiary' />
               <div className='flex flex-col'>
                 <h2>120</h2>
-                <span className='text-tertiary'>Pending Invites</span>
+                <span className='text-tertiary text-sm'>Pending Invites</span>
               </div>
             </section>
           </div>
