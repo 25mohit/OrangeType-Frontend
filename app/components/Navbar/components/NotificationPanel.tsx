@@ -150,7 +150,7 @@ export default function NotificationPanel({
                                     notification?.length ? notification?.map((notify: any, ind: number) => <FriendRequest accpetReqstLoading={accpetReqstLoading} rejectReqstLoading={rejectReqstLoading} key={ind} content={notify} />) :
                                         <p className="text-xs text-white/30">No Friend request</p>
                                 }
-                                {notification?.length && hasUnreadNotification && <p className="text-xs text-disabled">Click on any notification to mark as read</p>}
+                                {notification?.length && hasUnreadNotification ? <p className="text-xs text-disabled">Click on any notification to mark as read</p> : ''}
                             </section>
 
                             <Divider />

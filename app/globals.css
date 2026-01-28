@@ -78,4 +78,114 @@ body {
 .ant-table-body {
   overflow-y: auto !important;
 }
+.custom-org-tabs .ant-tabs-nav::before {
+  border-bottom: 1px solid #3A3F3C !important;  /* your border color */
+}
 
+/* Active underline (ink bar) color */
+.custom-org-tabs .ant-tabs-ink-bar {
+  background: var(--color-primary) !important;
+}
+.custom-org-tabs .ant-tabs-tab-btn {
+  color: var(--color-secondary) !important; /* inactive tab text */
+}
+
+.custom-org-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--color-primary) !important; /* active tab text */
+}
+
+/* optional: active underline color */
+.custom-org-tabs .ant-tabs-ink-bar {
+  background: var(--color-primary) !important;
+}
+/* ============================
+   DARK ANTD TABLE THEME
+============================ */
+.dark-ant-table .ant-table {
+  background: transparent !important;
+  color: white !important;
+}
+
+/* table container */
+.dark-ant-table .ant-table-container {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+/* header */
+.dark-ant-table .ant-table-thead > tr > th {
+  background: #141816 !important;
+  color: white !important;
+  border-bottom: 1px solid #3A3F3C !important;
+}
+
+/* header separator lines */
+.dark-ant-table .ant-table-thead > tr > th::before {
+  background-color: #3A3F3C !important;
+}
+
+/* rows */
+.dark-ant-table .ant-table-tbody > tr > td {
+  background: #1b201d !important;
+  color: white !important;
+  border-bottom: 1px solid #2e3431 !important;
+}
+
+/* row hover */
+.dark-ant-table .ant-table-tbody > tr:hover > td {
+  background: #242c28 !important;
+}
+
+/* empty table */
+.dark-ant-table .ant-empty-description {
+  color: #a0a0a0 !important;
+}
+
+/* Pagination dark */
+.dark-ant-table .ant-pagination {
+  color: white !important;
+}
+
+.dark-ant-table .ant-pagination-item {
+  background: transparent !important;
+  border: 1px solid #3A3F3C !important;
+}
+
+.dark-ant-table .ant-pagination-item a {
+  color: white !important;
+}
+
+.dark-ant-table .ant-pagination-item-active {
+  border-color: var(--color-primary) !important;
+}
+
+.dark-ant-table .ant-pagination-item-active a {
+  color: var(--color-primary) !important;
+}
+
+/* Prev/Next buttons */
+.dark-ant-table .ant-pagination-prev button,
+.dark-ant-table .ant-pagination-next button {
+  color: white !important;
+}
+
+/* Disabled prev/next */
+.dark-ant-table .ant-pagination-disabled button {
+  color: rgba(255, 255, 255, 0.3) !important;
+}
+/* default sort icon color */
+.dark-ant-table .ant-table-column-sorter {
+  color: var(--color-secondary) !important;
+}
+
+/* up/down sort icons */
+.dark-ant-table .ant-table-column-sorter-up,
+.dark-ant-table .ant-table-column-sorter-down {
+  color: var(--color-secondary) !important;
+}
+
+/* active sort icon (selected sort) */
+.dark-ant-table .ant-table-column-sorter-up.active,
+.dark-ant-table .ant-table-column-sorter-down.active {
+  color: var(--color-primary) !important;
+}
