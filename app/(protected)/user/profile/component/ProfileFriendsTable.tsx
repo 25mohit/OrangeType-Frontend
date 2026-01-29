@@ -18,7 +18,7 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
 
 
     return (
-        <div className='px-6 flex flex-col items-center'>
+        <div className='px-6 h-full justify-between flex flex-col items-center'>
             {
                 isFriendsLoading ?
                     <ApiWaitLoader />

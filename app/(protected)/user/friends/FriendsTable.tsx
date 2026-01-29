@@ -57,10 +57,6 @@ const FriendsTable = () => {
     const { challengeSelectionData, incomingMatch, challengeActive, challengeRequestActive } = useSelector((state: RootState) => state.challenge)
     const disableChallenges = challengeRequestActive || !!incomingMatch || challengeActive
 
-    console.log('challengeRequestActive', challengeRequestActive, disableChallenges)
-    console.log('challengeSelectionData-1', challengeSelectionData, incomingMatch, challengeActive)
-    console.log('friends', friends)
-
     useEffect(() => {
         dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
     }, [currentPage]);
@@ -223,15 +219,12 @@ const FriendsTable = () => {
         if (friends?.data?.length > 0) {
             socket.emit("presence:get_friends_status", { friendIds: friends?.data?.map((dt: any) => dt.id) }, (res: { ok: boolean; onlineFriends: string[]; busyFriends: string[] }) => {
                 if (!res?.ok) return;
-                console.log('res-95', res)
 
                 setOnlineFriends(res.onlineFriends); // array of ids
                 setBusyFriends(res.busyFriends);     // array of ids
             });
         }
     }, [friends])
-
-    console.log('onlineFriends', friends, onlineFriends, busyFriends)
 
     return (
         <div className="flex w-full overflow-x-auto flex-col gap-5">

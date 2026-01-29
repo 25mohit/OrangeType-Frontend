@@ -22,7 +22,6 @@ const page = () => {
     const { isLoggedInUser } = useSelector(
         (state: RootState) => state.auth
     );
-    console.log('asd7878', players, timeline, winnerId, finalized, matchId, isLoggedInUser?._id, selection)
 
     useEffect(() => {
         // if (players.length > 0 && timeline?.length) {
@@ -42,7 +41,6 @@ const page = () => {
         // }
         if (!players.length && !timeline?.length) return
 
-        console.log('Loggin from useEffect Challenge Result Page')
         setResult((prev) => {
             // const next: { players: any, timeline: any } = { ...prev, players: null, timeline: null }
 
@@ -75,7 +73,6 @@ const page = () => {
         })
     }, [players, timeline, isLoggedInUser])
 
-    console.log('result', result)
     return (
         <PageLayout>
             <section className='max-w-7xl w-full mx-auto px-10 max-sm:px-5 xl:px-0 my-5 flex flex-col gap-4'>

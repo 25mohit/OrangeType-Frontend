@@ -4,6 +4,10 @@ import axiosInstance from "../lib/axios";
 import { decryptData } from "@/lib/encryption.server";
 // Types
 
+interface DecryptedError {
+    message?: string
+}
+
 interface statsState {
     organizationRes: any | null,
     organizationError: any | null,
@@ -21,6 +25,17 @@ interface statsState {
     isTeachersLoading: boolean,
     teachers: any | null,
     teachersError: any | null,
+
+    isMemberLoading: boolean,
+    member: any | null,
+    memberError: any | null,
+
+    studentsPagination: any | null,
+    teachersPagination: any | null,
+
+    isBulkUploadLoading: boolean,
+    bulkUploadRes: any | null,
+    bulkUploadError: any | null,
 }
 
 const initialState: statsState = {
@@ -39,6 +54,17 @@ const initialState: statsState = {
     isTeachersLoading: false,
     teachers: null,
     teachersError: null,
+
+    isMemberLoading: false,
+    member: null,
+    memberError: null,
+
+    studentsPagination: null,
+    teachersPagination: null,
+
+    isBulkUploadLoading: false,
+    bulkUploadRes: null,
+    bulkUploadError: null,
 };
 
 // Register Organization
@@ -48,10 +74,8 @@ export const registerOrganization = createAsyncThunk(
         try {
             const res = await axiosInstance.post(`/api/org/auth/register`, data);
 
-            console.log(res)
             return await decryptData(res.data);
         } catch (error: any) {
-            console.log(error)
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to register organization");
         }
     }
@@ -63,11 +87,9 @@ export const getOrganizationDetail = createAsyncThunk(
     async (_, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/org/auth/me`);
-            console.log(res)
             return await decryptData(res.data);
         }
         catch (error: any) {
-            console.log(error)
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to get organization detail");
         }
     }
@@ -79,11 +101,9 @@ export const getDashboardOverview = createAsyncThunk(
     async (_, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/org/dashboard/overview`);
-            console.log(res)
             return await decryptData(res.data);
         }
         catch (error: any) {
-            console.log(error)
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to get dashboard overview");
         }
     }
@@ -92,14 +112,12 @@ export const getDashboardOverview = createAsyncThunk(
 // Get All Students
 export const getAllStudents = createAsyncThunk(
     "organization/getAllStudents",
-    async (_, thunkAPI) => {
+    async ({page = 1, limit = 5 }: { page?: number; limit?: number }, thunkAPI) => {
         try {
-            const res = await axiosInstance.get(`/api/org/dashboard/students`);
-            console.log(decryptData(res.data))
+            const res = await axiosInstance.get(`/api/org/dashboard/students?page=${page}&limit=${limit}`);
             return await decryptData(res.data);
         }
         catch (error: any) {
-            console.log(error)
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to get all students");
         }
     }
@@ -108,24 +126,90 @@ export const getAllStudents = createAsyncThunk(
 //Get All Teachers
 export const getAllTeachers = createAsyncThunk(
     "organization/getAllTeachers",
-    async (_, thunkAPI) => {
+    async ({ page = 1, limit = 5 }: { page?: number; limit?: number }, thunkAPI) => {
         try {
-            const res = await axiosInstance.get(`/api/org/dashboard/teachers`);
-            console.log(decryptData(res.data))
+            const res = await axiosInstance.get(`/api/org/dashboard/teachers?page=${page}&limit=${limit}`);
             return await decryptData(res.data);
         }
         catch (error: any) {
-            console.log(error)
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to get all teachers");
         }
     }
 );
 
+// Create Student
+export const createStudent = createAsyncThunk(
+    "organization/createStudent",
+    async (data: any, thunkAPI) => {
+        try {
+            const res = await axiosInstance.post(`/api/org/dashboard/students`, data);
+
+            return await decryptData(res.data);
+        }
+        catch (error: any) {
+            const decrypt = await decryptData<DecryptedError>(error.response.data)
+            return thunkAPI.rejectWithValue(decrypt?.message || "Unable to create student");
+        }
+    }
+);
+
+// Create Teacher
+export const createTeacher = createAsyncThunk(
+    "organization/createTeacher",
+    async (data: any, thunkAPI) => {
+        try {
+            const res = await axiosInstance.post(`/api/org/dashboard/teachers`, data);
+
+            const decrypted = await decryptData(res.data);
+
+            thunkAPI.dispatch(getDashboardOverview());
+
+            return decrypted;
+        } catch (error: any) {
+            const decrypt = await decryptData<DecryptedError>(error.response.data)
+            return thunkAPI.rejectWithValue(decrypt?.message || "Unable to create teacher");
+        }
+    }
+);
+
+// Bulk Upload Members
+export const bulkUploadMembers = createAsyncThunk(
+    "organization/bulkUploadMembers",
+    async (
+        data: { role: "student" | "teacher"; members: any[] },
+        thunkAPI
+    ) => {
+        try {
+            const res = await axiosInstance.post(
+                `/api/org/dashboard/bulk-upload`,
+                data
+            );
+
+            const decrypted = await decryptData(res.data);
+
+            thunkAPI.dispatch(getDashboardOverview());
+
+            return decrypted;
+        } catch (error: any) {
+            const decrypt = await decryptData<DecryptedError>(error.response.data);
+            return thunkAPI.rejectWithValue(
+                decrypt?.message || "Unable to bulk upload members"
+            );
+        }
+    }
+);
 // Slice
 const organizationSlice = createSlice({
     name: "organization",
     initialState,
-    reducers: {},
+    reducers: {
+        resetMemberState: (state) => {
+            state.member = null;
+            state.memberError = null;
+            state.isMemberLoading = false;
+            state.bulkUploadRes = null;
+        },
+    },
     extraReducers: (builder) => {
 
         // Register Organization
@@ -174,6 +258,7 @@ const organizationSlice = createSlice({
         builder.addCase(getAllStudents.fulfilled, (state, action: PayloadAction<any>) => {
             state.isStudentsLoading = false;
             state.students = action.payload.data;
+            state.studentsPagination = action.payload?.pagination || state.studentsPagination;
         });
         builder.addCase(getAllStudents.rejected, (state, action) => {
             state.isStudentsLoading = false;
@@ -187,15 +272,55 @@ const organizationSlice = createSlice({
         builder.addCase(getAllTeachers.fulfilled, (state, action: PayloadAction<any>) => {
             state.isTeachersLoading = false;
             state.teachers = action.payload.data;
+            state.teachersPagination = action.payload?.pagination || state.teachersPagination;
         });
         builder.addCase(getAllTeachers.rejected, (state, action) => {
             state.isTeachersLoading = false;
             state.teachersError = action.payload as string;
         });
 
+        // Create Student
+        builder.addCase(createStudent.pending, (state) => {
+            state.isMemberLoading = true;
+        });
+        builder.addCase(createStudent.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isMemberLoading = false;
+            state.member = action.payload;
+        });
+        builder.addCase(createStudent.rejected, (state, action) => {
+            state.isMemberLoading = false;
+            state.memberError = action.payload as string;
+        });
+
+        // Create Teacher
+        builder.addCase(createTeacher.pending, (state) => {
+            state.isMemberLoading = true;
+        });
+        builder.addCase(createTeacher.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isMemberLoading = false;
+            state.member = action.payload;
+        });
+        builder.addCase(createTeacher.rejected, (state, action) => {
+            state.isMemberLoading = false;
+            state.memberError = action.payload as string;
+        });
+
+        // Bulk Upload Members
+        builder.addCase(bulkUploadMembers.pending, (state) => {
+            state.isBulkUploadLoading = true;
+        });
+        builder.addCase(bulkUploadMembers.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isBulkUploadLoading = false;
+            state.bulkUploadRes = action.payload;
+        });
+        builder.addCase(bulkUploadMembers.rejected, (state, action) => {
+            state.isBulkUploadLoading = false;
+            state.memberError = action.payload as string;
+        });
+
     }
 })
 
-
+export const { resetMemberState } = organizationSlice.actions;
 export default organizationSlice.reducer;
 export const selectorganization = (state: RootState) => state.organization

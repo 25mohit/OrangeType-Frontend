@@ -85,7 +85,7 @@ const ResultGraph = ({ result }: ResultGraphProps) => {
     };
 
     return (
-        <div className='max-w-full overflow-x-auto'>
+        <div className='max-w-full'>
             <Scatter {...config} />
         </div>
     )
