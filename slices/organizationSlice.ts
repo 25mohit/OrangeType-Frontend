@@ -4,6 +4,10 @@ import axiosInstance from "../lib/axios";
 import { decryptData } from "@/lib/encryption.server";
 // Types
 
+interface DecryptedError {
+    message?: string
+}
+
 interface statsState {
     organizationRes: any | null,
     organizationError: any | null,
@@ -21,6 +25,10 @@ interface statsState {
     isTeachersLoading: boolean,
     teachers: any | null,
     teachersError: any | null,
+
+    isMemberLoading: boolean,
+    member: any | null,
+    memberError: any | null,
 }
 
 const initialState: statsState = {
@@ -39,6 +47,10 @@ const initialState: statsState = {
     isTeachersLoading: false,
     teachers: null,
     teachersError: null,
+
+    isMemberLoading: false,
+    member: null,
+    memberError: null,
 };
 
 // Register Organization
@@ -121,11 +133,52 @@ export const getAllTeachers = createAsyncThunk(
     }
 );
 
+// Create Student
+export const createStudent = createAsyncThunk(
+    "organization/createStudent",
+    async (data: any, thunkAPI) => {
+        try {
+            const res = await axiosInstance.post(`/api/org/dashboard/students`, data);
+
+            return await decryptData(res.data);
+        }
+        catch (error: any) {
+            const decrypt = await decryptData<DecryptedError>(error.response.data)
+            return thunkAPI.rejectWithValue(decrypt?.message || "Unable to create student");
+        }
+    }
+);
+
+// Create Teacher
+export const createTeacher = createAsyncThunk(
+    "organization/createTeacher",
+    async (data: any, thunkAPI) => {
+        try {
+            const res = await axiosInstance.post(`/api/org/dashboard/teachers`, data);
+
+            const decrypted = await decryptData(res.data);
+            
+            thunkAPI.dispatch(getDashboardOverview());
+
+            return decrypted; 
+        } catch (error: any) {
+            console.log(error)
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to create teacher");
+        }
+    }
+);
+
 // Slice
 const organizationSlice = createSlice({
     name: "organization",
     initialState,
-    reducers: {},
+    reducers: {
+        resetMemberState: (state) => {
+            state.member = null;
+            state.memberError = null;
+            state.isMemberLoading = false;
+        },
+    },
     extraReducers: (builder) => {
 
         // Register Organization
@@ -193,9 +246,35 @@ const organizationSlice = createSlice({
             state.teachersError = action.payload as string;
         });
 
+        // Create Student
+        builder.addCase(createStudent.pending, (state) => {
+            state.isMemberLoading = true;
+        });
+        builder.addCase(createStudent.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isMemberLoading = false;
+            state.member = action.payload;
+        });
+        builder.addCase(createStudent.rejected, (state, action) => {
+            state.isMemberLoading = false;
+            state.memberError = action.payload as string;
+        });
+
+        // Create Teacher
+        builder.addCase(createTeacher.pending, (state) => {
+            state.isMemberLoading = true;
+        });
+        builder.addCase(createTeacher.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isMemberLoading = false;
+            state.member = action.payload.data;
+        });
+        builder.addCase(createTeacher.rejected, (state, action) => {
+            state.isMemberLoading = false;
+            state.memberError = action.payload as string;
+        });
+
     }
 })
 
-
+export const { resetMemberState } = organizationSlice.actions;
 export default organizationSlice.reducer;
 export const selectorganization = (state: RootState) => state.organization

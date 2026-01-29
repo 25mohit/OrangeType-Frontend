@@ -128,7 +128,7 @@ export default function Navbar() {
                       isLoggedInUser?.orgDetails?.role === 'org_admin' ?
                         <GoOrganization className="text-2xl" />
                         :
-                        <LuUser className="text-2xl" />
+                        <LuUser className="text-2xl text-white/70" />
                     }
                     <span className="text-sm">{isLoggedInUser.username}</span>
                   </Link>
@@ -144,7 +144,7 @@ export default function Navbar() {
                   isLoggedInUser?.orgDetails?.role === 'org_admin' ?
                     <GoOrganization className="text-2xl" />
                     :
-                    <LuUser className="h-5 w-5" />
+                    <LuUser className="h-5 w-5 text-white/70" />
                 }
               </Link>}
           </div>
