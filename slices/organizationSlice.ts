@@ -31,6 +31,7 @@ interface statsState {
     memberError: any | null,
 
     studentsPagination: any | null,
+    teachersPagination: any | null,
 }
 
 const initialState: statsState = {
@@ -55,6 +56,7 @@ const initialState: statsState = {
     memberError: null,
 
     studentsPagination: null,
+    teachersPagination: null,
 };
 
 // Register Organization
@@ -116,9 +118,9 @@ export const getAllStudents = createAsyncThunk(
 //Get All Teachers
 export const getAllTeachers = createAsyncThunk(
     "organization/getAllTeachers",
-    async (_, thunkAPI) => {
+    async ({ page = 1, limit = 5 }: { page?: number; limit?: number }, thunkAPI) => {
         try {
-            const res = await axiosInstance.get(`/api/org/dashboard/teachers`);
+            const res = await axiosInstance.get(`/api/org/dashboard/teachers?page=${page}&limit=${limit}`);
             return await decryptData(res.data);
         }
         catch (error: any) {
@@ -261,6 +263,7 @@ const organizationSlice = createSlice({
         builder.addCase(getAllTeachers.fulfilled, (state, action: PayloadAction<any>) => {
             state.isTeachersLoading = false;
             state.teachers = action.payload.data;
+            state.teachersPagination = action.payload?.pagination || state.teachersPagination;
         });
         builder.addCase(getAllTeachers.rejected, (state, action) => {
             state.isTeachersLoading = false;

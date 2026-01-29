@@ -62,7 +62,6 @@ interface TableParams {
 }
 
 const TeachersTable = () => {
-    const [loading, setLoading] = useState(false);
 
     const [tableParams, setTableParams] = useState<TableParams>({
         pagination: {
@@ -70,6 +69,17 @@ const TeachersTable = () => {
             pageSize: 5,
         },
     });
+
+    const dispatch = useDispatch<AppDispatch>();
+
+    const { isTeachersLoading, teachers , teachersPagination} = useSelector((state: RootState) => state.organization);
+
+    useEffect(() => {
+        dispatch(getAllTeachers({
+            page: tableParams.pagination?.current || 1,
+            limit: tableParams.pagination?.pageSize || 5,
+        }))
+    }, [tableParams.pagination?.current, tableParams.pagination?.pageSize])
 
     const handleTableChange: TableProps<DataType>['onChange'] = (
         pagination,
@@ -86,14 +96,6 @@ const TeachersTable = () => {
         });
     };
 
-    const dispatch = useDispatch<AppDispatch>();
-
-    const { isTeachersLoading, teachers } = useSelector((state: RootState) => state.organization);
-
-    useEffect(() => {
-        dispatch(getAllTeachers())
-    }, [])
-
     return (
         <div className='min-h-40'>
             {
@@ -103,9 +105,17 @@ const TeachersTable = () => {
                         columns={columns}
                         rowKey={(record) => record.id}
                         dataSource={teachers}
-                        pagination={tableParams.pagination}
-                        loading={loading}
+                        loading={isTeachersLoading}
                         onChange={handleTableChange}
+                        pagination={{
+                            current: tableParams.pagination?.current,
+                            pageSize: tableParams.pagination?.pageSize,
+                            total: teachersPagination?.total || 0,
+                            showSizeChanger: true,
+                            pageSizeOptions: [5, 10, 20, 50],
+                            showTotal: (total, range) =>
+                                `${range[0]}-${range[1]} of ${total} teachers`,
+                        }}
                     />
                     : (
                         <Empty description={<span style={{ color: "gray" }}>No teachers found</span>} />
