@@ -58,7 +58,6 @@ interface TableParams {
 }
 
 const StudentsTable = () => {
-    const [loading, setLoading] = useState(false);
 
     const [tableParams, setTableParams] = useState<TableParams>({
         pagination: {
@@ -66,6 +65,17 @@ const StudentsTable = () => {
             pageSize: 5,
         },
     });
+
+    const dispatch = useDispatch<AppDispatch>();
+
+    const { isStudentsLoading, students, studentsPagination } = useSelector((state: RootState) => state.organization);
+
+    useEffect(() => {
+        dispatch(getAllStudents({
+            page: tableParams.pagination?.current || 1,
+            limit: tableParams.pagination?.pageSize || 5,
+        }))
+    }, [tableParams.pagination?.current, tableParams.pagination?.pageSize])
 
     const handleTableChange: TableProps<DataType>['onChange'] = (
         pagination,
@@ -81,13 +91,6 @@ const StudentsTable = () => {
             sortOrder: s.order,
         });
     };
-    const dispatch = useDispatch<AppDispatch>();
-
-    const { isStudentsLoading, students } = useSelector((state: RootState) => state.organization);
-
-    useEffect(() => {
-        dispatch(getAllStudents())
-    }, [])
 
     return (
         <div className='min-h-40'>
@@ -98,8 +101,16 @@ const StudentsTable = () => {
                         columns={columns}
                         rowKey={(record) => record.id}
                         dataSource={students}
-                        pagination={tableParams.pagination}
-                        loading={loading}
+                        loading={isStudentsLoading}
+                        pagination={{
+                            current: tableParams.pagination?.current,
+                            pageSize: tableParams.pagination?.pageSize,
+                            total: studentsPagination?.total || 0,
+                            showSizeChanger: true,
+                            pageSizeOptions: [5, 10, 20, 50],
+                            showTotal: (total, range) =>
+                                `${range[0]}-${range[1]} of ${total} students`,
+                        }}
                         onChange={handleTableChange}
                     />
                     : (
