@@ -60,10 +60,8 @@ export const registerOrganization = createAsyncThunk(
         try {
             const res = await axiosInstance.post(`/api/org/auth/register`, data);
 
-            console.log(res)
             return await decryptData(res.data);
         } catch (error: any) {
-            console.log(error)
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to register organization");
         }
     }
@@ -75,11 +73,9 @@ export const getOrganizationDetail = createAsyncThunk(
     async (_, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/org/auth/me`);
-            console.log(res)
             return await decryptData(res.data);
         }
         catch (error: any) {
-            console.log(error)
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to get organization detail");
         }
     }
@@ -91,11 +87,9 @@ export const getDashboardOverview = createAsyncThunk(
     async (_, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/org/dashboard/overview`);
-            console.log(res)
             return await decryptData(res.data);
         }
         catch (error: any) {
-            console.log(error)
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to get dashboard overview");
         }
     }
@@ -107,11 +101,9 @@ export const getAllStudents = createAsyncThunk(
     async (_, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/org/dashboard/students`);
-            console.log(decryptData(res.data))
             return await decryptData(res.data);
         }
         catch (error: any) {
-            console.log(error)
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to get all students");
         }
     }
@@ -123,11 +115,9 @@ export const getAllTeachers = createAsyncThunk(
     async (_, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/org/dashboard/teachers`);
-            console.log(decryptData(res.data))
             return await decryptData(res.data);
         }
         catch (error: any) {
-            console.log(error)
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to get all teachers");
         }
     }
@@ -157,17 +147,43 @@ export const createTeacher = createAsyncThunk(
             const res = await axiosInstance.post(`/api/org/dashboard/teachers`, data);
 
             const decrypted = await decryptData(res.data);
-            
+
             thunkAPI.dispatch(getDashboardOverview());
 
-            return decrypted; 
+            return decrypted;
         } catch (error: any) {
-            console.log(error)
-            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to create teacher");
+            const decrypt = await decryptData<DecryptedError>(error.response.data)
+            return thunkAPI.rejectWithValue(decrypt?.message || "Unable to create teacher");
         }
     }
 );
 
+// Bulk Upload Members
+export const bulkUploadMembers = createAsyncThunk(
+    "organization/bulkUploadMembers",
+    async (
+        data: { role: "student" | "teacher"; members: any[] },
+        thunkAPI
+    ) => {
+        try {
+            const res = await axiosInstance.post(
+                `/api/org/dashboard/bulk-upload`,
+                data
+            );
+
+            const decrypted = await decryptData(res.data);
+
+            thunkAPI.dispatch(getDashboardOverview());
+
+            return decrypted;
+        } catch (error: any) {
+            const decrypt = await decryptData<DecryptedError>(error.response.data);
+            return thunkAPI.rejectWithValue(
+                decrypt?.message || "Unable to bulk upload members"
+            );
+        }
+    }
+);
 // Slice
 const organizationSlice = createSlice({
     name: "organization",
@@ -265,9 +281,22 @@ const organizationSlice = createSlice({
         });
         builder.addCase(createTeacher.fulfilled, (state, action: PayloadAction<any>) => {
             state.isMemberLoading = false;
-            state.member = action.payload.data;
+            state.member = action.payload;
         });
         builder.addCase(createTeacher.rejected, (state, action) => {
+            state.isMemberLoading = false;
+            state.memberError = action.payload as string;
+        });
+
+        // Bulk Upload Members
+        builder.addCase(bulkUploadMembers.pending, (state) => {
+            state.isMemberLoading = true;
+        });
+        builder.addCase(bulkUploadMembers.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isMemberLoading = false;
+            state.member = action.payload;
+        });
+        builder.addCase(bulkUploadMembers.rejected, (state, action) => {
             state.isMemberLoading = false;
             state.memberError = action.payload as string;
         });

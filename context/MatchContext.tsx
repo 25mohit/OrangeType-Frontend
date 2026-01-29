@@ -54,7 +54,6 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
     const { challengeSelectionData } = useSelector((state: RootState) => state.challenge)
     const { activeMenu, selected } = useSelector((state: RootState) => state.features)
 
-    console.log('challengeSelectionData-2', challengeSelectionData, activeMenu, selected)
     const challengeSelectionRef = useRef(challengeSelectionData)
     const featuresSelectionRef = useRef(selected)
 
@@ -71,7 +70,7 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             socket.on("match:rejected", ({ to }) => {
                 // remove request popup
                 // update state that request is cancelled
-                console.log("Request rejected by:", to);
+
                 dispatch(clearIncomingMatch())
                 dispatch(rejectMatchByReceiver(to))
                 message.error('Request rejected')
@@ -81,7 +80,6 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             });
 
             socket.on('match:incoming', ({ from, selectOptions }: { from: string, selectOptions: { time: number, difficulty: string, category: string } }) => {
-                console.log('match:incoming', from, selectOptions)
                 dispatch(setIncomingMatch(from))
 
                 dispatch(setDuration(parseTimeToSeconds(selectOptions.time.toString())))
@@ -132,7 +130,7 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
                 // setMatchId(matchId)
                 // setCountdown(countdown)
                 // setMatchStarted(false)
-                console.log('challengeSelectionData-3', selection)
+
                 dispatch(matchAccepted({ matchId, countdown }))
 
                 if (selection) {
@@ -149,7 +147,7 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             })
 
             socket.on('match:opponent-progress', ({ userId, progress }: { userId: string, progress: { words: number, accuracy: number, netWPM: number } }) => {
-                console.log('match:opponent-progress', userId, progress)
+
                 dispatch(updateOpponentProgress({ userId, progress }))
                 dispatch(addTimelinePoint({
                     time: Date.now(),
@@ -180,13 +178,13 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             // countdown tick
             socket.on('match:countdown', ({ counter }: { counter: number }) => {
                 // setCountdown(counter)
-                console.log('match:countdown', counter)
+
                 dispatch(updateCountdown(counter))
             })
 
             socket.on('match:player_joined', (data: any) => {
                 // setCountdown(counter)
-                console.log('match:player_joined', data)
+
                 dispatch(playerJoined(data))
             })
 
@@ -195,18 +193,15 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
                 // setCountdown(null)
                 // setMatchStarted(true)
                 // setMatchId(matchId)
-                console.log('match:start', matchId)
                 router.push('/')
                 dispatch(startMatch(matchId))
             })
 
             socket.on('match:result', ({ matchId, players, winnerId, timeline }) => {
-                console.log('match:result', matchId, players, winnerId, timeline)
                 // const d = encryptData(players)
                 // sessionStorage.setItem('r', JSON.stringify(d))
                 const selection = featuresSelectionRef.current
 
-                console.log('selection-1', selection)
                 dispatch(setMatchResult({
                     matchId,
                     players,

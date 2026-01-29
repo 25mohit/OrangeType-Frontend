@@ -54,7 +54,6 @@ const ProfileStatistics = () => {
 
   const offset = circumference * (1 - accuracy / 100)
 
-  console.log('statistics', statistics)
   return (
     <div className='flex max-lg:flex-col w-full gap-5'>
       <div className={`max-lg:w-full 

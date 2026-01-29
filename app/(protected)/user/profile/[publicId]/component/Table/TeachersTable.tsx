@@ -17,17 +17,12 @@ const columns: ColumnsType<DataType> = [
         title: 'Name',
         dataIndex: 'name',
         key: 'name',
-        sorter: (a, b) => a.name.localeCompare(b.name),
+        sorter: (a, b) => a?.name?.localeCompare(b?.name),
     },
     {
         title: 'Username',
         dataIndex: 'username',
         key: 'username',
-    },
-    {
-        title: 'Role',
-        dataIndex: 'role',
-        key: 'role',
     },
     {
         title: 'Email',
@@ -95,7 +90,6 @@ const TeachersTable = () => {
 
     const { isTeachersLoading, teachers } = useSelector((state: RootState) => state.organization);
 
-    console.log('teachers', teachers)
     useEffect(() => {
         dispatch(getAllTeachers())
     }, [])
@@ -105,7 +99,7 @@ const TeachersTable = () => {
             {
                 teachers?.length ?
                     <Table<DataType>
-                        className="dark-ant-table"
+                        className={`dark-ant-table ${!teachers.length ? 'pb-4' : ''}`}
                         columns={columns}
                         rowKey={(record) => record.id}
                         dataSource={teachers}

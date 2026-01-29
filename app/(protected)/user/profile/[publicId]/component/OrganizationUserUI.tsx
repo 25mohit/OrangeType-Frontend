@@ -129,7 +129,6 @@ const OrganizationUserUI = () => {
     dispatch(getOrganizationDetail())
     dispatch(getDashboardOverview())
   }, [])
-  console.log('dashboardOverview', dashboardOverview, org)
 
   const getRoleName = (role: string) => {
     switch (role) {
@@ -204,8 +203,8 @@ const OrganizationUserUI = () => {
                 <h1 className='text-[20px] font-bold'>Organization Management</h1>
                 <p className='text-secondary text-sm'>Manage your organization's members</p>
               </div>
-              <div className='flex w-1/2 items-center gap-2'>
-                <InputField small className='w-full' label='Search for students or teacher' />
+              <div className='flex w-fit items-center gap-2'>
+                {/* <InputField small className='w-full' label='Search for students or teacher' /> */}
                 <ButtonField onClick={() => setAddMemberModalOpen(true)} className='bg-success text-white h-8.5' small label='Add Member' />
               </div>
             </div>

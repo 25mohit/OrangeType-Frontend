@@ -74,7 +74,6 @@ export default function Navbar() {
     }
   }, [isLoggedInUser])
 
-  console.log('isLoggedInUser', isLoggedInUser)
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
       if (logoutResponse?.success) {

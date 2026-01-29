@@ -41,50 +41,7 @@ interface TableParams {
     filters?: Parameters<GetProp<TableProps, 'onChange'>>[1];
 }
 
-const data = [
-    {
-        name: 'John Doe',
-        gender: 'Male',
-        email: 'john.doe@example.com',
-        id: '1',
-    },
-    {
-        name: 'Jane Doe',
-        gender: 'Female',
-        email: 'jane.doe@example.com',
-        id: '2',
-    },
-    {
-        name: 'Jim Doe',
-        gender: 'Male',
-        email: 'jim.doe@example.com',
-        id: '3',
-    },
-    {
-        name: 'Jill Doe',
-        gender: 'Female',
-        email: 'jill.doe@example.com',
-        id: '4',
-    },
-    {
-        name: 'Jack Doe',
-        gender: 'Male',
-        email: 'jack.doe@example.com',
-        id: '5',
-    },
-    {
-        name: 'Jill Doe',
-        gender: 'Female',
-        email: 'jill.doe@example.com',
-        id: '6',
-    },
-    {
-        name: 'Jack Doe',
-        gender: 'Male',
-        email: 'jack.doe@example.com',
-        id: '7',
-    },
-]
+const data: any = []
 
 const AdminTable = () => {
     const [loading, setLoading] = useState(false);
@@ -114,10 +71,10 @@ const AdminTable = () => {
     return (
         <div>
             <Table<DataType>
-                className="dark-ant-table"
+                className={`dark-ant-table ${!data.length ? 'pb-4' : ''}`}
                 columns={columns}
                 rowKey={(record) => record.id}
-                dataSource={data}
+                dataSource={data.length ? data : []}
                 pagination={tableParams.pagination}
                 loading={loading}
                 onChange={handleTableChange}

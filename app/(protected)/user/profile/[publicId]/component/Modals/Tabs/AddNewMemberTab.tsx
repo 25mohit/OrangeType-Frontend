@@ -56,8 +56,6 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
         }
     }, [member, memberError]);
 
-    console.log('member', member, isMemberLoading, memberError)
-
     // ✅ Submit handler
     const onFinish = (values: any) => {
         const payload = {
@@ -219,32 +217,33 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                             <Input size="large" placeholder="e.g. 2025-26" className="dark-input" />
                         </Form.Item>
 
-                        {/* password */}
-                        <Form.Item
-                            label={<span className="text-gray-300">Password</span>}
-                            name="password"
-                            rules={[
-                                { required: true, message: "Password is required" },
-                                { min: 6, message: "Password must be at least 6 characters" },
-                                {
-                                    validator: (_, value) => {
-                                        if (!value) return Promise.resolve();
-                                        if (!value.trim()) return Promise.reject(new Error("Password cannot be empty spaces"));
-                                        return Promise.resolve();
-                                    },
-                                },
-                            ]}
-                        >
-                            <Input.Password
-                                size="large"
-                                prefix={<LockOutlined className="text-gray-500" />}
-                                placeholder="Set student password"
-                                className="dark-input"
-                            />
-                        </Form.Item>
                     </div>
                 )}
-
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* password */}
+                    <Form.Item
+                        label={<span className="text-gray-300">Password</span>}
+                        name="password"
+                        rules={[
+                            { required: true, message: "Password is required" },
+                            { min: 6, message: "Password must be at least 6 characters" },
+                            {
+                                validator: (_, value) => {
+                                    if (!value) return Promise.resolve();
+                                    if (!value.trim()) return Promise.reject(new Error("Password cannot be empty spaces"));
+                                    return Promise.resolve();
+                                },
+                            },
+                        ]}
+                    >
+                        <Input.Password
+                            size="large"
+                            prefix={<LockOutlined className="text-gray-500" />}
+                            placeholder="Set student password"
+                            className="dark-input"
+                        />
+                    </Form.Item>
+                </div>
                 <Form.Item
                     label={<span className="text-gray-300">Message (Optional)</span>}
                     name="message"
@@ -260,8 +259,8 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                     <ButtonField label="Cancel" onClick={onCancel} outlined disabled={isMemberLoading} />
                     <ButtonField label="Add Member" type="submit" loading={isMemberLoading} disabled={isMemberLoading} />
                 </div>
-            </Form>
-        </div>
+            </Form >
+        </div >
     );
 };
 

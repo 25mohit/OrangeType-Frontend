@@ -3,6 +3,12 @@ import React, { useState } from "react";
 import { Button, Upload, Table, Select, message } from "antd";
 import type { UploadProps } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
+import Papa from "papaparse";
+import * as XLSX from "xlsx";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "@/store/store";
+import { bulkUploadMembers } from "@/slices/organizationSlice";
+import ButtonField from "@/app/components/Utils/ButtonField";
 
 type Props = {
     onCancel: () => void;
@@ -23,37 +29,28 @@ const roleOptions = [
     { label: "Teacher", value: "teacher" },
 ];
 
+type BulkRow = {
+    key: number;
+    name: string;
+    email: string;
+    mobile: string;
+    status: "ready" | "invalid";
+    statusText: string;
+};
+
+const MAX_LIMIT = 100;
+
+const isValidEmail = (email: string) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+const isValidMobile = (mobile: string) => /^\d{10}$/.test(mobile);
+
 const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
     const [role, setRole] = useState<string>("student");
     const [uploading, setUploading] = useState(false);
-
-    // demo preview data (replace by parsed CSV)
-    const [preview, setPreview] = useState<RowType[]>([
-        {
-            key: 1,
-            name: "Rahul Kumar",
-            email: "rahul.kumar@example.com",
-            mobile: "9999999999",
-            status: "ready",
-            statusText: "Ready",
-        },
-        {
-            key: 2,
-            name: "Aman Sharma",
-            email: "aman_sharma_invalid_email",
-            mobile: "8888888888",
-            status: "invalid",
-            statusText: "Invalid email",
-        },
-        {
-            key: 3,
-            name: "Neha Patel",
-            email: "neha.patel@example.com",
-            mobile: "7777777777",
-            status: "duplicate",
-            statusText: "Username already exists",
-        },
-    ]);
+    const [preview, setPreview] = useState<BulkRow[]>([]);
+    const [rawRows, setRawRows] = useState<any[]>([]);
+    const [uploadedFileName, setUploadedFileName] = useState<string>("");
 
     const columns = [
         { title: "Row", dataIndex: "key", key: "key", width: 60 },
@@ -77,44 +74,157 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
         },
     ];
 
+
+    const dispatch = useDispatch<AppDispatch>();
+
+    const validateAndPreparePreview = (rows: any[]) => {
+        // ✅ limit 100
+        const cleanRows = rows.slice(0, MAX_LIMIT);
+
+        const previewRows: BulkRow[] = cleanRows.map((r, idx) => {
+            const name = String(r.name || r.Name || "").trim();
+            const email = String(r.email || r.Email || "").trim().toLowerCase();
+            const mobile = String(r.mobile || r.Mobile || "")
+                .trim()
+                .replace(/\D/g, "");
+
+            // ✅ frontend validation
+            let status: BulkRow["status"] = "ready";
+            let statusText = "Ready";
+
+            if (!name) {
+                status = "invalid";
+                statusText = "Name required";
+            } else if (!email || !isValidEmail(email)) {
+                status = "invalid";
+                statusText = "Invalid email";
+            } else if (!mobile || !isValidMobile(mobile)) {
+                status = "invalid";
+                statusText = "Invalid mobile";
+            }
+
+            return {
+                key: idx + 1,
+                name,
+                email,
+                mobile,
+                status,
+                statusText,
+            };
+        });
+
+        setRawRows(cleanRows);
+        setPreview(previewRows);
+
+        const invalidCount = previewRows.filter((x) => x.status === "invalid").length;
+
+        message.success(
+            `Loaded ${previewRows.length} records (${invalidCount} invalid)`
+        );
+    };
+
+    const parseCSV = async (file: File) => {
+        return new Promise<any[]>((resolve, reject) => {
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                complete: (results) => resolve(results.data as any[]),
+                error: (err) => reject(err),
+            });
+        });
+    };
+
+    const parseXLSX = async (file: File) => {
+        const data = await file.arrayBuffer();
+        const workbook = XLSX.read(data);
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        return XLSX.utils.sheet_to_json(sheet);
+    };
+
     const uploadProps: UploadProps = {
-        name: "file",
         multiple: false,
         accept: ".csv,.xlsx",
         showUploadList: false,
 
-        beforeUpload(file) {
-            const allowed =
-                file.type.includes("csv") ||
-                file.name.toLowerCase().endsWith(".csv") ||
-                file.name.toLowerCase().endsWith(".xlsx");
+        async beforeUpload(file) {
+            setUploadedFileName(file.name);
 
-            if (!allowed) {
+            const fileName = file.name.toLowerCase();
+            const isCSV = fileName.endsWith(".csv");
+            const isXLSX = fileName.endsWith(".xlsx");
+
+            if (!isCSV && !isXLSX) {
                 message.error("Only CSV or XLSX file allowed.");
                 return Upload.LIST_IGNORE;
             }
 
-            // ✅ Here you can parse file using papaparse/exceljs
-            // For now just show success
-            message.success(`Loaded file: ${file.name}`);
+            try {
+                const rows = isCSV ? await parseCSV(file as any) : await parseXLSX(file as any);
 
-            // prevent auto upload (we handle manually)
+                if (!rows.length) {
+                    message.error("File is empty.");
+                    return Upload.LIST_IGNORE;
+                }
+
+                validateAndPreparePreview(rows);
+            } catch (err) {
+                message.error("Unable to parse file.");
+            }
+
+            // ✅ prevent auto upload
             return false;
         },
     };
 
     const handleUploadCreate = async () => {
+        if (!preview.length) {
+            message.warning("Please upload file first.");
+            return;
+        }
+
+        const validRows = preview.filter((x) => x.status === "ready");
+
+        if (!validRows.length) {
+            message.error("No valid records found.");
+            return;
+        }
+
         try {
             setUploading(true);
 
-            // ✅ Call backend bulk create API
-            // await dispatch(createBulkMembers({ role, members: parsedRows }))
+            const members = validRows.map((r) => ({
+                name: r.name,
+                email: r.email,
+                mobile: r.mobile,
+            }));
 
-            message.success("Bulk upload processed successfully!");
+            // ✅ call API
+            const res = await dispatch(
+                bulkUploadMembers({ role: role as "student" | "teacher", members })
+            ).unwrap();
+
+            // res should contain duplicates if any
+            // if (res?.duplicates?.length) {
+            //     message.warning(
+            //         `Created ${res.createdCount}. Duplicates: ${res.duplicates.length}`
+            //     );
+            // } else {
+            //     message.success(`Created ${res.createdCount} ${role}s successfully`);
+            // }
+
             onSuccess?.();
+        } catch (err: any) {
+            message.error(err || "Bulk upload failed");
         } finally {
             setUploading(false);
         }
+    };
+
+    const handleClear = () => {
+        setPreview([]);
+        setRawRows([]);
+        setUploadedFileName("");
+        message.info("Cleared preview");
     };
 
     return (
@@ -128,7 +238,7 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                     options={roleOptions}
                     className="w-full dark-select"
                     dropdownClassName="dark-select-dropdown"
-                    onChange={setRole}
+                    onChange={(val) => setRole(val)}
                 />
             </div>
 
@@ -140,38 +250,44 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                 <p className="text-white font-semibold">
                     Drop CSV/XLSX here or <span className="text-primary">Browse</span>
                 </p>
-                <p className="text-gray-400 text-sm">Max 500 students at a time</p>
+                <p className="text-gray-400 text-sm">Max 100 {role}s at a time</p>
                 <p className="text-gray-500 text-xs mt-1">Supported: .csv or .xlsx</p>
             </Upload.Dragger>
 
             {/* Preview Table */}
-            <div className="mt-5">
-                <p className="text-gray-300 font-semibold mb-2">Preview</p>
+            {preview?.length && <div className="mt-5">
+                <div className="flex items-center justify-between">
+                    <p className="text-gray-300 font-semibold mb-2">Preview</p>
+                    <div className="flex gap-3">
+                        <span className="text-primary font-bold cursor-pointer" onClick={handleClear}>Clear</span>
+                        <span className="text-gray-400 text-sm">
+                            {uploadedFileName ? uploadedFileName : "No file selected"}
+                        </span>
+                    </div>
+                </div>
 
                 <Table
+                    rowKey="key"
                     columns={columns as any}
                     dataSource={preview}
-                    pagination={false}
                     size="middle"
+                    pagination={{
+                        pageSize: 10,
+                        showSizeChanger: false, // optional (hide pageSize dropdown)
+                    }}
                     className="dark-ant-table"
                 />
-            </div>
+            </div>}
 
             {/* Footer Actions */}
             <div className="flex items-center justify-end gap-3 pt-4">
-                <Button onClick={onCancel} size="large" className="dark-btn">
-                    Cancel
-                </Button>
-
-                <Button
+                <ButtonField onClick={onCancel} outlined label="Cancel" />
+                <ButtonField
                     onClick={handleUploadCreate}
                     loading={uploading}
-                    size="large"
-                    type="primary"
-                    className="!bg-green-600 hover:!bg-green-500"
-                >
-                    Upload & Create
-                </Button>
+                    // className="!bg-green-600 hover:!bg-green-500"
+                    label="Upload & Create"
+                />
             </div>
         </div>
     );

@@ -30,10 +30,6 @@ const Profile = () => {
     (state: RootState) => state.auth
   )
 
-  console.log('isLoggedInUser', isLoggedInUser)
-
-
-  console.log('userProfile', userProfile)
   return (
     <>
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />

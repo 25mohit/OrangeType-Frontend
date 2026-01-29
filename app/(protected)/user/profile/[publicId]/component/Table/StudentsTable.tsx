@@ -89,14 +89,12 @@ const StudentsTable = () => {
         dispatch(getAllStudents())
     }, [])
 
-    console.log('students', students)
-
     return (
         <div className='min-h-40'>
             {
                 students?.length ?
                     <Table<DataType>
-                        className="dark-ant-table"
+                        className={`dark-ant-table ${!students.length ? 'pb-4' : ''}`}
                         columns={columns}
                         rowKey={(record) => record.id}
                         dataSource={students}

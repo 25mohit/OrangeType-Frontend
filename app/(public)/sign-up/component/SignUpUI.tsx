@@ -170,8 +170,6 @@ const SignUpUI = () => {
         }
     }, [user, errorMessage, isValidUserName, organizationRes, organizationError])
 
-    console.log("isorganizationLoading", isorganizationLoading, organizationError, organizationRes, errors, isValidUserName, checkUsernameLoading)
-
     const validateForm = () => {
         const newErrors = {
             email: false,
@@ -235,7 +233,6 @@ const SignUpUI = () => {
             mobile: signUpForm.mobile.length ? signUpForm.mobile : undefined,
         }
 
-        console.log("payload", payload)
         // ✅ dispatch based on usertype
         if (signUpForm.usertype === "organization") {
             dispatch(registerOrganization(payload))
