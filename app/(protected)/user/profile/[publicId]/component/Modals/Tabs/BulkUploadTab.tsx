@@ -1,14 +1,15 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button, Upload, Table, Select, message } from "antd";
 import type { UploadProps } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import Papa from "papaparse";
 import * as XLSX from "xlsx";
-import { useDispatch } from "react-redux";
-import { AppDispatch } from "@/store/store";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/store/store";
 import { bulkUploadMembers } from "@/slices/organizationSlice";
 import ButtonField from "@/app/components/Utils/ButtonField";
+import { showNotification } from "@/slices/notificationSlice";
 
 type Props = {
     onCancel: () => void;
@@ -34,8 +35,9 @@ type BulkRow = {
     name: string;
     email: string;
     mobile: string;
-    status: "ready" | "invalid";
+    status: "ready" | "invalid" | "duplicate";
     statusText: string;
+    reason?: string;
 };
 
 const MAX_LIMIT = 100;
@@ -47,7 +49,6 @@ const isValidMobile = (mobile: string) => /^\d{10}$/.test(mobile);
 
 const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
     const [role, setRole] = useState<string>("student");
-    const [uploading, setUploading] = useState(false);
     const [preview, setPreview] = useState<BulkRow[]>([]);
     const [rawRows, setRawRows] = useState<any[]>([]);
     const [uploadedFileName, setUploadedFileName] = useState<string>("");
@@ -57,6 +58,16 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
         { title: "Name", dataIndex: "name", key: "name" },
         { title: "Email", dataIndex: "email", key: "email" },
         { title: "Mobile", dataIndex: "mobile", key: "mobile" },
+        // ✅ Reason column (only visible for duplicates)
+  {
+    title: "Reason",
+    dataIndex: "reason",
+    key: "reason",
+    render: (value: string, row: BulkRow) => {
+      if (row.status !== "duplicate") return "-";
+      return <span className="text-error font-semibold">{value}</span>;
+    },
+  },
         {
             title: "Status",
             dataIndex: "statusText",
@@ -76,6 +87,85 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
 
 
     const dispatch = useDispatch<AppDispatch>();
+    const { bulkUploadRes, isBulkUploadLoading, bulkUploadError } = useSelector((state: RootState) => state.organization);
+
+    useEffect(() => {
+        if (!bulkUploadRes || !bulkUploadRes.success) return;
+
+        dispatch(
+          showNotification({
+            message: bulkUploadRes.message || "Bulk upload completed",
+            type: "success",
+            placement: "bottomRight",
+          })
+        );
+      
+        const createdCount = bulkUploadRes?.createdCount || 0;
+        const duplicates = bulkUploadRes?.duplicates || [];
+      
+        // ✅ CASE 1: duplicates exist → show in preview table
+        if (duplicates.length > 0) {
+          message.destroy();
+      
+          message.warning({
+            content: (
+              <div
+                onClick={() => message.destroy()}
+                className="flex items-center cursor-pointer justify-between gap-4"
+              >
+                <span>{duplicates.length} duplicates found</span>
+              </div>
+            ),
+            duration: 0,
+          });
+      
+          const duplicateRows: BulkRow[] = duplicates.map((d: any, idx: number) => ({
+            key: idx + 1,
+            name: d.name,
+            email: d.email,
+            mobile: d.mobile,
+            reason: d.reason,
+            status: "duplicate",
+            statusText: "Duplicate",
+          }));
+      
+          setPreview(duplicateRows);
+          return;
+        }
+      
+        // ✅ CASE 2: createdCount > 0 and duplicates empty → close modal + clear preview
+        if (createdCount > 0 && duplicates.length === 0) {
+          message.destroy();
+      
+          message.success({
+            content: (
+              <div className="flex items-center justify-between gap-4">
+                <span>{createdCount} {role}s created successfully</span>
+              </div>
+            ),
+            duration: 2,
+          });
+      
+          setPreview([]);
+          setRawRows([]);
+          setUploadedFileName("");
+      
+          onSuccess?.(); // ✅ will close modal (since you already pass onSuccess to close)
+          return;
+        }
+      
+        // ✅ CASE 3: nothing created & no duplicates
+        message.destroy();
+        message.error({
+          content: (
+            <div className="flex items-center justify-between gap-4">
+              <span>Failed to create {role}s</span>
+            </div>
+          ),
+          duration: 0,
+        });
+    }, [bulkUploadRes]);
+    console.log("member-isBulkUploadLoading", bulkUploadRes, isBulkUploadLoading, bulkUploadError);
 
     const validateAndPreparePreview = (rows: any[]) => {
         // ✅ limit 100
@@ -189,9 +279,7 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
             return;
         }
 
-        try {
-            setUploading(true);
-
+       
             const members = validRows.map((r) => ({
                 name: r.name,
                 email: r.email,
@@ -199,25 +287,11 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
             }));
 
             // ✅ call API
-            const res = await dispatch(
+            dispatch(
                 bulkUploadMembers({ role: role as "student" | "teacher", members })
-            ).unwrap();
+            )
 
-            // res should contain duplicates if any
-            // if (res?.duplicates?.length) {
-            //     message.warning(
-            //         `Created ${res.createdCount}. Duplicates: ${res.duplicates.length}`
-            //     );
-            // } else {
-            //     message.success(`Created ${res.createdCount} ${role}s successfully`);
-            // }
-
-            onSuccess?.();
-        } catch (err: any) {
-            message.error(err || "Bulk upload failed");
-        } finally {
-            setUploading(false);
-        }
+            // onSuccess?.();
     };
 
     const handleClear = () => {
@@ -259,10 +333,10 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                 <div className="flex items-center justify-between">
                     <p className="text-gray-300 font-semibold mb-2">Preview</p>
                     <div className="flex gap-3">
-                        <span className="text-primary font-bold cursor-pointer" onClick={handleClear}>Clear</span>
                         <span className="text-gray-400 text-sm">
                             {uploadedFileName ? uploadedFileName : "No file selected"}
                         </span>
+                        <span className="text-primary font-bold cursor-pointer" onClick={handleClear}>Clear</span>
                     </div>
                 </div>
 
@@ -272,7 +346,7 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                     dataSource={preview}
                     size="middle"
                     pagination={{
-                        pageSize: 10,
+                        pageSize: 7,
                         showSizeChanger: false, // optional (hide pageSize dropdown)
                     }}
                     className="dark-ant-table"
@@ -284,9 +358,10 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                 <ButtonField onClick={onCancel} outlined label="Cancel" />
                 <ButtonField
                     onClick={handleUploadCreate}
-                    loading={uploading}
+                    loading={isBulkUploadLoading}
+                    disabled={isBulkUploadLoading}
                     // className="!bg-green-600 hover:!bg-green-500"
-                    label="Upload & Create"
+                    label={`Upload & Create ${role.charAt(0).toUpperCase() + role.slice(1)}s`}
                 />
             </div>
         </div>

@@ -32,6 +32,10 @@ interface statsState {
 
     studentsPagination: any | null,
     teachersPagination: any | null,
+
+    isBulkUploadLoading: boolean,
+    bulkUploadRes: any | null,
+    bulkUploadError: any | null,
 }
 
 const initialState: statsState = {
@@ -57,6 +61,10 @@ const initialState: statsState = {
 
     studentsPagination: null,
     teachersPagination: null,
+
+    isBulkUploadLoading: false,
+    bulkUploadRes: null,
+    bulkUploadError: null,
 };
 
 // Register Organization
@@ -199,6 +207,7 @@ const organizationSlice = createSlice({
             state.member = null;
             state.memberError = null;
             state.isMemberLoading = false;
+            state.bulkUploadRes = null;
         },
     },
     extraReducers: (builder) => {
@@ -298,14 +307,14 @@ const organizationSlice = createSlice({
 
         // Bulk Upload Members
         builder.addCase(bulkUploadMembers.pending, (state) => {
-            state.isMemberLoading = true;
+            state.isBulkUploadLoading = true;
         });
         builder.addCase(bulkUploadMembers.fulfilled, (state, action: PayloadAction<any>) => {
-            state.isMemberLoading = false;
-            state.member = action.payload;
+            state.isBulkUploadLoading = false;
+            state.bulkUploadRes = action.payload;
         });
         builder.addCase(bulkUploadMembers.rejected, (state, action) => {
-            state.isMemberLoading = false;
+            state.isBulkUploadLoading = false;
             state.memberError = action.payload as string;
         });
 
