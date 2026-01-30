@@ -53,7 +53,7 @@ const MySelf = () => {
     const offset = circumference * (1 - accuracy / 100)
   
   return (
-    <div className='flex text-white max-lg:flex-col w-full gap-5'>
+    <div className={`flex text-white max-lg:flex-col w-full gap-5`}>
       <div className={`max-lg:w-full 
           transition-all relative duration-500 ease-in-out flex flex-col gap-5
           ${isSplit ? 'w-1/2' : 'w-[70%]'}

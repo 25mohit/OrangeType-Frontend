@@ -15,6 +15,7 @@ import { signOut } from 'next-auth/react'
 import { redirect } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { PADDING_TOP } from '../statistics/student-leaderboard/page'
 
 const isValidUsername = (value: string) => {
   return /^[a-z0-9_]{3,20}$/.test(value);
@@ -250,7 +251,7 @@ const AccountSettings = () => {
   }
     
   return (
-    <section>
+    <section className={`${PADDING_TOP}`}>
       <div className='flex max-md:flex-col gap-5'>
         <div className='w-1/2 max-md:w-full flex flex-col gap-5 h-fit '>
           <CardLayout className='p-4 flex flex-col gap-5 pb-6'>
