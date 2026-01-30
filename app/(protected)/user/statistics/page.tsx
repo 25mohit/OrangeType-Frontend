@@ -2,7 +2,6 @@
 import { Tabs, TabsProps } from 'antd';
 import MySelf from './components/MySelf/MySelf'
 import OrganizationStats from './components/OrganizationStats/OrganizationStats'
-import { PADDING_TOP } from './student-leaderboard/page';
 import { RootState } from '@/store/store';
 import { useSelector } from 'react-redux';
 
@@ -29,9 +28,9 @@ const ProfileStatistics = () => {
   )
   console.log('isLoggedInUser',isLoggedInUser)
   return (
-    <div className={`${PADDING_TOP}`}>
+    <div>
       {
-        isLoggedInUser?.isOrg ? 
+        isLoggedInUser?.role === 'org_admin' ? 
         <Tabs defaultActiveKey="1" items={items} className="custom-org-tabs" />
         : <MySelf />
       }

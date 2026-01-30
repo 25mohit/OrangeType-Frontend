@@ -18,7 +18,6 @@ import { GiAmericanFootballPlayer } from 'react-icons/gi'
 import { getUserAchivements } from '@/slices/statisticsSlice'
 import IndividualUserUI from './component/IndividualUserUI'
 import OrganizationUserUI from './component/OrganizationUserUI'
-import { PADDING_TOP } from '../../statistics/student-leaderboard/page'
 
 const Profile = () => {
 
@@ -32,7 +31,7 @@ const Profile = () => {
   )
 
   return (
-    <div className={`${PADDING_TOP}`}>
+    <div>
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />
       {
         isLoggedInUser !== null ? (isLoggedInUser?.orgDetails?.role === 'org_admin' ? <OrganizationUserUI /> : <IndividualUserUI />) : <div className='min-h-[500px] flex items-center justify-center w-full h-full'>

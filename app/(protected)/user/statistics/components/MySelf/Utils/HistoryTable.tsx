@@ -60,7 +60,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
                                 }
                             </tbody>
                         </table>
-                        <Link href="/user/statistics/view-all" className="text-sm flex items-center gap-3">View all history <RightArrow /></Link>
+                        <Link href="/user/statistics/view-all" className="text-sm !text-secondary flex items-center gap-3">View all history <RightArrow /></Link>
                     </> : 
                     <NoDataFound />
             }

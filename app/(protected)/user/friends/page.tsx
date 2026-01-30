@@ -11,7 +11,6 @@ import { showNotification } from '@/slices/notificationSlice'
 import Image from 'next/image'
 import moment from 'moment'
 import { FaUserCircle } from 'react-icons/fa'
-import { PADDING_TOP } from '../statistics/student-leaderboard/page'
 
 const Friends = () => {
   const existingRef = useRef<HTMLDivElement | null>(null)
@@ -119,7 +118,7 @@ const Friends = () => {
   }
 
   return (
-    <div className={`flex min-h-[calc(100vh-14rem)] flex-col items-center gap-4 ${PADDING_TOP}`}>
+    <div className={`flex min-h-[calc(100vh-14rem)] flex-col items-center gap-4`}>
 
 
       <div className='flex items-center gap-5'>

@@ -8,13 +8,12 @@ import WPMDistributionGraph from './components/Utils/WPMDistributionGraph'
 import ButtonField from '@/app/components/Utils/ButtonField'
 import { useRouter } from 'next/navigation'
 
-export const PADDING_TOP = 'mt-5'
 
 const StudentLeaderboard = () => {
     const router = useRouter()
     
   return (
-    <div className={`flex flex-col gap-5 ${PADDING_TOP}`}>
+    <div className='flex flex-col gap-5'>
         <div className='flex flex-col gap-5'>
         <div>
             <div className='flex gap-2'>

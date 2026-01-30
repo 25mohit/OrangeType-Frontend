@@ -10,7 +10,9 @@ import { useSelector } from 'react-redux'
 
 const Footer = () => {
   const { isRunning } = useSelector((state: RootState) => state.test)
-
+  const { isLoggedInUser } = useSelector(
+    (state: RootState) => state.auth
+  )
   return (
     <footer className={`
   flex h-10 flex-col justify-center items-center gap-1 max-md:gap-2
@@ -24,11 +26,11 @@ const Footer = () => {
         custom content selection, and detailed performance statistics.
       </p> */}
       <div className='flex px-4 max-sm:justify-center flex-wrap items-center gap-6 max-sm:gap-3'>
-        <Link className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1' href="/write-to-us">
+        {isLoggedInUser?.role !== 'org_student' && <Link className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1' href="/write-to-us">
           {/* <MessageIcon className='w-4' /> */}
           <TiMessageTyping className='text-[16px]' />
 
-          Write us</Link>
+          Write us</Link> }
         <Link className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1' href="/about-us">
           {/* <InfoIcon className='w-4' /> */}
           <IoMdInformationCircleOutline className='text-[12px]' />
