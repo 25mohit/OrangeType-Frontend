@@ -23,16 +23,19 @@ const columns: ColumnsType<DataType> = [
         title: 'Name',
         dataIndex: 'name',
         key: 'name',
+        sorter: (a, b) => a.name.localeCompare(b.name),
     },
     {
         title: 'Email',
         dataIndex: 'email',
         key: 'email',
+        sorter: (a, b) => a.email.localeCompare(b.email),
     },
     {
         title: 'Username',
         dataIndex: 'username',
         key: 'username',
+        sorter: (a, b) => a.username.localeCompare(b.username),
     },
     {
         title: 'Accuracy',
