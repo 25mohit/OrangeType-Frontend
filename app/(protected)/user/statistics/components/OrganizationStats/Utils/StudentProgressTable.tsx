@@ -1,9 +1,13 @@
 import CardLayout from '@/app/Layout/HOC/CardLayout'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { HEADING_STYLE } from '../OrganizationStats'
 import InputField from '@/app/components/Utils/InputField'
 import { Table } from 'antd'
-import { ColumnsType } from 'antd/es/table'
+import { ColumnsType, TableProps } from 'antd/es/table'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/store/store'
+import { getStudentsWithProgress } from '@/slices/organizationSlice'
+import { formatDuration } from '@/lib/function'
 
 interface DataType {
   name: string;
@@ -37,13 +41,21 @@ const columns: ColumnsType<DataType> = [
     },
     {
       title: 'WPM',
-      dataIndex: 'wpm',
+      dataIndex: 'avgWPM',
       key: 'wpm',
     },
     {
       title: 'Time Played',
       dataIndex: 'timePlayed',
       key: 'timePlayed',
+      render: (text) => {
+        return <span>{formatDuration(text)}</span>
+      },
+    },
+    {
+      title: 'Total Tests',
+      dataIndex: 'totalTests',
+      key: 'totalTests',
     },
     {
       title: 'Actions',
@@ -51,63 +63,24 @@ const columns: ColumnsType<DataType> = [
       key: 'id',
     },
 ]
-const data: DataType[] = [
-    {
-        id: '1',
-        name: 'John Doe',
-        email: 'john.doe@example.com',
-        username: 'john.doe',
-        accuracy: 90,
-        wpm: 100,
-        timePlayed: '10:00',
-    },
-    {
-        id: '2',
-        name: 'Jane Doe',
-        email: 'jane.doe@example.com',
-        username: 'jane.doe',
-        accuracy: 90,
-        wpm: 100,
-        timePlayed: '10:00',
-    },
-    {
-        id: '3',
-        name: 'Jim Doe',
-        email: 'jim.doe@example.com',
-        username: 'jim.doe',
-        accuracy: 90,
-        wpm: 100,
-        timePlayed: '10:00',
-    },
-    {
-        id: '4',
-        name: 'Jill Doe',
-        email: 'jill.doe@example.com',
-        username: 'jill.doe',
-        accuracy: 90,
-        wpm: 100,
-        timePlayed: '10:00',
-    },
-    {
-        id: '5',
-        name: 'Jack Doe',
-        email: 'jack.doe@example.com',
-        username: 'jack.doe',
-        accuracy: 90,
-        wpm: 100,
-        timePlayed: '10:00',
-    },
-    {
-        id: '6',
-        name: 'Jill Doe',
-        email: 'jill.doe@example.com',
-        username: 'jill.doe',
-        accuracy: 90,
-        wpm: 100,
-        timePlayed: '10:00',
-    },
-]
 const StudentProgressTable = () => {
+  
+  const dispatch = useDispatch<AppDispatch>();
+
+  const { studentsWithProgress, isStudentsWithProgressLoading, studentsWithProgressError, studentsWithProgressPagination } = useSelector((state: RootState) => state.organization);
+  console.log('organizationStats', studentsWithProgress, isStudentsWithProgressLoading, studentsWithProgressError);
+  useEffect(() => {
+    dispatch(getStudentsWithProgress({ page: 1, limit: 10 }));
+  }, []);
+
+  const handleTableChange: TableProps<DataType>['onChange'] = (
+    pagination,
+    filters,
+    sorter
+  ) => {
+    dispatch(getStudentsWithProgress({ page: pagination?.current || 1, limit: pagination?.pageSize || 5 }));
+  }
+
   return (
     <CardLayout className='py-2 px-4 flex flex-col gap-2'>
       <div className='flex justify-between items-center'>
@@ -115,19 +88,21 @@ const StudentProgressTable = () => {
         <InputField label='Search Student' small />
       </div>
       <Table<DataType>
-                        className={`dark-ant-table ${!data.length ? 'pb-4' : ''}`}
+                        className={`dark-ant-table ${!studentsWithProgress?.length ? 'pb-4' : ''}`}
                         columns={columns}
                         rowKey={(record) => record.id}
-                        dataSource={data}
+                        loading={isStudentsWithProgressLoading}
+                        dataSource={studentsWithProgress}
                         pagination={{
-                          current: 1,
-                          pageSize: 5,
-                          total: data.length,
+                          current: studentsWithProgressPagination?.currentPage || 1,
+                          pageSize: studentsWithProgressPagination?.limit || 5,
+                          total: studentsWithProgressPagination?.total,
                           showSizeChanger: true,
                           pageSizeOptions: [5, 10, 20, 50],
                           showTotal: (total, range) =>
                             `${range[0]}-${range[1]} of ${total} students`,
                         }}
+                        onChange={handleTableChange}
                         />
     </CardLayout>
   )

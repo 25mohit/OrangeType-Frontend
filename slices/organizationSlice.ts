@@ -36,6 +36,11 @@ interface statsState {
     isBulkUploadLoading: boolean,
     bulkUploadRes: any | null,
     bulkUploadError: any | null,
+
+    isStudentsWithProgressLoading: boolean,
+    studentsWithProgress: any | null,
+    studentsWithProgressError: any | null,
+    studentsWithProgressPagination: any | null,
 }
 
 const initialState: statsState = {
@@ -65,6 +70,11 @@ const initialState: statsState = {
     isBulkUploadLoading: false,
     bulkUploadRes: null,
     bulkUploadError: null,
+
+    isStudentsWithProgressLoading: false,
+    studentsWithProgress: null,
+    studentsWithProgressError: null,
+    studentsWithProgressPagination: null,
 };
 
 // Register Organization
@@ -198,6 +208,22 @@ export const bulkUploadMembers = createAsyncThunk(
         }
     }
 );
+
+//Get Students with Progress / Stats
+export const getStudentsWithProgress = createAsyncThunk(
+    "organization/getStudentsWithProgress",
+    async ({ page = 1, limit = 5 }: { page?: number; limit?: number }, thunkAPI) => {
+        try {
+            const res = await axiosInstance.get(`/api/student/list-with-stats?page=${page}&limit=${limit}`);
+            console.log('res', decryptData(res.data));
+            return await decryptData(res.data);
+        }
+        catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to get students with progress");
+        }
+    }
+);
+
 // Slice
 const organizationSlice = createSlice({
     name: "organization",
@@ -316,6 +342,20 @@ const organizationSlice = createSlice({
         builder.addCase(bulkUploadMembers.rejected, (state, action) => {
             state.isBulkUploadLoading = false;
             state.memberError = action.payload as string;
+        });
+
+        // Get Students with Progress
+        builder.addCase(getStudentsWithProgress.pending, (state) => {
+            state.isStudentsWithProgressLoading = true;
+        });
+        builder.addCase(getStudentsWithProgress.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isStudentsWithProgressLoading = false;
+            state.studentsWithProgress = action.payload.data;
+            state.studentsWithProgressPagination = action.payload?.pagination || state.studentsWithProgressPagination;
+        });
+        builder.addCase(getStudentsWithProgress.rejected, (state, action) => {
+            state.isStudentsWithProgressLoading = false;
+            state.studentsWithProgressError = action.payload as string;
         });
 
     }

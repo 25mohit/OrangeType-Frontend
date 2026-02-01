@@ -1,55 +1,28 @@
 import CardLayout from '@/app/Layout/HOC/CardLayout'
-import React from 'react'
+import React, { useEffect } from 'react'
 import StudentProgressTable from './Utils/StudentProgressTable'
 import Link from 'next/link'
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
 import Lottie from 'lottie-react';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '@/store/store';
+import { getOrganizationLeaderboard, getOrganizationStats } from '@/slices/statisticsSlice';
+import { formatDuration } from '@/lib/function';
+import { getStudentsWithProgress } from '@/slices/organizationSlice';
 
 export const HEADING_STYLE = 'text-lg text-white font-bold'
 
 const OrganizationStats = () => {
-    const leaderboardData = [
-        {
-            id: 1,
-            name: 'John Doe',
-            averageWPM: 59,
-            avatar: '/images/assets/avatar.svg'
-        },
-        {
-            id: 2,
-            name: 'Jane Doe',
-            averageWPM: 55,
-            avatar: '/images/assets/avatar.svg'
-        },
-        {
-            id: 3,
-            name: 'Jim Doe',
-            averageWPM: 50,
-            avatar: '/images/assets/avatar.svg'
-        },
-        {
-            id: 4,
-            name: 'Jill Doe',
-            averageWPM: 45,
-            avatar: '/images/assets/avatar.svg'
-        },
-        {
-            id: 5,
-            name: 'Jack Doe',
-            averageWPM: 40,
-            avatar: '/images/assets/avatar.svg'
-        },
-        {
-            id: 6,
-            name: 'Jill Doe',
-            averageWPM: 35,
-            avatar: '/images/assets/avatar.svg'
-        },
-    ]
-    const isStatisticsLoading = false
-    const statistics = {
-        bestAccuracy: 0, avgKeystrokes: '12m 52s', maxWpm: 0
-    }
+
+    const dispatch = useDispatch<AppDispatch>();
+    const { organizationStats, isOrganizationStatsLoading, organizationStatsError, organizationLeaderboard, isOrganizationLeaderboardLoading, organizationLeaderboardError } = useSelector((state: RootState) => state.statistics);
+
+    useEffect(() => {
+        dispatch(getOrganizationStats());
+        dispatch(getOrganizationLeaderboard());
+        
+    }, []);
+
   return (
     <div className='text-white flex flex-col gap-5'>
         <div className='flex gap-5'>
@@ -59,7 +32,7 @@ const OrganizationStats = () => {
                     <div className='flex gap-3'>
                         <span>Icon</span>
                         <div className='flex flex-col'>
-                            <h2 className={`${HEADING_STYLE} italic`}>112</h2>
+                            <h2 className={`${HEADING_STYLE} italic`}>{organizationStats?.totalStudents}</h2>
                             <span className='text-secondary text-xs'>Total Students</span>
                         </div>
                     </div>
@@ -68,7 +41,7 @@ const OrganizationStats = () => {
                 <div className='flex gap-3'>
                         <span>Icon</span>
                         <div className='flex flex-col'>
-                            <h2 className={`${HEADING_STYLE} italic`}>112</h2>
+                            <h2 className={`${HEADING_STYLE} italic`}>{organizationStats?.overallAccuracy}</h2>
                             <span className='text-secondary text-xs'>Overall Accuracy</span>
                         </div>
                     </div>
@@ -77,7 +50,7 @@ const OrganizationStats = () => {
                 <div className='flex gap-3'>
                         <span>Icon</span>
                         <div className='flex flex-col'>
-                            <h2 className={`${HEADING_STYLE} italic`}>112</h2>
+                            <h2 className={`${HEADING_STYLE} italic`}>{organizationStats?.avgWPM}</h2>
                             <span className='text-secondary text-xs'>Avg WPM</span>
                         </div>
                     </div>
@@ -86,7 +59,7 @@ const OrganizationStats = () => {
                 <div className='flex gap-3'>
                         <span>Icon</span>
                         <div className='flex flex-col'>
-                            <h2 className={`${HEADING_STYLE} italic`}>12m 52s</h2>
+                            <h2 className={`${HEADING_STYLE} italic`}>{formatDuration(organizationStats?.timePlayed)}</h2>
                             <span className='text-secondary text-xs'>Time Played</span>
                         </div>
                     </div>
@@ -109,20 +82,20 @@ const OrganizationStats = () => {
                 <div className='flex flex-col justify-between h-full '>
                     <div>
                     {
-                        leaderboardData.map((data) => (
+                        organizationLeaderboard?.map((data: any) => (
                     <div key={data.id} className='flex py-2.5 border-b border-white/10 border-t justify-between items-center'>
-                        <div className='flex items-center gap-2'>
+                        <div className='flex items-center gap-2 max-w-3/4 min-w-0'>
                         <span>IC</span>
-                            <div className='flex items-center gap-2'>
+                            <div className='flex items-center gap-2 min-w-0'>
                                 <img src="/images/assets/avatar.svg" alt="avatar" className='w-10 h-10 rounded-full' />
-                                <div className='flex flex-col'>
-                                    <h3 className='text-md font-bold '>John Doe</h3>
-                                    <p className='text-xs text-secondary'>@john.doe</p>
+                                <div className='flex flex-col min-w-0 flex-1'>
+                                    <h3 className='text-md font-bold '>{data.username}</h3>
+                                    <p className='text-xs text-secondary break-words'>{data.email}</p>
                                 </div>
                             </div>
                         </div>
-                        <div className='flex flex-col text-center'>
-                            <h3 className='text-lg font-bold italic'>59</h3>
+                        <div className='flex flex-col text-center max-w-1/4'>
+                            <h3 className='text-lg font-bold italic'>{data.averageWPM}</h3>
                             <p className='text-xs text-secondary'>Average WPM</p>
                         </div>
                     </div>
@@ -140,7 +113,7 @@ const OrganizationStats = () => {
           
             <div className='flex h-full items-center gap-4 pr-2'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
-                {!isStatisticsLoading ? statistics?.maxWpm || 0 : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+                {!isOrganizationStatsLoading ? organizationStats?.highestWpm || 0 : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
               <div className='flex flex-col text-[17px] py-2 max-sm:flex-row'>
                 <p>Highest</p>
@@ -150,7 +123,7 @@ const OrganizationStats = () => {
           
             <div className='flex h-full items-center gap-4 pr-2'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
-                {!isStatisticsLoading ? statistics?.bestAccuracy || 0 : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+                {!isOrganizationStatsLoading ? organizationStats?.bestAccuracy || 0 : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
               <div className='flex flex-col text-[17px] py-2 max-sm:flex-row'>
                 <p>Best</p>
@@ -158,15 +131,15 @@ const OrganizationStats = () => {
               </div>
             </div>
           
-            <div className='flex h-full items-center gap-4 pr-2'>
+            {/* <div className='flex h-full items-center gap-4 pr-2'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
-                {!isStatisticsLoading ? statistics?.avgKeystrokes || 0 : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+                {!isOrganizationStatsLoading ? statistics?.avgKeystrokes || 0 : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
               <div className='flex flex-col text-[17px] py-2 max-sm:flex-row'>
                 <p>Avg</p>
                 <p>Time Played</p>
               </div>
-            </div>
+            </div> */}
             
             </CardLayout>
             </section>
