@@ -8,7 +8,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/store/store';
 import { getOrganizationLeaderboard, getOrganizationStats } from '@/slices/statisticsSlice';
 import { formatDuration } from '@/lib/function';
-import { getStudentsWithProgress } from '@/slices/organizationSlice';
 
 export const HEADING_STYLE = 'text-lg text-white font-bold'
 
