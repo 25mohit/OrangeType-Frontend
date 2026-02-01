@@ -80,8 +80,8 @@ const OrganizationStats = () => {
                 <div className='flex flex-col justify-between h-full '>
                     <div>
                     {
-                        organizationLeaderboard?.map((data: any) => (
-                    <div key={data.id} className='flex py-2.5 border-b border-white/10 border-t justify-between items-center'>
+                        organizationLeaderboard?.map((data: any, index: number) => (
+                    <div key={data.id} className='flex py-2.5 border-b last:border-b-0 first:border-t border-white/10 justify-between items-center'>
                         <div className='flex items-center gap-2 max-w-3/4 min-w-0'>
                         <span>IC</span>
                             <div className='flex items-center gap-2 min-w-0'>

@@ -55,7 +55,7 @@ const Footer = () => {
           Typing Test
         </Link>
       </div>
-      <span className='text-[10px] text-gray-600 select-none'>© 2025 OrangeType. All rights reserved.</span>
+      <span className='text-[10px] text-gray-600 select-none'>© 2026 OrangeType. All rights reserved.</span>
     </footer>
   )
 }
