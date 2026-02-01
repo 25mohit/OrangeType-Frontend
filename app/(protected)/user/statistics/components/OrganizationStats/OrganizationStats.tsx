@@ -20,7 +20,6 @@ const OrganizationStats = () => {
     useEffect(() => {
         dispatch(getOrganizationStats());
         dispatch(getOrganizationLeaderboard());
-        
     }, []);
 
   return (
@@ -72,7 +71,7 @@ const OrganizationStats = () => {
             <section className='w-1/4'>
 
             {/* Leaderboard Section */}
-            <CardLayout className='py-2 flex flex-col gap-2 px-4 h-full'>
+            <CardLayout className='py-2 flex flex-col gap-4 px-4 h-fit'>
                 
                 <div className='flex justify-between items-center'>
                     <h2 className={HEADING_STYLE}>Leaderboard</h2>
@@ -131,15 +130,15 @@ const OrganizationStats = () => {
               </div>
             </div>
           
-            {/* <div className='flex h-full items-center gap-4 pr-2'>
+            <div className='flex h-full items-center gap-4 pr-2'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
-                {!isOrganizationStatsLoading ? statistics?.avgKeystrokes || 0 : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+                {!isOrganizationStatsLoading ? organizationStats?.avgKeystrokes || 0 : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
               <div className='flex flex-col text-[17px] py-2 max-sm:flex-row'>
                 <p>Avg</p>
                 <p>Time Played</p>
               </div>
-            </div> */}
+            </div>
             
             </CardLayout>
             </section>

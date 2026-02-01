@@ -212,9 +212,9 @@ export const bulkUploadMembers = createAsyncThunk(
 //Get Students with Progress / Stats
 export const getStudentsWithProgress = createAsyncThunk(
     "organization/getStudentsWithProgress",
-    async ({ page = 1, limit = 5 }: { page?: number; limit?: number }, thunkAPI) => {
+    async ({ page = 1, limit = 5, search = "" }: { page?: number; limit?: number; search?: string }, thunkAPI) => {
         try {
-            const res = await axiosInstance.get(`/api/student/list-with-stats?page=${page}&limit=${limit}`);
+            const res = await axiosInstance.get(`/api/student/list-with-stats?page=${page}&limit=${limit}&search=${search}`);
             console.log('res', decryptData(res.data));
             return await decryptData(res.data);
         }

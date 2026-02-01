@@ -1,5 +1,5 @@
 import CardLayout from '@/app/Layout/HOC/CardLayout'
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { HEADING_STYLE } from '../OrganizationStats'
 import InputField from '@/app/components/Utils/InputField'
 import { Table } from 'antd'
@@ -64,28 +64,39 @@ const columns: ColumnsType<DataType> = [
     },
 ]
 const StudentProgressTable = () => {
-  
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+
   const dispatch = useDispatch<AppDispatch>();
 
   const { studentsWithProgress, isStudentsWithProgressLoading, studentsWithProgressError, studentsWithProgressPagination } = useSelector((state: RootState) => state.organization);
   console.log('organizationStats', studentsWithProgress, isStudentsWithProgressLoading, studentsWithProgressError);
+  // ✅ initial load + pagination changes
   useEffect(() => {
-    dispatch(getStudentsWithProgress({ page: 1, limit: 10 }));
-  }, []);
+    dispatch(getStudentsWithProgress({ page, limit, search }));
+  }, [page, limit]);
 
-  const handleTableChange: TableProps<DataType>['onChange'] = (
-    pagination,
-    filters,
-    sorter
-  ) => {
-    dispatch(getStudentsWithProgress({ page: pagination?.current || 1, limit: pagination?.pageSize || 5 }));
-  }
+   // ✅ backend search (debounced)
+   useEffect(() => {
+    const timer = setTimeout(() => {
+      setPage(1); // reset to first page after search
+      dispatch(getStudentsWithProgress({ page: 1, limit, search }));
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const handleTableChange: TableProps<DataType>["onChange"] = (pagination) => {
+    setPage(pagination.current || 1);
+    setLimit(pagination.pageSize || 10);
+  };
 
   return (
     <CardLayout className='py-2 px-4 flex flex-col gap-2'>
       <div className='flex justify-between items-center'>
         <h2 className={HEADING_STYLE}>Student Progress</h2>
-        <InputField label='Search Student' small />
+        <InputField label='Search Student' small value={search} onChange={(e: any) => setSearch(e.target.value)}/>
       </div>
       <Table<DataType>
                         className={`dark-ant-table ${!studentsWithProgress?.length ? 'pb-4' : ''}`}
@@ -94,9 +105,9 @@ const StudentProgressTable = () => {
                         loading={isStudentsWithProgressLoading}
                         dataSource={studentsWithProgress}
                         pagination={{
-                          current: studentsWithProgressPagination?.currentPage || 1,
-                          pageSize: studentsWithProgressPagination?.limit || 5,
-                          total: studentsWithProgressPagination?.total,
+                          current: studentsWithProgressPagination?.page || 1,
+                          pageSize: studentsWithProgressPagination?.limit || 10,
+                          total: studentsWithProgressPagination?.total || 0,
                           showSizeChanger: true,
                           pageSizeOptions: [5, 10, 20, 50],
                           showTotal: (total, range) =>
