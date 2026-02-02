@@ -19,11 +19,13 @@ interface DataType {
           title: 'Name',
           dataIndex: 'name',
           key: 'name',
+          sorter: (a, b) => a.name.localeCompare(b.name),
       },
       {
           title: 'Email',
           dataIndex: 'email',
           key: 'email',
+          sorter: (a, b) => a.email.localeCompare(b.email),
       },
       {
         title: 'Total Tests',
@@ -31,7 +33,7 @@ interface DataType {
         key: 'totalTests',
       },
       {
-        title: 'Total Time Played',
+        title: 'Time Played',
         dataIndex: 'totalPlayedSeconds',
         key: 'totalPlayedSeconds',
         render: (text) => {
@@ -42,6 +44,7 @@ interface DataType {
           title: 'Username',
           dataIndex: 'username',
           key: 'username',
+          sorter: (a, b) => a.username.localeCompare(b.username),
       },
       {
           title: 'Avg Accuracy',
@@ -49,22 +52,22 @@ interface DataType {
           key: 'avgAccuracy',
       },
       {
-        title: 'Avg Net WPM',
+        title: 'Avg nWPM',
         dataIndex: 'avgNetWpm',
         key: 'avgNetWpm',
       },
       {
-        title: 'Avg Raw WPM',
+        title: 'Avg rWPM',
         dataIndex: 'avgRawWpm',
         key: 'avgRawWpm',
       },
       {
-        title: 'Best Net WPM',
+        title: 'Best nWPM',
         dataIndex: 'bestNetWpm',
         key: 'bestNetWpm',
       },
       {
-        title: 'Best Raw WPM',
+        title: 'Best rWPM',
         dataIndex: 'bestRawWpm',
         key: 'bestRawWpm',
       },
@@ -74,7 +77,7 @@ const LeaderboardUsersTable = ({ data, isLoading, pagination }: { data: DataType
   return (
     <CardLayout className='w-full !p-2'>
         <Table<DataType>
-                        className={`dark-ant-table ${!data.length ? 'pb-4' : ''}`}
+                        className={`dark-ant-table ${!data?.length ? 'pb-4' : ''}`}
                         columns={columns}
                         rowKey={(record) => record.id}
                         dataSource={data}
