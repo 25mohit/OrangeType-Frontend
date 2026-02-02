@@ -332,7 +332,7 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                     onChange={(val) => setRole(val)}
                 />
             </div>
-            <Link className="text-primary cursor-pointer" download href="/templates/student-sample-template.xlsx">Download Student Sample Template</Link>
+            <Link className="cursor-pointer capitalize" download href={`/templates/${role === 'student' ? 'student-sample-template.xlsx' : 'teachers-sample-template.xlsx'}`}>Download {role} sample template</Link>
 
             {/* Upload drop area */}
             <Upload.Dragger {...uploadProps} className="dark-dragger">

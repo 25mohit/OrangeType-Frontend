@@ -1,5 +1,5 @@
 'use client'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { HEADING_STYLE } from '../components/OrganizationStats/OrganizationStats'
 import SelectField from '@/app/components/Utils/SelectField'
 import LeaderboardUsersTable from './components/Utils/LeaderboardUsersTable'
@@ -7,10 +7,21 @@ import CardLayout from '@/app/Layout/HOC/CardLayout'
 import WPMDistributionGraph from './components/Utils/WPMDistributionGraph'
 import ButtonField from '@/app/components/Utils/ButtonField'
 import { useRouter } from 'next/navigation'
+import { AppDispatch, RootState } from '@/store/store'
+import { useDispatch, useSelector } from 'react-redux'
+import { getDetailedLeaderboardList } from '@/slices/statisticsSlice'
 
 
 const StudentLeaderboard = () => {
     const router = useRouter()
+
+    const dispatch = useDispatch<AppDispatch>();
+    const { detailedLeaderboardList, isDetailedLeaderboardListLoading, detailedLeaderboardListError,detailedLeaderboardListPagination } = useSelector((state: RootState) => state.statistics);
+    useEffect(() => {
+        dispatch(getDetailedLeaderboardList({ page: 1, limit: 10, search: '' }));
+    },[])
+
+    console.log('detailedLeaderboardList', detailedLeaderboardList, isDetailedLeaderboardListLoading, detailedLeaderboardListPagination)
     
   return (
     <div className='flex flex-col gap-5'>
@@ -32,7 +43,7 @@ const StudentLeaderboard = () => {
         </div>
         <div className='flex gap-5'>
             <div className='flex w-3/4 h-fit'>
-                <LeaderboardUsersTable />
+                <LeaderboardUsersTable data={detailedLeaderboardList} isLoading={isDetailedLeaderboardListLoading} pagination={detailedLeaderboardListPagination} />
             </div>
             <div className='flex w-1/4 flex-col gap-5'>
             <CardLayout className='px-4 py-2'>

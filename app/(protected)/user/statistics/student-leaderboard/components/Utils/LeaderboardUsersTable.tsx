@@ -1,4 +1,5 @@
 import CardLayout from '@/app/Layout/HOC/CardLayout'
+import { formatDuration } from '@/lib/function';
 import { Table } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import React from 'react'
@@ -25,144 +26,51 @@ interface DataType {
           key: 'email',
       },
       {
+        title: 'Total Tests',
+        dataIndex: 'totalTests',
+        key: 'totalTests',
+      },
+      {
+        title: 'Total Time Played',
+        dataIndex: 'totalPlayedSeconds',
+        key: 'totalPlayedSeconds',
+        render: (text) => {
+          return <span>{formatDuration(text)}</span>
+        },
+      },
+      {
           title: 'Username',
           dataIndex: 'username',
           key: 'username',
       },
       {
-          title: 'Accuracy',
-          dataIndex: 'accuracy',
-          key: 'progress',
+          title: 'Avg Accuracy',
+          dataIndex: 'avgAccuracy',
+          key: 'avgAccuracy',
       },
       {
-        title: 'WPM',
-        dataIndex: 'wpm',
-        key: 'wpm',
+        title: 'Avg Net WPM',
+        dataIndex: 'avgNetWpm',
+        key: 'avgNetWpm',
       },
       {
-        title: 'Time Played',
-        dataIndex: 'timePlayed',
-        key: 'timePlayed',
+        title: 'Avg Raw WPM',
+        dataIndex: 'avgRawWpm',
+        key: 'avgRawWpm',
       },
       {
-        title: 'Actions',
-        dataIndex: 'id',
-        key: 'id',
+        title: 'Best Net WPM',
+        dataIndex: 'bestNetWpm',
+        key: 'bestNetWpm',
+      },
+      {
+        title: 'Best Raw WPM',
+        dataIndex: 'bestRawWpm',
+        key: 'bestRawWpm',
       },
   ]
 
-  const data: DataType[] = [
-      {
-          id: '1',
-          name: 'John Doe',
-          email: 'john.doe@example.com',
-          username: 'john.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '2',
-          name: 'Jane Doe',
-          email: 'jane.doe@example.com',
-          username: 'jane.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '3',
-          name: 'Jim Doe',
-          email: 'jim.doe@example.com',
-          username: 'jim.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '4',
-          name: 'Jill Doe',
-          email: 'jill.doe@example.com',
-          username: 'jill.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '5',
-          name: 'Jack Doe',
-          email: 'jack.doe@example.com',
-          username: 'jack.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '6',
-          name: 'Jill Doe',
-          email: 'jill.doe@example.com',
-          username: 'jill.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '7',
-          name: 'Jill Doe',
-          email: 'jill.doe@example.com',
-          username: 'jill.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '8',
-          name: 'Jill Doe',
-          email: 'jill.doe@example.com',
-          username: 'jill.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '9',
-          name: 'Jill Doe',
-          email: 'jill.doe@example.com',
-          username: 'jill.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '10',
-          name: 'Jill Doe',
-          email: 'jill.doe@example.com',
-          username: 'jill.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '11',
-          name: 'Jill Doe',
-          email: 'jill.doe@example.com',
-          username: 'jill.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-      {
-          id: '12',
-          name: 'Jill Doe',
-          email: 'jill.doe@example.com',
-          username: 'jill.doe',
-          accuracy: 90,
-          wpm: 100,
-          timePlayed: '10:00',
-      },
-  ]
-  
-const LeaderboardUsersTable = () => {
+const LeaderboardUsersTable = ({ data, isLoading, pagination }: { data: DataType[], isLoading: boolean, pagination: any }) => {
   return (
     <CardLayout className='w-full !p-2'>
         <Table<DataType>
@@ -170,11 +78,12 @@ const LeaderboardUsersTable = () => {
                         columns={columns}
                         rowKey={(record) => record.id}
                         dataSource={data}
+                        loading={isLoading}
                         size='small'
                         pagination={{
-                          current: 1,
-                          pageSize: 10,
-                          total: data.length,
+                          current: pagination?.page || 1,
+                          pageSize: pagination?.limit || 10,
+                          total: pagination?.total || 0,
                           showSizeChanger: true,
                           pageSizeOptions: [5, 10, 20, 50],
                           showTotal: (total, range) =>
