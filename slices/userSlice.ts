@@ -118,7 +118,10 @@ export const addMobileNumber = createAsyncThunk(
 
             return await decryptData(res.data);
         } catch (error: any) {
-            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to add mobile no");
+            // console.log('error', error)
+            const decrypt = await decryptData(error.response?.data);
+            console.log('decrypt',error, decrypt)
+            return thunkAPI.rejectWithValue((decrypt as any)?.message?.message || "Unable to add mobile no");
         }
     }
 );

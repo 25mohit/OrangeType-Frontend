@@ -173,11 +173,11 @@ const OrganizationStats = () => {
 
                     </CardLayout>
                 </section>
-                <section className='w-1/2'>
+                {/* <section className='w-1/2'>
                     <CardLayout className='py-2 px-4'>
                         All Students
                     </CardLayout>
-                </section>
+                </section> */}
             </div>
         </div>
     )

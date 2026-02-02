@@ -5,10 +5,10 @@ import ButtonField from '@/app/components/Utils/ButtonField'
 import InputField from '@/app/components/Utils/InputField'
 import UsernameInputField from '@/app/components/Utils/UsernameInputField'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
-import { decryptData } from '@/lib/encryption.server'
+import { decryptData, encryptData } from '@/lib/encryption.server'
 import { checkCurrentPasswordForUpdate, clearAuthState, logoutUser, updateCurrentPassword, updateUsernameAfterUpdate } from '@/slices/authSlice'
 import { showNotification } from '@/slices/notificationSlice'
-import { addMobileNumber, addSocialMedia, addUserName, resetUserState } from '@/slices/userSlice'
+import { addMobileNumber, addSocialMedia, addUserName, getUserProfile, resetUserState } from '@/slices/userSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import { debounce } from 'lodash'
 import { signOut } from 'next-auth/react'
@@ -40,9 +40,10 @@ const AccountSettings = () => {
   const [country, setCountry] = useState('')
 
   const dispatch = useDispatch<AppDispatch>()
-  const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes } = useSelector((state: RootState) => state.user);
+  const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes, mobileError } = useSelector((state: RootState) => state.user);
   const { logoutResponse, checkPassLoading, isValidPassRes, passError, isUpdateRes, updatePassErr, updatePassLoad, socialRes } = useSelector((state: RootState) => state.auth);
-  
+
+  console.log('socialRes', socialResponse, mobileError)
   useEffect(() => {
     if (socialResponse && Object.keys(socialResponse).length > 0 && socialResponse.success) {
       dispatch(showNotification({
@@ -71,7 +72,7 @@ const AccountSettings = () => {
         type: "success",
         placement: "bottomRight",
       }))
-      dispatch(updateUsernameAfterUpdate({username}))
+      dispatch(updateUsernameAfterUpdate({ username }))
     }
     if (isValidPassRes && Object.keys(isValidPassRes).length > 0 && isValidPassRes.success) {
       dispatch(showNotification({
@@ -119,8 +120,14 @@ const AccountSettings = () => {
       }))
     }
     dispatch(resetUserState());
-
-  }, [socialResponse, mobileResponse, mobileRes, usernameRes, usernameError, isValidPassRes, passError, updatePassErr, isUpdateRes])
+    if (mobileError && mobileError.length) {
+      dispatch(showNotification({
+        message: mobileError || 'Error',
+        type: "error",
+        placement: "bottomRight",
+      }))
+    }
+  }, [socialResponse, mobileResponse, mobileRes, usernameRes, usernameError, isValidPassRes, passError, updatePassErr, isUpdateRes, mobileError])
 
   useEffect(() => {
 
@@ -136,7 +143,7 @@ const AccountSettings = () => {
     const d = v !== 'null' && decryptData(JSON.parse(v)) as { facebook?: string; instagram?: string; twitter?: string };
     const d2 = m !== 'null' && decryptData(mo) as any
     const d3 = u !== 'null' && decryptData(us) as { username: string }
-    
+
     if (d2 && d2.length > 0) {
       setMobile(d2);
     }
@@ -197,8 +204,37 @@ const AccountSettings = () => {
     const res = await dispatch(addSocialMedia({ [type]: value }))
 
     if (addSocialMedia.fulfilled.match(res)) {
+      // sessionStorage.setItem('v', JSON.stringify(encryptData(userProfile.socialLinks)));
       setStatus({ type: 'success', text: 'Social handle updated' })
       setSocialMediaLink((prev) => ({ ...prev, [type]: '' }))
+
+
+      const previousSocialLinks = sessionStorage.getItem('v');
+      let decryptedPreviousSocialLinks: Record<string, any> = {};
+
+      console.log('previousSocialLinks', previousSocialLinks)
+      if (previousSocialLinks) {
+        const parsed = JSON.parse(previousSocialLinks);
+        const decrypted = decryptData(parsed);
+
+        if (decrypted && typeof decrypted === "object" && !Array.isArray(decrypted)) {
+          decryptedPreviousSocialLinks = decrypted as Record<string, any>;
+        }
+      }
+      console.log('decryptedPreviousSocialLinks', decryptedPreviousSocialLinks,  type, value)
+
+      setSocialMediaLink((prev) => ({ ...prev, [type]: value }))
+      sessionStorage.setItem(
+        "v",
+        JSON.stringify(
+          encryptData({
+            ...decryptedPreviousSocialLinks,
+            [type]: value,
+          })
+        )
+      );
+
+
     } else {
       setStatus({
         type: 'error',
@@ -248,7 +284,7 @@ const AccountSettings = () => {
     signOut({ redirect: false })
     // signOut({ redirect: true, callbackUrl: '/login' })
   }
-    
+
   return (
     <section>
       <div className='flex max-md:flex-col gap-5'>
@@ -271,30 +307,30 @@ const AccountSettings = () => {
             <UsernameInputField loading={isUserLoading} value={username} onChange={(e) => setUsername(e.target.value)} label='Enter new username' />
             <ButtonField loading={isUserLoading} onClick={onUsernameUpdate} label='Update' />
           </CardLayout>
-          <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
+          {/* <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Select Coutry</h3>
             <InputField disabled label='Enter your mobile' type="number" />
             <ButtonField disabled label='Change' />
-          </CardLayout>
+          </CardLayout> */}
         </div>
         <div className='w-1/2 max-md:w-full flex flex-col gap-5'>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Add Mobile</h3>
-            <InputField disabled={!!mobile?.length} onChange={(e) => !mobile && setMobile(e.target.value)} value={mobile} label='Enter your mobile' type="number" />
-            <ButtonField disabled={!!mobile?.length} loading={isMobileLoading} onClick={onMobileAdd} label='Add' />
+            <InputField onChange={(e) => setMobile(e.target.value)} value={mobile} label='Enter your mobile' type="number" />
+            <ButtonField disabled={mobile?.length < 10} loading={isMobileLoading} onClick={onMobileAdd} label='Add' />
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Add Social Media handle</h3>
             <div className='flex gap-3 items-center'>
-              <InputField value={socialMediaLink.instagram} onChange={(e) => setSocialMediaLink({ ...socialMediaLink, 'instagram': e.target.value })} className='w-full' label='Enter Instagram user name' type="text" />
+              <InputField value={socialMediaLink.instagram} onChange={(e) => setSocialMediaLink({ ...socialMediaLink, 'instagram': e.target.value })} className='w-full' label='Enter Instagram handle' type="text" />
               <ButtonField loading={isSocialLoading} onClick={() => handleAddSocial('instagram')} label='Add' />
             </div>
             <div className='flex gap-3 items-center'>
-              <InputField value={socialMediaLink.facebook} onChange={(e) => setSocialMediaLink({ ...socialMediaLink, 'facebook': e.target.value })} className='w-full' label='Enter Facebook user name' type="text" />
+              <InputField value={socialMediaLink.facebook} onChange={(e) => setSocialMediaLink({ ...socialMediaLink, 'facebook': e.target.value })} className='w-full' label='Enter Facebook handle' type="text" />
               <ButtonField loading={isSocialLoading} onClick={() => handleAddSocial('facebook')} label='Add' />
             </div>
             <div className='flex gap-3 items-center'>
-              <InputField value={socialMediaLink.twitter} onChange={(e) => setSocialMediaLink({ ...socialMediaLink, 'twitter': e.target.value })} className='w-full' label='Enter Twitter user name' type="text" />
+              <InputField value={socialMediaLink.twitter} onChange={(e) => setSocialMediaLink({ ...socialMediaLink, 'twitter': e.target.value })} className='w-full' label='Enter Twitter handle' type="text" />
               <ButtonField loading={isSocialLoading} onClick={() => handleAddSocial('twitter')} label='Add' />
             </div>
           </CardLayout>
