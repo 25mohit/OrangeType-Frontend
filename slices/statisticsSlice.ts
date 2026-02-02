@@ -19,6 +19,12 @@ interface statsState {
     isOrganizationLeaderboardLoading: boolean
     organizationLeaderboard: any | null
     organizationLeaderboardError: any | null
+
+    isDetailedLeaderboardListLoading: boolean
+    detailedLeaderboardList: any | null
+    detailedLeaderboardListError: any | null
+
+    detailedLeaderboardListPagination: any | null
 }
 
 const initialState: statsState = {
@@ -36,6 +42,11 @@ const initialState: statsState = {
     isOrganizationLeaderboardLoading: false,
     organizationLeaderboard: null,
     organizationLeaderboardError: null,
+
+    isDetailedLeaderboardListLoading: false,
+    detailedLeaderboardList: null,
+    detailedLeaderboardListError: null,
+    detailedLeaderboardListPagination: null,
 };
 
 // Get User Profile
@@ -95,6 +106,21 @@ export const getOrganizationLeaderboard = createAsyncThunk(
     }
 );
 
+// Get Detailed Leaderboard List
+export const getDetailedLeaderboardList = createAsyncThunk(
+    "statistics/getDetailedLeaderboardList",
+    async ({ page = 1, limit = 5, search = "" }: { page?: number; limit?: number; search?: string }, thunkAPI) => {
+        try {
+            const res = await axiosInstance.get(`/api/stats/leaderboard-detailed?page=${page}&limit=${limit}&search=${search}`);
+            return await decryptData(res.data);
+        }
+    catch (error: any) {
+        return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch detailed leaderboard list");
+    }
+    }
+);
+
+
 // Slice
 const statisticsSlice = createSlice({
     name: "statistics",
@@ -152,6 +178,20 @@ const statisticsSlice = createSlice({
         builder.addCase(getOrganizationLeaderboard.rejected, (state, action) => {
             state.isOrganizationLeaderboardLoading = false;
             state.organizationLeaderboardError = action.payload as string;
+        });
+
+        // Get Detailed Leaderboard List
+        builder.addCase(getDetailedLeaderboardList.pending, (state) => {
+            state.isDetailedLeaderboardListLoading = true;
+        });
+        builder.addCase(getDetailedLeaderboardList.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isDetailedLeaderboardListLoading = false;
+            state.detailedLeaderboardList = action.payload.data;
+            state.detailedLeaderboardListPagination = action.payload.pagination;
+        });
+        builder.addCase(getDetailedLeaderboardList.rejected, (state, action) => {
+            state.isDetailedLeaderboardListLoading = false;
+            state.detailedLeaderboardListError = action.payload as string;
         });
     }
 })

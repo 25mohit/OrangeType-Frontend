@@ -13,11 +13,8 @@ import moment from 'moment'
 import { encryptData } from '@/lib/encryption.server'
 import { getUserProfile } from '@/slices/userSlice'
 
-const IndividualUserUI = () => {
+const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setProfileUpdateView: (value: boolean) => void, setProfieImg: (value: string) => void, profieImg: string}) => {
     const [value, setValue] = useState('')
-
-    const [profieImg, setProfieImg] = useState<string>('')
-    const [profileUpdateView, setProfileUpdateView] = useState(false)
 
     const params = useParams();
     const publicId = params.publicId as string;

@@ -24,9 +24,7 @@ import { LuUser, LuUserCheck } from 'react-icons/lu'
 import AddMemberModal from './Modals/AddMemberModal'
 import { encryptData } from '@/lib/encryption.server'
 
-const OrganizationUserUI = () => {
-  const [profieImg, setProfieImg] = useState<string>('')
-  const [profileUpdateView, setProfileUpdateView] = useState(false)
+const OrganizationUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setProfileUpdateView: (value: boolean) => void, setProfieImg: (value: string) => void, profieImg: string}) => {
   const [addMemberModalOpen, setAddMemberModalOpen] = useState(false)
 
   const { isLoading, userProfile } = useSelector((state: RootState) => state.user);

@@ -69,8 +69,9 @@ const AdminTable = () => {
     };
 
     return (
-        <div>
-            <Table<DataType>
+        <div className='flex justify-center items-center h-full min-h-40'>
+            <span className='text-white'>Comming Soon</span>
+            {/* <Table<DataType>
                 className={`dark-ant-table ${!data.length ? 'pb-4' : ''}`}
                 columns={columns}
                 rowKey={(record) => record.id}
@@ -78,7 +79,7 @@ const AdminTable = () => {
                 pagination={tableParams.pagination}
                 loading={loading}
                 onChange={handleTableChange}
-            />
+            /> */}
         </div>
     )
 }
