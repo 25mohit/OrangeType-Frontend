@@ -1,6 +1,6 @@
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import React from 'react'
-import FullHistoryTable from '../Utils/FullHistoryTable'
+import FullHistoryTable from '../components/MySelf/Utils/FullHistoryTable'
 
 const ViewAll = () => {
   return (

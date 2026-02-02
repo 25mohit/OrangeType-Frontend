@@ -11,6 +11,14 @@ interface statsState {
     isAchivementLoading: boolean
     achivementError: any | null
     achivement: any | null
+
+    isOrganizationStatsLoading: boolean
+    organizationStats: any | null
+    organizationStatsError: any | null
+
+    isOrganizationLeaderboardLoading: boolean
+    organizationLeaderboard: any | null
+    organizationLeaderboardError: any | null
 }
 
 const initialState: statsState = {
@@ -19,7 +27,15 @@ const initialState: statsState = {
     statistics: [],
     isAchivementLoading: false,
     achivementError: null,
-    achivement: []
+    achivement: [],
+
+    isOrganizationStatsLoading: false,
+    organizationStats: null,
+    organizationStatsError: null,
+
+    isOrganizationLeaderboardLoading: false,
+    organizationLeaderboard: null,
+    organizationLeaderboardError: null,
 };
 
 // Get User Profile
@@ -46,6 +62,35 @@ export const getUserAchivements = createAsyncThunk(
             return await decryptData(res.data);
         } catch (error: any) {
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch achievements");
+        }
+    }
+);
+
+//Get Organization Stats
+export const getOrganizationStats = createAsyncThunk(
+    "statistics/getOrganizationStats",
+    async (_, thunkAPI) => {
+        try {
+            const res = await axiosInstance.get(`/api/stats/organization`);
+            return await decryptData(res.data);
+        }
+        catch (error: any) {
+            console.log('error',error);
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch organization stats");
+        }
+    }
+);
+
+//Get Organization Leaderboard
+export const getOrganizationLeaderboard = createAsyncThunk(
+    "statistics/getOrganizationLeaderboard",
+    async (_, thunkAPI) => {
+        try {
+            const res = await axiosInstance.get(`/api/stats/leaderboard`);
+            return await decryptData(res.data);
+        }
+        catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch organization leaderboard");
         }
     }
 );
@@ -83,6 +128,31 @@ const statisticsSlice = createSlice({
             state.achivementError = action.payload as string;
         });
 
+        // Get Organization Stats
+        builder.addCase(getOrganizationStats.pending, (state) => {
+            state.isOrganizationStatsLoading = true;
+        });
+        builder.addCase(getOrganizationStats.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isOrganizationStatsLoading = false;
+            state.organizationStats = action.payload.data;
+        });
+        builder.addCase(getOrganizationStats.rejected, (state, action) => {
+            state.isOrganizationStatsLoading = false;
+            state.organizationStatsError = action.payload as string;
+        });
+
+        // Get Organization Leaderboard
+        builder.addCase(getOrganizationLeaderboard.pending, (state) => {
+            state.isOrganizationLeaderboardLoading = true;
+        });
+        builder.addCase(getOrganizationLeaderboard.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isOrganizationLeaderboardLoading = false;
+            state.organizationLeaderboard = action.payload.data;
+        });
+        builder.addCase(getOrganizationLeaderboard.rejected, (state, action) => {
+            state.isOrganizationLeaderboardLoading = false;
+            state.organizationLeaderboardError = action.payload as string;
+        });
     }
 })
 

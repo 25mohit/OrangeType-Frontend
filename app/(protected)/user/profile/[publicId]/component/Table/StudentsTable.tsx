@@ -102,6 +102,7 @@ const StudentsTable = () => {
                         rowKey={(record) => record.id}
                         dataSource={students}
                         loading={isStudentsLoading}
+                        size="small"
                         pagination={{
                             current: tableParams.pagination?.current,
                             pageSize: tableParams.pagination?.pageSize,

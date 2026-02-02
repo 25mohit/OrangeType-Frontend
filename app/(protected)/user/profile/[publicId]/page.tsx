@@ -31,14 +31,14 @@ const Profile = () => {
   )
 
   return (
-    <>
+    <div>
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />
       {
-        isLoggedInUser !== null ? (isLoggedInUser?.orgDetails?.role === 'org_admin' ? <OrganizationUserUI /> : <IndividualUserUI />) : <div className='min-h-[500px] flex items-center justify-center w-full h-full'>
+        isLoggedInUser !== null ? (isLoggedInUser?.role === 'org_admin' ? <OrganizationUserUI /> : <IndividualUserUI />) : <div className='min-h-[500px] flex items-center justify-center w-full h-full'>
           <span className='text-disabled'>Loading...</span>
         </div>
       }
-    </>
+    </div>
   )
 }
 
