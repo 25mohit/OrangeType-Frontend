@@ -16,7 +16,7 @@ type Props = {
 const roleOptions = [
     { label: "Student", value: "student" },
     { label: "Teacher", value: "teacher" },
-    { label: "Admin", value: "admin" },
+    { label: "Admin", value: "admin", disabled: true },
 ];
 
 const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
