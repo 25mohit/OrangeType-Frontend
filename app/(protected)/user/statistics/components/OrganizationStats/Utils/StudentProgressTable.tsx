@@ -41,6 +41,9 @@ const columns: ColumnsType<DataType> = [
     title: 'Accuracy',
     dataIndex: 'accuracy',
     key: 'progress',
+    render: (text) => {
+      return <span>{text}%</span>
+    },
   },
   {
     title: 'WPM',

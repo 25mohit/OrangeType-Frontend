@@ -117,7 +117,8 @@ const MySelf = () => {
 
         </div>
         <div>
-          <CardLayout>
+          <CardLayout className='relative'>
+            <span className='absolute backdrop-blur-xs rounded-lg w-full h-full flex items-center justify-center text-white text-xs'>Comming Soon</span>
             <div className='flex items-center justify-between p-3'>
               <h1 className='text-[20px] font-bold'>Typing Performance</h1>
               <div className='flex items-center gap-4 text-xs'>

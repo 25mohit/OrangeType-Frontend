@@ -22,6 +22,7 @@ import { getDashboardOverview, getOrganizationDetail } from '@/slices/organizati
 import { FaUser, FaUserCheck } from 'react-icons/fa'
 import { LuUser, LuUserCheck } from 'react-icons/lu'
 import AddMemberModal from './Modals/AddMemberModal'
+import { encryptData } from '@/lib/encryption.server'
 
 const OrganizationUserUI = () => {
   const [profieImg, setProfieImg] = useState<string>('')
@@ -130,6 +131,7 @@ const OrganizationUserUI = () => {
     dispatch(getDashboardOverview())
   }, [])
 
+  console.log('userProfile', userProfile)
   const getRoleName = (role: string) => {
     switch (role) {
       case 'org_admin':
@@ -138,6 +140,18 @@ const OrganizationUserUI = () => {
         return 'Teacher'
     }
   }
+
+  useEffect(() => {
+    if (userProfile && Object.keys(userProfile).length > 0) {
+      sessionStorage.setItem('v', JSON.stringify(encryptData(userProfile.socialLinks)));
+      sessionStorage.setItem('m', JSON.stringify(encryptData(userProfile.mobile)));
+      setProfieImg(userProfile?.avatar)
+      if (publicId) {
+        sessionStorage.setItem('u', JSON.stringify(encryptData({ publicId, username: userProfile?.username })));
+      }
+    }
+  }, [userProfile])
+  
   return (
     <>
       <AddMemberModal open={addMemberModalOpen} onClose={() => setAddMemberModalOpen(false)} onSuccess={() => setAddMemberModalOpen(false)} />
