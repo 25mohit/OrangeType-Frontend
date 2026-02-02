@@ -107,6 +107,7 @@ const TeachersTable = () => {
                         dataSource={teachers}
                         loading={isTeachersLoading}
                         onChange={handleTableChange}
+                        size="small"
                         pagination={{
                             current: tableParams.pagination?.current,
                             pageSize: tableParams.pagination?.pageSize,
