@@ -86,7 +86,6 @@ export const getOrganizationStats = createAsyncThunk(
             return await decryptData(res.data);
         }
         catch (error: any) {
-            console.log('error',error);
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch organization stats");
         }
     }
@@ -109,14 +108,20 @@ export const getOrganizationLeaderboard = createAsyncThunk(
 // Get Detailed Leaderboard List
 export const getDetailedLeaderboardList = createAsyncThunk(
     "statistics/getDetailedLeaderboardList",
-    async ({ page = 1, limit = 5, search = "" }: { page?: number; limit?: number; search?: string }, thunkAPI) => {
+    async (params: any, thunkAPI) => {
         try {
-            const res = await axiosInstance.get(`/api/stats/leaderboard-detailed?page=${page}&limit=${limit}&search=${search}`);
+            const query = new URLSearchParams(
+                Object.entries(params || {}).reduce((acc, [key, val]) => {
+                    if (val !== undefined && val !== null && val !== "") acc[key] = String(val);
+                    return acc;
+                }, {} as Record<string, string>)
+            ).toString()
+            const res = await axiosInstance.get(`/api/stats/leaderboard-detailed?${query}`);
             return await decryptData(res.data);
         }
-    catch (error: any) {
-        return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch detailed leaderboard list");
-    }
+        catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch detailed leaderboard list");
+        }
     }
 );
 

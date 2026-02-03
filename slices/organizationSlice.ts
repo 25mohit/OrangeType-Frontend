@@ -215,7 +215,7 @@ export const getStudentsWithProgress = createAsyncThunk(
     async ({ page = 1, limit = 5, search = "" }: { page?: number; limit?: number; search?: string }, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/student/list-with-stats?page=${page}&limit=${limit}&search=${search}`);
-            console.log('res', decryptData(res.data));
+
             return await decryptData(res.data);
         }
         catch (error: any) {

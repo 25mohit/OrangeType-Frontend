@@ -28,7 +28,6 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
     const profileUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/user/profile/${publicId}`
     const shareText = `Check out my typing profile on OrangeType 🚀`
 
-    console.log('userProfile', userProfile)
     const handleCopyLink = async () => {
         await navigator.clipboard.writeText(profileUrl)
     }

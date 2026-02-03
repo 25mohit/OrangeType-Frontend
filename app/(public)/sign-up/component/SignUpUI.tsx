@@ -246,7 +246,7 @@ const SignUpUI = () => {
             if (username.trim().length >= 3) {
                 dispatch(checkUserName(username))
             }
-        }, 500)
+        }, 1000)
     ).current
 
     useEffect(() => {

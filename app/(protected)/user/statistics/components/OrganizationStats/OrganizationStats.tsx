@@ -36,8 +36,6 @@ const OrganizationStats = () => {
         return sixth;                               // rest -> normal image
     };
 
-    console.log('organizationLeaderboard', organizationLeaderboard)
-
     return (
         <div className='text-white flex flex-col gap-5'>
             <div className='flex gap-5'>
@@ -94,7 +92,7 @@ const OrganizationStats = () => {
                     <CardLayout className='py-2 flex flex-col gap-4 px-4 h-fit'>
                         <div className='flex justify-between items-center'>
                             <h2 className={HEADING_STYLE}>Leaderboard</h2>
-                            <div className='border border-white/10 px-2 py-1 rounded-lg'>Refresh</div>
+                            {/* <div className='border border-white/10 px-2 py-1 rounded-lg'>Refresh</div> */}
                         </div>
                         <div className='flex flex-col justify-between h-full'>
                             <div>

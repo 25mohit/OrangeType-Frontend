@@ -156,7 +156,7 @@ const MySelf = () => {
           <CardLayout className='h-32 max-sm:h-26 ov'>
             <div className='flex h-full items-center pl-4.25 gap-4'>
               <div className='bg-background-black h-14 px-4.5 flex items-center justify-center text-[20px] font-bold italic rounded-lg shadow-lg'>
-                {!isStatisticsLoading ? statistics?.bestAccuracy || 0 : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
+                {!isStatisticsLoading ? `${statistics?.bestAccuracy}%` || 0 : <Lottie animationData={lottieLoading} loop autoplay className="w-20 h-20" />}
               </div>
               <div className='flex flex-col text-[17px] max-sm:flex-row gap-2'>
                 <p>Best</p>

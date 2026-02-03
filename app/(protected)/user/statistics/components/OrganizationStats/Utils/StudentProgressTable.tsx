@@ -77,7 +77,7 @@ const StudentProgressTable = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   const { studentsWithProgress, isStudentsWithProgressLoading, studentsWithProgressError, studentsWithProgressPagination } = useSelector((state: RootState) => state.organization);
-  console.log('organizationStats', studentsWithProgress, isStudentsWithProgressLoading, studentsWithProgressError);
+
   // ✅ initial load + pagination changes
   useEffect(() => {
     dispatch(getStudentsWithProgress({ page, limit, search }));
