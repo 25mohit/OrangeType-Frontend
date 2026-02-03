@@ -118,7 +118,7 @@ const Friends = () => {
   }
 
   return (
-    <div className='flex min-h-[calc(100vh-14rem)] flex-col items-center gap-4'>
+    <div className={`flex min-h-[calc(100vh-14rem)] flex-col items-center gap-4`}>
 
 
       <div className='flex items-center gap-5'>

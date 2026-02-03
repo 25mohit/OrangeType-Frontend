@@ -34,7 +34,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
                                         isSplit &&
                                         <>
                                             <th className="border  border-[#3A3F3C] px-4 py-2 text-[12px] text-left w-[25%]">Key Pressed</th>
-                                            <th className="border  border-[#3A3F3C] px-4 py-2 text-[12px] text-left w-[20%]">Result</th>
+                                            {/* <th className="border  border-[#3A3F3C] px-4 py-2 text-[12px] text-left w-[20%]">Result</th> */}
                                         </>
                                     }
 
@@ -52,7 +52,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
                                                 isSplit &&
                                                 <>
                                                     <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">{data.totalKeyPressed}</td>
-                                                    <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">View</td>
+                                                    {/* <td className="border  border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-[12px]">View</td> */}
                                                 </>
                                             }
                                         </tr>
@@ -60,7 +60,7 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
                                 }
                             </tbody>
                         </table>
-                        <Link href="/user/statistics/view-all" className="text-sm flex items-center gap-3">View all history <RightArrow /></Link>
+                        <Link href="/user/statistics/view-all" className="text-sm !text-secondary flex items-center gap-3">View all history <RightArrow /></Link>
                     </> : 
                     <NoDataFound />
             }

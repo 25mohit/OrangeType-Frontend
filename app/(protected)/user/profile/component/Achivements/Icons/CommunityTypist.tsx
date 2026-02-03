@@ -13,25 +13,25 @@ const CommunityTypist = ({ className }: CommunityTypistProps) => {
 
   <defs>
     <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B1220"/>
-      <stop offset="1" stop-color="#020617"/>
+      <stop offset="0" stopColor="#0B1220"/>
+      <stop offset="1" stopColor="#020617"/>
     </linearGradient>
 
     <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#67E8F9"/>
-      <stop offset="0.5" stop-color="#38BDF8"/>
-      <stop offset="1" stop-color="#2563EB"/>
+      <stop offset="0" stopColor="#67E8F9"/>
+      <stop offset="0.5" stopColor="#38BDF8"/>
+      <stop offset="1" stopColor="#2563EB"/>
     </linearGradient>
 
     <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ECFEFF"/>
-      <stop offset="0.55" stop-color="#38BDF8"/>
-      <stop offset="1" stop-color="#1D4ED8"/>
+      <stop offset="0" stopColor="#ECFEFF"/>
+      <stop offset="0.55" stopColor="#38BDF8"/>
+      <stop offset="1" stopColor="#1D4ED8"/>
     </linearGradient>
 
     <filter id={`${id}-softShadow`} x="-30%" y="-30%" width="160%" height="160%">
       <feDropShadow dx="0" dy="14" stdDeviation="16"
-        flood-color="#000" flood-opacity="0.45"/>
+        floodColor="#000" floodOpacity="0.45"/>
     </filter>
 
     <filter id={`${id}-glow`} x="-55%" y="-55%" width="210%" height="210%">
@@ -47,9 +47,9 @@ const CommunityTypist = ({ className }: CommunityTypistProps) => {
   <g filter={`url(#${id}-softShadow)`}>
     <circle cx="256" cy="256" r="220" fill={`url(#${id}-bg)`}/>
     <circle cx="256" cy="256" r="220"
-      fill="none" stroke={`url(#${id}-ring)`} stroke-width="18"/>
+      fill="none" stroke={`url(#${id}-ring)`} strokeWidth="18"/>
     <circle cx="256" cy="256" r="192"
-      fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+      fill="none" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="2"/>
   </g>
 
   
@@ -58,14 +58,14 @@ const CommunityTypist = ({ className }: CommunityTypistProps) => {
     <rect x="148" y="184" width="216" height="144" rx="20"
       fill="#020617"
       stroke="#38BDF8"
-      stroke-opacity="0.5"
-      stroke-width="8"/>
+      strokeOpacity="0.5"
+      strokeWidth="8"/>
 
     <rect x="168" y="204" width="176" height="104" rx="16"
       fill="#0B1220"
       stroke="#FFFFFF"
-      stroke-opacity="0.08"
-      stroke-width="2"/>
+      strokeOpacity="0.08"
+      strokeWidth="2"/>
 
     
     <g filter={`url(#${id}-glow)`}>
@@ -85,11 +85,11 @@ const CommunityTypist = ({ className }: CommunityTypistProps) => {
     
     <g filter={`url(#${id}-glow)`}>
       <circle cx="312" cy="200" r="24"
-        fill="#0B1220" stroke="#38BDF8" stroke-width="3"/>
+        fill="#0B1220" stroke="#38BDF8" strokeWidth="3"/>
       <path d="M312 188v24M312 188l-8 8M312 188l8 8"
         fill="none" stroke={`url(#${id}-accent)`}
-        stroke-width="6" stroke-linecap="round"
-        stroke-linejoin="round"/>
+        strokeWidth="6" strokeLinecap="round"
+        strokeLinejoin="round"/>
     </g>
 
     
@@ -98,8 +98,8 @@ const CommunityTypist = ({ className }: CommunityTypistProps) => {
       <circle cx="332" cy="276" r="5" fill="#38BDF8"/>
       <circle cx="300" cy="324" r="5" fill="#7DD3FC"/>
       <path d="M180 212l132 28M300 324l-44-40"
-        stroke="#67E8F9" stroke-opacity="0.4"
-        stroke-width="2"/>
+        stroke="#67E8F9" strokeOpacity="0.4"
+        strokeWidth="2"/>
     </g>
   </g>
 

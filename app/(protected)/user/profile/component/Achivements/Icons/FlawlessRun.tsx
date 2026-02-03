@@ -13,25 +13,25 @@ const FlawlessRun = ({ className }: FlawlessRunProps) => {
 
             <defs>
                 <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#050816" />
-                    <stop offset="1" stop-color="#020617" />
+                    <stop offset="0" stopColor="#050816" />
+                    <stop offset="1" stopColor="#020617" />
                 </linearGradient>
 
                 <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#E5E7EB" />
-                    <stop offset="0.5" stop-color="#A5B4FC" />
-                    <stop offset="1" stop-color="#60A5FA" />
+                    <stop offset="0" stopColor="#E5E7EB" />
+                    <stop offset="0.5" stopColor="#A5B4FC" />
+                    <stop offset="1" stopColor="#60A5FA" />
                 </linearGradient>
 
                 <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#FFFFFF" />
-                    <stop offset="0.55" stop-color="#A5B4FC" />
-                    <stop offset="1" stop-color="#2563EB" />
+                    <stop offset="0" stopColor="#FFFFFF" />
+                    <stop offset="0.55" stopColor="#A5B4FC" />
+                    <stop offset="1" stopColor="#2563EB" />
                 </linearGradient>
 
                 <filter id={`${id}-softShadow`} x="-30%" y="-30%" width="160%" height="160%">
                     <feDropShadow dx="0" dy="14" stdDeviation="16"
-                        flood-color="#000" flood-opacity="0.45" />
+                        floodColor="#000" floodOpacity="0.45" />
                 </filter>
 
                 <filter id={`${id}-glow`} x="-60%" y="-60%" width="220%" height="220%">
@@ -47,9 +47,9 @@ const FlawlessRun = ({ className }: FlawlessRunProps) => {
             <g filter={`url(#${id}-softShadow)`}>
                 <circle cx="256" cy="256" r="220" fill={`url(#${id}-bg)`} />
                 <circle cx="256" cy="256" r="220"
-                    fill="none" stroke={`url(#${id}-ring)`} stroke-width="18" />
+                    fill="none" stroke={`url(#${id}-ring)`} strokeWidth="18" />
                 <circle cx="256" cy="256" r="192"
-                    fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2" />
+                    fill="none" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="2" />
             </g>
 
             
@@ -57,14 +57,14 @@ const FlawlessRun = ({ className }: FlawlessRunProps) => {
                 <circle cx="256" cy="256" r="132"
                     fill="#020617"
                     stroke="#A5B4FC"
-                    stroke-opacity="0.45"
-                    stroke-width="8" />
+                    strokeOpacity="0.45"
+                    strokeWidth="8" />
 
                 <circle cx="256" cy="256" r="104"
                     fill="none"
                     stroke="#FFFFFF"
-                    stroke-opacity="0.08"
-                    stroke-width="2" />
+                    strokeOpacity="0.08"
+                    strokeWidth="2" />
 
                 
                 <g filter={`url(#${id}-glow)`}>
@@ -84,14 +84,14 @@ const FlawlessRun = ({ className }: FlawlessRunProps) => {
                     <circle cx="256" cy="328" r="34"
                         fill="#0B1220"
                         stroke="#A5B4FC"
-                        stroke-width="3"
+                        strokeWidth="3"
                         opacity="0.98" />
                     <path d="M244 328l10 10 22-24"
                         fill="none"
                         stroke="#FFFFFF"
-                        stroke-width="8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round" />
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round" />
                 </g>
             </g>
 

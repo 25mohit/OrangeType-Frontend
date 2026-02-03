@@ -98,7 +98,7 @@ export const loginUser = createAsyncThunk(
             if (decrypt && typeof decrypt === 'object' && 'token' in decrypt) {
                 localStorage.setItem("auth_token", decrypt.token as string);
             }
-            console.log('decrypt-1', decrypt)
+
             return decrypt
         } catch (error: any) {
 
@@ -122,7 +122,7 @@ export const socialMediaLogin = createAsyncThunk(
             if (decrypt && typeof decrypt === 'object' && 'token' in decrypt) {
                 localStorage.setItem("auth_token", decrypt.token as string);
             }
-            console.log('decrypt-2', decrypt)
+
             return decrypt
         } catch (error: any) {
             const dec = await decryptData(error.response?.data);
@@ -155,6 +155,7 @@ export const checkUserName = createAsyncThunk(
     async (param: string, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/auth/check-username/${param}`);
+
             return res.data;
         } catch (error: any) {
             return thunkAPI.rejectWithValue(error.response?.data?.message || "logout failed");

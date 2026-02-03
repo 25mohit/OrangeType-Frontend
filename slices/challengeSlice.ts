@@ -7,6 +7,8 @@ type ChallengeState = {
   matchStarted: boolean
   challengeActive: boolean
   playerJoined: { fronPlayerId: string; toPlayerId: string } | null
+  challengeSelectionData: { time: string, difficulty: string, category: string } | null
+  challengeRequestActive: boolean
 }
 
 const initialState: ChallengeState = {
@@ -16,6 +18,8 @@ const initialState: ChallengeState = {
   matchStarted: false,
   challengeActive: false,
   playerJoined: null,
+  challengeSelectionData: null,
+  challengeRequestActive: false
 }
 
 const matchSlice = createSlice({
@@ -25,7 +29,13 @@ const matchSlice = createSlice({
     setIncomingMatch(state, action: PayloadAction<string | null>) {
       state.incomingMatch = action.payload
       state.challengeActive = !!action.payload
-
+    },
+    clearIncomingMatch(state) {
+      state.incomingMatch = null
+      state.challengeActive = false
+    },
+    setChallengeSelectionData(state, action: PayloadAction<{ time: string, difficulty: string, category: string }>) {
+      state.challengeSelectionData = action.payload
     },
     matchAccepted(
       state,
@@ -54,6 +64,16 @@ const matchSlice = createSlice({
     resetMatch(state) {
       return initialState
     },
+    rejectMatchByReceiver(state, action: PayloadAction<string>) {
+      state.incomingMatch = null  
+      state.challengeActive = false
+    },
+    setChallengeRequestActive: (state, action) => {
+      state.challengeRequestActive = action.payload
+    },
+    stopRunningChallenge(state) {
+      state.matchStarted = false
+    }
   },
 })
 
@@ -64,6 +84,11 @@ export const {
   startMatch,
   resetMatch,
   playerJoined,
+  setChallengeSelectionData,
+  clearIncomingMatch,
+  rejectMatchByReceiver,
+  setChallengeRequestActive,
+  stopRunningChallenge
 } = matchSlice.actions
 
 export default matchSlice.reducer

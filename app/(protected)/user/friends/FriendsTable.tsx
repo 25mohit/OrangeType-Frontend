@@ -20,22 +20,23 @@ import { useDispatch, useSelector } from 'react-redux';
 import lottieLoading from "@/app/assets/lotties/small-loading.json";
 import { getSocket } from '@/lib/socket';
 import CheckableTag from 'antd/es/tag/CheckableTag';
+import { setChallengeSelectionData } from '@/slices/challengeSlice';
 
 const columns = [
     { label: 'Name', width: '25%' },
     { label: 'Friends', width: '15%' },
-    { label: 'Followers', width: '15%' },
-    { label: 'Following', width: '15%' },
+    // { label: 'Followers', width: '15%' },
+    // { label: 'Following', width: '15%' },
     { label: 'Total Tests', width: '15%' },
     { label: 'WPM', width: '10%' },
     { label: 'Accuracy', width: '10%' },
     // { label: 'Total Matches', width: '10%' },
     // { label: 'Win %', width: '7%' },
-    // { label: 'Challenge', width: '15%' },
+    { label: 'Challenge', width: '15%' },
     // { label: '', width: '20%' },
 ];
 type ChallengeConfig = {
-    time?: number
+    time?: string
     difficulty?: 'easy' | 'medium' | 'hard'
     category?: string
 }
@@ -46,11 +47,15 @@ const FriendsTable = () => {
 
     const [openForUser, setOpenForUser] = useState<string | null>(null)
     const [challengeConfig, setChallengeConfig] = useState<ChallengeConfig>({})
+    const [onlineFriends, setOnlineFriends] = useState<string[]>([])
+    const [busyFriends, setBusyFriends] = useState<string[]>([])
 
     const dispatch = useDispatch<AppDispatch>();
     const { isFriendsLoading, friends, findFriends, isSearchFriendsLoading, searchFriendsError } = useSelector(
         (state: RootState) => state.friends
     );
+    const { challengeSelectionData, incomingMatch, challengeActive, challengeRequestActive } = useSelector((state: RootState) => state.challenge)
+    const disableChallenges = challengeRequestActive || !!incomingMatch || challengeActive
 
     useEffect(() => {
         dispatch(getExistingFriends({ page: currentPage, limit: 10 }));
@@ -60,15 +65,6 @@ const FriendsTable = () => {
         setCurrentPage(event.selected + 1); // ReactPaginate is 0-based
     };
 
-    const items: MenuProps['items'] = [
-        {
-            key: '1', label: <CrossIconUnfriend
-            // onClick={() => dispatch(unFriend({ friendId: dt?._id || '' }))}
-            />
-        },
-        { key: '2', label: <AngryIcon />, disabled: true },
-        { key: '3', label: <ReportIcon /> },
-    ];
     const socket = getSocket()
 
     useEffect(() => {
@@ -87,26 +83,6 @@ const FriendsTable = () => {
             socket.off('match:timeout', clearLoading)
         }
     }, [])
-
-    const challengeFriendHandler = (dt: any) => {
-        if (challengingUserId) return // 🚫 block double click
-
-        setChallengingUserId(dt.id)
-
-        socket.emit(
-            'match:request',
-            { toUserId: dt.id },
-            (res: { ok: boolean; message?: string }) => {
-                if (res?.ok) {
-                    message.success(res.message || 'Challenge request sent')
-                    setChallengingUserId(null)
-                } else {
-                    message.error(res?.message || 'Failed to send request')
-                    setChallengingUserId(null)
-                }
-            }
-        )
-    }
 
     const sendChallenge = (dt: any) => {
         const { time, difficulty, category } = challengeConfig
@@ -138,8 +114,9 @@ const FriendsTable = () => {
                     : message.error(res?.message || 'Failed to send request')
             }
         )
+        dispatch(setChallengeSelectionData({ time, difficulty, category }))
     }
-    console.log('challengeConfig', challengeConfig)
+    // console.log('challengeConfig', challengeConfig)
 
     const getChallengeMenu = (dt: any): MenuProps => ({
         items: [
@@ -147,7 +124,7 @@ const FriendsTable = () => {
                 key: 'challenge',
                 disabled: true, // keep dropdown open
                 label: (
-                    <div className="flex flex-col gap-3 w-60">
+                    <div className="flex flex-col gap-3 w-67">
 
                         {/* TIME */}
                         <div>
@@ -155,17 +132,17 @@ const FriendsTable = () => {
                             <Segmented
                                 size="small"
                                 block
-                                value={challengeConfig.time ?? null}
+                                value={challengeConfig.time ?? ''}
                                 onChange={(v) =>
-                                    setChallengeConfig((p) => ({ ...p, time: v as number }))
+                                    setChallengeConfig((p) => ({ ...p, time: v as string }))
                                 }
                                 options={[
-                                    { label: '15s', value: 15 },
-                                    { label: '30s', value: 30 },
-                                    { label: '60s', value: 60 },
-                                    { label: '2m', value: 120 },
-                                    { label: '3m', value: 180 },
-                                    { label: '5m', value: 300 },
+                                    { label: '15s', value: '15s' },
+                                    { label: '30s', value: '30s' },
+                                    { label: '1m', value: '1m' },
+                                    { label: '2m', value: '2m' },
+                                    { label: '3m', value: '3m' },
+                                    { label: '5m', value: '5m' },
                                 ]}
                             />
                         </div>
@@ -205,9 +182,10 @@ const FriendsTable = () => {
                                         }))
                                     }
                                     options={[
-                                        { label: 'General', value: 'general' },
-                                        { label: 'Code', value: 'code' },
-                                        { label: 'Quotes', value: 'quotes' },
+                                        { label: 'Normal', value: 'normal' },
+                                        { label: 'Corporate', value: 'corporate' },
+                                        { label: 'Govt.Jobs', value: 'govt' },
+                                        { label: 'Coding', value: 'coding' },
                                     ]}
                                 />
                             </div>
@@ -232,6 +210,22 @@ const FriendsTable = () => {
         ],
     })
 
+    // console.log('friends', friends)
+
+    const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
+    // console.log('isTest', isTest)
+
+    useEffect(() => {
+        if (friends?.data?.length > 0) {
+            socket.emit("presence:get_friends_status", { friendIds: friends?.data?.map((dt: any) => dt.id) }, (res: { ok: boolean; onlineFriends: string[]; busyFriends: string[] }) => {
+                if (!res?.ok) return;
+
+                setOnlineFriends(res.onlineFriends); // array of ids
+                setBusyFriends(res.busyFriends);     // array of ids
+            });
+        }
+    }, [friends])
+
     return (
         <div className="flex w-full overflow-x-auto flex-col gap-5">
             {/* ================= TABLE ================= */}
@@ -254,15 +248,23 @@ const FriendsTable = () => {
                     {!isFriendsLoading &&
                         friends?.data?.map((dt: any, index: number) => (
                             <tr key={index} className="text-gray-300">
-                                <td>{dt.name}</td>
+                                <td className='flex flex-col'>
+                                    <div className='flex items-center gap-1.5'>
+                                        <span title={onlineFriends.includes(dt.id) ? 'Online' : 'Offline'} className={`${onlineFriends.includes(dt.id) ? 'bg-success' : 'bg-error'} w-2 h-2 rounded-full`} />
+                                        {dt.name}
+                                    </div>
+                                    {/* {isTest && <span className='text-[12px] text-gray-400'>{dt.email}</span>} */}
+                                    {/* {dt.id} */}
+                                </td>
                                 <td>{dt.friends}</td>
-                                <td>{dt.followers}</td>
-                                <td>{dt.following}</td>
+                                {/* <td>{dt.followers}</td>
+                                <td>{dt.following}</td> */}
                                 <td>{dt.totalTests}</td>
-                                <td>{dt.wpm}</td>
-                                <td>{dt.accuracy}</td>
-                                {/* <td className="flex justify-center">
+                                <td title="Average Net WPM">{dt.avgNetWpm}</td>
+                                <td title="Average Accuracy">{dt.accuracy}%</td>
+                                <td>
                                     <Dropdown
+                                        disabled={!onlineFriends.includes(dt.id)}
                                         open={openForUser === dt.id}
                                         onOpenChange={(open) => {
                                             setOpenForUser(open ? dt.id : null)
@@ -277,12 +279,12 @@ const FriendsTable = () => {
                                             ) : (
                                                 <ChallengeIcon
                                                     className="cursor-pointer"
-                                                    style={{ fill: '#B65D1D' }}
+                                                    style={{ fill: onlineFriends.includes(dt.id) ? '#B65D1D' : '#666666' }}
                                                 />
                                             )}
                                         </span>
                                     </Dropdown>
-                                </td> */}
+                                </td>
                             </tr>
                         ))}
                 </tbody>

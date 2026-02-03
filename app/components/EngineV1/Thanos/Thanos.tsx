@@ -28,6 +28,7 @@ import { setActiveMenu } from '@/slices/featuresSelectorSlice'
 import { FaRedoAlt } from 'react-icons/fa'
 import { getSocket } from '@/lib/socket'
 import { addTimelinePoint } from '@/slices/challengeResultSlice'
+import { clearIncomingMatch, stopRunningChallenge } from '@/slices/challengeSlice'
 
 interface TypedChar {
     char: string
@@ -54,7 +55,7 @@ const Thanos = () => {
     const { isLoggedInUser } = useSelector(
         (state: RootState) => state.auth
     )
-    console.log('isLoggedInUser', isLoggedInUser, challengeActive, matchId, matchStarted);
+    // console.log('isLoggedInUser', isLoggedInUser, challengeActive, matchId, matchStarted, test);
 
     const socket = getSocket()
 
@@ -69,9 +70,9 @@ const Thanos = () => {
                 netWPM,
             } = testRef.current
 
-            console.log('testRef.current', testRef.current);
+            // console.log('testRef.current', testRef.current);
             if (!testRef.current.isRunning) return
-            console.log('match.service loaded for socket', socket.id)
+            // console.log('match.service loaded for socket', socket.id)
 
             socket.emit('match:progress', {
                 matchId,
@@ -116,6 +117,7 @@ const Thanos = () => {
 
     const sentenceListPool = getWords(language, difficulty as Difficulty)
 
+    // console.log('selected', selected, test)
     const customLines = customText
         ? customText
             .split('\n')
@@ -227,8 +229,9 @@ const Thanos = () => {
     const finalizeTest = (elapsedSeconds: number) => {
         dispatch(stopTest())
         socket.emit('presence:free')
+        dispatch(clearIncomingMatch())
+        dispatch(stopRunningChallenge())
 
-        alert(`challengeActive: ${challengeActive}`)
         dispatch(completeTest())
 
         if (!challengeActive) {
@@ -252,7 +255,7 @@ const Thanos = () => {
 
         // }
 
-        console.log('testRef.current', testRef.current)
+        // console.log('testRef.current', testRef.current)
         // 🔴 CHALLENGE FLOW
         socket.emit('match:complete', {
             matchId,
@@ -284,6 +287,9 @@ const Thanos = () => {
             if (e.key === 'Escape' && test.isRunning) {
                 dispatch(calculateResult())
                 dispatch(stopTest())
+                dispatch(clearIncomingMatch())
+                dispatch(stopRunningChallenge())
+
                 hasStartedRef.current = true // prevent auto-restart
 
                 if (test && Object.keys(test).length > 0) {

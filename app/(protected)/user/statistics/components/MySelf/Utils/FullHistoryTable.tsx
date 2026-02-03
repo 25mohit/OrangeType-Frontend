@@ -25,7 +25,7 @@ const FullHistoryTable = () => {
         { label: 'Correct Words', width: '15%' },
         { label: 'Wrong Words', width: '15%' },
         { label: 'Status', width: '15%' },
-        { label: 'Result', width: '15%' },
+        { label: 'Action', width: '15%' },
     ]
     const [limit, setLimit] = useState(15);
 
@@ -205,7 +205,7 @@ const FullHistoryTable = () => {
                                                     <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm text-center">{data.completed ? <Tag color="green" variant="solid">Completed</Tag> : <Tag variant='solid' color="volcano">Not Comp.</Tag>}</td>
                                                     <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2">
                                                         <div className='flex items-center gap-4'>
-                                                            <span className='cursor-pointer text-[12px]'>View</span>
+                                                            {/* <span className='cursor-pointer text-[12px]'>View</span> */}
                                                             <div className='flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200'>
                                                                 <ShareIcon style={{ cursor: 'pointer' }} width={16} height={16} />
                                                                 <Dropdown menu={{

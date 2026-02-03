@@ -49,7 +49,7 @@ const Breadcrump = () => {
     }
 
     return (
-        <div className='border-b border-disabled h-10 flex mb-6'>
+        <div className='border-b border-disabled h-10 flex mb-4'>
             <section className='flex pb-2 max-md:gap-4 max-md:w-full max-md:overflow-auto gap-8'>
                 {
                     options?.map((option, index) => {

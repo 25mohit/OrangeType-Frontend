@@ -58,14 +58,14 @@ export const metadata: Metadata = {
 const AboutUs = () => {
   return (
     <PageLayout>
-      <div className="w-full max-w-6xl mx-auto px-4 py-16 space-y-24">
+      <div className="w-full flex flex-col gap-15 px-10 max-sm:px-5 xl:px-0 text-white my-16">
 
         {/* HERO SECTION */}
         <section className="text-center space-y-6">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-300">
+          <h1 className="text-5xl max-sm:text-3xl font-bold leading-tight">
             About <span className="text-primary">OrangeType</span>
           </h1>
-          <p className="max-w-3xl mx-auto text-lg text-gray-400">
+          <p className="text-secondary">
             OrangeType is a modern typing practice platform designed to help you
             improve speed, accuracy, and confidence — one keystroke at a time.
           </p>
@@ -192,7 +192,7 @@ const AboutUs = () => {
           <p className="text-gray-400">
             Join OrangeType and turn typing practice into a daily habit.
           </p>
-          <button className="px-8 py-3 rounded-full bg-color-primary text-black font-semibold hover:opacity-90 transition">
+          <button className="px-8 py-3 rounded-full bg-color-primary text-primary border border-primary cursor-pointer font-semibold hover:opacity-90 transition">
             Start Practicing
           </button>
         </section>

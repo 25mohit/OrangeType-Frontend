@@ -35,13 +35,11 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
             onClick={onClick}
             disabled={disabled || loading}
             className={`
-        ${small ? 'h-7' : 'h-11'}
-        ${small ? 'px-3' : 'px-6'}
-        ${small ? 'text-[12px]' : 'text-md'}
+        ${small ? 'h-7 px-3 text-[12px]' : 'h-11 px-6 text-md'}
         flex items-center justify-center ${label ? 'gap-2' : ''}
         rounded-lg
         ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}
-        ${!danger ? outlined ? 'bg-background-black border border-primary text-primary' : 'bg-primary text-white' : 'bg-error'}
+        ${!danger ? outlined ? 'bg-background-black border border-primary text-primary' : 'bg-primary text-white' : 'bg-error text-white'}
         
         font-medium
         shadow-lg
@@ -60,7 +58,7 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
             ) : (
                 <>
                     {icon && <span className="flex items-center">{icon}</span>}
-                    <span>{label}</span>
+                    <span className='whitespace-nowrap'>{label}</span>
                 </>
 
             )}

@@ -13,25 +13,25 @@ const SharpShooter = ({ className }: SharpShooterProps) => {
 
             <defs>
                 <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#071A12" />
-                    <stop offset="1" stop-color="#0B1220" />
+                    <stop offset="0" stopColor="#071A12" />
+                    <stop offset="1" stopColor="#0B1220" />
                 </linearGradient>
 
                 <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#86EFAC" />
-                    <stop offset="0.5" stop-color="#22C55E" />
-                    <stop offset="1" stop-color="#14532D" />
+                    <stop offset="0" stopColor="#86EFAC" />
+                    <stop offset="0.5" stopColor="#22C55E" />
+                    <stop offset="1" stopColor="#14532D" />
                 </linearGradient>
 
                 <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#DCFCE7" />
-                    <stop offset="0.55" stop-color="#22C55E" />
-                    <stop offset="1" stop-color="#166534" />
+                    <stop offset="0" stopColor="#DCFCE7" />
+                    <stop offset="0.55" stopColor="#22C55E" />
+                    <stop offset="1" stopColor="#166534" />
                 </linearGradient>
 
                 <filter id={`${id}-softShadow`} x="-30%" y="-30%" width="160%" height="160%">
                     <feDropShadow dx="0" dy="14" stdDeviation="16"
-                        flood-color="#000" flood-opacity="0.40" />
+                        floodColor="#000" floodOpacity="0.40" />
                 </filter>
 
                 <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
@@ -47,9 +47,9 @@ const SharpShooter = ({ className }: SharpShooterProps) => {
             <g filter={`url(#${id}-softShadow)`}>
                 <circle cx="256" cy="256" r="220" fill={`url(#${id}-bg)`} />
                 <circle cx="256" cy="256" r="220"
-                    fill="none" stroke={`url(#${id}-ring)`} stroke-width="18" />
+                    fill="none" stroke={`url(#${id}-ring)`} strokeWidth="18" />
                 <circle cx="256" cy="256" r="192"
-                    fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2" />
+                    fill="none" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="2" />
             </g>
 
             
@@ -57,36 +57,36 @@ const SharpShooter = ({ className }: SharpShooterProps) => {
                 <circle cx="256" cy="256" r="132"
                     fill="#06140E"
                     stroke="#22C55E"
-                    stroke-opacity="0.55"
-                    stroke-width="8" />
+                    strokeOpacity="0.55"
+                    strokeWidth="8" />
 
                 <circle cx="256" cy="256" r="102"
                     fill="none"
                     stroke="#FFFFFF"
-                    stroke-opacity="0.08"
-                    stroke-width="2" />
+                    strokeOpacity="0.08"
+                    strokeWidth="2" />
 
                 <circle cx="256" cy="256" r="88"
                     fill="none"
                     stroke="#86EFAC"
-                    stroke-opacity="0.22"
-                    stroke-width="6" />
+                    strokeOpacity="0.22"
+                    strokeWidth="6" />
 
                 <circle cx="256" cy="256" r="58"
                     fill="none"
                     stroke="#86EFAC"
-                    stroke-opacity="0.26"
-                    stroke-width="6" />
+                    strokeOpacity="0.26"
+                    strokeWidth="6" />
 
                 <circle cx="256" cy="256" r="28"
                     fill="none"
                     stroke="#86EFAC"
-                    stroke-opacity="0.30"
-                    stroke-width="6" />
+                    strokeOpacity="0.30"
+                    strokeWidth="6" />
 
                 
-                <g stroke="#DCFCE7" stroke-opacity="0.42"
-                    stroke-width="6" stroke-linecap="round">
+                <g stroke="#DCFCE7" strokeOpacity="0.42"
+                    strokeWidth="6" strokeLinecap="round">
                     <path d="M256 124v46" />
                     <path d="M256 342v46" />
                     <path d="M124 256h46" />

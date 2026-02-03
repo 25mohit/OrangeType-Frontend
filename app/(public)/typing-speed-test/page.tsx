@@ -1,11 +1,13 @@
 // app/(public)/typing-speed-test/page.tsx
+import PageLayout from "@/app/Layout/PageLayout";
 import TypingSpeedClient from "./TypingSpeedClient";
 
-const CONTAINER = "max-w-4xl mx-auto px-10 max-sm:px-5 py-10 xl:px-0";
+const CONTAINER = "w-full flex flex-col gap-15 px-10 max-sm:px-5 xl:px-0 ";
 
 export default function TypingSpeedTestPage() {
     return (
-        <main className={`${CONTAINER} flex flex-col gap-8 bg-black text-gray-300`}>
+        <PageLayout>
+        <main className={`${CONTAINER} my-16 text-gray-300`}>
 
             {/* ================= FAQ SCHEMA ================= */}
             <script
@@ -231,6 +233,7 @@ keyboard proficiency, productivity, and improvement over time.`}
 
             </section>
         </main>
+        </PageLayout>
     );
 }
 

@@ -7,6 +7,7 @@ interface NotificationState {
   type: "success" | "error" | "info" | "warning";
   placement: "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
   visible: boolean;
+  duration: number;
 }
 
 const initialState: NotificationState = {
@@ -15,6 +16,7 @@ const initialState: NotificationState = {
   type: "info",
   placement: "topRight",
   visible: false,
+  duration: 3,
 };
 
 const notificationSlice = createSlice({
@@ -28,6 +30,7 @@ const notificationSlice = createSlice({
         description?: string;
         type?: NotificationState["type"];
         placement?: NotificationState["placement"];
+        duration?: NotificationState["duration"];
       }>
     ) => {
       state.message = action.payload.message;
@@ -35,6 +38,7 @@ const notificationSlice = createSlice({
       state.type = action.payload.type || "info";
       state.placement = action.payload.placement || "topRight";
       state.visible = true;
+      state.duration = action.payload.duration || 3;
     },
     clearNotification: (state) => {
       state.visible = false;

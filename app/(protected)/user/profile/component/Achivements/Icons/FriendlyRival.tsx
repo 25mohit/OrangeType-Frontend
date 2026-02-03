@@ -13,25 +13,25 @@ const FriendlyRival = ({ className }: FriendlyRivalProps) => {
 
             <defs>
                 <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#0B1220" />
-                    <stop offset="1" stop-color="#020617" />
+                    <stop offset="0" stopColor="#0B1220" />
+                    <stop offset="1" stopColor="#020617" />
                 </linearGradient>
 
                 <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#C084FC" />
-                    <stop offset="0.5" stop-color="#6366F1" />
-                    <stop offset="1" stop-color="#2563EB" />
+                    <stop offset="0" stopColor="#C084FC" />
+                    <stop offset="0.5" stopColor="#6366F1" />
+                    <stop offset="1" stopColor="#2563EB" />
                 </linearGradient>
 
                 <linearGradient id={`${id}-accent`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#F3E8FF" />
-                    <stop offset="0.55" stop-color="#818CF8" />
-                    <stop offset="1" stop-color="#1D4ED8" />
+                    <stop offset="0" stopColor="#F3E8FF" />
+                    <stop offset="0.55" stopColor="#818CF8" />
+                    <stop offset="1" stopColor="#1D4ED8" />
                 </linearGradient>
 
                 <filter id={`${id}-softShadow`} x="-30%" y="-30%" width="160%" height="160%">
                     <feDropShadow dx="0" dy="14" stdDeviation="16"
-                        flood-color="#000" flood-opacity="0.45" />
+                        floodColor="#000" floodOpacity="0.45" />
                 </filter>
 
                 <filter id={`${id}-glow`} x="-55%" y="-55%" width="210%" height="210%">
@@ -47,9 +47,9 @@ const FriendlyRival = ({ className }: FriendlyRivalProps) => {
             <g filter={`url(#${id}-softShadow)`}>
                 <circle cx="256" cy="256" r="220" fill={`url(#${id}-bg)`} />
                 <circle cx="256" cy="256" r="220"
-                    fill="none" stroke={`url(#${id}-ring)`} stroke-width="18" />
+                    fill="none" stroke={`url(#${id}-ring)`} strokeWidth="18" />
                 <circle cx="256" cy="256" r="192"
-                    fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2" />
+                    fill="none" stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="2" />
             </g>
 
             
@@ -57,14 +57,14 @@ const FriendlyRival = ({ className }: FriendlyRivalProps) => {
                 <circle cx="256" cy="256" r="132"
                     fill="#020617"
                     stroke="#818CF8"
-                    stroke-opacity="0.45"
-                    stroke-width="8" />
+                    strokeOpacity="0.45"
+                    strokeWidth="8" />
 
                 <circle cx="256" cy="256" r="104"
                     fill="none"
                     stroke="#FFFFFF"
-                    stroke-opacity="0.08"
-                    stroke-width="2" />
+                    strokeOpacity="0.08"
+                    strokeWidth="2" />
 
                 
                 <g filter={`url(#${id}-glow)`}>
@@ -85,7 +85,7 @@ const FriendlyRival = ({ className }: FriendlyRivalProps) => {
                     <circle cx="256" cy="274" r="24"
                         fill="#0B1220"
                         stroke="#C7D2FE"
-                        stroke-width="3" />
+                        strokeWidth="3" />
                 </g>
 
                 
@@ -93,13 +93,13 @@ const FriendlyRival = ({ className }: FriendlyRivalProps) => {
                     <path d="M216 318c14 0 22 14 40 14s26-14 40-14"
                         fill="none"
                         stroke={`url(#${id}-accent)`}
-                        stroke-width="10"
-                        stroke-linecap="round" />
+                        strokeWidth="10"
+                        strokeLinecap="round" />
                     <path d="M226 318l10 10M276 318l-10 10"
                         stroke="#FFFFFF"
-                        stroke-opacity="0.4"
-                        stroke-width="4"
-                        stroke-linecap="round" />
+                        strokeOpacity="0.4"
+                        strokeWidth="4"
+                        strokeLinecap="round" />
                 </g>
             </g>
 

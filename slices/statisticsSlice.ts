@@ -11,6 +11,20 @@ interface statsState {
     isAchivementLoading: boolean
     achivementError: any | null
     achivement: any | null
+
+    isOrganizationStatsLoading: boolean
+    organizationStats: any | null
+    organizationStatsError: any | null
+
+    isOrganizationLeaderboardLoading: boolean
+    organizationLeaderboard: any | null
+    organizationLeaderboardError: any | null
+
+    isDetailedLeaderboardListLoading: boolean
+    detailedLeaderboardList: any | null
+    detailedLeaderboardListError: any | null
+
+    detailedLeaderboardListPagination: any | null
 }
 
 const initialState: statsState = {
@@ -19,7 +33,20 @@ const initialState: statsState = {
     statistics: [],
     isAchivementLoading: false,
     achivementError: null,
-    achivement: []
+    achivement: [],
+
+    isOrganizationStatsLoading: false,
+    organizationStats: null,
+    organizationStatsError: null,
+
+    isOrganizationLeaderboardLoading: false,
+    organizationLeaderboard: null,
+    organizationLeaderboardError: null,
+
+    isDetailedLeaderboardListLoading: false,
+    detailedLeaderboardList: null,
+    detailedLeaderboardListError: null,
+    detailedLeaderboardListPagination: null,
 };
 
 // Get User Profile
@@ -49,6 +76,55 @@ export const getUserAchivements = createAsyncThunk(
         }
     }
 );
+
+//Get Organization Stats
+export const getOrganizationStats = createAsyncThunk(
+    "statistics/getOrganizationStats",
+    async (_, thunkAPI) => {
+        try {
+            const res = await axiosInstance.get(`/api/stats/organization`);
+            return await decryptData(res.data);
+        }
+        catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch organization stats");
+        }
+    }
+);
+
+//Get Organization Leaderboard
+export const getOrganizationLeaderboard = createAsyncThunk(
+    "statistics/getOrganizationLeaderboard",
+    async (_, thunkAPI) => {
+        try {
+            const res = await axiosInstance.get(`/api/stats/leaderboard`);
+            return await decryptData(res.data);
+        }
+        catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch organization leaderboard");
+        }
+    }
+);
+
+// Get Detailed Leaderboard List
+export const getDetailedLeaderboardList = createAsyncThunk(
+    "statistics/getDetailedLeaderboardList",
+    async (params: any, thunkAPI) => {
+        try {
+            const query = new URLSearchParams(
+                Object.entries(params || {}).reduce((acc, [key, val]) => {
+                    if (val !== undefined && val !== null && val !== "") acc[key] = String(val);
+                    return acc;
+                }, {} as Record<string, string>)
+            ).toString()
+            const res = await axiosInstance.get(`/api/stats/leaderboard-detailed?${query}`);
+            return await decryptData(res.data);
+        }
+        catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch detailed leaderboard list");
+        }
+    }
+);
+
 
 // Slice
 const statisticsSlice = createSlice({
@@ -83,6 +159,45 @@ const statisticsSlice = createSlice({
             state.achivementError = action.payload as string;
         });
 
+        // Get Organization Stats
+        builder.addCase(getOrganizationStats.pending, (state) => {
+            state.isOrganizationStatsLoading = true;
+        });
+        builder.addCase(getOrganizationStats.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isOrganizationStatsLoading = false;
+            state.organizationStats = action.payload.data;
+        });
+        builder.addCase(getOrganizationStats.rejected, (state, action) => {
+            state.isOrganizationStatsLoading = false;
+            state.organizationStatsError = action.payload as string;
+        });
+
+        // Get Organization Leaderboard
+        builder.addCase(getOrganizationLeaderboard.pending, (state) => {
+            state.isOrganizationLeaderboardLoading = true;
+        });
+        builder.addCase(getOrganizationLeaderboard.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isOrganizationLeaderboardLoading = false;
+            state.organizationLeaderboard = action.payload.data;
+        });
+        builder.addCase(getOrganizationLeaderboard.rejected, (state, action) => {
+            state.isOrganizationLeaderboardLoading = false;
+            state.organizationLeaderboardError = action.payload as string;
+        });
+
+        // Get Detailed Leaderboard List
+        builder.addCase(getDetailedLeaderboardList.pending, (state) => {
+            state.isDetailedLeaderboardListLoading = true;
+        });
+        builder.addCase(getDetailedLeaderboardList.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isDetailedLeaderboardListLoading = false;
+            state.detailedLeaderboardList = action.payload.data;
+            state.detailedLeaderboardListPagination = action.payload.pagination;
+        });
+        builder.addCase(getDetailedLeaderboardList.rejected, (state, action) => {
+            state.isDetailedLeaderboardListLoading = false;
+            state.detailedLeaderboardListError = action.payload as string;
+        });
     }
 })
 
