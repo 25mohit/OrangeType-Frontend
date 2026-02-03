@@ -168,7 +168,6 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
             duration: 0,
         });
     }, [bulkUploadRes]);
-    console.log("member-isBulkUploadLoading", bulkUploadRes, isBulkUploadLoading, bulkUploadError);
 
     const validateAndPreparePreview = (rows: any[]) => {
         // ✅ limit 100
@@ -287,7 +286,6 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
 
         const validRows = preview.filter((x) => x.status === "ready");
 
-        console.log('preview', preview)
         if (!validRows.length) {
             message.error("No valid records found.");
             return;

@@ -248,7 +248,6 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
         return () => window.removeEventListener("beforeunload", handler)
     }, [requestTimer.active, incomingMatch, challengeActive, matchStarted])
 
-    console.log('requestTimer', requestTimer, incomingMatch, challengeActive, matchStarted)
     return (
         <>
             {requestTimer.active && requestTimer.toUserId && (

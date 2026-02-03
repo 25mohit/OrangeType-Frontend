@@ -129,7 +129,6 @@ const OrganizationUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {se
     dispatch(getDashboardOverview())
   }, [])
 
-  console.log('userProfile', userProfile)
   const getRoleName = (role: string) => {
     switch (role) {
       case 'org_admin':

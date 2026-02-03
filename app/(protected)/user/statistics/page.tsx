@@ -19,14 +19,14 @@ const ProfileStatistics = () => {
     },
     {
       key: '2',
-      label: 'My Self',
+      label: 'Self',
       children: <MySelf />,
     },
   ];
   const { isLoggedInUser } = useSelector(
     (state: RootState) => state.auth
   )
-  console.log('isLoggedInUser',isLoggedInUser)
+
   return (
     <div>
       {

@@ -92,7 +92,6 @@ export default function Navbar() {
     (n: any) => n.isRead === false
   );
 
-  console.log('isLoggedInUser', isLoggedInUser)
   return (
     <>
       <header className="sticky top-0 z-50 w-full">

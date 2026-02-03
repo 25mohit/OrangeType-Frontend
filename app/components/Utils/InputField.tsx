@@ -50,6 +50,7 @@ const InputField: React.FC<InputFieldProps> = ({
             : 'border-[#3A3F3C] focus:border-orange-500'
           }
           focus:border-orange-500
+          ${type === "number" ? "appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" : ""}
         `} />
       <label
         htmlFor={id}

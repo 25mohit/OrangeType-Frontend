@@ -43,7 +43,6 @@ const AccountSettings = () => {
   const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes, mobileError } = useSelector((state: RootState) => state.user);
   const { logoutResponse, checkPassLoading, isValidPassRes, passError, isUpdateRes, updatePassErr, updatePassLoad, socialRes } = useSelector((state: RootState) => state.auth);
 
-  console.log('socialRes', socialResponse, mobileError)
   useEffect(() => {
     if (socialResponse && Object.keys(socialResponse).length > 0 && socialResponse.success) {
       dispatch(showNotification({
@@ -212,7 +211,6 @@ const AccountSettings = () => {
       const previousSocialLinks = sessionStorage.getItem('v');
       let decryptedPreviousSocialLinks: Record<string, any> = {};
 
-      console.log('previousSocialLinks', previousSocialLinks)
       if (previousSocialLinks) {
         const parsed = JSON.parse(previousSocialLinks);
         const decrypted = decryptData(parsed);
@@ -221,7 +219,6 @@ const AccountSettings = () => {
           decryptedPreviousSocialLinks = decrypted as Record<string, any>;
         }
       }
-      console.log('decryptedPreviousSocialLinks', decryptedPreviousSocialLinks,  type, value)
 
       setSocialMediaLink((prev) => ({ ...prev, [type]: value }))
       sessionStorage.setItem(

@@ -73,7 +73,7 @@ interface DataType {
       },
   ]
 
-const LeaderboardUsersTable = ({ data, isLoading, pagination }: { data: DataType[], isLoading: boolean, pagination: any }) => {
+const LeaderboardUsersTable = ({ data, isLoading, pagination, onPageChange }: { data: DataType[], isLoading: boolean, pagination: any, onPageChange: (page: number, limit: number) => void }) => {
   return (
     <CardLayout className='w-full !p-2'>
         <Table<DataType>
@@ -92,6 +92,7 @@ const LeaderboardUsersTable = ({ data, isLoading, pagination }: { data: DataType
                           showTotal: (total, range) =>
                             `${range[0]}-${range[1]} of ${total} students`,
                         }}
+                        onChange={(pagination) => onPageChange(pagination.current || 1, pagination.pageSize || 10)}
                         />
     </CardLayout>
   )
