@@ -6,14 +6,13 @@ import LeaderboardUsersTable from './components/Utils/LeaderboardUsersTable'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import WPMDistributionGraph from './components/Utils/WPMDistributionGraph'
 import ButtonField from '@/app/components/Utils/ButtonField'
-import { useRouter } from 'next/navigation'
 import { AppDispatch, RootState } from '@/store/store'
 import { useDispatch, useSelector } from 'react-redux'
 import { getDetailedLeaderboardList } from '@/slices/statisticsSlice'
+import BackButton from '@/app/components/Utils/BackButton'
 
 
 const StudentLeaderboard = () => {
-    const router = useRouter()
 
     const dispatch = useDispatch<AppDispatch>();
     const { detailedLeaderboardList, isDetailedLeaderboardListLoading, detailedLeaderboardListError,detailedLeaderboardListPagination } = useSelector((state: RootState) => state.statistics);
@@ -30,7 +29,7 @@ const StudentLeaderboard = () => {
             <div className='flex gap-2'>
                 {/* goback */}
 
-            <ButtonField small label="Back" outlined onClick={() => router.push('/user/statistics')}/>
+            <BackButton />
             <h1 className="text-2xl font-bold">Leaderboard</h1>
             </div>
             <p className='text-secondary'>Track top performers in your organization</p>
