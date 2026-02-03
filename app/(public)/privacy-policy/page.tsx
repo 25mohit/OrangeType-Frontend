@@ -1,6 +1,7 @@
 import PageLayout from '@/app/Layout/PageLayout'
 import React from 'react'
 import { Metadata } from "next";
+import BackButton from '@/app/components/Utils/BackButton';
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 
@@ -52,9 +53,12 @@ const PrivacyPolicy = () => {
         <PageLayout>
             <section className="py-12 px-10 xl:px-0 max-sm:px-5 text-white">
                 {/* Title */}
-                <h1 className="text-3xl md:text-4xl font-bold text-primary mb-2">
-                    Privacy Policy
-                </h1>
+                <div className='flex gap-2 items-center mb-2'>
+                    <BackButton />
+                    <h1 className="text-3xl md:text-4xl font-bold text-primary">
+                        Privacy Policy
+                    </h1>
+                </div>
                 <p className="text-sm text-disabled mb-8">
                     Last updated: December 2025
                 </p>

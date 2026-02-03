@@ -9,7 +9,7 @@ const Unsubscribed = () => {
             <Lottie animationData={lottieUnsubscribed} loop autoplay className="w-70" />
             <div className="flex flex-col gap-1">
                 <h1 className="text-3xl font-bold text-primary">Unsubscribed</h1>
-                <p className="text-gray-500">You have been unsubscribed from the newsletter. You will no longer receive any emails from us.</p>
+                <p className="text-disabled">You have been unsubscribed from the newsletter. You will no longer receive any emails from us.</p>
             </div>
         </main>
     </div>

@@ -8,7 +8,7 @@ const BackButton = () => {
     const router = useRouter()
 
     return (
-        <ButtonField icon={<IoCaretBackOutline />} small label="Back" outlined onClick={() => router.push('/user/statistics')} />
+        <ButtonField icon={<IoCaretBackOutline />} small label="Back" outlined onClick={() => router.back()} />
     )
 }
 
