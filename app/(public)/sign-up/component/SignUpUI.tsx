@@ -21,8 +21,10 @@ import SelectField from '@/app/components/Utils/SelectField'
 import { countries } from './countriesList'
 import { FaGithub, FaGitlab, FaGoogle } from 'react-icons/fa'
 import { FaXTwitter } from 'react-icons/fa6'
-import { signIn } from 'next-auth/react'
+import { signIn, signOut } from 'next-auth/react'
 import { registerOrganization } from '@/slices/organizationSlice'
+import { hideLoader, showLoader } from '@/slices/uiSlice'
+import SocialLoginSection from '@/app/components/SocialLoginSection'
 
 type FormErrors = {
     username: boolean
@@ -269,28 +271,6 @@ const SignUpUI = () => {
         { label: 'Organization', value: 'organization' },
     ]
 
-    const handleSocialLogin = async (
-        provider: "google" | "github" | "facebook" | "gitlab" | "twitter"
-    ) => {
-        try {
-            setSocialLoading(provider)
-
-            await signIn(provider, {
-                redirect: false, // 🔑 prevents auto redirect
-            })
-        } catch (err) {
-            dispatch(
-                showNotification({
-                    message: "Social login failed",
-                    type: "error",
-                    placement: "bottomRight",
-                })
-            )
-        } finally {
-            setSocialLoading(null)
-        }
-    }
-
     return (
         <section className='flex max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-6.5rem)] pt-5 text-white max-w-7xl max-lg:flex-col-reverse max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
             <div className='w-1/2 flex flex-col justify-center max-lg:w-3/4 max-lg:mx-auto max-md:hidden'>
@@ -338,32 +318,7 @@ const SignUpUI = () => {
                         <ButtonField disabled={isLoading || isorganizationLoading} loading={isLoading || isorganizationLoading} className='w-full' onClick={onRegisterHandler} label='Create account' />
                         <span className="text-[14px] font-semibold text-gray-200">Already have an account? <Link href="login" className="text-primary">Login</Link></span>
                     </div>
-                    <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">
-                        <span className="w-full h-[0.1px] bg-gray-700" />Or sign up with
-                        <span className="w-full h-[0.1px] bg-gray-700" />
-                    </div>
-                    <div className="flex w-full items-center gap-3">
-                        {/* <Tooltip color="orange" title="Login with Google" placement="top"> */}
-                        <div onClick={() => handleSocialLogin('google')} className={`hover:text-primary ${socialLoading === 'google' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-                            <FaGoogle />
-                        </div>
-                        {/* </Tooltip> */}
-                        {/* <Tooltip color="orange" title="Login with Github" placement="top"> */}
-                        <div onClick={() => signIn('github')} className={`hover:text-primary ${socialLoading === 'github' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-                            <FaGithub />
-                        </div>
-                        {/* </Tooltip> */}
-                        {/* <Tooltip color="orange" title="Login with Gitlab" placement="top"> */}
-                        <div onClick={() => signIn('gitlab')} className={`hover:text-primary ${socialLoading === 'gitlab' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-                            <FaGitlab />
-                        </div>
-                        {/* </Tooltip> */}
-                        {/* <Tooltip color="orange" title="Login with X" placement="top"> */}
-                        <div onClick={() => signIn('twitter')} className={`hover:text-primary ${socialLoading === 'twitter' ? 'cursor-not-allowed bg-gray-700' : 'cursor-pointer'} flex-1 justify-center flex rounded-lg h-11 items-center border-gray-500 border`}>
-                            <FaXTwitter />
-                        </div>
-                        {/* </Tooltip> */}
-                    </div>
+                    <SocialLoginSection />
                 </section>
             </div>
         </section>
