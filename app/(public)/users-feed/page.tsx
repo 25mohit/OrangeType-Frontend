@@ -82,20 +82,20 @@ const UsersFeed = () => {
         <h2 className='text-2xl font-bold'>Find Friends</h2>
         <div>Grid</div>
       </div>
-      <CardLayout className='flex items-center justify-between p-3'>
-        <InputField className='w-1/4' label='Search by username or email' />
+      <CardLayout className='flex items-center justify-between  px-3 py-2'>
+        <InputField small className='w-1/4' label='Search by username or email' />
         <div className='flex items-center w-1/2 justify-between gap-5'>
-          <SelectField className='w-full' options={[]} label='Sort by' />
+          <SelectField className='w-full' options={[]} label='Sort by' value="" />
           <SelectField className='w-full' options={[]} label='WPM' />
           <SelectField className='w-full' options={[]} label='Achivements' />
-          <ButtonField label='Reset' />
+          <ButtonField small label='Reset' />
         </div>
       </CardLayout>
-      <div className='flex my-4'>
-        <section className='w-3/4 flex flex-wrap gap-4'>
+      <div className='flex my-4 gap-4'>
+        <section className='flex flex-wrap gap-4'>
           {
             users.map((user, index) => (
-              <CardLayout className='flex flex-col p-2 w-[32%]' key={index}>
+              <CardLayout className='flex flex-col p-2 w-[24%]' key={index}>
                 <div className='flex gap-3'>
                   <div className='w-1/4'>
                     <Image className='rounded-full w-full aspect-square object-cover' preview src={user.image} alt={user.name} />
@@ -107,21 +107,21 @@ const UsersFeed = () => {
                   </div>
                 </div>
                 <div className='flex border-y border-white/10 my-2 py-3 justify-between'>
-                  <div className='flex flex-col items-center w-1/4'>
+                  <div className='flex flex-col items-center flex-1'>
                     <h2>{user.netWpm}</h2>
                     <p className='text-secondary text-xs'>WPM</p>
                   </div>
-                  <div className='flex flex-col border-x border-white/10 items-center w-1/4'>
+                  <div className='flex flex-col border-x border-white/10 items-center flex-1'>
                     <h2>{user.avgAccuracy}%</h2>
                     <p className='text-secondary text-xs'>Accuracy</p>
                   </div>
-                  <div className='flex flex-col border-r border-white/10 items-center w-1/4'>
+                  <div className='flex flex-col border-r border-white/10 items-center flex-1'>
                     <h2>{user.totalTests}</h2>
                     <p className='text-secondary text-xs'>Tests</p>
                   </div>
-                  <div className='flex flex-col items-center w-1/4'>
+                  <div className='flex flex-col items-center flex-1'>
                     <h2>{user.achivements}</h2>
-                    <p className='text-secondary text-xs'>Achivements</p>
+                    <p className='text-secondary break-words text-center text-xs'>Achivements</p>
                   </div>
                 </div>
                 <div className='flex justify-end'>
@@ -131,14 +131,14 @@ const UsersFeed = () => {
             ))
           }
         </section>
-        <section className='w-1/4 flex flex-col gap-4'>
+        {/* <section className='w-1/4 flex flex-col gap-4'>
           <CardLayout className='p-2'>
             <h2 className='text-2xl font-bold'>Suggested Users</h2>
           </CardLayout>
           <CardLayout className='p-2'>
             <h2 className='text-2xl font-bold'>Similar Skill User</h2>
           </CardLayout>
-        </section>
+        </section> */}
       </div>
     </PageLayout>
   )
