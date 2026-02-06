@@ -296,3 +296,6 @@ body {
 .ant-select.dark-select .ant-select-arrow {
   color: var(--color-secondary) !important;
 }
+.ant-modal-container{
+  padding-inline: 10px !important;
+}
