@@ -1,3 +1,4 @@
+'use client'
 import React, { useId, useState } from 'react'
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 
