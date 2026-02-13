@@ -11,7 +11,7 @@ import React, { useEffect, useState } from 'react'
 import { CiGrid2V, CiGrid2H } from "react-icons/ci";
 import ResultLoading from '../test-result/loading'
 import { FaUserCircle } from 'react-icons/fa'
-import { clearFollowUserResponse, followUser, unfollowUser } from '@/slices/friendsSlice'
+import { clearFindFriends, clearFollowUserResponse, followUser, sendFriendRequest, unfollowUser } from '@/slices/friendsSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { showNotification } from '@/slices/notificationSlice'
@@ -78,7 +78,29 @@ const UsersFeed = () => {
 
   const { followUserLoading, followUserErr, followUserRes, unfollowUserLoading, unfollowUserErr, unfollowUserRes } = useSelector((state: RootState) => state.friends)
 
+  const { frndRequestLoading, frndRequestRes, frndRequestErr } = useSelector((state: RootState) => state.friends)
   console.log("followUserLoading", followUserLoading, followUserErr, followUserRes, unfollowUserLoading, unfollowUserErr, unfollowUserRes);
+
+  useEffect(() => {
+
+
+    if (frndRequestRes && Object.keys(frndRequestRes).length > 0 && frndRequestRes.success) {
+      dispatch(showNotification({
+        message: frndRequestRes.message,
+        type: "success",
+        placement: "bottomRight",
+      }))
+    }
+    if (frndRequestErr && Object.keys(frndRequestErr).length > 0) {
+      dispatch(showNotification({
+        message: frndRequestErr,
+        type: "error",
+        placement: "bottomRight",
+      }))
+      dispatch(clearFindFriends())
+    }
+
+  }, [frndRequestRes, frndRequestErr])
 
   useEffect(() => {
     if (followUserRes && Object.keys(followUserRes).length > 0) {
@@ -168,7 +190,7 @@ const UsersFeed = () => {
   console.log("pagination", pagination, users);
 
   const handleFollow = async (userId: string) => {
-    if(!isLoggedIn.user?._id) {
+    if (!isLoggedIn.user?._id) {
       message.error('Please login to follow user')
       return
     }
@@ -201,6 +223,13 @@ const UsersFeed = () => {
 
   console.log('isLoggedIn', isLoggedIn, users)
 
+  const handleAddFriend = async (userId: string) => {
+    if (!isLoggedIn.user?._id) {
+      message.error('Please login to add friend')
+      return
+    }
+    dispatch(sendFriendRequest({ friendId: userId }))
+  }
   return (
     <PageLayout>
       {loading && <ResultLoading />}
@@ -293,7 +322,7 @@ const UsersFeed = () => {
                         user.isFriend ? (
                           <ButtonField small outlined disabled className='w-1/2' label='Friends' />
                         ) : (
-                          <ButtonField small outlined className='w-1/2' label='Add Friend' />
+                          <ButtonField loading={frndRequestLoading} disabled={frndRequestLoading} onClick={() => handleAddFriend(user._id)} small outlined className='w-1/2' label='Add Friend' />
                         )
                       }
                     </div> : <div className='text-primary text-xs mx-auto text-center'>This is you</div>
