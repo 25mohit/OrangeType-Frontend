@@ -168,6 +168,10 @@ const UsersFeed = () => {
   console.log("pagination", pagination, users);
 
   const handleFollow = async (userId: string) => {
+    if(!isLoggedIn.user?._id) {
+      message.error('Please login to follow user')
+      return
+    }
     dispatch(followUser({ userId }));
     // Optimistic UI
     setUsers(prev =>
