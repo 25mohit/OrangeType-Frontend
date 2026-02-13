@@ -5,11 +5,12 @@ import SelectField from '@/app/components/Utils/SelectField'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import PageLayout from '@/app/Layout/PageLayout'
 import { decryptData } from '@/lib/encryption.server'
-import { Image, Pagination } from 'antd'
+import { Image, Pagination, Tooltip } from 'antd'
 import moment from 'moment'
 import React, { useEffect, useState } from 'react'
 import { CiGrid2V, CiGrid2H } from "react-icons/ci";
 import ResultLoading from '../test-result/loading'
+import { FaUserCircle } from 'react-icons/fa'
 
 const sortByOptions = [
   { label: 'Newest', value: 'newest' },
@@ -18,13 +19,23 @@ const sortByOptions = [
   { label: 'Least Popular', value: 'least_popular' },
 ]
 const wpmOptions = [
+  { label: 'All', value: 'all' },
+  { label: '0-50', value: '0-50' },
+  { label: '50-100', value: '50-100' },
   { label: '100-150', value: '100-150' },
   { label: '150-200', value: '150-200' },
   { label: '200-250', value: '200-250' },
-  { label: '250-300', value: '250-300' },
 ]
 const achivementsOptions = [
+  { label: 'All', value: 'all' },
   { label: '1-10', value: '1-10' },
+  { label: '11-20', value: '11-20' },
+  { label: '21-30', value: '21-30' },
+  { label: '31-40', value: '31-40' },
+  { label: '41-50', value: '41-50' },
+  { label: '51-60', value: '51-60' },
+  { label: '61-70', value: '61-70' },
+  { label: '71-80', value: '71-80' },
 ]
 
 type PublicUsersResponse = {
@@ -44,18 +55,30 @@ const UsersFeed = () => {
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(16)
+  const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
-  const [wpm, setWpm] = useState('')
-  const [achievements, setAchievements] = useState('')
+  const [wpm, setWpm] = useState('all')
+  const [achievements, setAchievements] = useState('all')
   const [sort, setSort] = useState('newest')
+  // const [searchInput, setSearchInput] = useState('')
 
   useEffect(() => {
     fetchUsers();
     // behaviour smooth
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [page, limit, search, wpm, achievements, sort]);
- 
+
   const [users, setUsers] = useState<any[]>([]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput)
+      setPage(1)
+    }, 1500)
+
+    return () => clearTimeout(timer)
+  }, [searchInput])
+
 
   const fetchUsers = async () => {
     setLoading(true)
@@ -63,17 +86,17 @@ const UsersFeed = () => {
       page: page.toString(),
       limit: limit.toString(),
       search,
-      wpm,
-      achievements,
+      wpm: wpm === 'all' ? '' : wpm,
+      achievements: achievements === 'all' ? '' : achievements,
       sort
     });
-  
+
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}api/user/public-users?${params}`);
       const data = await res.json();
       const dec = await decryptData(data) as PublicUsersResponse;
       // console.log("data", data, dec);
-    
+
       setUsers(dec?.data);
       setPagination(dec?.pagination);
       setLoading(false)
@@ -82,11 +105,11 @@ const UsersFeed = () => {
       setUsers([])
       setPagination(null)
     }
-   
+
   };
 
   console.log("pagination", pagination, users);
-  
+
 
   return (
     <PageLayout>
@@ -94,18 +117,31 @@ const UsersFeed = () => {
       <div className='flex justify-between my-4'>
         <h2 className='text-2xl font-bold'>Find Friends</h2>
         <CardLayout className='flex items-center gap-3 px-2'>
-        <CiGrid2H className={`text-xl cursor-pointer ${viewMode === 'grid' ? 'text-primary' : ''}`} onClick={() => setViewMode('grid')}/>
-        <CiGrid2V className={`text-xl cursor-pointer ${viewMode === 'list' ? 'text-primary' : ''}`} onClick={() => setViewMode('list')}/>
+          <CiGrid2H className={`text-xl cursor-pointer ${viewMode === 'grid' ? 'text-primary' : ''}`} onClick={() => setViewMode('grid')} />
+          <CiGrid2V className={`text-xl cursor-pointer ${viewMode === 'list' ? 'text-primary' : ''}`} onClick={() => setViewMode('list')} />
 
         </CardLayout>
       </div>
       <div className='flex items-center justify-between my-1'>
-        <InputField small className='w-1/4' label='Search by username or email' />
+        <InputField
+          small
+          className='w-1/4'
+          label='Search by username or email'
+          value={searchInput}
+          onChange={(e: any) => setSearchInput(e.target.value)}
+        />
         <div className='flex items-center w-1/2 justify-end gap-5'>
           <SelectField onChange={(e) => setSort(e.target.value)} value={sort} className='w-fit' options={sortByOptions} label='Sort by' />
           <SelectField onChange={(e) => setWpm(e.target.value)} value={wpm} className='w-fit' options={wpmOptions} label='WPM' />
           <SelectField onChange={(e) => setAchievements(e.target.value)} value={achievements} className='w-[20%]' options={achivementsOptions} label='Achivements' />
-          <ButtonField small label='Reset' />
+          <ButtonField small label='Reset' onClick={() => {
+            setSearch('')
+            setSearchInput('')
+            setWpm('all')
+            setAchievements('all')
+            setSort('newest')
+            setPage(1)
+          }} />
         </div>
       </div>
       <div className='flex flex-col my-4 gap-4'>
@@ -115,13 +151,20 @@ const UsersFeed = () => {
               <CardLayout className='flex flex-col p-3 w-[24%]' key={index}>
                 <div className='flex gap-3'>
                   <div className='w-1/4'>
-                    <Image className='rounded-full w-full aspect-square object-cover' preview src={user.image} alt={user.name} />
+                    {
+                      user.avatar ? <Image className='rounded-full w-full aspect-square object-cover' preview src={`${process.env.NEXT_PUBLIC_AWS_S3_ENDPOINT}${user.avatar}`} alt={user.name} />
+                        : <FaUserCircle className='w-full h-full text-disabled' />
+                    }
                   </div>
                   <div className='w-3/4 flex flex-col gap-1'>
                     <div className='mb-2'>
-                    { user.name && <h3>{user.name}</h3> }
-                    <h3>{user.username}</h3>
-                    <p className='text-sm'>{user.totalTests}</p>
+                      {user.name && <h3>{user.name}</h3>}
+                      <h3>{user.username}</h3>
+                      <div className='w-fit'>
+                        <Tooltip title="Total Tests">
+                          <p className='text-sm'>{user.totalTests}</p>
+                        </Tooltip>
+                      </div>
                     </div>
                     <p className='text-secondary text-xs'>{moment(user.createdAt).format('DD/MM/YYYY')}</p>
                     <p className='text-secondary text-xs break-all'>{user.email}</p>
@@ -132,7 +175,7 @@ const UsersFeed = () => {
                     <h2>{user.netWpm}</h2>
                     <p className='text-secondary text-xs'>WPM</p>
                   </div>
-                 <div className='flex flex-col border-x border-white/10 items-center flex-1 px-2'>
+                  <div className='flex flex-col border-x border-white/10 items-center flex-1 px-2'>
                     <h2>{user.avgAccuracy?.toFixed(2)}%</h2>
                     <p className='text-secondary text-xs'>Accuracy</p>
                   </div>
@@ -141,13 +184,13 @@ const UsersFeed = () => {
                     <p className='text-secondary text-xs'>Tests</p>
                   </div> */}
                   <div className='flex flex-col items-center flex-1 px-2'>
-                    <h2>{user.achivements}</h2>
-                    <p className='text-secondary break-all text-center text-xs'>Achivements</p>
+                    <h2>{user.achievements}</h2>
+                    <p className='text-secondary break-all text-center text-xs'>Achivement</p>
                   </div>
                 </div>
                 <div className='flex justify-between gap-3'>
-                <ButtonField small outlined className='w-[32%] border-success text-success' label='View' />
-                <ButtonField small outlined className='w-[32%] border-warning text-warning' label='Follow' />
+                  <ButtonField small outlined className='w-[32%] border-success text-success' label='View' />
+                  <ButtonField small outlined className='w-[32%] border-warning text-warning' label='Follow' />
                   <ButtonField small outlined className='w-[32%]' label='Add Friend' />
                 </div>
               </CardLayout>
@@ -155,16 +198,16 @@ const UsersFeed = () => {
           }
         </section>
         <div className='my-4'>
-        <Pagination className="flex justify-end"
-          current={page}
-          pageSize={limit}
-          total={pagination?.total || 0}
-          showSizeChanger
-          pageSizeOptions={['6', '12', '24', '48']}
-          onChange={(newPage, newLimit) => {
-            setPage(newPage);
-            setLimit(newLimit);
-          }}/>
+          <Pagination className="flex justify-end"
+            current={page}
+            pageSize={limit}
+            total={pagination?.total || 0}
+            showSizeChanger
+            pageSizeOptions={['6', '12', '24', '48']}
+            onChange={(newPage, newLimit) => {
+              setPage(newPage);
+              setLimit(newLimit);
+            }} />
         </div>
         {/* <section className='w-1/4 flex flex-col gap-4'>
           <CardLayout className='p-2'>
