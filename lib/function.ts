@@ -2,6 +2,7 @@ import moment from "moment";
 import { decryptData } from "./encryption.server";
 export type LoggedInUser = {
     id: string
+    _id?:string
     username: string
     email: string
     mobile?: string | null

@@ -16,6 +16,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { showNotification } from '@/slices/notificationSlice'
 import axiosInstance from '@/lib/axios'
+import { checkLoginStatus, LoginStatus } from '@/lib/function'
 
 const sortByOptions = [
   { label: 'Newest', value: 'newest' },
@@ -65,6 +66,11 @@ const UsersFeed = () => {
   const [wpm, setWpm] = useState('all')
   const [achievements, setAchievements] = useState('all')
   const [sort, setSort] = useState('newest')
+  const [isLoggedIn, setIsLoggedIn] = useState<LoginStatus>({
+    user: null,
+    isLoggedIn: false,
+    token: null,
+  })
   const [actionLoading, setActionLoading] = useState<string | null>(null)
 
   // const [searchInput, setSearchInput] = useState('')
@@ -181,6 +187,16 @@ const UsersFeed = () => {
     );
   }
 
+  useEffect(() => {
+    const checkLogin = async () => {
+      const loginStatus = await checkLoginStatus()
+      setIsLoggedIn(loginStatus || { user: null, isLoggedIn: false, token: null })
+    }
+    checkLogin()
+  }, [])
+
+  console.log('isLoggedIn', isLoggedIn, users)
+
   return (
     <PageLayout>
       {loading && <ResultLoading />}
@@ -259,17 +275,26 @@ const UsersFeed = () => {
                       <p className='text-secondary break-all text-center text-xs'>Achivement</p>
                     </div>
                   </div>
-                  <div className='flex justify-between gap-3'>
-                    {/* <ButtonField small outlined className='w-[32%] border-success text-success' label='View' /> */}
-                    {
-                      user.follow ? (
-                        <ButtonField loading={unfollowUserLoading} disabled={unfollowUserLoading} onClick={() => handleUnfollow(user._id)} className='!text-error !border-error w-1/2' small outlined label='Unfollow' />
-                      ) : (
-                        <ButtonField loading={followUserLoading} disabled={followUserLoading} onClick={() => handleFollow(user._id)} small outlined className='w-1/2 border-warning text-warning' label='Follow' />
-                      )
-                    }
-                    <ButtonField small outlined className='w-1/2' label='Add Friend' />
-                  </div>
+                  {
+                    isLoggedIn.user?._id !== user._id ? <div className='flex justify-between gap-3'>
+                      {/* <ButtonField small outlined className='w-[32%] border-success text-success' label='View' /> */}
+                      {
+                        user.follow ? (
+                          <ButtonField loading={unfollowUserLoading} disabled={unfollowUserLoading} onClick={() => handleUnfollow(user._id)} className='!text-error !border-error w-1/2' small outlined label='Unfollow' />
+                        ) : (
+                          <ButtonField loading={followUserLoading} disabled={followUserLoading} onClick={() => handleFollow(user._id)} small outlined className='w-1/2 border-warning text-warning' label='Follow' />
+                        )
+                      }
+                      {
+                        user.isFriend ? (
+                          <ButtonField small outlined disabled className='w-1/2' label='Friends' />
+                        ) : (
+                          <ButtonField small outlined className='w-1/2' label='Add Friend' />
+                        )
+                      }
+                    </div> : <div className='text-primary text-xs mx-auto text-center'>This is you</div>
+                  }
+
                 </div>
               </CardLayout>
             ))
