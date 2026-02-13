@@ -79,11 +79,8 @@ const UsersFeed = () => {
   const { followUserLoading, followUserErr, followUserRes, unfollowUserLoading, unfollowUserErr, unfollowUserRes } = useSelector((state: RootState) => state.friends)
 
   const { frndRequestLoading, frndRequestRes, frndRequestErr } = useSelector((state: RootState) => state.friends)
-  console.log("followUserLoading", followUserLoading, followUserErr, followUserRes, unfollowUserLoading, unfollowUserErr, unfollowUserRes);
 
   useEffect(() => {
-
-
     if (frndRequestRes && Object.keys(frndRequestRes).length > 0 && frndRequestRes.success) {
       dispatch(showNotification({
         message: frndRequestRes.message,
@@ -174,7 +171,6 @@ const UsersFeed = () => {
       const res = await axiosInstance.get(`/api/user/public-users?${params}`);
       // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}api/user/public-users?${params}`);
       const dec = await decryptData(res.data) as PublicUsersResponse;
-      // console.log("data", data, dec);
 
       setUsers(dec?.data);
       setPagination(dec?.pagination);
@@ -186,8 +182,6 @@ const UsersFeed = () => {
     }
 
   };
-
-  console.log("pagination", pagination, users);
 
   const handleFollow = async (userId: string) => {
     if (!isLoggedIn.user?._id) {
@@ -220,8 +214,6 @@ const UsersFeed = () => {
     }
     checkLogin()
   }, [])
-
-  console.log('isLoggedIn', isLoggedIn, users)
 
   const handleAddFriend = async (userId: string) => {
     if (!isLoggedIn.user?._id) {

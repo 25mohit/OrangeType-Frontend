@@ -116,7 +116,6 @@ const FriendsTable = () => {
         )
         dispatch(setChallengeSelectionData({ time, difficulty, category }))
     }
-    // console.log('challengeConfig', challengeConfig)
 
     const getChallengeMenu = (dt: any): MenuProps => ({
         items: [
@@ -209,11 +208,6 @@ const FriendsTable = () => {
             },
         ],
     })
-
-    // console.log('friends', friends)
-
-    const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
-    // console.log('isTest', isTest)
 
     useEffect(() => {
         if (friends?.data?.length > 0) {

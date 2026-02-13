@@ -86,9 +86,8 @@ export const registerOrganization = createAsyncThunk(
 
             return await decryptData(res.data);
         } catch (error: any) {
-            console.log('error', error)
             const decrypt = await decryptData<DecryptedError>(error.response.data)
-            console.log('decrypt', decrypt)
+
             return thunkAPI.rejectWithValue(decrypt?.message || "Unable to register organization");
         }
     }

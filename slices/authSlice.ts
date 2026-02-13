@@ -74,8 +74,6 @@ export const registerUser = createAsyncThunk(
             const res = await axiosInstance.post("/api/auth/register", data);
             return await decryptData(res.data);
         } catch (error: any) {
-
-            console.log('error', error)
             if (error.response.data.message !== null) {
                 return thunkAPI.rejectWithValue(error.response.data.message);
             } else {
