@@ -26,11 +26,12 @@ const sortByOptions = [
 ]
 const wpmOptions = [
   { label: 'All', value: 'all' },
-  { label: '0-50', value: '0-50' },
-  { label: '50-100', value: '50-100' },
-  { label: '100-150', value: '100-150' },
-  { label: '150-200', value: '150-200' },
-  { label: '200-250', value: '200-250' },
+  { label: '0-30', value: '0-30' },
+  { label: '30-60', value: '30-60' },
+  { label: '60-90', value: '60-90' },
+  { label: '90-120', value: '90-120' },
+  { label: '120-150', value: '120-150' },
+  { label: '150-180', value: '150-180' },
 ]
 const achivementsOptions = [
   { label: 'All', value: 'all' },
@@ -225,7 +226,7 @@ const UsersFeedUI = () => {
   return (
     <PageLayout>
       {loading && <ResultLoading />}
-      <div className='flex justify-between my-4'>
+      <div className='flex px-10 xl:px-0 max-sm:px-5 justify-between my-4'>
         <h2 className='text-2xl font-bold'>Find Friends</h2>
         {/* <CardLayout className='flex items-center gap-3 px-2'>
           <CiGrid2H className={`text-xl cursor-pointer ${viewMode === 'grid' ? 'text-primary' : ''}`} onClick={() => setViewMode('grid')} />
@@ -233,18 +234,18 @@ const UsersFeedUI = () => {
 
         </CardLayout> */}
       </div>
-      <div className='flex items-center justify-between my-1'>
+      <div className='flex max-sm:border max-sm:mx-4 max-sm:p-2 max-sm:rounded-lg border-white/10 max-lg:flex-col gap-4 px-10 xl:px-0 max-sm:px-5 items-center justify-between my-1'>
         <InputField
           small
-          className='w-1/4'
+          className='w-1/4 max-lg:w-full'
           label='Search by username or email'
           value={searchInput}
           onChange={(e: any) => setSearchInput(e.target.value)}
         />
-        <div className='flex items-center w-1/2 justify-end gap-5'>
+        <div className='flex max-lg:w-full max-lg:justify-center max-sm:flex-wrap items-center w-1/2 justify-end gap-5'>
           <SelectField onChange={(e) => setSort(e.target.value)} value={sort} className='w-fit' options={sortByOptions} label='Sort by' />
           <SelectField onChange={(e) => setWpm(e.target.value)} value={wpm} className='w-fit' options={wpmOptions} label='WPM' />
-          <SelectField onChange={(e) => setAchievements(e.target.value)} value={achievements} className='w-[20%]' options={achivementsOptions} label='Achivements' />
+          <SelectField onChange={(e) => setAchievements(e.target.value)} value={achievements} className='w-[20%] max-sm:w-1/4' options={achivementsOptions} label='Achivements' />
           <ButtonField small label='Reset' onClick={() => {
             setSearch('')
             setSearchInput('')
@@ -255,11 +256,15 @@ const UsersFeedUI = () => {
           }} />
         </div>
       </div>
-      <div className='flex flex-col my-4 gap-4'>
-        <section className='flex flex-wrap gap-4'>
+      <div className='flex px-10 xl:px-0 max-sm:px-5 flex-col my-4 gap-4'>
+        <section className='grid gap-4
+    grid-cols-1
+    md:grid-cols-2
+    lg:grid-cols-3
+    xl:grid-cols-4'>
           {
             users?.map((user, index) => (
-              <CardLayout className='flex flex-col justify-between p-3 w-[24%]' key={index}>
+              <CardLayout className='flex flex-col justify-between p-3 h-full ' key={index}>
                 <div className='flex gap-3'>
                   <div className='w-1/4'>
                     {
@@ -326,7 +331,7 @@ const UsersFeedUI = () => {
           }
         </section>
         <div className='my-4'>
-          <Pagination className="flex justify-end"
+          <Pagination className="flex max-sm:justify-center justify-end"
             current={page}
             pageSize={limit}
             total={pagination?.total || 0}
