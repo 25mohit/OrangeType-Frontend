@@ -115,7 +115,7 @@ export default function Navbar() {
 
             {/* Right */}
             <div className="flex text-white/70 gap-4">
-            <Link href="/users-feed">Feed</Link>
+            <Link className="text-sm" href="/users-feed">feed</Link>
             {(isLoggedIn && isLoggedInUser) ?
               <>
                 <div className={`flex max-sm:hidden w-fit gap-3 h-fit ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>

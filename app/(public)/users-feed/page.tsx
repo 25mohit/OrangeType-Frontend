@@ -5,12 +5,17 @@ import SelectField from '@/app/components/Utils/SelectField'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
 import PageLayout from '@/app/Layout/PageLayout'
 import { decryptData } from '@/lib/encryption.server'
-import { Image, Pagination, Tooltip } from 'antd'
+import { Image, message, Pagination, Tooltip } from 'antd'
 import moment from 'moment'
 import React, { useEffect, useState } from 'react'
 import { CiGrid2V, CiGrid2H } from "react-icons/ci";
 import ResultLoading from '../test-result/loading'
 import { FaUserCircle } from 'react-icons/fa'
+import { clearFollowUserResponse, followUser, unfollowUser } from '@/slices/friendsSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import { AppDispatch, RootState } from '@/store/store'
+import { showNotification } from '@/slices/notificationSlice'
+import axiosInstance from '@/lib/axios'
 
 const sortByOptions = [
   { label: 'Newest', value: 'newest' },
@@ -60,7 +65,53 @@ const UsersFeed = () => {
   const [wpm, setWpm] = useState('all')
   const [achievements, setAchievements] = useState('all')
   const [sort, setSort] = useState('newest')
+  const [actionLoading, setActionLoading] = useState<string | null>(null)
+
   // const [searchInput, setSearchInput] = useState('')
+  const dispatch = useDispatch<AppDispatch>()
+
+  const { followUserLoading, followUserErr, followUserRes, unfollowUserLoading, unfollowUserErr, unfollowUserRes } = useSelector((state: RootState) => state.friends)
+
+  console.log("followUserLoading", followUserLoading, followUserErr, followUserRes, unfollowUserLoading, unfollowUserErr, unfollowUserRes);
+
+  useEffect(() => {
+    if (followUserRes && Object.keys(followUserRes).length > 0) {
+      // dispatch(showNotification({
+      //   message: followUserRes.message,
+      //   type: 'success',
+      //   placement: 'bottomRight',
+      // }))
+      if (followUserRes.success) {
+        message.success(followUserRes.message)
+        // fetchUsers();
+      } else {
+        message.error(followUserRes.message)
+      }
+      dispatch(clearFollowUserResponse())
+    }
+    if (followUserErr && followUserErr?.length && followUserErr !== null) {
+      message.error(followUserErr)
+      dispatch(clearFollowUserResponse())
+
+      // rollback
+      setUsers(prev =>
+        prev.map(u =>
+          u._id === followUserRes?.userId
+            ? { ...u, follow: false }
+            : u
+        )
+      )
+    }
+    if (unfollowUserRes && Object.keys(unfollowUserRes).length > 0) {
+      message.error(unfollowUserRes.message)
+      dispatch(clearFollowUserResponse())
+      // fetchUsers();
+    }
+    if (unfollowUserErr && unfollowUserErr?.length && unfollowUserErr !== null) {
+      message.error(unfollowUserErr)
+      dispatch(clearFollowUserResponse())
+    }
+  }, [followUserRes, followUserErr, unfollowUserRes, unfollowUserErr])
 
   useEffect(() => {
     fetchUsers();
@@ -92,9 +143,9 @@ const UsersFeed = () => {
     });
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}api/user/public-users?${params}`);
-      const data = await res.json();
-      const dec = await decryptData(data) as PublicUsersResponse;
+      const res = await axiosInstance.get(`/api/user/public-users?${params}`);
+      // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}api/user/public-users?${params}`);
+      const dec = await decryptData(res.data) as PublicUsersResponse;
       // console.log("data", data, dec);
 
       setUsers(dec?.data);
@@ -110,17 +161,36 @@ const UsersFeed = () => {
 
   console.log("pagination", pagination, users);
 
+  const handleFollow = async (userId: string) => {
+    dispatch(followUser({ userId }));
+    // Optimistic UI
+    setUsers(prev =>
+      prev.map(u =>
+        u._id === userId ? { ...u, follow: true } : u
+      )
+    );
+  }
+
+  const handleUnfollow = async (userId: string) => {
+    dispatch(unfollowUser({ userId }));
+
+    setUsers(prev =>
+      prev.map(u =>
+        u._id === userId ? { ...u, follow: false } : u
+      )
+    );
+  }
 
   return (
     <PageLayout>
       {loading && <ResultLoading />}
       <div className='flex justify-between my-4'>
         <h2 className='text-2xl font-bold'>Find Friends</h2>
-        <CardLayout className='flex items-center gap-3 px-2'>
+        {/* <CardLayout className='flex items-center gap-3 px-2'>
           <CiGrid2H className={`text-xl cursor-pointer ${viewMode === 'grid' ? 'text-primary' : ''}`} onClick={() => setViewMode('grid')} />
           <CiGrid2V className={`text-xl cursor-pointer ${viewMode === 'list' ? 'text-primary' : ''}`} onClick={() => setViewMode('list')} />
 
-        </CardLayout>
+        </CardLayout> */}
       </div>
       <div className='flex items-center justify-between my-1'>
         <InputField
@@ -148,7 +218,7 @@ const UsersFeed = () => {
         <section className='flex flex-wrap gap-4'>
           {
             users?.map((user, index) => (
-              <CardLayout className='flex flex-col p-3 w-[24%]' key={index}>
+              <CardLayout className='flex flex-col justify-between p-3 w-[24%]' key={index}>
                 <div className='flex gap-3'>
                   <div className='w-1/4'>
                     {
@@ -170,28 +240,36 @@ const UsersFeed = () => {
                     <p className='text-secondary text-xs break-all'>{user.email}</p>
                   </div>
                 </div>
-                <div className='flex border-y border-white/10 my-3 py-3 justify-between'>
-                  <div className='flex flex-col items-center flex-1 px-2'>
-                    <h2>{user.netWpm}</h2>
-                    <p className='text-secondary text-xs'>WPM</p>
-                  </div>
-                  <div className='flex flex-col border-x border-white/10 items-center flex-1 px-2'>
-                    <h2>{user.avgAccuracy?.toFixed(2)}%</h2>
-                    <p className='text-secondary text-xs'>Accuracy</p>
-                  </div>
-                  {/* <div className='flex flex-col border-r border-white/10 items-center flex-1 px-2'>
+                <div className=''>
+                  <div className='flex border-y border-white/10 my-3 py-3 justify-between'>
+                    <div className='flex flex-col items-center flex-1 px-2'>
+                      <h2>{user.netWpm}</h2>
+                      <p className='text-secondary text-xs'>WPM</p>
+                    </div>
+                    <div className='flex flex-col border-x border-white/10 items-center flex-1 px-2'>
+                      <h2>{user.avgAccuracy?.toFixed(2)}%</h2>
+                      <p className='text-secondary text-xs'>Accuracy</p>
+                    </div>
+                    {/* <div className='flex flex-col border-r border-white/10 items-center flex-1 px-2'>
                     <h2>{user.totalTests}</h2>
                     <p className='text-secondary text-xs'>Tests</p>
                   </div> */}
-                  <div className='flex flex-col items-center flex-1 px-2'>
-                    <h2>{user.achievements}</h2>
-                    <p className='text-secondary break-all text-center text-xs'>Achivement</p>
+                    <div className='flex flex-col items-center flex-1 px-2'>
+                      <h2>{user.achievements}</h2>
+                      <p className='text-secondary break-all text-center text-xs'>Achivement</p>
+                    </div>
                   </div>
-                </div>
-                <div className='flex justify-between gap-3'>
-                  <ButtonField small outlined className='w-[32%] border-success text-success' label='View' />
-                  <ButtonField small outlined className='w-[32%] border-warning text-warning' label='Follow' />
-                  <ButtonField small outlined className='w-[32%]' label='Add Friend' />
+                  <div className='flex justify-between gap-3'>
+                    {/* <ButtonField small outlined className='w-[32%] border-success text-success' label='View' /> */}
+                    {
+                      user.follow ? (
+                        <ButtonField loading={unfollowUserLoading} disabled={unfollowUserLoading} onClick={() => handleUnfollow(user._id)} className='!text-error !border-error w-1/2' small outlined label='Unfollow' />
+                      ) : (
+                        <ButtonField loading={followUserLoading} disabled={followUserLoading} onClick={() => handleFollow(user._id)} small outlined className='w-1/2 border-warning text-warning' label='Follow' />
+                      )
+                    }
+                    <ButtonField small outlined className='w-1/2' label='Add Friend' />
+                  </div>
                 </div>
               </CardLayout>
             ))
