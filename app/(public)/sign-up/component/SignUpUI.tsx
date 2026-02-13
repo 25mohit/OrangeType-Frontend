@@ -5,7 +5,7 @@ import Link from 'next/link'
 import InputField from '@/app/components/Utils/InputField'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
-import { checkUserName, clearAuthState, registerUser, resetRegisterState } from '@/slices/authSlice'
+import { checkUserName, clearAuthState, registerUser, resetIsValidUserName, resetRegisterState } from '@/slices/authSlice'
 import ButtonField from '@/app/components/Utils/ButtonField'
 import { showNotification } from '@/slices/notificationSlice'
 import { redirect } from 'next/navigation'
@@ -22,7 +22,7 @@ import { countries } from './countriesList'
 import { FaGithub, FaGitlab, FaGoogle } from 'react-icons/fa'
 import { FaXTwitter } from 'react-icons/fa6'
 import { signIn, signOut } from 'next-auth/react'
-import { registerOrganization } from '@/slices/organizationSlice'
+import { registerOrganization, resetOrganizationState } from '@/slices/organizationSlice'
 import { hideLoader, showLoader } from '@/slices/uiSlice'
 import SocialLoginSection from '@/app/components/SocialLoginSection'
 
@@ -114,6 +114,7 @@ const SignUpUI = () => {
     const { isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName } = useSelector((state: RootState) => state.auth);
     const { isorganizationLoading, organizationError, organizationRes } = useSelector((state: RootState) => state.organization);
 
+    console.log('socialLoading', isorganizationLoading, organizationError, organizationRes, isLoading, isValidUserName)
     useEffect(() => {
         if (isValidUserName && Object.keys(isValidUserName).length > 0) {
             if (!isValidUserName.available) {
@@ -128,6 +129,7 @@ const SignUpUI = () => {
                     type: "success",
                     placement: "bottomRight",
                 }))
+                // dispatch(resetIsValidUserName())
             }
             // dispatch(resetRegisterState())
 
@@ -148,7 +150,7 @@ const SignUpUI = () => {
             }))
             const a = encryptData({ email: signUpForm.email });
             sessionStorage.setItem('b', JSON.stringify(a));
-            dispatch(clearAuthState())
+            dispatch(resetRegisterState())
             redirect(`/login`)
         }
         if (organizationRes && Object.keys(organizationRes).length > 0 && organizationRes.success) {
@@ -159,7 +161,7 @@ const SignUpUI = () => {
             }))
             const a = encryptData({ email: signUpForm.email });
             sessionStorage.setItem('b', JSON.stringify(a));
-            dispatch(clearAuthState())
+            dispatch(resetRegisterState())
             redirect(`/login`)
         }
         if (organizationError && organizationError?.length && organizationError !== null) {
@@ -169,6 +171,7 @@ const SignUpUI = () => {
                 placement: "bottomRight",
             }))
             dispatch(resetRegisterState())
+            dispatch(resetOrganizationState())
         }
     }, [user, errorMessage, isValidUserName, organizationRes, organizationError])
 
@@ -184,9 +187,10 @@ const SignUpUI = () => {
 
             // country: false,
         }
+        console.log('newErrors', newErrors, signUpForm)
 
         // Username validation
-        if (!signUpForm.username || !isValidUserName?.available) {
+        if (!signUpForm.username ) {
             newErrors.username = true
         }
 
@@ -222,7 +226,7 @@ const SignUpUI = () => {
 
     const onRegisterHandler = () => {
         const isValid = validateForm()
-
+        console.log('isValid', isValid, signUpForm)
         if (!isValid) return
 
         if (!signUpForm.termsAndConditions) {
