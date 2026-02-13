@@ -86,7 +86,10 @@ export const registerOrganization = createAsyncThunk(
 
             return await decryptData(res.data);
         } catch (error: any) {
-            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to register organization");
+            console.log('error', error)
+            const decrypt = await decryptData<DecryptedError>(error.response.data)
+            console.log('decrypt', decrypt)
+            return thunkAPI.rejectWithValue(decrypt?.message || "Unable to register organization");
         }
     }
 );
@@ -122,7 +125,7 @@ export const getDashboardOverview = createAsyncThunk(
 // Get All Students
 export const getAllStudents = createAsyncThunk(
     "organization/getAllStudents",
-    async ({page = 1, limit = 5 }: { page?: number; limit?: number }, thunkAPI) => {
+    async ({ page = 1, limit = 5 }: { page?: number; limit?: number }, thunkAPI) => {
         try {
             const res = await axiosInstance.get(`/api/org/dashboard/students?page=${page}&limit=${limit}`);
             return await decryptData(res.data);
@@ -234,6 +237,11 @@ const organizationSlice = createSlice({
             state.memberError = null;
             state.isMemberLoading = false;
             state.bulkUploadRes = null;
+        },
+        resetOrganizationState: (state) => {
+            state.organizationError = null;
+            state.organizationRes = null;
+            state.isorganizationLoading = false;
         },
     },
     extraReducers: (builder) => {
@@ -361,6 +369,6 @@ const organizationSlice = createSlice({
     }
 })
 
-export const { resetMemberState } = organizationSlice.actions;
+export const { resetMemberState, resetOrganizationState } = organizationSlice.actions;
 export default organizationSlice.reducer;
 export const selectorganization = (state: RootState) => state.organization
