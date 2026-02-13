@@ -11,7 +11,7 @@ import React, { useEffect, useState } from 'react'
 import { CiGrid2V, CiGrid2H } from "react-icons/ci";
 import ResultLoading from '../test-result/loading'
 import { FaUserCircle } from 'react-icons/fa'
-import { clearFollowUserResponse, followUser, unfollowUser } from '@/slices/friendsSlice'
+import { clearFindFriends, clearFollowUserResponse, followUser, sendFriendRequest, unfollowUser } from '@/slices/friendsSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { showNotification } from '@/slices/notificationSlice'
@@ -78,7 +78,29 @@ const UsersFeed = () => {
 
   const { followUserLoading, followUserErr, followUserRes, unfollowUserLoading, unfollowUserErr, unfollowUserRes } = useSelector((state: RootState) => state.friends)
 
+  const { frndRequestLoading, frndRequestRes, frndRequestErr } = useSelector((state: RootState) => state.friends)
   console.log("followUserLoading", followUserLoading, followUserErr, followUserRes, unfollowUserLoading, unfollowUserErr, unfollowUserRes);
+
+  useEffect(() => {
+
+
+    if (frndRequestRes && Object.keys(frndRequestRes).length > 0 && frndRequestRes.success) {
+      dispatch(showNotification({
+        message: frndRequestRes.message,
+        type: "success",
+        placement: "bottomRight",
+      }))
+    }
+    if (frndRequestErr && Object.keys(frndRequestErr).length > 0) {
+      dispatch(showNotification({
+        message: frndRequestErr,
+        type: "error",
+        placement: "bottomRight",
+      }))
+      dispatch(clearFindFriends())
+    }
+
+  }, [frndRequestRes, frndRequestErr])
 
   useEffect(() => {
     if (followUserRes && Object.keys(followUserRes).length > 0) {
@@ -168,6 +190,10 @@ const UsersFeed = () => {
   console.log("pagination", pagination, users);
 
   const handleFollow = async (userId: string) => {
+    if (!isLoggedIn.user?._id) {
+      message.error('Please login to follow user')
+      return
+    }
     dispatch(followUser({ userId }));
     // Optimistic UI
     setUsers(prev =>
@@ -197,6 +223,13 @@ const UsersFeed = () => {
 
   console.log('isLoggedIn', isLoggedIn, users)
 
+  const handleAddFriend = async (userId: string) => {
+    if (!isLoggedIn.user?._id) {
+      message.error('Please login to add friend')
+      return
+    }
+    dispatch(sendFriendRequest({ friendId: userId }))
+  }
   return (
     <PageLayout>
       {loading && <ResultLoading />}
@@ -259,19 +292,19 @@ const UsersFeed = () => {
                 <div className=''>
                   <div className='flex border-y border-white/10 my-3 py-3 justify-between'>
                     <div className='flex flex-col items-center flex-1 px-2'>
-                      <h2>{user.netWpm}</h2>
+                      <h2 className='text-sm'>{user.netWpm}</h2>
                       <p className='text-secondary text-xs'>WPM</p>
                     </div>
                     <div className='flex flex-col border-x border-white/10 items-center flex-1 px-2'>
-                      <h2>{user.avgAccuracy?.toFixed(2)}%</h2>
+                      <h2 className='text-sm'>{user.avgAccuracy?.toFixed(2)}%</h2>
                       <p className='text-secondary text-xs'>Accuracy</p>
                     </div>
                     {/* <div className='flex flex-col border-r border-white/10 items-center flex-1 px-2'>
-                    <h2>{user.totalTests}</h2>
+                    <h2 className='text-sm'>{user.totalTests}</h2>
                     <p className='text-secondary text-xs'>Tests</p>
                   </div> */}
                     <div className='flex flex-col items-center flex-1 px-2'>
-                      <h2>{user.achievements}</h2>
+                      <h2 className='text-sm'>{user.achievements}</h2>
                       <p className='text-secondary break-all text-center text-xs'>Achivement</p>
                     </div>
                   </div>
@@ -289,7 +322,7 @@ const UsersFeed = () => {
                         user.isFriend ? (
                           <ButtonField small outlined disabled className='w-1/2' label='Friends' />
                         ) : (
-                          <ButtonField small outlined className='w-1/2' label='Add Friend' />
+                          <ButtonField loading={frndRequestLoading} disabled={frndRequestLoading} onClick={() => handleAddFriend(user._id)} small outlined className='w-1/2' label='Add Friend' />
                         )
                       }
                     </div> : <div className='text-primary text-xs mx-auto text-center'>This is you</div>
