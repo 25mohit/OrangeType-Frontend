@@ -263,19 +263,19 @@ const UsersFeed = () => {
                 <div className=''>
                   <div className='flex border-y border-white/10 my-3 py-3 justify-between'>
                     <div className='flex flex-col items-center flex-1 px-2'>
-                      <h2>{user.netWpm}</h2>
+                      <h2 className='text-sm'>{user.netWpm}</h2>
                       <p className='text-secondary text-xs'>WPM</p>
                     </div>
                     <div className='flex flex-col border-x border-white/10 items-center flex-1 px-2'>
-                      <h2>{user.avgAccuracy?.toFixed(2)}%</h2>
+                      <h2 className='text-sm'>{user.avgAccuracy?.toFixed(2)}%</h2>
                       <p className='text-secondary text-xs'>Accuracy</p>
                     </div>
                     {/* <div className='flex flex-col border-r border-white/10 items-center flex-1 px-2'>
-                    <h2>{user.totalTests}</h2>
+                    <h2 className='text-sm'>{user.totalTests}</h2>
                     <p className='text-secondary text-xs'>Tests</p>
                   </div> */}
                     <div className='flex flex-col items-center flex-1 px-2'>
-                      <h2>{user.achievements}</h2>
+                      <h2 className='text-sm'>{user.achievements}</h2>
                       <p className='text-secondary break-all text-center text-xs'>Achivement</p>
                     </div>
                   </div>
