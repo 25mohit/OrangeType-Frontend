@@ -233,6 +233,68 @@ body {
   border-color: var(--color-primary) !important;
   box-shadow: 0 0 0 2px rgba(182, 93, 29, 0.18) !important;
 }
+/* ============================
+   DARK PAGINATION (GLOBAL)
+============================ */
+
+.ant-pagination {
+  color: white !important;
+}
+/* Page buttons */
+.ant-pagination-item {
+  background: #141816 !important;
+  border: 1px solid #3A3F3C !important;
+  border-radius: 8px !important;
+}
+
+.ant-pagination-item a {
+  color: white !important;
+}
+
+/* Hover */
+.ant-pagination-item:hover {
+  border-color: var(--color-primary) !important;
+}
+
+/* Active Page */
+.ant-pagination-item-active {
+  background: rgba(182, 93, 29, 0.18) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.ant-pagination-item-active a {
+  color: var(--color-primary) !important;
+}
+
+/* Prev / Next */
+.ant-pagination-prev button,
+.ant-pagination-next button {
+  background: #141816 !important;
+  border: 1px solid #3A3F3C !important;
+  color: white !important;
+  border-radius: 8px !important;
+}
+
+/* Disabled */
+.ant-pagination-disabled button {
+  color: rgba(255,255,255,0.3) !important;
+  border-color: #2a2f2c !important;
+}
+
+/* Page size selector */
+.ant-select-selector {
+  background: #141816 !important;
+  border: 1px solid #3A3F3C !important;
+  color: white !important;
+}
+
+/* Jumper input */
+.ant-pagination-options-quick-jumper input {
+  background: #141816 !important;
+  border: 1px solid #3A3F3C !important;
+  color: white !important;
+}
+
 
 /* ============================
    DARK SELECT (DROPDOWN LIST)
