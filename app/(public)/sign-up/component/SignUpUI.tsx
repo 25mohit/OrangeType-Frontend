@@ -114,7 +114,6 @@ const SignUpUI = () => {
     const { isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName } = useSelector((state: RootState) => state.auth);
     const { isorganizationLoading, organizationError, organizationRes } = useSelector((state: RootState) => state.organization);
 
-    console.log('socialLoading', isorganizationLoading, organizationError, organizationRes, isLoading, isValidUserName)
     useEffect(() => {
         if (isValidUserName && Object.keys(isValidUserName).length > 0) {
             if (!isValidUserName.available) {
@@ -187,7 +186,6 @@ const SignUpUI = () => {
 
             // country: false,
         }
-        console.log('newErrors', newErrors, signUpForm)
 
         // Username validation
         if (!signUpForm.username ) {
@@ -226,7 +224,6 @@ const SignUpUI = () => {
 
     const onRegisterHandler = () => {
         const isValid = validateForm()
-        console.log('isValid', isValid, signUpForm)
         if (!isValid) return
 
         if (!signUpForm.termsAndConditions) {

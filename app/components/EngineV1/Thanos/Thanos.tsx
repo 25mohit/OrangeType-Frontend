@@ -55,7 +55,6 @@ const Thanos = () => {
     const { isLoggedInUser } = useSelector(
         (state: RootState) => state.auth
     )
-    // console.log('isLoggedInUser', isLoggedInUser, challengeActive, matchId, matchStarted, test);
 
     const socket = getSocket()
 
@@ -70,9 +69,7 @@ const Thanos = () => {
                 netWPM,
             } = testRef.current
 
-            // console.log('testRef.current', testRef.current);
             if (!testRef.current.isRunning) return
-            // console.log('match.service loaded for socket', socket.id)
 
             socket.emit('match:progress', {
                 matchId,
@@ -117,7 +114,6 @@ const Thanos = () => {
 
     const sentenceListPool = getWords(language, difficulty as Difficulty)
 
-    // console.log('selected', selected, test)
     const customLines = customText
         ? customText
             .split('\n')
@@ -156,7 +152,6 @@ const Thanos = () => {
     })
 
     const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
-    // console.log('buffer', buffer)
     // const currentLine = lines[0]
 
     /* Init typed chars */
@@ -255,7 +250,6 @@ const Thanos = () => {
 
         // }
 
-        // console.log('testRef.current', testRef.current)
         // 🔴 CHALLENGE FLOW
         socket.emit('match:complete', {
             matchId,
@@ -730,7 +724,6 @@ const Thanos = () => {
     }
     // const measureCanvas = document.createElement('canvas')
     // const ctx = measureCanvas.getContext('2d')!
-    // console.log('ctx', ctx);
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
     const ctxRef = useRef<CanvasRenderingContext2D | null>(null)

@@ -17,7 +17,6 @@ const ProfileFriendsTable = ({ isFriends }: { isFriends: number }) => {
         dispatch(getExistingFriends({ page: 1, limit: 10 }));
     }, [])
 
-    console.log("friends", friends);
     return (
         <div className='px-6 h-full justify-between flex flex-col items-center'>
             {

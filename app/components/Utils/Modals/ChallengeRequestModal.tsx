@@ -14,7 +14,6 @@ export default function ChallengeRequestModal() {
     // const { incomingMatch, setIncomingMatch } = useMatch()
     const [incomingMatchId, setIncomingMatchId] = useState('')
 
-    // console.log('incomingMatch', incomingMatch)
     const dispatch = useDispatch<AppDispatch>()
     const socket = getSocket()
 
@@ -25,7 +24,6 @@ export default function ChallengeRequestModal() {
 
     const { friendProfile, isFriendProfileLoading, friendProfileError } = useSelector((state: RootState) => state.friends)
     const { selected } = useSelector((state: RootState) => state.features)
-    // console.log('selected', selected, incomingMatch, incomingMatchId)
 
     useEffect(() => {
         if (incomingMatch) {
@@ -33,8 +31,6 @@ export default function ChallengeRequestModal() {
             dispatch(getFriendProfile({ friendId: incomingMatch }))
         }
     }, [incomingMatch])
-
-    // console.log('friendProfile', friendProfile, incomingMatch)
 
     const onCancel = () => {
         socket.emit("match:reject", { fromUserId: incomingMatch }, (res: any) => {
