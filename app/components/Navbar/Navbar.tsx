@@ -114,6 +114,8 @@ export default function Navbar() {
             </nav> */}
 
             {/* Right */}
+            <div className="flex text-white/70 gap-4">
+            <Link className="text-sm" href="/users-feed">feed</Link>
             {(isLoggedIn && isLoggedInUser) ?
               <>
                 <div className={`flex max-sm:hidden w-fit gap-3 h-fit ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
@@ -122,12 +124,12 @@ export default function Navbar() {
                     <BellIcon className="" />
                     {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
                   </span>
-                  <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2 text-white/70`}>
+                  <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2`}>
                     {
                       isLoggedInUser?.role === 'org_admin' ?
                         <GoOrganization className="text-2xl" />
                         :
-                        <LuUser className="text-2xl text-white/70" />
+                        <LuUser className="text-2xl" />
                     }
                     <span className="text-sm">{isLoggedInUser.username}</span>
                   </Link>
@@ -139,13 +141,14 @@ export default function Navbar() {
               </>
               :
               <Link className={`transition-opacity flex text-white items-center duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} href='/login'>
-                {
+                {/* {
                   isLoggedInUser?.role === 'org_admin' ?
                     <GoOrganization className="text-2xl" />
-                    :
-                    <LuUser className="h-5 w-5 text-white/70" />
-                }
+                    : */}
+                    <LuUser className="h-5 w-5" />
+                {/* } */}
               </Link>}
+              </div>
           </div>
           <NotificationPanel profileUrl={`/user/profile/${isLoggedInUser?.publicId || ''}`} notification={notification} open={openNotification} onClose={() => setOpenNotification(false)} />
 

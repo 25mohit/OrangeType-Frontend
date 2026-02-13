@@ -68,7 +68,6 @@ const Friends = () => {
 
   /* 🔹 Trigger search */
   // useEffect(() => {
-  //   console.log('existingSearch', existingSearch);
   //   debouncedSearch(existingSearch)
   //   return () => debouncedSearch.cancel()
   // }, [existingSearch])

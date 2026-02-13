@@ -20,7 +20,7 @@ const ProfileUpdate: React.FC<ProfileUpdateProps> = ({ isOpen, setIsOpen, setPro
     const [previewSrc, setPreviewSrc] = useState<string | null>(null)
 
     const dispatch = useDispatch<AppDispatch>();
-    const {  avatarLoading, avatarRes } = useSelector((state: RootState) => state.user);
+    const { avatarLoading, avatarRes } = useSelector((state: RootState) => state.user);
 
     useEffect(() => {
         if (avatarRes && Object.keys(avatarRes)?.length > 0) {
@@ -37,9 +37,9 @@ const ProfileUpdate: React.FC<ProfileUpdateProps> = ({ isOpen, setIsOpen, setPro
             <div className='mt-5 flex flex-col gap-8'>
                 <div className='w-30 h-30 mx-auto'>
                     {
-                        profieImg ? 
-                        <Image width="100%" height="100%" style={{ objectFit: 'cover', borderRadius: "50%" }} src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${profieImg}`} />
-                        : <GiAmericanFootballPlayer className='text-7xl text-gray-400' title="Set a Avatar" />
+                        profieImg ?
+                            <Image width="100%" height="100%" style={{ objectFit: 'cover', borderRadius: "50%" }} src={`https://orangetype-avatar.s3.ap-south-1.amazonaws.com/avatars/${profieImg}`} />
+                            : <GiAmericanFootballPlayer className='text-7xl text-gray-400' title="Set a Avatar" />
                     }
                 </div>
                 <Image.PreviewGroup
@@ -69,7 +69,7 @@ const ProfileUpdate: React.FC<ProfileUpdateProps> = ({ isOpen, setIsOpen, setPro
                         ),
                     }}
                 >
-                    <section className="justify-center flex flex-wrap gap-3">
+                    <section className="justify-center flex flex-wrap gap-1">
                         {images.map((src, index) => (
                             <div
                                 key={index}
@@ -77,7 +77,7 @@ const ProfileUpdate: React.FC<ProfileUpdateProps> = ({ isOpen, setIsOpen, setPro
                                     // setPreviewIndex(index)
                                     setPreviewSrc(src)
                                 }}
-                                className="w-20 h-20 max-sm:w-15 max-sm:h-15 aspect-square rounded-lg overflow-hidden cursor-pointer
+                                className="w-20 h-20 max-sm:w-13 max-sm:h-13 aspect-square rounded-lg overflow-hidden cursor-pointer
                  hover:scale-105 transition-transform duration-200"
                             >
                                 <Image src={src} />

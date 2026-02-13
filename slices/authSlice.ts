@@ -74,7 +74,6 @@ export const registerUser = createAsyncThunk(
             const res = await axiosInstance.post("/api/auth/register", data);
             return await decryptData(res.data);
         } catch (error: any) {
-
             if (error.response.data.message !== null) {
                 return thunkAPI.rejectWithValue(error.response.data.message);
             } else {
@@ -241,6 +240,9 @@ const authSlice = createSlice({
             state.isLoading = false;
             state.isError = false;
             state.errorMessage = null;
+            // state.isValidUserName = null;
+        },
+        resetIsValidUserName: (state) => {
             state.isValidUserName = null;
         },
     },
@@ -388,7 +390,7 @@ const authSlice = createSlice({
     },
 });
 
-export const { clearAuthState, setAuthFromStorage, logout, updateUsernameAfterUpdate, resetRegisterState } = authSlice.actions;
+export const { clearAuthState, setAuthFromStorage, logout, updateUsernameAfterUpdate, resetRegisterState, resetIsValidUserName } = authSlice.actions;
 export default authSlice.reducer;
 
 // Selector

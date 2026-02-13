@@ -27,6 +27,12 @@ interface UserState {
     isFriendProfileLoading: boolean;
     friendProfileError: string | null;
     friendProfile: any | null;
+    followUserLoading: boolean;
+    followUserErr: string | null;
+    followUserRes: any | null;
+    unfollowUserLoading: boolean;
+    unfollowUserErr: string | null;
+    unfollowUserRes: any | null;
 }
 
 const initialState: UserState = {
@@ -52,6 +58,12 @@ const initialState: UserState = {
     isFriendProfileLoading: false,
     friendProfileError: null,
     friendProfile: null,
+    followUserLoading: false,
+    followUserErr: null,
+    followUserRes: null,
+    unfollowUserLoading: false,
+    unfollowUserErr: null,
+    unfollowUserRes: null,
 };
 
 // Get Existing Friend
@@ -176,6 +188,41 @@ export const unFriend = createAsyncThunk(
     }
 );
 
+// Follow User
+export const followUser = createAsyncThunk(
+    "user/followUser",
+    async ({ userId = '' }: { userId?: string },
+        thunkAPI
+    ) => {
+        try {
+            const res = await axiosInstance.post(`/api/friend/follow/${userId}`);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            const dec = await decryptData(error.response?.data);
+
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to Follow user");
+        }
+    }
+);
+
+// Unfollow User
+export const unfollowUser = createAsyncThunk(
+    "user/unfollowUser",
+    async ({ userId = '' }: { userId?: string },
+        thunkAPI
+    ) => {
+        try {
+            const res = await axiosInstance.delete(`/api/friend/follow/${userId}`);
+
+            return await decryptData(res.data);
+        } catch (error: any) {
+            const dec = await decryptData(error.response?.data);
+
+            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to Unfollow user");
+        }
+    }
+);
 
 // Slice
 const friendsSlice = createSlice({
@@ -195,6 +242,14 @@ const friendsSlice = createSlice({
             state.rejectReqstErr = null
             state.rejectReqstRes = null
             state.searchFriendsError = null
+        },
+        clearFollowUserResponse: (state) => {
+            state.followUserLoading = false;
+            state.followUserErr = null;
+            state.followUserRes = null;
+            state.unfollowUserLoading = false;
+            state.unfollowUserErr = null;
+            state.unfollowUserRes = null;
         },
     },
     extraReducers: (builder) => {
@@ -302,10 +357,40 @@ const friendsSlice = createSlice({
             state.isError = true;
             state.unFriendErr = action.payload as string;
         })
+
+        // Follow User
+        builder.addCase(followUser.pending, (state) => {
+            state.followUserLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(followUser.fulfilled, (state, action: PayloadAction<any>) => {
+            state.followUserLoading = false;
+            state.followUserRes = action.payload;
+        });
+        builder.addCase(followUser.rejected, (state, action) => {
+            state.followUserLoading = false;
+            state.isError = true;
+            state.followUserErr = action.payload as string;
+        })
+
+        // Unfollow User
+        builder.addCase(unfollowUser.pending, (state) => {
+            state.unfollowUserLoading = true;
+            state.isError = false;
+        });
+        builder.addCase(unfollowUser.fulfilled, (state, action: PayloadAction<any>) => {
+            state.unfollowUserLoading = false;
+            state.unfollowUserRes = action.payload;
+        });
+        builder.addCase(unfollowUser.rejected, (state, action) => {
+            state.unfollowUserLoading = false;
+            state.isError = true;
+            state.unfollowUserErr = action.payload as string;
+        })
     }
 })
 
-export const { clearFindFriends, clearFriendResponse } = friendsSlice.actions;
+export const { clearFindFriends, clearFriendResponse, clearFollowUserResponse } = friendsSlice.actions;
 
 export default friendsSlice.reducer;
 export const selectFriends = (state: RootState) => state.friends

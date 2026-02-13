@@ -33,10 +33,6 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
     // const [countdown, setCountdown] = useState<number | null>(null)
     // const [matchStarted, setMatchStarted] = useState(false)
 
-    // console.log('incomingMatch', incomingMatch)
-    // console.log('matchId', matchId)
-    // console.log('countdown', countdown)
-    // console.log('matchStarted', matchStarted)
     const [requestTimer, setRequestTimer] = useState<{
         active: boolean
         counter: number
@@ -50,7 +46,6 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
         (state: RootState) => state.challenge
     )
 
-    // console.log('countdown', matchStarted, challengeActive, matchId, incomingMatch);
     const { challengeSelectionData } = useSelector((state: RootState) => state.challenge)
     const { activeMenu, selected } = useSelector((state: RootState) => state.features)
 
@@ -158,7 +153,6 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             })
 
             // socket.on('user:availability', ({ userId, available }: { userId: string, available: boolean }) => {
-            //     console.log('user:availability', userId, available)
             //     dispatch(updateAvailability({ userId, available }))
             // })
 
