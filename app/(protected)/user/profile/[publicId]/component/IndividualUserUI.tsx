@@ -129,8 +129,9 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
     return (
         <div className='flex flex-col gap-[20]'>
             <section className='flex max-md:flex-col w-full gap-[20]'>
-                <CardLayout className='px-10.5 max-md:px-5 max-md:w-full relative py-7.75 flex flex-col items-center gap-5 pb-6 w-1/2'>
+                <CardLayout className='px-10.5 max-md:px-5 max-md:w-full relative py-7.75 flex flex-col justify-between items-center gap-5 pb-6 w-1/2'>
                     {/* Logo */}
+                    <div className='flex flex-col items-center gap-5'>
                     <div className="relative w-30.5 h-30.5 cursor-pointer group">
 
                         {/* ANIMATED GRADIENT RING */}
@@ -181,7 +182,9 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
                         }
                         <span className='text-tertiary text-[12px]'>{userProfile?.email}</span>
                     </div>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 my-5 gap-4.5 w-full">
+                    </div>
+                    <div className='flex flex-col gap-8'>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4.5 w-full">
 
                         <Link href={`${userProfile?.counts.friends > 0 ? '/user/friends' : ''}`} className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                             {
@@ -218,7 +221,7 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
                     </div>
                     {
                         userProfile && Object.keys(userProfile?.socialLinks).length > 0 ?
-                            <div className='flex justify-center items-center gap-8 mb-2'>
+                            <div className='flex justify-center items-center gap-8'>
                                 <>
                                     {userProfile?.socialLinks?.twitter && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.twitter || ""}><XIcon /></Link>}
                                     {userProfile?.socialLinks?.facebook && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link>}
@@ -226,12 +229,13 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
                                 </>
                             </div>
                             :
-                            isLoading ? <div className='flex justify-center items-center gap-8 mb-2'>
+                            isLoading ? <div className='flex justify-center items-center gap-8 '>
                                 <Skeleton className='h-10.75 w-10.75' />
                                 <Skeleton className='h-10.75 w-10.75' />
                                 <Skeleton className='h-10.75 w-10.75' />
                             </div> : <></>
                     }
+                    </div>
                 </CardLayout>
                 <CardLayout className='py-2.5 max-md:w-full flex flex-col pb-6 w-1/2'>
                     <div className='flex px-6 pb-2.5 items-center justify-between border-b border-gray-500'>
