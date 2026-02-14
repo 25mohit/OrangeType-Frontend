@@ -114,7 +114,7 @@ export default function Navbar() {
             </nav> */}
 
             {/* Right */}
-            <div className="flex text-white/70 gap-4">
+            <div className="flex items-center text-white/70 gap-4 max-sm:gap-1">
             <Link className="text-sm" href="/users-feed">feed</Link>
             {(isLoggedIn && isLoggedInUser) ?
               <>
