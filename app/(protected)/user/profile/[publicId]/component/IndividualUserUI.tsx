@@ -23,6 +23,7 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
 
     const dispatch = useDispatch<AppDispatch>();
 
+    // const isLoading = true
     const { isLoading, userProfile } = useSelector((state: RootState) => state.user);
 
     const profileUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/user/profile/${publicId}`
@@ -129,68 +130,73 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
     return (
         <div className='flex flex-col gap-[20]'>
             <section className='flex max-md:flex-col w-full gap-[20]'>
-                <CardLayout className='px-10.5 max-md:px-5 max-md:w-full relative py-7.75 flex flex-col justify-between items-center gap-5 pb-6 w-1/2'>
+                <CardLayout className='px-10.5 !h-fit max-md:px-5 max-md:w-full relative py-7.75 flex flex-col justify-between items-center gap-5 pb-6 w-1/2'>
                     {/* Logo */}
-                    <div className='flex flex-col items-center gap-5'>
-                    <div className="relative w-30.5 h-30.5 cursor-pointer group">
+                    <div className='flex max-h-full flex-col items-center gap-5'>
+                        <div className="relative w-30.5 h-30.5 cursor-pointer group">
 
-                        {/* ANIMATED GRADIENT RING */}
-                        <div
-                            className=" absolute inset-0 rounded-full blur-lg"
-                            style={{
-                                background:
-                                    'conic-gradient(from 0deg, #22c55e,#4292c6, #fb923c, #ffffff, #22c55e)',
-                                animation: 'spinGradient 4s linear infinite',
-                            }}
-                        />
+                            {/* ANIMATED GRADIENT RING */}
+                            <div
+                                className=" absolute inset-0 rounded-full blur-lg"
+                                style={{
+                                    background:
+                                        'conic-gradient(from 0deg, #22c55e,#4292c6, #fb923c, #ffffff, #22c55e)',
+                                    animation: 'spinGradient 4s linear infinite',
+                                }}
+                            />
 
-                        {/* INNER CONTAINER */}
-                        <div className="relative z-10 w-full h-full rounded-full ">
-                            {!isLoading && (profieImg !== null && profieImg !== undefined) ? <ANTDImage
-                                src={`${process.env.NEXT_PUBLIC_AWS_S3_ENDPOINT}${profieImg}`}
-                                alt="User Profile Logo"
-                                className="object-cover rounded-full"
-                                height="100%"
+                            {/* INNER CONTAINER */}
+                            <div className="relative z-10 w-full h-full rounded-full ">
+                                {!isLoading && (profieImg !== null && profieImg !== undefined) ? <ANTDImage
+                                    src={`${process.env.NEXT_PUBLIC_AWS_S3_ENDPOINT}${profieImg}`}
+                                    alt="User Profile Logo"
+                                    className="object-cover rounded-full"
+                                    height="100%"
 
-                            /> : <div title='Update Profile Avatar' className='h-full flex items-center justify-center'>
-                                <GiAmericanFootballPlayer className='text-7xl opacity-75' />
-                            </div>}
+                                /> : <div title='Update Profile Avatar' className='h-full flex items-center justify-center'>
+                                    <GiAmericanFootballPlayer className='text-7xl opacity-75' />
+                                </div>}
+                            </div>
+
+                            {/* EDIT ICON */}
+                            <Tooltip title="Edit Avatar" placement='right'>
+
+                                <EditPencilIcon onClick={() => setProfileUpdateView(true)}
+                                    style={{ fill: '#ffffff' }}
+                                    className="h-6.5 w-3.5 px-0.75 transition-transform duration-200 ease-in-out hover:scale-130 rounded-lg rotate-45 absolute bottom-0.5 right-4 bg-primary z-20" />
+                            </Tooltip>
                         </div>
-
-                        {/* EDIT ICON */}
-                        <Tooltip title="Edit Avatar" placement='right'>
-
-                            <EditPencilIcon onClick={() => setProfileUpdateView(true)}
+                        <Dropdown menu={{ items: shareItems }} placement="bottomRight">
+                            <ShareIcon
+                                className="absolute right-4 top-4 cursor-pointer hover:scale-110 transition"
                                 style={{ fill: '#ffffff' }}
-                                className="h-6.5 w-3.5 px-0.75 transition-transform duration-200 ease-in-out hover:scale-130 rounded-lg rotate-45 absolute bottom-0.5 right-4 bg-primary z-20" />
-                        </Tooltip>
+                            />
+                        </Dropdown>
+                        <div className='flex flex-col gap-1 items-center'>
+                            {
+                                userProfile?.username &&
+                                    <div className='flex items-center gap-2'>
+                                        <h3 title={userProfile?.email} className='text-lg leading-none font-bold'>{userProfile?.username}</h3>
+                                        <span className='text-tertiary text-[10px]'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
+                                    </div>
+                                    
+                            }
+                            <span className='text-tertiary text-[12px]'>{userProfile?.email}</span>
+                        </div>
                     </div>
-                    <Dropdown menu={{ items: shareItems }} placement="bottomRight">
-                        <ShareIcon
-                            className="absolute right-4 top-4 cursor-pointer hover:scale-110 transition"
-                            style={{ fill: '#ffffff' }}
-                        />
-                    </Dropdown>
-                    <div className='flex flex-col gap-1 items-center'>
-                        {
-                            userProfile?.username ?
-                                <div className='flex items-center gap-2'>
-                                    <h3 title={userProfile?.email} className='text-lg leading-none font-bold'>{userProfile?.username}</h3>
-                                    <span className='text-tertiary text-[10px]'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
-                                </div>
-                                : <Skeleton className='h-5 w-25 mb-2' />
-                        }
-                        <span className='text-tertiary text-[12px]'>{userProfile?.email}</span>
-                    </div>
-                    </div>
-                    <div className='flex flex-col gap-8'>
+                    <div className='flex max-h-full flex-col gap-8'>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4.5 w-full">
 
                         <Link href={`${userProfile?.counts.friends > 0 ? '/user/friends' : ''}`} className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                             {
                                 !isLoading ?
                                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.friends}</p>
-                                    : <Skeleton className='h-5 w-10 mb-1' />
+                                    : <span className='p-2 '>
+                                        <Skeleton.Avatar active 
+                                    size="default"    
+                                    style={{ width: 'fit', height:'fit' }}
+                                    className='' />
+                                    </span>
                             }
                             <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Friends</span>
                         </Link>
@@ -198,7 +204,12 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
                             {
                                 !isLoading ?
                                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.followers}</p>
-                                    : <Skeleton className='h-5 w-10 mb-1' />
+                                    : <span className='p-2 '>
+                                        <Skeleton.Avatar active 
+                                    size="default"    
+                                    style={{ width: 'fit', height:'fit' }}
+                                    className='' />
+                                    </span>
                             }
                             <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Followers</span>
                         </div>
@@ -206,7 +217,12 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
                             {
                                 !isLoading ?
                                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.following}</p>
-                                    : <Skeleton className='h-5 w-10 mb-1' />
+                                        : <span className='p-2 '>
+                                            <Skeleton.Avatar active 
+                                        size="default"    
+                                        style={{ width: 'fit', height:'fit' }}
+                                        className='' />
+                                    </span>
                             }
                             <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Following</span>
                         </div>
@@ -214,7 +230,12 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
                             {
                                 !isLoading ?
                                     <p className='text-[16.5px] font-bold'>{userProfile?.counts.tests}</p>
-                                    : <Skeleton className='h-5 w-10 mb-1' />
+                                    : <span className='p-2 '>
+                                        <Skeleton.Avatar active 
+                                    size="default"    
+                                    style={{ width: 'fit', height:'fit' }}
+                                    className='' />
+                                    </span>
                             }
                             <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Tests</span>
                         </Link>
@@ -230,9 +251,7 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
                             </div>
                             :
                             isLoading ? <div className='flex justify-center items-center gap-8 '>
-                                <Skeleton className='h-10.75 w-10.75' />
-                                <Skeleton className='h-10.75 w-10.75' />
-                                <Skeleton className='h-10.75 w-10.75' />
+                                <span className='bg-background-black w-10.75 h-10.75 rounded-lg'></span>
                             </div> : <></>
                     }
                     </div>
@@ -240,26 +259,6 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
                 <CardLayout className='py-2.5 max-md:w-full flex flex-col pb-6 w-1/2'>
                     <div className='flex px-6 pb-2.5 items-center justify-between border-b border-gray-500'>
                         <h2 className='text-[18px] text-disabled'>Friends</h2>
-                        {/* <div ref={containerRef} className={`${isActive ? 'px-4 bg-surface rounded-lg' : ''}`}>
-                <div
-                  className={`relative transition-all duration-300 ease-in-out ${isActive ? 'w-[320px]' : 'w-50'}`}>
-                  <div
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${isActive ? 'bg-[#2B2F2D99] shadow-xl' : 'bg-[#8A441529] shadow'}`}>
-                    <SearchIcon
-                      className={`transition-colors duration-300${isActive ? 'text-white' : 'text-primary'}`}
-                      style={{ fill: isActive ? 'white' : '#B65D1D' }} />
-
-                    <input
-                      type="text"
-                      value={value}
-                      disabled={userProfile?.counts.friends === 0}
-                      onChange={(e) => setValue(e.target.value)}
-                      placeholder="Search Friends"
-                      className="w-full bg-transparent outline-none text-sm text-white placeholder:text-primary " />
-                  </div>
-                </div>
-
-              </div> */}
                     </div>
                     <ProfileFriendsTable isFriends={userProfile?.counts.friends} />
                 </CardLayout>
