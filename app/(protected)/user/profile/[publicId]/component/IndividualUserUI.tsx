@@ -32,6 +32,7 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
     const handleCopyLink = async () => {
         await navigator.clipboard.writeText(profileUrl)
     }
+    console.log('userProfile', userProfile)
     const handleNativeShare = async () => {
         if (navigator.share) {
             await navigator.share({
