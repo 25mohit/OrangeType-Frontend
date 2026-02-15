@@ -140,7 +140,7 @@ export const logoutUser = createAsyncThunk(
             sessionStorage.removeItem('m')
             sessionStorage.removeItem('u')
             sessionStorage.removeItem('v')
-            const decr = await decryptData(res.data)
+            Cookies.remove('auth_token')
 
             return res.data;
         } catch (error: any) {

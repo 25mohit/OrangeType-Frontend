@@ -25,6 +25,10 @@ interface statsState {
     detailedLeaderboardListError: any | null
 
     detailedLeaderboardListPagination: any | null
+
+    isTypingPerformanceLoading: boolean
+    typingPerformance: any | null
+    typingPerformanceError: any | null
 }
 
 const initialState: statsState = {
@@ -47,6 +51,10 @@ const initialState: statsState = {
     detailedLeaderboardList: null,
     detailedLeaderboardListError: null,
     detailedLeaderboardListPagination: null,
+
+    isTypingPerformanceLoading: false,
+    typingPerformance: null,
+    typingPerformanceError: null,
 };
 
 // Get User Profile
@@ -59,6 +67,20 @@ export const getStatisticsOverview = createAsyncThunk(
             return await decryptData(res.data);
         } catch (error: any) {
             return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch statistics");
+        }
+    }
+);
+
+// Get User Typing Performance
+export const getUserTypingPerformance = createAsyncThunk(
+    "user/getUserTypingPerformance",
+    async ({type = 'daily', metrics = 'wpm'}: {type?: string, metrics?: string}, thunkAPI) => {
+        try {
+            const res = await axiosInstance.get(`/api/stats/typing-performance?type=${type}&metric=${metrics}`);
+            return await decryptData(res.data);
+        }
+        catch (error: any) {
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to fetch typing performance");
         }
     }
 );
@@ -157,6 +179,19 @@ const statisticsSlice = createSlice({
         builder.addCase(getUserAchivements.rejected, (state, action) => {
             state.isAchivementLoading = false;
             state.achivementError = action.payload as string;
+        });
+
+        // Get User Typing Performance
+        builder.addCase(getUserTypingPerformance.pending, (state) => {
+            state.isTypingPerformanceLoading = true;
+        });
+        builder.addCase(getUserTypingPerformance.fulfilled, (state, action: PayloadAction<any>) => {
+            state.isTypingPerformanceLoading = false;
+            state.typingPerformance = action.payload;
+        });
+        builder.addCase(getUserTypingPerformance.rejected, (state, action) => {
+            state.isTypingPerformanceLoading = false;
+            state.typingPerformanceError = action.payload as string;
         });
 
         // Get Organization Stats
