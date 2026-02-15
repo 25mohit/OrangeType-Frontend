@@ -31,7 +31,25 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.request.use(
   (config) => {
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("auth_token");
+      const isRealProd =
+      process.env.NODE_ENV === "production" &&
+      process.env.NEXT_PUBLIC_APP_ENV === "production";
+
+    let token: string | null = null;
+
+      console.log('isRealProd-from-axios', isRealProd);
+    if (isRealProd) {
+      console.log('isRealProd-from-axios-if', isRealProd);
+      // 🍪 Get token from cookies in production
+      const match = document.cookie.match(
+        /(^| )auth_token=([^;]+)/
+      );
+      token = match ? match[2] : null;
+    } else {
+      console.log('isRealProd-from-axios-else', isRealProd);
+      // 💾 Get token from localStorage in dev/staging
+      token = localStorage.getItem("auth_token");
+    }
 
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
