@@ -37,16 +37,13 @@ axiosInstance.interceptors.request.use(
 
     let token: string | null = null;
 
-      console.log('isRealProd-from-axios', isRealProd);
     if (isRealProd) {
-      console.log('isRealProd-from-axios-if', isRealProd);
       // 🍪 Get token from cookies in production
       const match = document.cookie.match(
         /(^| )auth_token=([^;]+)/
       );
       token = match ? match[2] : null;
     } else {
-      console.log('isRealProd-from-axios-else', isRealProd);
       // 💾 Get token from localStorage in dev/staging
       token = localStorage.getItem("auth_token");
     }
