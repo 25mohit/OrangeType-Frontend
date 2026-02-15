@@ -1,5 +1,5 @@
 import CardLayout from '@/app/Layout/HOC/CardLayout';
-import { getStatisticsOverview } from '@/slices/statisticsSlice';
+import { getStatisticsOverview, getUserTypingPerformance } from '@/slices/statisticsSlice';
 import { AppDispatch, RootState } from '@/store/store';
 import Lottie from 'lottie-react';
 import moment from 'moment';
@@ -14,13 +14,19 @@ import { formatDuration } from '@/lib/function';
 const MySelf = () => {
     const [isSplit, setIsSplit] = useState(false)
     const [activeTimeStamp, setActiveTimeStamp] = useState('daily')
+    const [activeMetrics, setActiveMetrics] = useState('wpm')
   
     const dispatch = useDispatch<AppDispatch>();
-    const { statistics, isStatisticsLoading, statisticsError } = useSelector((state: RootState) => state.statistics);
+    const { statistics, isStatisticsLoading, statisticsError, isTypingPerformanceLoading, typingPerformance, typingPerformanceError } = useSelector((state: RootState) => state.statistics);
   
+    console.log('typingPerformance', typingPerformance, isTypingPerformanceLoading, typingPerformanceError);
     useEffect(() => {
       dispatch(getStatisticsOverview())
     }, [])
+
+    useEffect(() => {
+      dispatch(getUserTypingPerformance({type: activeTimeStamp, metrics: activeMetrics}))
+    }, [activeTimeStamp, activeMetrics])
   
   
     const radius = 45
@@ -118,9 +124,13 @@ const MySelf = () => {
         </div>
         <div>
           <CardLayout className='relative'>
-            <span className='absolute backdrop-blur-xs rounded-lg w-full h-full flex items-center justify-center text-white text-xs'>Comming Soon</span>
+            {/* <span className='absolute backdrop-blur-xs rounded-lg w-full h-full flex items-center justify-center text-white text-xs'>Comming Soon</span> */}
             <div className='flex items-center justify-between p-3'>
               <h1 className='text-[20px] font-bold'>Typing Performance</h1>
+              <div className='text-xs flex gap-4'>
+                <span className={`cursor-pointer ${activeMetrics === 'wpm' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveMetrics('wpm')}>WPM</span>
+                <span className={`cursor-pointer ${activeMetrics === 'accuracy' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveMetrics('accuracy')}>Accuracy</span>
+              </div>
               <div className='flex items-center gap-4 text-xs'>
                 <span className={`cursor-pointer ${activeTimeStamp === 'daily' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('daily')}>Daily</span>
                 <span className={`cursor-pointer ${activeTimeStamp === 'weekly' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('weekly')}>Weekly</span>
@@ -128,7 +138,7 @@ const MySelf = () => {
               </div>
             </div>
             <div className='pb-1'>
-              {isStatisticsLoading ? <div className="h-[250px] flex items-center justify-center">
+              {isTypingPerformanceLoading ? <div className="h-[350px] flex items-center justify-center">
                 <Lottie
                   animationData={lottieLoading}
                   loop
@@ -136,7 +146,7 @@ const MySelf = () => {
                   className="w-20 h-20"
                 />
               </div> :
-                <TypingPerformanceChart />
+                <TypingPerformanceChart typingPerformance={typingPerformance} />
               }
             </div>
           </CardLayout>
