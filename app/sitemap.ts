@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: baseUrl + '/about-us', lastModified: now },
         // { url: baseUrl + '/teams', lastModified: now },
         { url: baseUrl + '/write-to-us', lastModified: now },
-        { url: baseUrl + '/terms-&-conditions', lastModified: now },
+        { url: baseUrl + '/terms-and-conditions', lastModified: now },
         { url: baseUrl + '/privacy-policy', lastModified: now },
         // Add other public pages here
     ];
