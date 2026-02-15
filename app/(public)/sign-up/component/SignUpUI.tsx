@@ -310,7 +310,7 @@ const SignUpUI = () => {
                         <div className="flex flex-col w-full justify-between text-[14px]">
                             <div className="flex gap-2 items-center">
                                 <input checked={signUpForm.termsAndConditions} onChange={(e) => setSignUpForm({ ...signUpForm, 'termsAndConditions': e.target.checked })} type="checkbox" name="terms-and-conditions" id="terms-and-conditions" />
-                                <label htmlFor="terms-and-conditions">I agree to all the <Link className='text-primary' href="/terms-&-conditions">Terms</Link> and <Link className='text-primary' href="privacy-policy">Privacy Policy</Link></label>
+                                <label htmlFor="terms-and-conditions">I agree to all the <Link className='text-primary' href="/terms-and-conditions">Terms</Link> and <Link className='text-primary' href="privacy-policy">Privacy Policy</Link></label>
                             </div>
                             {errors.termsAndConditions && <span className="text-error text-xs">Please agree to the terms and conditions</span>}
                         </div>
