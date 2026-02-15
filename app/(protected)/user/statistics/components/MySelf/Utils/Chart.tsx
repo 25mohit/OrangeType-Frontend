@@ -12,6 +12,7 @@ import {
   ChartOptions,
   ScriptableContext,
 } from "chart.js"
+import moment from "moment";
 import { Line } from "react-chartjs-2"
 
 ChartJS.register(
@@ -24,16 +25,23 @@ ChartJS.register(
   Legend
 )
 
-export default function TypingPerformanceChart() {
+export default function TypingPerformanceChart({ typingPerformance }: { typingPerformance: any }) {
+  console.log('typingPerformance', typingPerformance);
+  const labels = typingPerformance?.labels.map((r: any) =>
+    moment(r).format("DD-MM-YY")
+  )
+  
   const data = {
-    labels: ["2", "3", "4", "5", "6", "7", "8", "9"],
+    labels,
     datasets: [
       {
-        data: [15, 20, 35, 42, 18, 24, 42, 50],
+        data: typingPerformance?.data,
         borderColor: "#22c55e",
         borderWidth: 2,
         tension: 0.4,
-        pointRadius: 0,
+        // pointRadius: ,
+        pointHoverRadius: 4,
+
         fill: true,
         backgroundColor: (ctx: ScriptableContext<"line">) => {
           const chart = ctx.chart
@@ -55,17 +63,12 @@ export default function TypingPerformanceChart() {
       },
     ],
   }
-
+  
   const options: ChartOptions<"line"> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: { display: false },
-      tooltip: {
-        backgroundColor: "#111827",
-        titleColor: "#ffffff",
-        bodyColor: "#ffffff",
-      },
     },
     scales: {
       x: {
@@ -74,13 +77,13 @@ export default function TypingPerformanceChart() {
         },
         ticks: {
           color: "#9ca3af",
+          autoSkip: true,
         },
       },
       y: {
-        min: 10,
-        max: 50,
+        beginAtZero: true,
+        grace: "10%", // adds breathing space
         ticks: {
-          stepSize: 10,
           color: "#9ca3af",
         },
         grid: {
@@ -91,7 +94,7 @@ export default function TypingPerformanceChart() {
   }
 
   return (
-    <div className="h-[250px] p-4 mx-4">
+    <div className="h-[350px] p-4 mx-4">
       <Line data={data} options={options} />
     </div>
   )
