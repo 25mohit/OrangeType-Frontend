@@ -32,7 +32,7 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
     const handleCopyLink = async () => {
         await navigator.clipboard.writeText(profileUrl)
     }
-    console.log('userProfile', userProfile)
+
     const handleNativeShare = async () => {
         if (navigator.share) {
             await navigator.share({
@@ -131,7 +131,7 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
     return (
         <div className='flex flex-col gap-[20]'>
             <section className='flex max-md:flex-col w-full gap-[20]'>
-                <CardLayout className='px-10.5 !h-fit max-md:px-5 max-md:w-full relative py-7.75 flex flex-col justify-between items-center gap-5 pb-6 w-1/2'>
+                <CardLayout className='px-10.5 max-md:px-5 max-md:w-full relative py-7.75 flex flex-col justify-between items-center gap-5 pb-6 w-1/2'>
                     {/* Logo */}
                     <div className='flex max-h-full flex-col items-center gap-5'>
                         <div className="relative w-30.5 h-30.5 cursor-pointer group">

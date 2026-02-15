@@ -19,7 +19,6 @@ const MySelf = () => {
     const dispatch = useDispatch<AppDispatch>();
     const { statistics, isStatisticsLoading, statisticsError, isTypingPerformanceLoading, typingPerformance, typingPerformanceError } = useSelector((state: RootState) => state.statistics);
   
-    console.log('typingPerformance', typingPerformance, isTypingPerformanceLoading, typingPerformanceError);
     useEffect(() => {
       dispatch(getStatisticsOverview())
     }, [])
