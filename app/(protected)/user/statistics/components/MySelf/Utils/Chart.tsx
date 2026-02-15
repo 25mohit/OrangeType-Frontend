@@ -26,7 +26,7 @@ ChartJS.register(
 )
 
 export default function TypingPerformanceChart({ typingPerformance }: { typingPerformance: any }) {
-  console.log('typingPerformance', typingPerformance);
+
   const labels = typingPerformance?.labels.map((r: any) =>
     moment(r).format("DD-MM-YY")
   )
