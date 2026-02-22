@@ -115,11 +115,11 @@ export default function Navbar() {
 
             {/* Right */}
             <div className="flex items-center text-white/70 gap-4 max-sm:gap-1">
-            <Link className="text-sm" href="/users-feed">feed</Link>
+            
             {(isLoggedIn && isLoggedInUser) ?
               <>
                 <div className={`flex max-sm:hidden w-fit gap-3 h-fit ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-
+                  <Link className="text-sm" href="/users-feed">feed</Link>
                   <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
                     <BellIcon className="" />
                     {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
@@ -145,6 +145,7 @@ export default function Navbar() {
                   isLoggedInUser?.role === 'org_admin' ?
                     <GoOrganization className="text-2xl" />
                     : */}
+                    <Link className="text-sm" href="/users-feed">feed</Link>
                     <LuUser className="h-5 w-5" />
                 {/* } */}
               </Link>}
