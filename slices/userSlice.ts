@@ -173,7 +173,8 @@ export const sendUserQuery = createAsyncThunk(
 
             return await decryptData(res.data);
         } catch (error: any) {
-            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to add country");
+            console.log(error)
+            return thunkAPI.rejectWithValue(error.response?.data?.message || "Unable to send query");
         }
     }
 );
