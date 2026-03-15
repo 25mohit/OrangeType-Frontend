@@ -102,13 +102,13 @@ export default function Navbar() {
             <div className="flex items-center">
               <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
             </div>
-
+{/* 
             <div className={`text-white/70 text-sm duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
 
               <Link href="/practice" className="flex max-sm:hidden items-center gap-1"><LiaHandPeace className="text-lg" />
                 Practice
               </Link>
-            </div>
+            </div> */}
             {/* Middle */}
             {/* <nav className="hidden items-center gap-8 text-sm md:flex">
               <Link

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import PageLayout from "@/app/Layout/PageLayout";
-import PracticeKeyboard from "./PracticeKeyboard";
+import PracticeKeyboard from "./component/PracticeKeyboard";
 import { AnimatePresence } from "framer-motion";
 import LoginPopup from "../test-result/components/LoginPopup";
 
