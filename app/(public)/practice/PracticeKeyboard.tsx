@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   KEYBOARD_ROWS,
@@ -11,6 +11,40 @@ import {
 
 const KEYBOARD_CODES = new Set<KeyboardCode>(KEYBOARD_ROWS.flat());
 const ENGLISH_HINT_LAYER = LANGUAGE_CONFIGS.en.layers.shift;
+const PRACTICE_DURATIONS = [1, 2, 3, 4, 5] as const;
+
+type PracticeResultPayload = {
+  language: Language;
+  startedAt: string;
+  endedAt: string;
+  durationSeconds: number;
+  typedText: string;
+  rightLetters: string[];
+  wrongLetters: string[];
+  completedLetters: number;
+  canceled: boolean;
+};
+
+const getLanguagePracticePool = (language: Language) => {
+  const config = LANGUAGE_CONFIGS[language];
+  const values = [
+    ...Object.values(config.layers.default),
+    ...Object.values(config.layers.shift),
+  ];
+
+  return [...new Set(values)];
+};
+
+const getRandomItem = <T,>(items: T[]) => {
+  return items[Math.floor(Math.random() * items.length)];
+};
+
+const formatCountdown = (seconds: number) => {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
+};
 
 export default function PracticeKeyboard() {
   const [activeKey, setActiveKey] = useState<string | null>(null);
@@ -18,6 +52,14 @@ export default function PracticeKeyboard() {
   const [capsLock, setCapsLock] = useState(false);
   const [shift, setShift] = useState(false);
   const [language, setLanguage] = useState<Language>("en");
+  const [practiceText, setPracticeText] = useState("");
+  const [sessionStartedAt, setSessionStartedAt] = useState<string | null>(null);
+  const [selectedDurationMinutes, setSelectedDurationMinutes] = useState<number | null>(null);
+  const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [isPracticeActive, setIsPracticeActive] = useState(false);
+  const [rightLetters, setRightLetters] = useState<string[]>([]);
+  const [wrongLetters, setWrongLetters] = useState<string[]>([]);
+  const [isSavingResult, setIsSavingResult] = useState(false);
 
   const languageConfig = LANGUAGE_CONFIGS[language];
   const isAlternateLayerActive =
@@ -25,6 +67,110 @@ export default function PracticeKeyboard() {
   const activeLayer = isAlternateLayerActive
     ? languageConfig.layers.shift
     : languageConfig.layers.default;
+
+  const practicePool = useMemo(() => getLanguagePracticePool(language), [language]);
+  const finishReasonRef = useRef<"completed" | "canceled" | null>(null);
+
+  useEffect(() => {
+    if (isPracticeActive || practiceText) {
+      return;
+    }
+
+    setPracticeText(getRandomItem(practicePool));
+  }, [isPracticeActive, practicePool, practiceText]);
+
+  useEffect(() => {
+    if (!isPracticeActive) {
+      return;
+    }
+
+    if (remainingSeconds <= 0) {
+      void finishPractice(false);
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setRemainingSeconds((current) => current - 1);
+    }, 1000);
+
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [isPracticeActive, remainingSeconds]);
+
+  const resetPracticeState = () => {
+    setIsPracticeActive(false);
+    setSelectedDurationMinutes(null);
+    setRemainingSeconds(0);
+    setSessionStartedAt(null);
+    setPracticeText(getRandomItem(practicePool));
+    finishReasonRef.current = null;
+  };
+
+  const savePracticeResult = async (payload: PracticeResultPayload) => {
+    setIsSavingResult(true);
+
+    try {
+      await fetch("/api/save-practice-result", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+    } catch (error) {
+      console.error("Failed to save practice result", error);
+    } finally {
+      setIsSavingResult(false);
+    }
+  };
+
+  const finishPractice = async (canceled: boolean) => {
+    if (!isPracticeActive || !sessionStartedAt) {
+      return;
+    }
+
+    if (finishReasonRef.current) {
+      return;
+    }
+
+    finishReasonRef.current = canceled ? "canceled" : "completed";
+
+    const endedAt = new Date().toISOString();
+    const durationSeconds = selectedDurationMinutes
+      ? selectedDurationMinutes * 60 - remainingSeconds
+      : 0;
+
+    const payload: PracticeResultPayload = {
+      language,
+      startedAt: sessionStartedAt,
+      endedAt,
+      durationSeconds,
+      typedText,
+      rightLetters,
+      wrongLetters,
+      completedLetters: rightLetters.length,
+      canceled,
+    };
+
+    await savePracticeResult(payload);
+    resetPracticeState();
+  };
+
+  const startPractice = (minutes: (typeof PRACTICE_DURATIONS)[number]) => {
+    setTypedText("");
+    setRightLetters([]);
+    setWrongLetters([]);
+    setActiveKey(null);
+    setCapsLock(false);
+    setShift(false);
+    setSelectedDurationMinutes(minutes);
+    setRemainingSeconds(minutes * 60);
+    setSessionStartedAt(new Date().toISOString());
+    setIsPracticeActive(true);
+    setPracticeText(getRandomItem(getLanguagePracticePool(language)));
+    finishReasonRef.current = null;
+  };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -42,12 +188,21 @@ export default function PracticeKeyboard() {
 
       if (event.code === "Space") {
         setActiveKey("space");
-        setTypedText((current) => current + " ");
+
+        if (!isPracticeActive) {
+          return;
+        }
+
         return;
       }
 
       if (event.key === "Backspace") {
         setActiveKey("backspace");
+
+        if (!isPracticeActive) {
+          return;
+        }
+
         setTypedText((current) => current.slice(0, -1));
         return;
       }
@@ -63,7 +218,20 @@ export default function PracticeKeyboard() {
       }
 
       setActiveKey(event.code);
+
+      if (!isPracticeActive) {
+        return;
+      }
+
       setTypedText((current) => current + output);
+
+      if (output === practiceText) {
+        setRightLetters((current) => [...current, output]);
+        setPracticeText(getRandomItem(getLanguagePracticePool(language)));
+        return;
+      }
+
+      setWrongLetters((current) => [...current, output]);
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
@@ -81,7 +249,15 @@ export default function PracticeKeyboard() {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  }, [activeLayer]);
+  }, [activeLayer, isPracticeActive, language, practiceText]);
+
+  useEffect(() => {
+    if (isPracticeActive) {
+      return;
+    }
+
+    setPracticeText(getRandomItem(practicePool));
+  }, [isPracticeActive, practicePool]);
 
   const typedLetters = useMemo(() => typedText.split(""), [typedText]);
 
@@ -90,18 +266,52 @@ export default function PracticeKeyboard() {
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {(Object.keys(LANGUAGE_CONFIGS) as Language[]).map((lang) => (
                 <button
                   key={lang}
-                  onClick={() => setLanguage(lang)}
-                  className={`rounded-lg px-4 py-2 ${language === lang ? "bg-orange-500 text-black" : "bg-black/40"}`}
+                  onClick={() => {
+                    if (isPracticeActive) {
+                      return;
+                    }
+
+                    setLanguage(lang);
+                  }}
+                  className={`cursor-pointer rounded-lg px-2.5 py-1 text-sm ${language === lang ? "bg-orange-500 text-black" : "bg-black/40"} ${isPracticeActive ? "opacity-60" : ""}`}
                 >
                   <span className={LANGUAGE_CONFIGS[lang].fontClass}>
                     {LANGUAGE_CONFIGS[lang].label}
                   </span>
                 </button>
               ))}
+
+              {!isPracticeActive ? (
+                <div className="flex flex-wrap gap-2">
+                  {PRACTICE_DURATIONS.map((duration) => (
+                    <button
+                      key={duration}
+                      type="button"
+                      onClick={() => startPractice(duration)}
+                      className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-sm text-white transition hover:border-orange-300/60 hover:bg-orange-500/20"
+                    >
+                      {duration}m
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full border border-orange-300/40 bg-orange-500/15 px-3 py-1 text-sm font-semibold text-orange-100">
+                    {formatCountdown(remainingSeconds)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void finishPractice(true)}
+                    className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-sm text-white transition hover:border-red-300/60 hover:bg-red-500/20"
+                  >
+                    Cancel practice
+                  </button>
+                </div>
+              )}
             </div>
 
             <h1 className="mt-3 text-4xl font-bold tracking-tight text-white md:text-5xl">
@@ -117,13 +327,18 @@ export default function PracticeKeyboard() {
               <p className="mt-2 text-3xl font-bold text-white">{typedText.length}</p>
             </div>
 
+            <div className="border-r border-white/10 pr-2 text-center">
+              <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
+                Correct
+              </p>
+              <p className="mt-2 text-3xl font-bold text-white">{rightLetters.length}</p>
+            </div>
+
             <div className="text-center">
               <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
-                Last input
+                Wrong
               </p>
-              <p className={`mt-2 text-3xl font-bold text-white ${languageConfig.fontClass}`}>
-                {typedText.at(-1) ?? "-"}
-              </p>
+              <p className="mt-2 text-3xl font-bold text-white">{wrongLetters.length}</p>
             </div>
           </div>
         </div>
@@ -133,13 +348,33 @@ export default function PracticeKeyboard() {
         </div>
 
         <div className="rounded-[1.5rem] border border-white/8 bg-black/20 p-4 shadow-inner shadow-black/30 md:p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <span className="text-sm uppercase tracking-[0.3em] text-gray-500">
-              Keyboard
-            </span>
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <div>
+              <span className="text-sm uppercase tracking-[0.3em] text-gray-500">
+                Practice alphabet
+              </span>
+              <div className={`mt-3 min-h-16 rounded-2xl border border-white/10 bg-black/25 px-5 py-3 text-4xl font-bold text-white ${languageConfig.fontClass}`}>
+                {practiceText || "\u00A0"}
+              </div>
+            </div>
             <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-gray-300">
               {activeKey ? `Active: ${activeKey.replace("Key", "").toUpperCase()}` : "Waiting for input"}
             </span>
+          </div>
+
+          <div className="mb-4 grid gap-3 md:grid-cols-2">
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
+              <p className="text-xs uppercase tracking-[0.3em] text-gray-500">Right letters</p>
+              <p className={`mt-2 min-h-7 break-all text-sm text-white ${languageConfig.fontClass}`}>
+                {rightLetters.join(" ") || "-"}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
+              <p className="text-xs uppercase tracking-[0.3em] text-gray-500">Wrong letters</p>
+              <p className={`mt-2 min-h-7 break-all text-sm text-white ${languageConfig.fontClass}`}>
+                {wrongLetters.join(" ") || "-"}
+              </p>
+            </div>
           </div>
 
           <div className={`flex flex-col items-center ${languageConfig.fontClass}`}>
@@ -153,9 +388,9 @@ export default function PracticeKeyboard() {
                   {rowIndex === 1 && (
                     <button
                       type="button"
-                      onClick={() => setCapsLock((current) => !current)}
-                      className={`relative flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-25 ${capsLock ? "border-orange-400 bg-orange-500/20 text-orange-50" : "border-white/10 bg-[#151a19] text-gray-200"
-                        }`}
+                      className={`relative flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-25 ${
+                        capsLock ? "border-orange-400 bg-orange-500/20 text-orange-50" : "border-white/10 bg-[#151a19] text-gray-200"
+                      }`}
                     >
                       <span className="font-sans">Caps</span>
                       {capsLock && (
@@ -167,9 +402,9 @@ export default function PracticeKeyboard() {
                   {rowIndex === 2 && (
                     <button
                       type="button"
-                      onClick={() => setShift((current) => !current)}
-                      className={`flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-37 ${shift ? "border-orange-400 bg-orange-500/20 text-orange-50" : "border-white/10 bg-[#151a19] text-gray-200"
-                        }`}
+                      className={`flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-37 ${
+                        shift ? "border-orange-400 bg-orange-500/20 text-orange-50" : "border-white/10 bg-[#151a19] text-gray-200"
+                      }`}
                     >
                       <span className="font-sans">Shift</span>
                     </button>
@@ -181,10 +416,11 @@ export default function PracticeKeyboard() {
                     return (
                       <div
                         key={code}
-                        className={`relative flex h-14 w-12 select-none items-center justify-center rounded-2xl border text-lg font-bold transition duration-150 md:h-18 md:w-20 ${isActive
+                        className={`relative flex h-14 w-12 select-none items-center justify-center rounded-2xl border text-lg font-bold transition duration-150 md:h-18 md:w-20 ${
+                          isActive
                             ? "scale-105 border-orange-300 bg-orange-400 text-black shadow-[0_0_30px_rgba(251,146,60,0.45)]"
                             : "border-white/10 bg-[#151a19] text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
-                          }`}
+                        }`}
                       >
                         <div className="flex flex-col items-center leading-none">
                           <span>{activeLayer[code]}</span>
@@ -203,15 +439,20 @@ export default function PracticeKeyboard() {
 
             <div className="mt-3 flex justify-center gap-3">
               <div
-                className={`flex h-14 w-[420px] select-none items-center justify-center rounded-2xl border text-lg transition ${activeKey === "space"
+                className={`flex h-14 w-[420px] select-none items-center justify-center rounded-2xl border text-lg transition ${
+                  activeKey === "space"
                     ? "border-orange-300 bg-orange-400 text-black"
                     : "border-white/10 bg-[#151a19] text-gray-200"
-                  }`}
+                }`}
               >
                 <span className="font-sans">Space</span>
               </div>
             </div>
           </div>
+
+          {isSavingResult && (
+            <p className="mt-4 text-sm text-gray-400">Saving practice result...</p>
+          )}
         </div>
       </div>
     </section>
