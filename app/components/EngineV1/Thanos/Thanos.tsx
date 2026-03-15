@@ -230,6 +230,17 @@ const Thanos = () => {
         dispatch(completeTest())
 
         if (!challengeActive) {
+
+            // 🔵 GOOGLE ANALYTICS
+            if (window.dataLayer) {
+                window.dataLayer.push({
+                    event: 'trigger_unique_event',
+                    user_id: isLoggedInUser?._id, // Optional: for cross-device tracking
+                    wpm: testRef.current.netWPM,
+                    accuracy: testRef.current.accuracy
+                });
+            }
+
             dispatch(calculateResult())
 
             const latestTest = {
@@ -266,11 +277,11 @@ const Thanos = () => {
 
     /* Keyboard handler */
     useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
+            const handleKeyDown = (e: KeyboardEvent) => {
             const target = e.target as HTMLElement
 
             // 🚫 Ignore typing inside inputs, textareas, or editable elements
-            if (
+                    if (
                 target.tagName === 'INPUT' ||
                 target.tagName === 'TEXTAREA' ||
                 target.isContentEditable

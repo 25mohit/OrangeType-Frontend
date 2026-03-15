@@ -9,7 +9,7 @@ import {
   type Language,
 } from "./language-configs";
 import { AnimatePresence } from "framer-motion";
-import LoginPopup from "../test-result/components/LoginPopup";
+import LoginPopup from "../../test-result/components/LoginPopup";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@/store/store";
 import { checkLoginStatus, isJwtExpired } from "@/lib/function";
