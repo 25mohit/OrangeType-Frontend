@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Tiro_Devanagari_Hindi } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
@@ -22,6 +22,13 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Add this:
+const tiroHindi = Tiro_Devanagari_Hindi({
+  weight: "400", // This font only comes in weight 400
+  subsets: ["devanagari", "latin"],
+  variable: "--font-tiro-hindi",
 });
 
 export const metadata: Metadata = {
@@ -72,6 +79,7 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+const GTM_ID = "GTM-5P6S79H5";
 
 export default function RootLayout({
   children,
@@ -80,24 +88,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      {/* GTM Script - Load only this for Google Tracking */}
       {isP && (
-        <>
-          <Script
-            src="https://www.googletagmanager.com/gtag/js?id=G-3P0PJ5ZTXG"
-            strategy="afterInteractive"
-          />
-
-          <Script id="google-analytics" strategy="afterInteractive">
-            {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-3P0PJ5ZTXG', {
-            page_path: window.location.pathname,
-          });
-        `}
-          </Script>
-        </>
+        <Script
+          id="gtm-script"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+                })(window,document,'script','dataLayer','${GTM_ID}');
+              `,
+          }}
+        />
       )}
       <Script
         id="microsoft-clarity"
@@ -113,7 +118,7 @@ export default function RootLayout({
       </Script>
 
       <body
-        className={`${geistSans.variable} ${geistMono.variable} overflow-x-hidden antialiased bg-[#0b0e0e]! font-mono`}
+        className={`${geistSans.variable} ${geistMono.variable} ${tiroHindi.variable} overflow-x-hidden antialiased bg-[#0b0e0e]! font-mono`}
       >
         <SessionProvider>
           <ReduxProvider>
