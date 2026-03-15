@@ -59,7 +59,6 @@ const HomeLayout = () => {
     const isMedium = useMinBreakpoint('sm')
     if (!mounted) return <MainLoading />
 
-
     return (
         <>
             {true ?

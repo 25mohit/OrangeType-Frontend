@@ -16,8 +16,9 @@ import { BellIcon, OrangeTypeLogo } from "@/app/icons";
 import NotificationPanel from "./components/NotificationPanel";
 import { getNotification } from "@/slices/notificationAuth";
 import { Twirl as Hamburger } from 'hamburger-react'
-import { LuUser } from "react-icons/lu";
+import { LuType, LuUser } from "react-icons/lu";
 import { GoOrganization } from "react-icons/go";
+import { LiaHandPeace } from "react-icons/lia";
 
 export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -102,6 +103,12 @@ export default function Navbar() {
               <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
             </div>
 
+            <div className={`text-white text-sm duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+
+              <Link href="/practice" className="flex items-center gap-1"><LiaHandPeace className="text-lg" />
+                Practice
+              </Link>
+            </div>
             {/* Middle */}
             {/* <nav className="hidden items-center gap-8 text-sm md:flex">
               <Link
@@ -115,41 +122,41 @@ export default function Navbar() {
 
             {/* Right */}
             <div className="flex items-center text-white/70 gap-4 max-sm:gap-1">
-            
-            {(isLoggedIn && isLoggedInUser) ?
-              <>
-                <div className={`flex max-sm:hidden w-fit gap-3 h-fit ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-                  <Link className="text-sm" href="/users-feed">feed</Link>
-                  <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
-                    <BellIcon className="" />
-                    {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
-                  </span>
-                  <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2`}>
-                    {
-                      isLoggedInUser?.role === 'org_admin' ?
-                        <GoOrganization className="text-2xl" />
-                        :
-                        <LuUser className="text-2xl" />
-                    }
-                    <span className="text-sm">{isLoggedInUser.username}</span>
-                  </Link>
 
-                </div>
-                <div className="max-sm:block hidden">
-                  <Hamburger size={23} color="rgba(255, 255, 255, 0.8)" toggled={openNotification} toggle={setOpenNotification} />
-                </div>
-              </>
-              :
-              <Link className={`transition-opacity flex text-white items-center duration-300 ease-in-out ${isRunning ? 'opacity-0 pointer-events-none' : 'opacity-100'}`} href='/login'>
-                {/* {
+              {(isLoggedIn && isLoggedInUser) ?
+                <>
+                  <div className={`flex max-sm:hidden w-fit gap-3 h-fit duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+                    <Link className="text-sm" href="/users-feed">feed</Link>
+                    <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
+                      <BellIcon className="" />
+                      {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
+                    </span>
+                    <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2`}>
+                      {
+                        isLoggedInUser?.role === 'org_admin' ?
+                          <GoOrganization className="text-2xl" />
+                          :
+                          <LuUser className="text-2xl" />
+                      }
+                      <span className="text-sm">{isLoggedInUser.username}</span>
+                    </Link>
+
+                  </div>
+                  <div className="max-sm:block hidden">
+                    <Hamburger size={23} color="rgba(255, 255, 255, 0.8)" toggled={openNotification} toggle={setOpenNotification} />
+                  </div>
+                </>
+                :
+                <Link className={`transition-opacity flex text-white items-center gap-3 duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`} href='/login'>
+                  {/* {
                   isLoggedInUser?.role === 'org_admin' ?
                     <GoOrganization className="text-2xl" />
                     : */}
-                    <Link className="text-sm" href="/users-feed">feed</Link>
-                    <LuUser className="h-5 w-5" />
-                {/* } */}
-              </Link>}
-              </div>
+                  <Link className="text-sm" href="/users-feed">feed</Link>
+                  <LuUser className="h-5 w-5" />
+                  {/* } */}
+                </Link>}
+            </div>
           </div>
           <NotificationPanel profileUrl={`/user/profile/${isLoggedInUser?.publicId || ''}`} notification={notification} open={openNotification} onClose={() => setOpenNotification(false)} />
 

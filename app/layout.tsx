@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Tiro_Devanagari_Hindi } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
@@ -22,6 +22,13 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Add this:
+const tiroHindi = Tiro_Devanagari_Hindi({
+  weight: "400", // This font only comes in weight 400
+  subsets: ["devanagari", "latin"],
+  variable: "--font-tiro-hindi",
 });
 
 export const metadata: Metadata = {
@@ -113,7 +120,7 @@ export default function RootLayout({
       </Script>
 
       <body
-        className={`${geistSans.variable} ${geistMono.variable} overflow-x-hidden antialiased bg-[#0b0e0e]! font-mono`}
+        className={`${geistSans.variable} ${geistMono.variable} ${tiroHindi.variable} overflow-x-hidden antialiased bg-[#0b0e0e]! font-mono`}
       >
         <SessionProvider>
           <ReduxProvider>
