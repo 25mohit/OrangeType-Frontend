@@ -103,9 +103,9 @@ export default function Navbar() {
               <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
             </div>
 
-            <div className={`text-white text-sm duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+            <div className={`text-white/70 text-sm duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
 
-              <Link href="/practice" className="flex items-center gap-1"><LiaHandPeace className="text-lg" />
+              <Link href="/practice" className="flex max-sm:hidden items-center gap-1"><LiaHandPeace className="text-lg" />
                 Practice
               </Link>
             </div>
@@ -147,15 +147,12 @@ export default function Navbar() {
                   </div>
                 </>
                 :
-                <Link className={`transition-opacity flex text-white items-center gap-3 duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`} href='/login'>
-                  {/* {
-                  isLoggedInUser?.role === 'org_admin' ?
-                    <GoOrganization className="text-2xl" />
-                    : */}
+                <>
                   <Link className="text-sm" href="/users-feed">feed</Link>
-                  <LuUser className="h-5 w-5" />
-                  {/* } */}
-                </Link>}
+                  <Link className={`transition-opacity flex items-center gap-3 duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`} href='/login'>
+                    <LuUser className="h-5 w-5" />
+                  </Link>
+                </>}
             </div>
           </div>
           <NotificationPanel profileUrl={`/user/profile/${isLoggedInUser?.publicId || ''}`} notification={notification} open={openNotification} onClose={() => setOpenNotification(false)} />

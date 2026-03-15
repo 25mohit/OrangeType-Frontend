@@ -10,9 +10,8 @@ export default function SocketProvider({
 }) {
     useEffect(() => {
         const token = localStorage.getItem('auth_token')
-        console.log('socket connecting...', process.env.NEXT_PUBLIC_API_URL, token)
         if (!token) {
-            console.warn('⏳ No token yet, skipping socket connect')
+            // console.warn('⏳ No token yet, skipping socket connect')
             return
         }
         const socket = getSocket()
@@ -22,12 +21,12 @@ export default function SocketProvider({
         socket.connect()
 
         socket.on('connect', () => {
-            console.log('✅ socket connected', socket.id)
+            // console.log('✅ socket connected', socket.id)
         })
 
         
         socket.on('connect_error', (err: any) => {
-            console.error('❌ socket error', err.message)
+            // console.error('❌ socket error', err.message)
         })
 
         // socket.on('match:incoming', ({ from }) => {
