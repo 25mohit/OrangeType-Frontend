@@ -427,7 +427,7 @@ export default function PracticeKeyboard() {
                       className={`relative flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-25 ${capsLock ? "border-orange-400 bg-orange-500/20 text-orange-50" : "border-white/10 bg-[#151a19] text-gray-200"
                         }`}
                     >
-                      <span className="font-sans">Caps</span>
+                      <span className="font-sans">caps</span>
                       {capsLock && (
                         <span className="absolute right-3 top-2 h-2 w-2 rounded-full bg-green-400" />
                       )}
@@ -440,7 +440,7 @@ export default function PracticeKeyboard() {
                       className={`flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-37 ${shift ? "border-orange-400 bg-orange-500/20 text-orange-50" : "border-white/10 bg-[#151a19] text-gray-200"
                         }`}
                     >
-                      <span className="font-sans">Shift</span>
+                      <span className="font-sans">shift</span>
                     </button>
                   )}
 
@@ -478,7 +478,7 @@ export default function PracticeKeyboard() {
             <div className="mt-3 flex justify-center gap-3">
               <div
                 className={`flex h-14 w-[420px] select-none items-center justify-center rounded-2xl border text-lg transition ${activeKey === "space"
-                  ? "border-orange-300 bg-orange-400 text-black"
+                  ? "border-orange-400 bg-orange-500/20"
                   : "border-white/10 bg-[#151a19] text-gray-200"
                   }`}
               >
