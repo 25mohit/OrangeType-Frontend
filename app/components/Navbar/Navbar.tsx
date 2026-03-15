@@ -16,8 +16,9 @@ import { BellIcon, OrangeTypeLogo } from "@/app/icons";
 import NotificationPanel from "./components/NotificationPanel";
 import { getNotification } from "@/slices/notificationAuth";
 import { Twirl as Hamburger } from 'hamburger-react'
-import { LuUser } from "react-icons/lu";
+import { LuType, LuUser } from "react-icons/lu";
 import { GoOrganization } from "react-icons/go";
+import { LiaHandPeace } from "react-icons/lia";
 
 export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -103,7 +104,10 @@ export default function Navbar() {
             </div>
 
             <div className={`text-white text-sm duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
-              <Link href="/practice">Practice</Link>
+
+              <Link href="/practice" className="flex items-center gap-1"><LiaHandPeace className="text-lg" />
+                Practice
+              </Link>
             </div>
             {/* Middle */}
             {/* <nav className="hidden items-center gap-8 text-sm md:flex">
