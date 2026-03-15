@@ -350,7 +350,7 @@ export default function PracticeKeyboard() {
           <div className="flex gap-4 rounded-2xl border border-white/10 p-4">
             <div className="border-r border-white/10 pr-2 text-center">
               <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
-                Letters typed
+                Typed
               </p>
               <p className="mt-2 text-3xl font-bold text-white">{typedText.length}</p>
             </div>
