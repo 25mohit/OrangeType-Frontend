@@ -14,6 +14,7 @@ import Lottie from 'lottie-react'
 import { useMinBreakpoint } from '@/app/hooks/useScreenSize'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { LiaHandPeace } from 'react-icons/lia'
 interface NotificationPanelProps {
     open: boolean
     onClose: () => void
@@ -123,7 +124,7 @@ export default function NotificationPanel({
                     >
                         {/* Header */}
                         <div className="h-14 px-4 flex items-center justify-between border-b border-white/10">
-                            {isLoggedInUser?.username && !isMedium ? <div onClick={() => {onClose(); redirect(profileUrl)}} className="text-sm font-semibold flex flex-col text-orange-400">
+                            {isLoggedInUser?.username && !isMedium ? <div onClick={() => { onClose(); redirect(profileUrl) }} className="text-sm font-semibold flex flex-col text-orange-400">
                                 {isLoggedInUser?.username}
                                 <span className="text-xs text-gray-500">{isLoggedInUser?.email}</span>
                             </div> : <span className="text-sm font-semibold text-orange-400">
@@ -141,6 +142,12 @@ export default function NotificationPanel({
 
                         {/* Content */}
                         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6 text-sm">
+
+                            <section>
+                                <Link href="/practice" className="flex items-center gap-1 text-orange-400">- <LiaHandPeace className="text-lg" />
+                                    Practice
+                                </Link>
+                            </section>
 
                             {/* Friend Requests */}
                             <section>

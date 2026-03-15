@@ -8,6 +8,12 @@ import {
   type KeyboardCode,
   type Language,
 } from "./language-configs";
+import { AnimatePresence } from "framer-motion";
+import LoginPopup from "../test-result/components/LoginPopup";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "@/store/store";
+import { checkLoginStatus, isJwtExpired } from "@/lib/function";
+import { logoutUser } from "@/slices/authSlice";
 
 const KEYBOARD_CODES = new Set<KeyboardCode>(KEYBOARD_ROWS.flat());
 const ENGLISH_HINT_LAYER = LANGUAGE_CONFIGS.en.layers.shift;
@@ -61,6 +67,44 @@ export default function PracticeKeyboard() {
   const [wrongLetters, setWrongLetters] = useState<string[]>([]);
   const [isSavingResult, setIsSavingResult] = useState(false);
   const [showPracticeError, setShowPracticeError] = useState(false);
+
+  const [isUserLoggedIn, setisUserLoggedIn] = useState(false)
+  const [showLoginPopup, setShowLoginPopup] = useState(false)
+
+  const dispatch = useDispatch<AppDispatch>();
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const data = await checkLoginStatus()
+
+      if (!data || !data.token) {
+        setisUserLoggedIn(false)
+        return
+      }
+
+      const expired = isJwtExpired(data.token)
+
+      if (expired) {
+        dispatch(logoutUser())
+        setisUserLoggedIn(false)
+        return
+      }
+
+      setisUserLoggedIn(true)
+    }
+
+    checkAuth()
+  }, [dispatch])
+
+  useEffect(() => {
+    if (!isUserLoggedIn) {
+      const timer = setTimeout(() => {
+        setShowLoginPopup(true)
+      }, 8000) // ⏱️ 3 seconds
+
+      return () => clearTimeout(timer)
+    }
+  }, [isUserLoggedIn])
 
   const languageConfig = LANGUAGE_CONFIGS[language];
   const isAlternateLayerActive =
@@ -314,18 +358,6 @@ export default function PracticeKeyboard() {
               ))}
 
               {!isPracticeActive ? <></>
-                // <div className="flex flex-wrap gap-2">
-                //   {PRACTICE_DURATIONS.map((duration) => (
-                //     <button
-                //       key={duration}
-                //       type="button"
-                //       onClick={() => startPractice(duration)}
-                //       className="rounded-full cursor-pointer border border-white/10 bg-black/30 px-3 py-1 text-sm text-white transition hover:border-orange-300/60 hover:bg-orange-500/20"
-                //     >
-                //       {duration}m
-                //     </button>
-                //   ))}
-                // </div>
                 : (
                   <div className="flex items-center gap-2">
                     <span className="animate-pulse rounded-full border border-orange-300/40 bg-orange-500/15 px-3 py-1 text-sm font-semibold text-orange-100 shadow-[0_0_24px_rgba(242,192,55,0.32)]">
@@ -389,29 +421,7 @@ export default function PracticeKeyboard() {
                 </div>
               </div>
             </div>
-
-
-            {/* <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-gray-300">
-              {activeKey ? `Active: ${activeKey.replace("Key", "").toUpperCase()}` : "Waiting for input"}
-            </span> */}
           </div>
-
-          {/* <div className="mb-4 grid gap-3 md:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
-              <p className="text-xs uppercase tracking-[0.3em] text-gray-500">Right letters</p>
-              <p className={`mt-2 min-h-7 break-all text-sm text-white ${languageConfig.fontClass}`}>
-                {rightLetters.join(" ") || "-"}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
-              <p className="text-xs uppercase tracking-[0.3em] text-gray-500">Wrong letters</p>
-              <p className={`mt-2 min-h-7 break-all text-sm text-white ${languageConfig.fontClass}`}>
-                {wrongLetters.join(" ") || "-"}
-              </p>
-            </div>
-          </div> */}
-
-
 
           <div className={`flex flex-col items-center ${languageConfig.fontClass}`}>
             <div className="flex w-fit flex-col gap-3">
@@ -526,6 +536,10 @@ export default function PracticeKeyboard() {
           )}
         </div>
       </div>
+
+      <AnimatePresence>
+        {!isUserLoggedIn && showLoginPopup && <LoginPopup label="practice result" onClose={() => setShowLoginPopup(false)} />}
+      </AnimatePresence>
     </section>
   );
 }
