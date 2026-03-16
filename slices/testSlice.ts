@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { ContentFilter } from './featuresSelectorSlice'
+import { ContentFilter, HindiTypingMode, Language } from './featuresSelectorSlice'
 
 export interface Keystroke {
     key: string
@@ -49,6 +49,8 @@ export interface TestState {
     netWPM: number
     accuracy: number
     selectedOption?: {
+        language?: Language
+        hindiMode?: HindiTypingMode
         time?: string
         category?: string
         custom?: string

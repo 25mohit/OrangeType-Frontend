@@ -102,13 +102,13 @@ export default function Navbar() {
             <div className="flex items-center">
               <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
             </div>
-{/* 
+            
             <div className={`text-white/70 text-sm duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
 
               <Link href="/practice" className="flex max-sm:hidden items-center gap-1"><LiaHandPeace className="text-lg" />
                 Practice
               </Link>
-            </div> */}
+            </div>
             {/* Middle */}
             {/* <nav className="hidden items-center gap-8 text-sm md:flex">
               <Link
@@ -147,12 +147,12 @@ export default function Navbar() {
                   </div>
                 </>
                 :
-                <>
+                <span className={`flex items-center gap-3 duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
                   <Link className="text-sm" href="/users-feed">feed</Link>
-                  <Link className={`transition-opacity flex items-center gap-3 duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`} href='/login'>
+                  <Link className="transition-opacity flex items-center gap-3 " href='/login'>
                     <LuUser className="h-5 w-5" />
                   </Link>
-                </>}
+                </span>}
             </div>
           </div>
           <NotificationPanel profileUrl={`/user/profile/${isLoggedInUser?.publicId || ''}`} notification={notification} open={openNotification} onClose={() => setOpenNotification(false)} />

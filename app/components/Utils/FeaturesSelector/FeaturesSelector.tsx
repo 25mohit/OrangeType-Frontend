@@ -16,8 +16,9 @@ import { useEffect, useRef } from 'react'
 import { resetDuration } from '@/slices/testSlice'
 import DifficultySection from './sections/DifficultySection'
 import { FaUndoAlt } from 'react-icons/fa'
+import LanguageSection from './sections/LanguageSection'
 
-export type MenuKey = 'time' | 'content' | 'category' | 'custom' | 'difficulty'
+export type MenuKey = 'time' | 'content' | 'category' | 'custom' | 'difficulty' | 'language'
 
 export type SelectedOptions = Partial<Record<MenuKey, string>>
 
@@ -44,6 +45,7 @@ const FeaturesSelector = () => {
   }, [dispatch])
 
   const options = [
+    { key: 'language', label: `${selected.language === 'hi' ? 'Hindi' : 'English'}` },
     { key: 'time', label: `${selected.time ? `T. ${selected.time}` : 'Time'}` },
     {
       key: 'content', label: `${selected.content.length
@@ -58,6 +60,8 @@ const FeaturesSelector = () => {
 
   const renderSection = () => {
     switch (activeMenu) {
+      case 'language':
+        return <LanguageSection />
       case 'time':
         return <TimeSection />
       case 'content':
