@@ -52,6 +52,7 @@ export default function ChallengeRequestModal() {
                     {/* <span className='text-disabled text-sm'>{friendProfile?.email}</span> */}
                     <div className='flex gap-4'>
                         <span>{selected.time}</span>
+                        <span>Language: {selected.language === 'hi' ? 'Hindi' : 'English'}</span>
                         <span>Difficulty: {selected.difficulty}</span>
                         <span>Category: {selected.category}</span>
                     </div>

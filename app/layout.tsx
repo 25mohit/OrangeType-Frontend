@@ -118,7 +118,7 @@ export default function RootLayout({
       </Script>
 
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${tiroHindi.variable} overflow-x-hidden antialiased bg-[#0b0e0e]! font-mono`}
+        className={`${geistSans.variable} ${geistMono.variable} ${tiroHindi.variable} overflow-x-hidden antialiased font-mono`}
       >
         <SessionProvider>
           <ReduxProvider>

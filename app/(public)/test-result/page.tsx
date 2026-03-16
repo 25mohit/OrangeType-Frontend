@@ -303,6 +303,7 @@ const TestResult = () => {
                     </div>
                 </div>
                 <div className='flex max-sm:my-2 justify-center items-center text-sm max-sm:text-xs mt-4 text-secondary gap-8'>
+                    <h2>Language : {result?.selectedOption?.language === 'hi' ? 'Hindi' : 'English'}</h2>
                     <h2>Difficulty : {result?.selectedOption?.difficulty}</h2>
                     {result?.selectedOption?.category && <h2>Category : {result?.selectedOption?.category}</h2>}
                     {result?.selectedOption?.content && result.selectedOption.content.length > 0 && <h2 className='capitalize'>Content : {result.selectedOption.content.join(', ')}</h2>}

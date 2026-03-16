@@ -1,14 +1,21 @@
 import { clearCategory, ContentFilter, setMenuSelection } from '@/slices/featuresSelectorSlice'
 import { RootState } from '@/store/store'
-import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
 const ContentSection = () => {
   const dispatch = useDispatch()
-  const selected = useSelector(
-    (state: RootState) => state.features.selected.content
+  const { content: selected, language } = useSelector(
+    (state: RootState) => state.features.selected
   )
   const isActive = (value: ContentFilter) => selected.includes(value)
+
+  if (language && language !== 'en') {
+    return (
+      <div className='text-sm text-secondary'>
+        Content filters are available for English only right now.
+      </div>
+    )
+  }
 
   return (
     <div className='flex gap-5 text-sm'>
