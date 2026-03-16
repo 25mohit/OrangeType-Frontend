@@ -1,5 +1,5 @@
 export type Difficulty = 'easy' | 'medium' | 'hard'
-export type Language = 'en'
+export type Language = 'en' | 'hi'
 
 export interface Word {
     text: string

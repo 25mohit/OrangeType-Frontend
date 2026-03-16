@@ -7,7 +7,6 @@ import {
     startTest,
     stopTest,
     recordChar,
-    completedLine,
     resetTest,
     calculateResult,
     recordKeyPress,
@@ -23,12 +22,13 @@ import { redirect } from 'next/navigation'
 import { generateSentence } from './utils/generateSentence'
 import { saveTestResult } from '@/slices/testThunk'
 import { getWords } from './snaps/words/getWords'
-import { Difficulty } from './snaps/words/languages/en/easy'
+import { Difficulty, Language } from './snaps/words/languages/en/easy'
 import { setActiveMenu } from '@/slices/featuresSelectorSlice'
 import { FaRedoAlt } from 'react-icons/fa'
 import { getSocket } from '@/lib/socket'
 import { addTimelinePoint } from '@/slices/challengeResultSlice'
 import { clearIncomingMatch, stopRunningChallenge } from '@/slices/challengeSlice'
+import { KEYBOARD_ROWS, LANGUAGE_CONFIGS, type KeyboardCode } from '@/app/(public)/practice/component/language-configs'
 
 interface TypedChar {
     char: string
@@ -41,7 +41,10 @@ interface LineBuffer {
     chars?: TypedChar[] // present only for split lines
 }
 
-const LINE_HEIGHT = 40
+const isCombiningCharacter = (char: string) =>
+    /\p{Mark}/u.test(char) || char === '्'
+
+const KEYBOARD_CODES = new Set<KeyboardCode>(KEYBOARD_ROWS.flat())
 
 const Thanos = () => {
 
@@ -109,8 +112,12 @@ const Thanos = () => {
     const { selected } = useSelector((state: RootState) => state.features)
     const customText = selected.customText
 
-    const language = 'en' // future user setting
+    const language = (selected.language || 'en') as Language
     const difficulty = selected.difficulty || 'easy'
+    const maxWordsPerLine = language === 'hi' ? 13 : 10
+    const maxCharsPerLine = language === 'hi' ? 100 : 80
+    const languageFontClass = LANGUAGE_CONFIGS[language].fontClass
+    const languageConfig = LANGUAGE_CONFIGS[language]
 
     const sentenceListPool = getWords(language, difficulty as Difficulty)
 
@@ -122,10 +129,53 @@ const Thanos = () => {
         : []
 
     const splitLine = (line: string): TypedChar[] =>
-        line.split('').map(char => ({
+        Array.from(line).map(char => ({
             char,
             status: 'pending',
         }))
+
+    const buildSentence = () =>
+        generateSentence(sentenceListPool, {
+            maxWords: maxWordsPerLine,
+            maxChars: maxCharsPerLine,
+            category: selected.category,
+            content: selected.content,
+        })
+
+    const getRenderableChars = (chars: TypedChar[]) => {
+        if (language !== 'hi') {
+            return chars.map((item, index) => ({
+                text: item.char,
+                indices: [index],
+                parts: [item],
+            }))
+        }
+
+        const renderItems: {
+            text: string
+            indices: number[]
+            parts: TypedChar[]
+        }[] = []
+
+        chars.forEach((item, index) => {
+            const previousItem = renderItems[renderItems.length - 1]
+
+            if (previousItem && isCombiningCharacter(item.char)) {
+                previousItem.text += item.char
+                previousItem.indices.push(index)
+                previousItem.parts.push(item)
+                return
+            }
+
+            renderItems.push({
+                text: item.char,
+                indices: [index],
+                parts: [item],
+            })
+        })
+
+        return renderItems
+    }
 
 
     // const [lines, setLines] = useState<string[]>(() => [
@@ -133,16 +183,15 @@ const Thanos = () => {
     //     generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
     // ])
 
-    const [typedChars, setTypedChars] = useState<TypedChar[]>([])
     const [charIndex, setCharIndex] = useState(0)
     // const [isAnimating, setIsAnimating] = useState(false)
     // const [offsetY, setOffsetY] = useState(0)
     const [remainingTime, setRemainingTime] = useState<number>(test.duration)
     const [customIndex, setCustomIndex] = useState(0)
     const [buffer, setBuffer] = useState<LineBuffer[]>(() => {
-        const l1 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
-        const l2 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
-        const l3 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
+        const l1 = buildSentence()
+        const l2 = buildSentence()
+        const l3 = buildSentence()
 
         return [
             { text: l1, chars: splitLine(l1) }, // active
@@ -150,6 +199,8 @@ const Thanos = () => {
             { text: l3 }                        // hidden buffer
         ]
     })
+
+    console.log('buffersentenceListPool', buffer, sentenceListPool)
 
     const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
     // const currentLine = lines[0]
@@ -208,6 +259,23 @@ const Thanos = () => {
         }
 
         wordData.saved = true
+    }
+
+    const getTypedValue = (event: KeyboardEvent) => {
+        if (!KEYBOARD_CODES.has(event.code as KeyboardCode)) {
+            return event.key
+        }
+
+        const isAlternateLayerActive =
+            language === 'hi'
+                ? event.getModifierState('CapsLock') || event.shiftKey
+                : event.getModifierState('CapsLock') !== event.shiftKey
+
+        const activeLayer = isAlternateLayerActive
+            ? languageConfig.layers.shift
+            : languageConfig.layers.default
+
+        return activeLayer[event.code as KeyboardCode] || event.key
     }
 
     useEffect(() => {
@@ -277,11 +345,11 @@ const Thanos = () => {
 
     /* Keyboard handler */
     useEffect(() => {
-            const handleKeyDown = (e: KeyboardEvent) => {
+        const handleKeyDown = (e: KeyboardEvent) => {
             const target = e.target as HTMLElement
 
             // 🚫 Ignore typing inside inputs, textareas, or editable elements
-                    if (
+            if (
                 target.tagName === 'INPUT' ||
                 target.tagName === 'TEXTAREA' ||
                 target.isContentEditable
@@ -307,10 +375,17 @@ const Thanos = () => {
 
             // ❌ Block input after test ends
             if (!test.isRunning && hasStartedRef.current) return
-            const isAlphabetKey = (key: string) => /^[a-zA-Z]$/.test(key)
+            const typedValue = getTypedValue(e)
+
+            const isTypingKey =
+                typedValue.length === 1 &&
+                e.key.trim().length > 0 &&
+                !e.ctrlKey &&
+                !e.metaKey &&
+                !e.altKey
 
             // ✅ Start test only once
-            if (!test.isRunning && !hasStartedRef.current && isAlphabetKey(e.key)
+            if (!test.isRunning && !hasStartedRef.current && isTypingKey
             ) {
                 dispatch(startTest())
                 socket.emit('presence:busy')
@@ -348,7 +423,7 @@ const Thanos = () => {
                 return
             }
 
-            if (e.key.length !== 1) return
+            if (typedValue.length !== 1) return
             const activeChars = buffer[0].chars!
 
             if (e.key === ' ' && charIndex >= activeChars.length) {
@@ -356,12 +431,7 @@ const Thanos = () => {
                 activeWordMistakeRef.current = null
 
                 setBuffer(prev => {
-                    const newThird = generateSentence(sentenceListPool, {
-                        maxWords: 10,
-                        maxChars: 80,
-                        category: selected.category,
-                        content: selected.content,
-                    })
+                    const newThird = buildSentence()
 
                     return [
                         prev[1], // 2nd becomes 1st
@@ -385,13 +455,13 @@ const Thanos = () => {
             }
 
             if (charIndex >= activeChars.length) return
-            if (e.key.length !== 1) return
+            if (typedValue.length !== 1) return
             // if (charIndex >= typedChars.length) return
 
             // const expected = typedChars[charIndex].char
             const expected = activeChars[charIndex].char
 
-            const isCharCorrect = e.key === expected
+            const isCharCorrect = typedValue === expected
             // ❌ Wrong character → accumulate into active word
             if (!isCharCorrect) {
                 const { start, end } = getWordRange(charIndex)
@@ -424,14 +494,14 @@ const Thanos = () => {
                     activeWordMistakeRef.current.wrongLetters.push({
                         index: relativeIndex,
                         expected: chars[charIndex].char,
-                        typed: e.key,
+                        typed: typedValue,
                     })
                 }
             }
 
             dispatch(
                 recordKeystroke({
-                    key: e.key,
+                    key: typedValue,
                     type: 'char',
                     correct: isCharCorrect,
                     index: charIndex,
@@ -453,7 +523,7 @@ const Thanos = () => {
                 chars[charIndex] = {
                     ...chars[charIndex],
                     status: isCharCorrect ? 'correct' : 'wrong',
-                    typed: e.key,
+                    typed: typedValue,
                 }
 
                 copy[0] = { ...copy[0], chars }
@@ -621,9 +691,9 @@ const Thanos = () => {
         // setLines([customLines[0] || '', customLines[1] || ''])
         // setTypedChars([])
         setCharIndex(0)
-        const l1 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
-        const l2 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
-        const l3 = generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content })
+        const l1 = buildSentence()
+        const l2 = buildSentence()
+        const l3 = buildSentence()
 
         setBuffer([
             { text: l1, chars: splitLine(l1) },
@@ -631,7 +701,7 @@ const Thanos = () => {
             { text: l3 },
         ])
         hasStartedRef.current = false
-    }, [customText])
+    }, [customText, sentenceListPool, selected.category, selected.content])
 
     if (sentenceListPool.length === 0) {
         return (
@@ -664,33 +734,16 @@ const Thanos = () => {
         // setIsAnimating(false)
         hasStartedRef.current = false
 
-        const l1 = generateSentence(sentenceListPool, {
-            maxWords: 10,
-            maxChars: 80,
-            category: selected.category,
-            content: selected.content,
-        })
-
-        const l2 = generateSentence(sentenceListPool, {
-            maxWords: 10,
-            maxChars: 80,
-            category: selected.category,
-            content: selected.content,
-        })
-
-        const l3 = generateSentence(sentenceListPool, {
-            maxWords: 10,
-            maxChars: 80,
-            category: selected.category,
-            content: selected.content,
-        })
+        const l1 = buildSentence()
+        const l2 = buildSentence()
+        const l3 = buildSentence()
 
         setBuffer([
             { text: l1, chars: splitLine(l1) }, // active
             { text: l2, chars: splitLine(l2) }, // next
             { text: l3 },                       // hidden buffer
         ])
-    }, [selected.category, selected.content, selected.difficulty])
+    }, [selected.category, selected.content, selected.difficulty, selected.language])
 
     const handleReset = () => {
         dispatch(resetTest())
@@ -706,26 +759,9 @@ const Thanos = () => {
         //     generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
         //     generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
         // ])
-        const l1 = generateSentence(sentenceListPool, {
-            maxWords: 10,
-            maxChars: 80,
-            category: selected.category,
-            content: selected.content,
-        })
-
-        const l2 = generateSentence(sentenceListPool, {
-            maxWords: 10,
-            maxChars: 80,
-            category: selected.category,
-            content: selected.content,
-        })
-
-        const l3 = generateSentence(sentenceListPool, {
-            maxWords: 10,
-            maxChars: 80,
-            category: selected.category,
-            content: selected.content,
-        })
+        const l1 = buildSentence()
+        const l2 = buildSentence()
+        const l3 = buildSentence()
 
         setBuffer([
             { text: l1, chars: splitLine(l1) }, // active
@@ -825,7 +861,7 @@ const Thanos = () => {
                     <div
                         className="w-full ${isTest ? 'bg-red-300' : ''} flex flex-col gap-3 max-sm:gap-0 p-1">
                         {/* CURRENT LINE */}
-                        <h1 ref={lineRef} className={`h-10 ${isTest ? 'bg-red-400' : ''} max-sm:h-8 justify-center flex flex-wrap text-3xl max-sm:text-xl font-mono`}>
+                        <h1 ref={lineRef} className={`h-10 ${isTest ? 'bg-red-400' : ''} max-sm:h-8 justify-center flex flex-wrap text-3xl max-sm:text-xl ${language === 'hi' ? languageFontClass : 'font-mono'}`}>
                             {/* {typedChars.map((item, index) => {
                                 let color = 'text-gray-500 mb-2'
                                 if (item.status === 'correct') color = 'text-white'
@@ -841,24 +877,32 @@ const Thanos = () => {
                                     </span>
                                 )
                             })} */}
-                            {buffer[0].chars!.map((item, index) => {
+                            {getRenderableChars(buffer[0].chars!).map((item) => {
+                                const typedStatuses = item.parts
+                                    .filter((part) => part.status !== 'pending')
+                                    .map((part) => part.status)
+
                                 let color = 'text-gray-500'
-                                if (item.status === 'correct') color = 'text-white'
-                                if (item.status === 'wrong') color = 'text-red-500'
+
+                                if (typedStatuses.length === item.parts.length && typedStatuses.every((status) => status === 'correct')) {
+                                    color = 'text-white'
+                                } else if (typedStatuses.length > 0 && typedStatuses[typedStatuses.length - 1] === 'wrong') {
+                                    color = 'text-red-500'
+                                }
 
                                 return (
                                     <span
-                                        key={index}
-                                        className={`${color} ${index === charIndex ? 'cursor-blink' : ''}`}
+                                        key={item.indices[0]}
+                                        className={`${color} ${item.indices.includes(charIndex) ? 'cursor-blink' : ''}`}
                                     >
-                                        {item.char === ' ' ? '\u00A0' : item.char}
+                                        {item.text === ' ' ? '\u00A0' : item.text}
                                     </span>
                                 )
                             })}
                         </h1>
 
                         {/* NEXT LINE */}
-                        <h1 className={`h-10 ${isTest ? 'bg-red-500' : ''} max-sm:h-8 w-full overflow-hidden text-center text-3xl max-sm:text-xl font-mono text-gray-500`}>
+                        <h1 className={`h-10 ${isTest ? 'bg-red-500' : ''} max-sm:h-8 w-full overflow-hidden text-center text-3xl max-sm:text-xl text-gray-500 ${language === 'hi' ? languageFontClass : 'font-mono'}`}>
                             {/* {lines[1]} */}
                             {buffer[1].text}
                         </h1>

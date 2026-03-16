@@ -1,11 +1,15 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
-export type MenuKey = 'time' | 'content' | 'category' | 'custom' | 'difficulty'
+export type Language = 'en' | 'hi'
+export type HindiTypingMode = 'combined' | 'individual'
+export type MenuKey = 'time' | 'content' | 'category' | 'custom' | 'difficulty' | 'language' | 'hindiMode'
 export type ContentFilter = 'numbers' | 'punctuation' | 'caps'
 
 interface FeaturesSelectorState {
     activeMenu: MenuKey | null
     selected: {
+        language?: Language
+        hindiMode?: HindiTypingMode
         time?: string
         category?: string
         custom?: string
@@ -18,6 +22,8 @@ interface FeaturesSelectorState {
 const initialState: FeaturesSelectorState = {
     activeMenu: null,
     selected: {
+        language: 'en',
+        hindiMode: 'combined',
         time: '30s',
         category: 'normal',
         custom: '',
@@ -53,16 +59,38 @@ const featuresSelectorSlice = createSlice({
             }
 
             // 🔵 SINGLE-SELECT (time, category, custom)
+            if (menu === 'language') {
+                state.selected.language = value as Language
+
+                if (value !== 'en') {
+                    state.selected.content = []
+                    state.selected.category = 'normal'
+                } else {
+                    state.selected.hindiMode = 'combined'
+                }
+
+                return
+            }
+
+            if (menu === 'hindiMode') {
+                state.selected.hindiMode = value as HindiTypingMode
+                return
+            }
+
             state.selected[menu] = value
         },
         resetAll(state) {
             state.activeMenu = null
-            state.selected = { 
+            state.selected = {
+                language: 'en',
+                hindiMode: 'combined',
                 time: '30s',
                 content: [],
                 category: 'normal',
-                difficulty: 'medium'
-             }
+                custom: '',
+                difficulty: 'medium',
+                customText: null,
+            }
         },
         clearContent(state) {
             state.selected.content = []

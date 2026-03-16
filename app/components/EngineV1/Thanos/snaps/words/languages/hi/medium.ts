@@ -1,0 +1,28 @@
+import { Word } from '../en/easy'
+
+export const hiMediumWords: Word[] = [
+  { text: 'कहानी', category: 'normal', difficulty: 'medium' },
+  { text: 'मित्रता', category: 'normal', difficulty: 'medium' },
+  { text: 'परिश्रम', category: 'normal', difficulty: 'medium' },
+  { text: 'अभ्यास', category: 'normal', difficulty: 'medium' },
+  { text: 'प्रगति', category: 'normal', difficulty: 'medium' },
+  { text: 'विश्वास', category: 'normal', difficulty: 'medium' },
+  { text: 'उपयोग', category: 'normal', difficulty: 'medium' },
+  { text: 'समाधान', category: 'normal', difficulty: 'medium' },
+  { text: 'निर्णय', category: 'normal', difficulty: 'medium' },
+  { text: 'संगठन', category: 'normal', difficulty: 'medium' },
+  { text: 'व्यवहार', category: 'normal', difficulty: 'medium' },
+  { text: 'अनुभव', category: 'normal', difficulty: 'medium' },
+  { text: 'संकेत', category: 'normal', difficulty: 'medium' },
+  { text: 'प्रश्न', category: 'normal', difficulty: 'medium' },
+  { text: 'शिक्षक', category: 'normal', difficulty: 'medium' },
+  { text: 'विद्यार्थी', category: 'normal', difficulty: 'medium' },
+  { text: 'समाचार', category: 'normal', difficulty: 'medium' },
+  { text: 'प्रबंधन', category: 'normal', difficulty: 'medium' },
+  { text: 'कौशल', category: 'normal', difficulty: 'medium' },
+  { text: 'दायित्व', category: 'normal', difficulty: 'medium' },
+  { text: 'साहित्य', category: 'normal', difficulty: 'medium' },
+  { text: 'परिणाम', category: 'normal', difficulty: 'medium' },
+  { text: 'तकनीक', category: 'normal', difficulty: 'medium' },
+  { text: 'मूल्यांकन', category: 'normal', difficulty: 'medium' },
+]
