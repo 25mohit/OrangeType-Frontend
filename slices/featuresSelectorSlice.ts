@@ -72,6 +72,11 @@ const featuresSelectorSlice = createSlice({
                 return
             }
 
+            if (menu === 'hindiMode') {
+                state.selected.hindiMode = value as HindiTypingMode
+                return
+            }
+
             state.selected[menu] = value
         },
         resetAll(state) {
