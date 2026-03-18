@@ -26,10 +26,10 @@ type RowType = {
     statusText: string;
 };
 
-const roleOptions = [
-    { label: "Student", value: "student" },
-    { label: "Teacher", value: "teacher" },
-];
+// const roleOptions = [
+//     { label: "Student", value: "student" },
+//     { label: "Teacher", value: "teacher" },
+// ];
 
 type BulkRow = {
     key: number;
@@ -303,7 +303,7 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
         }));
         // // ✅ call API
         dispatch(
-            bulkUploadMembers({ role: role as "student" | "teacher", members })
+            bulkUploadMembers({ role: role as "student", members })
         )
 
         onSuccess?.();
@@ -317,9 +317,9 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
     };
 
     return (
-        <div className="pt-2">
+        <div className="pt-2 flex flex-col gap-1">
             {/* Role selector */}
-            <div className="mb-4">
+            {/* <div className="mb-4">
                 <p className="text-gray-300 text-sm mb-2">Select Role</p>
                 <Select
                     value={role}
@@ -329,8 +329,8 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                     dropdownClassName="dark-select-dropdown"
                     onChange={(val) => setRole(val)}
                 />
-            </div>
-            <Link className="cursor-pointer capitalize" download href={`/templates/${role === 'student' ? 'student-sample-template.xlsx' : 'teachers-sample-template.xlsx'}`}>Download {role} sample template</Link>
+            </div> */}
+            <Link className="cursor-pointer capitalize" download href={`/templates/student-sample-template.xlsx`}>Download Student sample template</Link>
 
             {/* Upload drop area */}
             <Upload.Dragger {...uploadProps} className="dark-dragger">

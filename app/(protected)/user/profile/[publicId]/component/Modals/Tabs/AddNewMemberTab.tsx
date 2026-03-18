@@ -24,6 +24,8 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
     const [form] = Form.useForm();
     const role = Form.useWatch("role", form);
 
+    // const role = 'student'
+
     const dispatch = useDispatch<AppDispatch>();
 
     const { isMemberLoading, member, memberError } = useSelector((state: RootState) => state.organization);
@@ -68,6 +70,7 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
             password: values.password?.trim(),
         };
 
+        console.log(values)
 
         // ✅ Optional fields: send only if user filled
         if (values.admissionNo?.trim()) payload.admissionNo = values.admissionNo.trim();
@@ -75,29 +78,29 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
         if (values.batch?.trim()) payload.batch = values.batch.trim();
         if (values.password?.trim()) payload.password = values.password.trim();
 
-        if (values.role === "student") {
+        // if (values.role === "student") {
             dispatch(createStudent(payload));
             return;
-        }
+        // }
 
-        if (values.role === "teacher") {
-            dispatch(createTeacher(payload));
-            return;
-        }
+        // if (values.role === "teacher") {
+        //     dispatch(createTeacher(payload));
+        //     return;
+        // }
 
         // if someday admin enabled
-        dispatch(
-            showNotification({
-                message: "Admin creation not enabled yet",
-                type: "warning",
-                placement: "bottomRight",
-            })
-        );
+        // dispatch(
+        //     showNotification({
+        //         message: "Admin creation not enabled yet",
+        //         type: "warning",
+        //         placement: "bottomRight",
+        //     })
+        // );
     };
     return (
         <div className="pt-2">
             <Form form={form} layout="vertical" onFinish={onFinish} initialValues={{
-                role: "student",
+                // role: "student",
                 name: "",
                 email: "",
                 message: "",
@@ -106,7 +109,7 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                 batch: "",
                 password: "",
             }}>
-                <Form.Item
+                {/* <Form.Item
                     label={<span className="text-gray-300">Select Role</span>}
                     name="role"
                     rules={[{ required: true, message: "Role is required" }]}
@@ -118,7 +121,7 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                         className="dark-select"
                         dropdownClassName="dark-select-dropdown"
                     />
-                </Form.Item>
+                </Form.Item> */}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Form.Item
@@ -129,7 +132,7 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                         <Input
                             size="large"
                             prefix={<UserOutlined className="text-gray-500" />}
-                            placeholder="Student / Teacher name"
+                            placeholder="Student name"
                             className="dark-input"
                         />
                     </Form.Item>
@@ -152,7 +155,7 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                 </div>
 
                 {/* ✅ Student optional fields */}
-                {role === "student" && (
+                {/* {role === "student" && ( */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* admissionNo */}
                         <Form.Item
@@ -218,7 +221,7 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
                         </Form.Item>
 
                     </div>
-                )}
+                {/* )} */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* password */}
                     <Form.Item
