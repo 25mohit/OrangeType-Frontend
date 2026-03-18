@@ -111,11 +111,11 @@ const OrganizationUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {se
       label: 'Active Students',
       children: <StudentsTable />,
     },
-    {
-      key: '3',
-      label: 'Teachers',
-      children: <TeachersTable />,
-    },
+    // {
+    //   key: '3',
+    //   label: 'Teachers',
+    //   children: <TeachersTable />,
+    // },
     {
       key: '4',
       label: 'Admins',
@@ -234,13 +234,13 @@ const OrganizationUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {se
                   <span className='text-tertiary text-sm'>Active Students</span>
                 </div>
               </section>
-              <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
+              {/* <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
                 <PiChalkboardTeacherFill className='text-3xl text-success' />
                 <div className='flex flex-col'>
                   <h2>{dashboardOverview?.totalTeachers}</h2>
                   <span className='text-tertiary text-sm'>Teachers</span>
                 </div>
-              </section>
+              </section> */}
               <section className='flex w-1/2 cursor-pointer p-2 border border-[#3A3F3C] gap-2 shadow-xl rounded-lg'>
                 <RiAdminLine className='text-3xl text-warning' />
                 <div className='flex flex-col'>

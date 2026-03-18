@@ -104,6 +104,16 @@ const SetPassword = () => {
     const { resetLoading, resetRes, resetErr } = useSelector((state: RootState) => state.auth);
 
     useEffect(() => {
+        if(errors && Object.values(errors).some(Boolean)) {
+            dispatch(showNotification({
+                message: errors.password || 'Please fix the error',
+                type: "error",
+                placement: "bottomRight",
+            }))
+        }
+    },[errors])
+
+    useEffect(() => {
         if (resetErr && resetErr?.length && resetErr !== null) {
             dispatch(showNotification({
                 message: resetErr || 'Error',
@@ -161,6 +171,7 @@ const SetPassword = () => {
             </div>
         )
     }
+
     if (isValid) {
         return (
             <section className='flex max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-6.5rem)] pt-5 text-white max-w-7xl max-lg:flex-col max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
@@ -175,13 +186,13 @@ const SetPassword = () => {
                                 value={signInForm.password}
                                 onChange={(e) => {
                                     setSignInForm({ ...signInForm, password: e.target.value })
-                                    setErrors((prev) => ({ ...prev, password: undefined }))
+                                    setErrors((prev) => ({ ...prev, password: '' }))
                                 }} />
                             <InputField label="Re-enter Password" type="password"
                                 value={signInForm.rePassword}
                                 onChange={(e) => {
                                     setSignInForm({ ...signInForm, rePassword: e.target.value })
-                                    setErrors((prev) => ({ ...prev, rePassword: undefined }))
+                                    setErrors((prev) => ({ ...prev, rePassword: '' }))
                                 }} />
                         </div>
                         <div className="flex flex-col items-center gap-3">
