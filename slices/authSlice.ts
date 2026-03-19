@@ -136,11 +136,11 @@ export const logoutUser = createAsyncThunk(
     async (_, thunkAPI) => {
         try {
             const res = await axiosInstance.get("/api/auth/logout");
-            localStorage.removeItem('a')
+            // Cookies.remove('auth_token')
+            localStorage.clear()
             sessionStorage.removeItem('m')
             sessionStorage.removeItem('u')
             sessionStorage.removeItem('v')
-            Cookies.remove('auth_token')
 
             return res.data;
         } catch (error: any) {
