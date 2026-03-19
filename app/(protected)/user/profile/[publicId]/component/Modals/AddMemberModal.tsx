@@ -34,9 +34,9 @@ const AddMemberModal: React.FC<AddMemberModalProps> = ({
                         <UserAddOutlined className="text-lg" />
                     </div>
                     <div className="flex flex-col leading-tight">
-                        <h2 className="text-lg font-semibold text-white">Add New Member</h2>
+                        <h2 className="text-lg font-semibold text-white">Add New Student</h2>
                         <p className="text-xs text-gray-400">
-                            Invite students/teachers and assign roles
+                            Invite students and assign roles
                         </p>
                     </div>
                 </div>
@@ -52,7 +52,7 @@ const AddMemberModal: React.FC<AddMemberModalProps> = ({
                             label: (
                                 <span className="flex items-center gap-2">
                                     <UserAddOutlined />
-                                    Add Member
+                                    Add Student
                                 </span>
                             ),
                             children: (

@@ -5,6 +5,7 @@ import { RootState } from '@/store/store'
 import ProfileUpdate from './component/ProfileUpdate'
 import IndividualUserUI from './component/IndividualUserUI'
 import OrganizationUserUI from './component/OrganizationUserUI'
+import ApiWaitLoader from '@/app/components/Loaders/ApiWaitLoader'
 
 const Profile = () => {
 
@@ -20,7 +21,7 @@ const Profile = () => {
       <ProfileUpdate isOpen={profileUpdateView} setIsOpen={setProfileUpdateView} profieImg={profieImg} setProfieImg={setProfieImg} />
       {
         isLoggedInUser !== null ? (isLoggedInUser?.role === 'org_admin' ? <OrganizationUserUI profieImg={profieImg} setProfieImg={setProfieImg} setProfileUpdateView={setProfileUpdateView} /> : <IndividualUserUI profieImg={profieImg} setProfieImg={setProfieImg} setProfileUpdateView={setProfileUpdateView} />) : <div className='min-h-[500px] flex items-center justify-center w-full h-full'>
-          <span className='text-disabled'>Loading...</span>
+          <ApiWaitLoader />
         </div>
       }
     </div>
