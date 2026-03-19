@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store/store";
 import axiosInstance from "../lib/axios";
-import Cookies from "js-cookie";
 import { decryptData, encryptData } from "@/lib/encryption.server";
 // Types
 interface AuthState {
@@ -136,7 +135,6 @@ export const logoutUser = createAsyncThunk(
     async (_, thunkAPI) => {
         try {
             const res = await axiosInstance.get("/api/auth/logout");
-            // Cookies.remove('auth_token')
             localStorage.clear()
             sessionStorage.removeItem('m')
             sessionStorage.removeItem('u')
