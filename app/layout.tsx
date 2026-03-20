@@ -128,7 +128,7 @@ export default function RootLayout({
               <MatchProvider>
                 <ChallengeRequestModal />
                 <Navbar />
-              <main className="bg-gray-400 p-4 flex w-full flex-col min-h-[calc(100vh-6.5rem)]">
+              <main className="p-4 flex w-full flex-col min-h-[calc(100vh-6.5rem)]">
                   {children}
                 </main>
                 <Footer />

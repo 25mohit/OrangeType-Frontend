@@ -54,7 +54,7 @@ export default function Home() {
           }),
         }}
       />
-      <div className="bg-green-300 p-4 gap-15">
+      <div className="flex flex-1 items-center justify-center p-4">
         <HomeLayout />
         {/* <SuccessScreen /> */}
       </div>

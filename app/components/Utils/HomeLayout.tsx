@@ -59,9 +59,9 @@ const HomeLayout = () => {
     if (!mounted) return <MainLoading />
 
     return (
-        <div className="bg-blue-200 w-full !h-full ">
+        <div className="flex h-full w-full items-center justify-center">
             {true ?
-                <div className='flex max-w-[90vw] bg-red-300 items-center p-1 w-fit flex-col'>
+                <div className='flex w-full max-w-[90vw] flex-col items-center p-1'>
                     {isMedium && !challengeActive && <FeaturesSelector />}
                     {challengeActive && <ChallengeStats />}
                     <Thanos />
