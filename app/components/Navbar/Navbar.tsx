@@ -95,7 +95,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="z-50 w-full">
+      <header className="z-50! w-full">
         <div className="relative w-full backdrop-blur">
           <div className="mx-auto items-center flex h-16 max-w-7xl px-10 max-sm:px-5 xl:px-0 justify-between">
             {/* Left */}
