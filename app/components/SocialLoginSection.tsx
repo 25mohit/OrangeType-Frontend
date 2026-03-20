@@ -9,7 +9,7 @@ import { FaXTwitter } from 'react-icons/fa6'
 import { useDispatch, useSelector } from 'react-redux'
 import { redirect } from 'next/navigation'
 
-const SocialLoginSection = () => {
+const SocialLoginSection = ({ label }: { label: 'login' | 'sign up' }) => {
     const [socialLoading, setSocialLoading] = useState<
         "google" | "github" | "facebook" | "gitlab" | "twitter" | null
     >(null)
@@ -101,7 +101,7 @@ const SocialLoginSection = () => {
     return (
         <>
             <div className="flex my-4 whitespace-nowrap items-center gap-2 text-gray-500 text-sm">
-                <span className="w-full h-[0.1px] bg-gray-700" />Or login with
+                <span className="w-full h-[0.1px] bg-gray-700" />Or {label} with
                 <span className="w-full h-[0.1px] bg-gray-700" />
             </div>
 
