@@ -59,9 +59,9 @@ const HomeLayout = () => {
     if (!mounted) return <MainLoading />
 
     return (
-        <>
+        <div className="flex h-full w-full items-center justify-center">
             {true ?
-                <div className='flex max-w-[90vw] p-1 w-full flex-col'>
+                <div className='flex w-full max-w-[90vw] flex-col items-center p-1'>
                     {isMedium && !challengeActive && <FeaturesSelector />}
                     {challengeActive && <ChallengeStats />}
                     <Thanos />
@@ -70,7 +70,7 @@ const HomeLayout = () => {
                     <p>Typing practice is not supported on small screens at the moment.</p>
                     <p>Login, registration, and profile viewing are fully supported on mobile devices.</p>
                 </div>}
-        </>
+        </div>
     )
 }
 

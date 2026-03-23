@@ -334,212 +334,214 @@ export default function PracticeKeyboard() {
   const typedLetters = useMemo(() => typedText.split(""), [typedText]);
 
   return (
-    <section className="w-full rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,_rgba(182,93,29,0.22),_transparent_32%),linear-gradient(180deg,_#161b1a_0%,_#0d1110_100%)] p-5 text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)] md:p-8">
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              {(Object.keys(LANGUAGE_CONFIGS) as Language[]).map((lang) => (
-                <button
-                  key={lang}
-                  onClick={() => {
-                    if (isPracticeActive) {
-                      return;
-                    }
-
-                    setLanguage(lang);
-                  }}
-                  className={`rounded-lg px-2.5 py-1 text-sm ${language === lang ? "bg-orange-500 text-black" : "bg-black/40"} ${isPracticeActive ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
-                >
-                  <span className={LANGUAGE_CONFIGS[lang].fontClass}>
-                    {LANGUAGE_CONFIGS[lang].label}
-                  </span>
-                </button>
-              ))}
-
-              {!isPracticeActive ? <></>
-                : (
-                  <div className="flex items-center gap-2">
-                    <span className="animate-pulse rounded-full border border-orange-300/40 bg-orange-500/15 px-3 py-1 text-sm font-semibold text-orange-100 shadow-[0_0_24px_rgba(242,192,55,0.32)]">
-                      {formatCountdown(remainingSeconds)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void finishPractice(true)}
-                      className="rounded-full cursor-pointer border border-white/10 bg-black/30 px-3 py-1 text-sm text-white transition hover:border-red-300/60 hover:bg-red-500/20"
-                    >
-                      Cancel practice
-                    </button>
-                  </div>
-                )}
-            </div>
-
-            <h1 className={`mt-3 text-4xl font-bold tracking-tight text-white md:text-5xl transition duration-300 ${isPracticeActive ? 'opacity-60' : ''}`}>
-              Practice Typing
-            </h1>
-          </div>
-
-          <div className="flex gap-4 rounded-2xl border border-white/10 p-4">
-            <div className="border-r border-white/10 pr-2 text-center">
-              <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
-                Typed
-              </p>
-              <p className="mt-2 text-3xl font-bold text-white">{typedText.length}</p>
-            </div>
-
-            <div className="border-r border-white/10 pr-2 text-center">
-              <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
-                Correct
-              </p>
-              <p className="mt-2 text-3xl font-bold text-white">{rightLetters.length}</p>
-            </div>
-
-            <div className="text-center">
-              <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
-                Wrong
-              </p>
-              <p className="mt-2 text-3xl font-bold text-white">{wrongLetters.length}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative overflow-hidden rounded-[1.5rem] border border-white/8 bg-black/20 p-4 shadow-inner shadow-black/30 md:p-6">
-          <div className="flex items-center gap-4">
-            <div className="w-full">
-              <span className="text-sm uppercase tracking-[0.3em] text-gray-500">
-                Practice alphabet
-              </span>
-              <div className="flex mt-2 mb-4 w-full gap-4">
-                <div
-                  className={`w-17 h-14 flex items-center justify-center rounded-2xl border border-white/10 bg-black/25 px-5 text-4xl font-bold transition-colors duration-200 ${languageConfig.fontClass} ${showPracticeError ? "text-error" : "text-white"
-                    }`}
-                >
-                  {practiceText || "\u00A0"}
-                </div>
-                <div className={`max-h-27 h-14 h-fit w-full rounded-2xl border border-white/10 bg-black/20 p-3 overflow-y-auto break-all text-lg ${languageConfig.fontClass}`}>
-                  <p>{typedLetters.join("") || "\u00A0"}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className={`flex flex-col items-center ${languageConfig.fontClass}`}>
-            <div className="flex w-fit flex-col gap-3">
-              {KEYBOARD_ROWS.map((row, rowIndex) => (
-                <div key={row.join("-")} className="flex w-fit flex-wrap gap-2 md:gap-3">
-                  {rowIndex === 0 && (
-                    <div className="flex h-14 w-20 rounded-2xl border border-white/10 bg-[#151a19] md:h-18 md:w-15" />
-                  )}
-
-                  {rowIndex === 1 && (
-                    <button
-                      type="button"
-                      className={`relative flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-25 ${capsLock ? "border-orange-400 bg-orange-500/20 text-orange-50" : "border-white/10 bg-[#151a19] text-gray-200"
-                        }`}
-                    >
-                      <span className="font-sans">caps</span>
-                      {capsLock && (
-                        <span className="absolute right-3 top-2 h-2 w-2 rounded-full bg-green-400" />
-                      )}
-                    </button>
-                  )}
-
-                  {rowIndex === 2 && (
-                    <button
-                      type="button"
-                      className={`flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-37 ${shift ? "border-orange-400 bg-orange-500/20 text-orange-50" : "border-white/10 bg-[#151a19] text-gray-200"
-                        }`}
-                    >
-                      <span className="font-sans">shift</span>
-                    </button>
-                  )}
-
-                  {row.map((code) => {
-                    const isActive = activeKey === code;
-
-                    return (
-                      <div
-                        key={code}
-                        className={`relative flex h-14 w-12 select-none items-center justify-center rounded-2xl border text-lg font-bold transition duration-150 md:h-18 md:w-20 ${isActive
-                          ? "scale-105 border-orange-300 bg-orange-400 text-black shadow-[0_0_30px_rgba(251,146,60,0.45)]"
-                          : "border-white/10 bg-[#151a19] text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
-                          }`}
-                      >
-                        <div className="flex flex-col items-center leading-none">
-                          <span>{activeLayer[code]}</span>
-                          {hintLayer && (
-                            <span className="absolute bottom-2 left-3 mt-1 text-[0.9rem] font-semibold text-gray-400">
-                              {hintLayer[code]}
-                            </span>
-                          )}
-                          {language !== "en" && (
-                            <span className="absolute bottom-2 right-3 mt-1 font-sans text-[0.65rem] font-semibold tracking-[0.2em] text-gray-400">
-                              {ENGLISH_HINT_LAYER[code]}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-3 flex justify-center gap-3">
-              <div
-                className={`flex h-14 w-[420px] select-none items-center justify-center rounded-2xl border text-lg transition ${activeKey === "space"
-                  ? "border-orange-400 bg-orange-500/20"
-                  : "border-white/10 bg-[#151a19] text-gray-200"
-                  }`}
-              >
-                <span className="font-sans">Space</span>
-              </div>
-            </div>
-
-          </div>
-
-          <div
-            className={`absolute inset-0 z-20 flex items-center justify-center px-6 transition-all duration-300 ease-out ${isPracticeActive
-              ? "pointer-events-none bg-black/0 opacity-0 backdrop-blur-none"
-              : "bg-black/70 opacity-100 backdrop-blur-[2px]"
-              }`}
-          >
-            <div
-              className={`w-full max-w-md rounded-[1.75rem] border border-white/10 bg-[#121715]/95 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.45)] transition-all duration-300 ease-out ${isPracticeActive
-                ? "translate-y-3 scale-95 opacity-0"
-                : "translate-y-0 scale-100 opacity-100"
-                }`}
-            >
-              <p className="text-sm uppercase tracking-[0.35em] text-gray-500">
-                Start Practice
-              </p>
-              <p className="mt-3 text-sm text-gray-300">
-                Choose a timer to begin and the keyboard will unlock for the practice session.
-              </p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                {PRACTICE_DURATIONS.map((duration) => (
+    <div className="flex flex-col justify-center min-h-[calc(100vh-8.5rem)]">
+      <section className="w-full rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,_rgba(182,93,29,0.22),_transparent_32%),linear-gradient(180deg,_#161b1a_0%,_#0d1110_100%)] p-5 text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)] md:p-8">
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                {(Object.keys(LANGUAGE_CONFIGS) as Language[]).map((lang) => (
                   <button
-                    key={duration}
-                    type="button"
-                    onClick={() => startPractice(duration)}
-                    className="rounded-full cursor-pointer border border-white/10 bg-black/30 px-4 py-2 text-sm text-white transition hover:border-orange-300/60 hover:bg-orange-500/20"
+                    key={lang}
+                    onClick={() => {
+                      if (isPracticeActive) {
+                        return;
+                      }
+
+                      setLanguage(lang);
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-sm ${language === lang ? "bg-orange-500 text-black" : "bg-black/40"} ${isPracticeActive ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
                   >
-                    {duration}m
+                    <span className={LANGUAGE_CONFIGS[lang].fontClass}>
+                      {LANGUAGE_CONFIGS[lang].label}
+                    </span>
                   </button>
                 ))}
+
+                {!isPracticeActive ? <></>
+                  : (
+                    <div className="flex items-center gap-2">
+                      <span className="animate-pulse rounded-full border border-orange-300/40 bg-orange-500/15 px-3 py-1 text-sm font-semibold text-orange-100 shadow-[0_0_24px_rgba(242,192,55,0.32)]">
+                        {formatCountdown(remainingSeconds)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void finishPractice(true)}
+                        className="rounded-full cursor-pointer border border-white/10 bg-black/30 px-3 py-1 text-sm text-white transition hover:border-red-300/60 hover:bg-red-500/20"
+                      >
+                        Cancel practice
+                      </button>
+                    </div>
+                  )}
+              </div>
+
+              <h1 className={`mt-3 text-4xl font-bold tracking-tight text-white md:text-5xl transition duration-300 ${isPracticeActive ? 'opacity-60' : ''}`}>
+                Practice Typing
+              </h1>
+            </div>
+
+            <div className="flex gap-4 rounded-2xl border border-white/10 p-4">
+              <div className="border-r border-white/10 pr-2 text-center">
+                <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
+                  Typed
+                </p>
+                <p className="mt-2 text-3xl font-bold text-white">{typedText.length}</p>
+              </div>
+
+              <div className="border-r border-white/10 pr-2 text-center">
+                <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
+                  Correct
+                </p>
+                <p className="mt-2 text-3xl font-bold text-white">{rightLetters.length}</p>
+              </div>
+
+              <div className="text-center">
+                <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
+                  Wrong
+                </p>
+                <p className="mt-2 text-3xl font-bold text-white">{wrongLetters.length}</p>
               </div>
             </div>
           </div>
 
-          {isSavingResult && (
-            <p className="mt-4 text-sm text-gray-400">Saving practice result...</p>
-          )}
-        </div>
-      </div>
+          <div className="relative overflow-hidden rounded-[1.5rem] border border-white/8 bg-black/20 p-4 shadow-inner shadow-black/30 md:p-6">
+            <div className="flex items-center gap-4">
+              <div className="w-full">
+                <span className="text-sm uppercase tracking-[0.3em] text-gray-500">
+                  Practice alphabet
+                </span>
+                <div className="flex mt-2 mb-4 w-full gap-4">
+                  <div
+                    className={`w-17 h-14 flex items-center justify-center rounded-2xl border border-white/10 bg-black/25 px-5 text-4xl font-bold transition-colors duration-200 ${languageConfig.fontClass} ${showPracticeError ? "text-error" : "text-white"
+                      }`}
+                  >
+                    {practiceText || "\u00A0"}
+                  </div>
+                  <div className={`max-h-27 h-14 h-fit w-full rounded-2xl border border-white/10 bg-black/20 p-3 overflow-y-auto break-all text-lg ${languageConfig.fontClass}`}>
+                    <p>{typedLetters.join("") || "\u00A0"}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-      <AnimatePresence>
-        {!isUserLoggedIn && showLoginPopup && <LoginPopup label="practice result" onClose={() => setShowLoginPopup(false)} />}
-      </AnimatePresence>
-    </section>
+            <div className={`flex flex-col items-center ${languageConfig.fontClass}`}>
+              <div className="flex w-fit flex-col gap-3">
+                {KEYBOARD_ROWS.map((row, rowIndex) => (
+                  <div key={row.join("-")} className="flex w-fit flex-wrap gap-2 md:gap-3">
+                    {rowIndex === 0 && (
+                      <div className="flex h-14 w-20 rounded-2xl border border-white/10 bg-[#151a19] md:h-18 md:w-15" />
+                    )}
+
+                    {rowIndex === 1 && (
+                      <button
+                        type="button"
+                        className={`relative flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-25 ${capsLock ? "border-orange-400 bg-orange-500/20 text-orange-50" : "border-white/10 bg-[#151a19] text-gray-200"
+                          }`}
+                      >
+                        <span className="font-sans">caps</span>
+                        {capsLock && (
+                          <span className="absolute right-3 top-2 h-2 w-2 rounded-full bg-green-400" />
+                        )}
+                      </button>
+                    )}
+
+                    {rowIndex === 2 && (
+                      <button
+                        type="button"
+                        className={`flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-37 ${shift ? "border-orange-400 bg-orange-500/20 text-orange-50" : "border-white/10 bg-[#151a19] text-gray-200"
+                          }`}
+                      >
+                        <span className="font-sans">shift</span>
+                      </button>
+                    )}
+
+                    {row.map((code) => {
+                      const isActive = activeKey === code;
+
+                      return (
+                        <div
+                          key={code}
+                          className={`relative flex h-14 w-12 select-none items-center justify-center rounded-2xl border text-lg font-bold transition duration-150 md:h-18 md:w-20 ${isActive
+                            ? "scale-105 border-orange-300 bg-orange-400 text-black shadow-[0_0_30px_rgba(251,146,60,0.45)]"
+                            : "border-white/10 bg-[#151a19] text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+                            }`}
+                        >
+                          <div className="flex flex-col items-center leading-none">
+                            <span>{activeLayer[code]}</span>
+                            {hintLayer && (
+                              <span className="absolute bottom-2 left-3 mt-1 text-[0.9rem] font-semibold text-gray-400">
+                                {hintLayer[code]}
+                              </span>
+                            )}
+                            {language !== "en" && (
+                              <span className="absolute bottom-2 right-3 mt-1 font-sans text-[0.65rem] font-semibold tracking-[0.2em] text-gray-400">
+                                {ENGLISH_HINT_LAYER[code]}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-3 flex justify-center gap-3">
+                <div
+                  className={`flex h-14 w-[420px] select-none items-center justify-center rounded-2xl border text-lg transition ${activeKey === "space"
+                    ? "border-orange-400 bg-orange-500/20"
+                    : "border-white/10 bg-[#151a19] text-gray-200"
+                    }`}
+                >
+                  <span className="font-sans">Space</span>
+                </div>
+              </div>
+
+            </div>
+
+            <div
+              className={`absolute inset-0 z-20 flex items-center justify-center px-6 transition-all duration-300 ease-out ${isPracticeActive
+                ? "pointer-events-none bg-black/0 opacity-0 backdrop-blur-none"
+                : "bg-black/70 opacity-100 backdrop-blur-[2px]"
+                }`}
+            >
+              <div
+                className={`w-full max-w-md rounded-[1.75rem] border border-white/10 bg-[#121715]/95 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.45)] transition-all duration-300 ease-out ${isPracticeActive
+                  ? "translate-y-3 scale-95 opacity-0"
+                  : "translate-y-0 scale-100 opacity-100"
+                  }`}
+              >
+                <p className="text-sm uppercase tracking-[0.35em] text-gray-500">
+                  Start Practice
+                </p>
+                <p className="mt-3 text-sm text-gray-300">
+                  Choose a timer to begin and the keyboard will unlock for the practice session.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {PRACTICE_DURATIONS.map((duration) => (
+                    <button
+                      key={duration}
+                      type="button"
+                      onClick={() => startPractice(duration)}
+                      className="rounded-full cursor-pointer border border-white/10 bg-black/30 px-4 py-2 text-sm text-white transition hover:border-orange-300/60 hover:bg-orange-500/20"
+                    >
+                      {duration}m
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {isSavingResult && (
+              <p className="mt-4 text-sm text-gray-400">Saving practice result...</p>
+            )}
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {!isUserLoggedIn && showLoginPopup && <LoginPopup label="practice result" onClose={() => setShowLoginPopup(false)} />}
+        </AnimatePresence>
+      </section>
+    </div>
   );
 }

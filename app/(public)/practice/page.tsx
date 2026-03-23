@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 export default function PracticePage() {
   return (
     <PageLayout>
-      <section className="py-5">
+      {/* <section> */}
         <PracticeKeyboard />
-      </section>
+      {/* </section> */}
     </PageLayout>
   );
 }
