@@ -6,7 +6,7 @@ const isP = process.env.NEXT_PUBLIC_ENV === 'production';
 export const metadata: Metadata = {
   metadataBase: new URL('https://orangetype.in'),
 
-  title: 'About OrangeType | Online Typing Practice Platform',
+  title: 'About Us',
   description:
     'Learn about OrangeType, our mission to help people improve typing speed and accuracy through modern, distraction-free typing practice tools.',
   keywords: [

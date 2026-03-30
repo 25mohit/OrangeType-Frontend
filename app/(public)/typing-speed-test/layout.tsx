@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Free Typing Speed Test | Check WPM & Accuracy – OrangeType",
+    title: "Free Typing Speed Test (WPM & Accuracy)",
     description:
         "Take a free typing speed test online with OrangeType. Check your WPM, accuracy, and improve typing skills using real-time analytics and a distraction-free interface.",
 

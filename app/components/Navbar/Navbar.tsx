@@ -123,7 +123,7 @@ export default function Navbar() {
                     <BellIcon className="" />
                     {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
                   </span>
-                  <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2`}>
+                  <Link aria-label="Login to your account" href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2`}>
                     {
                       isLoggedInUser?.role === 'org_admin' ?
                         <GoOrganization className="text-2xl" />
@@ -141,7 +141,7 @@ export default function Navbar() {
               :
               <span className={`flex items-center gap-3 duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
                 <Link className="text-sm" href="/users-feed">feed</Link>
-                <Link className="transition-opacity flex items-center gap-3 " href='/login'>
+                <Link className="transition-opacity flex items-center gap-3 " aria-label="Login to your account" href='/login'>
                   <LuUser className="h-5 w-5" />
                 </Link>
               </span>}

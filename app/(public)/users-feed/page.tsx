@@ -5,7 +5,7 @@ import { Metadata } from 'next';
 const isP = process.env.NEXT_PUBLIC_ENV === "production";
 
 export const metadata: Metadata = {
-  title: "Find Typing Friends & Community | OrangeType",
+  title: "Find Typing Friends & Community",
 
   description:
     "Discover and connect with typing enthusiasts on OrangeType. Follow users, compare typing speed, view achievements, and grow together in the typing community.",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "Find Typing Friends & Community | OrangeType",
+    title: "Find Typing Friends & Community",
     description:
       "Explore typing profiles, follow users, and join the OrangeType typing community.",
     url: "https://orangetype.in/users-feed",
@@ -57,9 +57,20 @@ export const metadata: Metadata = {
     ],
   },
 };
+
 const page = () => {
   return (
-    <UsersFeedUI />
+    <>
+      {/* ✅ SEO content */}
+      <section className="sr-only">
+        <h1>Typing Community – Find Typing Friends</h1>
+        <p>
+          Explore the OrangeType typing community. Discover users, follow typing profiles,
+          compare typing speed, accuracy, and achievements. Connect with typists and grow together.
+        </p>
+      </section>
+      <UsersFeedUI />
+    </>
   )
 }
 

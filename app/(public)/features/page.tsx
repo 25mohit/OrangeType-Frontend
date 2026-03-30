@@ -18,7 +18,7 @@ import {
 } from "react-icons/fa";
 
 export const metadata: Metadata = {
-    title: "Features | OrangeType – Advanced Typing Practice & Analytics Platform",
+    title: "Typing Features – Speed, Accuracy & Analytics",
     description:
         "Explore all OrangeType features including real-time typing tests, accuracy tracking, progress analytics, friend competitions, profile sharing, and detailed performance insights.",
     keywords: [

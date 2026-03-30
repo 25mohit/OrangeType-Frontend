@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-export function useMounted(delay = 300) {
+export function useMounted(delay = 0) {
     const [mounted, setMounted] = useState(false)
 
     useEffect(() => {
