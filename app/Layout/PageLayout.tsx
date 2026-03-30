@@ -6,7 +6,7 @@ interface PageLayoutProps {
 
 const PageLayout: React.FC<PageLayoutProps> = ({ children }) => {
   return (
-    <main className='flex flex-col max-w-7xl mx-auto text-white'>{children}</main>
+    <main className='flex w-full flex-col max-w-7xl mx-auto text-white'>{children}</main>
   )
 }
 

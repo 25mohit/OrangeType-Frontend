@@ -104,7 +104,7 @@ export default function RootLayout({
           }}
         />
       )}
-      <Script
+      {/* <Script
         id="microsoft-clarity"
         strategy="afterInteractive"
       >
@@ -115,7 +115,7 @@ export default function RootLayout({
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "uskjlfr2qd");
   `}
-      </Script>
+      </Script> */}
 
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${tiroHindi.variable} overflow-x-hidden antialiased font-mono`}
@@ -128,7 +128,9 @@ export default function RootLayout({
               <MatchProvider>
                 <ChallengeRequestModal />
                 <Navbar />
-                {children}
+                <main className="flex w-full flex-col min-h-[calc(100vh-6.5rem)]">
+                  {children}
+                </main>
                 <Footer />
               </MatchProvider>
             </SocketProvider>

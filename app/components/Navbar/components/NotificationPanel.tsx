@@ -115,7 +115,7 @@ export default function NotificationPanel({
 
                     {/* Panel */}
                     <motion.aside
-                        className="fixed right-0 top-0 max-sm:top-14 rounded-tl-2xl rounded-bl-2xl z-50 max-sm:h-[calc(100vh-64px)] h-screen w-[390px] max-sm:w-[90vw] bg-surface text-white flex flex-col shadow-2xl"
+                        className="fixed right-0 top-0 max-sm:top-14 rounded-tl-2xl rounded-bl-2xl !z-1000 max-sm:h-[calc(100vh-64px)] h-screen w-[390px] max-sm:w-[90vw] bg-surface text-white flex flex-col shadow-2xl"
                         variants={panelVariants}
                         initial="hidden"
                         animate="visible"
@@ -145,19 +145,19 @@ export default function NotificationPanel({
 
                             <section>
                                 <Link href="/practice" className="flex items-center gap-1 text-orange-400">- <LiaHandPeace className="text-lg" />
-                                    Practice
+                                    practice
                                 </Link>
                             </section>
 
                             {/* Friend Requests */}
                             <section>
-                                <p className="text-white/60 mb-3">Friend Requests</p>
+                                <p className="text-white/60 mb-3">friend requests</p>
 
                                 {
                                     notification?.length ? notification?.map((notify: any, ind: number) => <FriendRequest accpetReqstLoading={accpetReqstLoading} rejectReqstLoading={rejectReqstLoading} key={ind} content={notify} />) :
                                         <p className="text-xs text-white/30">No Friend request</p>
                                 }
-                                {notification?.length && hasUnreadNotification ? <p className="text-xs text-disabled">Click on any notification to mark as read</p> : ''}
+                                {notification?.length && hasUnreadNotification ? <p className="text-xs text-disabled">click on any notification to mark as read</p> : ''}
                             </section>
 
                             <Divider />

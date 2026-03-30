@@ -93,72 +93,63 @@ export default function Navbar() {
     (n: any) => n.isRead === false
   );
 
+  const loggedInUser = isLoggedIn && isLoggedInUser
+
   return (
-    <>
-      <header className="sticky top-0 z-50 w-full">
-        <div className="relative w-full backdrop-blur">
-          <div className="mx-auto items-center flex h-16 max-w-7xl px-10 max-sm:px-5 xl:px-0 justify-between">
-            {/* Left */}
-            <div className="flex items-center">
-              <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
-            </div>
-            
-            <div className={`text-white/70 text-sm duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
-
-              <Link href="/practice" className="flex max-sm:hidden items-center gap-1"><LiaHandPeace className="text-lg" />
-                Practice
-              </Link>
-            </div>
-            {/* Middle */}
-            {/* <nav className="hidden items-center gap-8 text-sm md:flex">
-              <Link
-                href="#"
-                className="inline-flex items-center gap-2 text-white/70 transition hover:text-white"
-              >
-                <TutorialIcon className="h-4 w-4" />
-                Tutorial
-              </Link>
-            </nav> */}
-
-            {/* Right */}
-            <div className="flex items-center text-white/70 gap-4 max-sm:gap-1">
-
-              {(isLoggedIn && isLoggedInUser) ?
-                <>
-                  <div className={`flex max-sm:hidden w-fit gap-3 h-fit duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
-                    <Link className="text-sm" href="/users-feed">feed</Link>
-                    <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
-                      <BellIcon className="" />
-                      {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
-                    </span>
-                    <Link href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2`}>
-                      {
-                        isLoggedInUser?.role === 'org_admin' ?
-                          <GoOrganization className="text-2xl" />
-                          :
-                          <LuUser className="text-2xl" />
-                      }
-                      <span className="text-sm">{isLoggedInUser.username}</span>
-                    </Link>
-
-                  </div>
-                  <div className="max-sm:block hidden">
-                    <Hamburger size={23} color="rgba(255, 255, 255, 0.8)" toggled={openNotification} toggle={setOpenNotification} />
-                  </div>
-                </>
-                :
-                <span className={`flex items-center gap-3 duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
-                  <Link className="text-sm" href="/users-feed">feed</Link>
-                  <Link className="transition-opacity flex items-center gap-3 " href='/login'>
-                    <LuUser className="h-5 w-5" />
-                  </Link>
-                </span>}
-            </div>
+    <header className="z-50 sticky w-full">
+      <div className="relative w-full backdrop-blur">
+        <div className="mx-auto items-center flex h-16 max-w-7xl px-10 max-sm:px-5 xl:px-0 justify-between">
+          {/* Left */}
+          <div className="flex items-center">
+            <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
           </div>
-          <NotificationPanel profileUrl={`/user/profile/${isLoggedInUser?.publicId || ''}`} notification={notification} open={openNotification} onClose={() => setOpenNotification(false)} />
 
+          <div className={`text-white/70 text-sm duration-300 ease-in-out ${loggedInUser ? 'max-sm:hidden' : ''} ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+
+            <Link href="/practice" className="flex items-center gap-1">
+              <LiaHandPeace className="text-lg max-sm:hidden" />
+              practice
+            </Link>
+          </div>
+
+          {/* Right */}
+          <div className="flex items-center text-white/70 gap-4 max-sm:gap-1">
+
+            {loggedInUser ?
+              <>
+                <div className={`flex max-sm:hidden w-fit gap-3 h-fit duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+                  <Link className="text-sm" href="/users-feed">feed</Link>
+                  <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
+                    <BellIcon className="" />
+                    {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
+                  </span>
+                  <Link aria-label="Login to your account" href={`${isLoggedInUser?.publicId ? `/user/profile/${isLoggedInUser.publicId}` : '/login'}`} className={`flex items-center gap-2`}>
+                    {
+                      isLoggedInUser?.role === 'org_admin' ?
+                        <GoOrganization className="text-2xl" />
+                        :
+                        <LuUser className="text-2xl" />
+                    }
+                    <span className="text-sm">{isLoggedInUser.username}</span>
+                  </Link>
+
+                </div>
+                <div className="max-sm:block hidden">
+                  <Hamburger size={23} color="rgba(255, 255, 255, 0.8)" toggled={openNotification} toggle={setOpenNotification} />
+                </div>
+              </>
+              :
+              <span className={`flex items-center gap-3 duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+                <Link className="text-sm" href="/users-feed">feed</Link>
+                <Link className="transition-opacity flex items-center gap-3 " aria-label="Login to your account" href='/login'>
+                  <LuUser className="h-5 w-5" />
+                </Link>
+              </span>}
+          </div>
         </div>
-      </header >
-    </>
+        <NotificationPanel profileUrl={`/user/profile/${isLoggedInUser?.publicId || ''}`} notification={notification} open={openNotification} onClose={() => setOpenNotification(false)} />
+
+      </div>
+    </header >
   );
 }

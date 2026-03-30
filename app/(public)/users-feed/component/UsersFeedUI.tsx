@@ -227,7 +227,7 @@ const UsersFeedUI = () => {
     <PageLayout>
       {loading && <ResultLoading />}
       <div className='flex px-10 xl:px-0 max-sm:px-5 justify-between my-4'>
-        <h2 className='text-2xl font-bold'>Find Friends</h2>
+        <h2 className='text-2xl font-bold'>find friends</h2>
         {/* <CardLayout className='flex items-center gap-3 px-2'>
           <CiGrid2H className={`text-xl cursor-pointer ${viewMode === 'grid' ? 'text-primary' : ''}`} onClick={() => setViewMode('grid')} />
           <CiGrid2V className={`text-xl cursor-pointer ${viewMode === 'list' ? 'text-primary' : ''}`} onClick={() => setViewMode('list')} />

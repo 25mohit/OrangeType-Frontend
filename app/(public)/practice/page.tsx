@@ -16,9 +16,16 @@ export const metadata: Metadata = {
 export default function PracticePage() {
   return (
     <PageLayout>
-      <section className="py-5">
-        <PracticeKeyboard />
+      {/* ✅ SEO Content (hidden but readable by Google) */}
+      <section className="sr-only">
+        <h1>Typing Practice Tool</h1>
+        <p>
+          Practice typing online with OrangeType using an interactive keyboard.
+          Improve your typing speed, accuracy, and consistency with real-time feedback.
+          This typing practice tool helps users learn faster and track their performance effectively.
+        </p>
       </section>
+      <PracticeKeyboard />
     </PageLayout>
   );
 }

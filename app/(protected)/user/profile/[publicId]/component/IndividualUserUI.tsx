@@ -13,7 +13,7 @@ import moment from 'moment'
 import { encryptData } from '@/lib/encryption.server'
 import { getUserProfile } from '@/slices/userSlice'
 
-const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setProfileUpdateView: (value: boolean) => void, setProfieImg: (value: string) => void, profieImg: string}) => {
+const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { setProfileUpdateView: (value: boolean) => void, setProfieImg: (value: string) => void, profieImg: string }) => {
     const [value, setValue] = useState('')
 
     const params = useParams();
@@ -127,7 +127,7 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
             }
         }
     }, [userProfile])
-    
+
     return (
         <div className='flex flex-col gap-[20]'>
             <section className='flex max-md:flex-col w-full gap-[20]'>
@@ -176,85 +176,85 @@ const IndividualUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {setP
                         <div className='flex flex-col gap-1 items-center'>
                             {
                                 userProfile?.username &&
-                                    <div className='flex items-center gap-2'>
-                                        <h3 title={userProfile?.email} className='text-lg leading-none font-bold'>{userProfile?.username}</h3>
-                                        <span className='text-tertiary text-[10px]'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
-                                    </div>
-                                    
+                                <div className='flex items-center gap-2'>
+                                    <h3 title={userProfile?.email} className='text-lg leading-none font-bold'>{userProfile?.username}</h3>
+                                    <span className='text-tertiary text-[10px]'>Since {moment(userProfile?.since).format('MMM YYYY')}</span>
+                                </div>
+
                             }
                             <span className='text-tertiary text-[12px]'>{userProfile?.email}</span>
                         </div>
                     </div>
                     <div className='flex max-h-full flex-col gap-8'>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4.5 w-full">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4.5 w-full">
 
-                        <Link href={`${userProfile?.counts.friends > 0 ? '/user/friends' : ''}`} className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
-                            {
-                                !isLoading ?
-                                    <p className='text-[16.5px] font-bold'>{userProfile?.counts.friends}</p>
-                                    : <span className='p-2 '>
-                                        <Skeleton.Avatar active 
-                                    size="default"    
-                                    style={{ width: 'fit', height:'fit' }}
-                                    className='' />
-                                    </span>
-                            }
-                            <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Friends</span>
-                        </Link>
-                        <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
-                            {
-                                !isLoading ?
-                                    <p className='text-[16.5px] font-bold'>{userProfile?.counts.followers}</p>
-                                    : <span className='p-2 '>
-                                        <Skeleton.Avatar active 
-                                    size="default"    
-                                    style={{ width: 'fit', height:'fit' }}
-                                    className='' />
-                                    </span>
-                            }
-                            <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Followers</span>
-                        </div>
-                        <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
-                            {
-                                !isLoading ?
-                                    <p className='text-[16.5px] font-bold'>{userProfile?.counts.following}</p>
+                            <Link href={`${userProfile?.counts.friends > 0 ? '/user/friends' : ''}`} className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+                                {
+                                    !isLoading ?
+                                        <p className='text-[16.5px] font-bold'>{userProfile?.counts.friends}</p>
                                         : <span className='p-2 '>
-                                            <Skeleton.Avatar active 
-                                        size="default"    
-                                        style={{ width: 'fit', height:'fit' }}
-                                        className='' />
-                                    </span>
-                            }
-                            <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Following</span>
-                        </div>
-                        <Link href={`${userProfile?.counts.tests > 0 ? '/user/statistics/view-all' : ''}`} className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
-                            {
-                                !isLoading ?
-                                    <p className='text-[16.5px] font-bold'>{userProfile?.counts.tests}</p>
-                                    : <span className='p-2 '>
-                                        <Skeleton.Avatar active 
-                                    size="default"    
-                                    style={{ width: 'fit', height:'fit' }}
-                                    className='' />
-                                    </span>
-                            }
-                            <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Tests</span>
-                        </Link>
-                    </div>
-                    {
-                        userProfile && Object.keys(userProfile?.socialLinks).length > 0 ?
-                            <div className='flex justify-center items-center gap-8'>
-                                <>
-                                    {userProfile?.socialLinks?.twitter && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.twitter || ""}><XIcon /></Link>}
-                                    {userProfile?.socialLinks?.facebook && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link>}
-                                    {userProfile?.socialLinks?.instagram && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.instagram || ""}><InstagramIcon /></Link>}
-                                </>
+                                            <Skeleton.Avatar active
+                                                size="default"
+                                                style={{ width: 'fit', height: 'fit' }}
+                                                className='' />
+                                        </span>
+                                }
+                                <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Friends</span>
+                            </Link>
+                            <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+                                {
+                                    !isLoading ?
+                                        <p className='text-[16.5px] font-bold'>{userProfile?.counts.followers}</p>
+                                        : <span className='p-2 '>
+                                            <Skeleton.Avatar active
+                                                size="default"
+                                                style={{ width: 'fit', height: 'fit' }}
+                                                className='' />
+                                        </span>
+                                }
+                                <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Followers</span>
                             </div>
-                            :
-                            isLoading ? <div className='flex justify-center items-center gap-8 '>
-                                <span className='bg-background-black w-10.75 h-10.75 rounded-lg'></span>
-                            </div> : <></>
-                    }
+                            <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+                                {
+                                    !isLoading ?
+                                        <p className='text-[16.5px] font-bold'>{userProfile?.counts.following}</p>
+                                        : <span className='p-2 '>
+                                            <Skeleton.Avatar active
+                                                size="default"
+                                                style={{ width: 'fit', height: 'fit' }}
+                                                className='' />
+                                        </span>
+                                }
+                                <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Following</span>
+                            </div>
+                            <Link href={`${userProfile?.counts.tests > 0 ? '/user/statistics/view-all' : ''}`} className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+                                {
+                                    !isLoading ?
+                                        <p className='text-[16.5px] font-bold'>{userProfile?.counts.tests}</p>
+                                        : <span className='p-2 '>
+                                            <Skeleton.Avatar active
+                                                size="default"
+                                                style={{ width: 'fit', height: 'fit' }}
+                                                className='' />
+                                        </span>
+                                }
+                                <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Tests</span>
+                            </Link>
+                        </div>
+                        {
+                            userProfile && Object.keys(userProfile?.socialLinks).length > 0 ?
+                                <div className='flex justify-center items-center gap-8'>
+                                    <>
+                                        {userProfile?.socialLinks?.twitter && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.twitter || ""}><XIcon /></Link>}
+                                        {userProfile?.socialLinks?.facebook && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link>}
+                                        {userProfile?.socialLinks?.instagram && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.instagram || ""}><InstagramIcon /></Link>}
+                                    </>
+                                </div>
+                                :
+                                isLoading ? <div className='flex justify-center items-center gap-8 '>
+                                    <span className='bg-background-black w-10.75 h-10.75 rounded-lg'></span>
+                                </div> : <></>
+                        }
                     </div>
                 </CardLayout>
                 <CardLayout className='py-2.5 max-md:w-full flex flex-col pb-6 w-1/2'>

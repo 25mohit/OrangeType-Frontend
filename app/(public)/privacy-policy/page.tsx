@@ -8,7 +8,7 @@ const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 export const metadata: Metadata = {
     metadataBase: new URL('https://orangetype.in'),
 
-    title: 'Privacy Policy | OrangeType',
+    title: 'Privacy Policy',
     description:
         'Learn how OrangeType collects, uses, stores, and protects your personal data.',
 
