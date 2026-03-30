@@ -55,7 +55,7 @@ export default function Home() {
         }}
       />
       {/* ✅ SEO CONTENT (VISIBLE - VERY IMPORTANT FOR HOMEPAGE) */}
-      <section className="max-w-3xl mx-auto text-center mt-6 text-gray-300">
+      <section className="sr-only">
         <h1 className="text-2xl font-semibold mb-3">
           Free Typing Speed Test & Practice
         </h1>
