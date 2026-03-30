@@ -80,32 +80,6 @@ const TestResult = () => {
         }
     }, [])
 
-    // const keystrokesWords =
-    //     result?.keystrokes
-    //         ?.slice(0, MAX_KEYSTROKES)
-    //         .map((k, index) => ({
-    //             key: index.toString(),
-    //             label: (
-    //                 <div className='flex justify-between w-28'>
-    //                     <span className="text-gray-800 font-medium">
-    //                         {k.key}
-    //                     </span>
-    //                     <span>{k.time.toFixed(1)}s</span>
-    //                 </div>
-    //             ),
-    //         })) || [];
-
-    // if (result?.keystrokes?.length || 0 > MAX_KEYSTROKES) {
-    //     keystrokesWords.push({
-    //         key: 'view-all',   // ✅ HERE is the key you asked about
-    //         label: (
-    //             <div className="text-primary text-sm text-center cursor-pointer">
-    //                 View all keystrokes
-    //             </div>
-    //         ),
-    //     });
-    // }
-
     useEffect(() => {
         if (!result || Object.keys(result).length === 0) return
 
@@ -290,23 +264,23 @@ const TestResult = () => {
                 </div>
                 <div className="h-full max-sm:my-4 flex min-w-4xl max-sm:gap-2 max-sm:justify-between max-lg:min-w-full gap-10 mx-auto">
                     <div className='flex flex-col items-center w-full'>
-                        <h4 className='text-disabled font-normal text-xl max-sm:text-lg'>WPM</h4>
+                        <h4 className='text-disabled font-normal text-xl max-sm:text-lg'>wpm</h4>
                         <h1 className='text-primary text-5xl max-sm:text-3xl font-bold'>{result?.netWPM}</h1>
                     </div>
                     <div className='flex flex-col items-center w-full'>
-                        <h4 className='text-disabled font-normal text-xl max-sm:text-lg'>Accuracy</h4>
+                        <h4 className='text-disabled font-normal text-xl max-sm:text-lg'>accuracy</h4>
                         <h1 className='text-primary text-5xl max-sm:text-3xl font-bold'>{result?.accuracy}%</h1>
                     </div>
                     <div className='flex flex-col items-center w-full'>
-                        <h4 className='text-disabled font-normal text-xl max-sm:text-lg'>Time</h4>
+                        <h4 className='text-disabled font-normal text-xl max-sm:text-lg'>time</h4>
                         <h1 className='text-primary text-5xl max-sm:text-3xl font-bold'>{result?.duration}s</h1>
                     </div>
                 </div>
                 <div className='flex max-sm:my-2 justify-center items-center text-sm max-sm:text-xs mt-4 text-secondary gap-8'>
-                    <h2>Language : {result?.selectedOption?.language === 'hi' ? 'Hindi' : 'English'}</h2>
-                    <h2>Difficulty : {result?.selectedOption?.difficulty}</h2>
-                    {result?.selectedOption?.category && <h2>Category : {result?.selectedOption?.category}</h2>}
-                    {result?.selectedOption?.content && result.selectedOption.content.length > 0 && <h2 className='capitalize'>Content : {result.selectedOption.content.join(', ')}</h2>}
+                    <h2>language : {result?.selectedOption?.language === 'hi' ? 'hindi' : 'english'}</h2>
+                    <h2>difficulty : {result?.selectedOption?.difficulty}</h2>
+                    {result?.selectedOption?.category && <h2>category : {result?.selectedOption?.category}</h2>}
+                    {result?.selectedOption?.content && result.selectedOption.content.length > 0 && <h2 className='capitalize'>content : {result.selectedOption.content.join(', ')}</h2>}
                 </div>
                 {/* <div className='h-full'>
                     <div className='flex flex-col gap-2'>
@@ -328,19 +302,19 @@ const TestResult = () => {
                     </div> */}
                         <div className='flex px-3 flex-wrap items-center max-sm:justify-left justify-between'>
                             <div className='flex flex-col items-center'>
-                                <h5 className='text-disabled max-sm:text-sm'>Total Words</h5>
+                                <h5 className='text-disabled max-sm:text-sm'>total words</h5>
                                 <p className='text-primary text-xl max-sm:text-lg font-extrabold'>{(result?.correctWords?.length ?? 0) + (result?.wrongWords?.length ?? 0)}</p>
                             </div>
                             <div className='flex flex-col items-center'>
-                                <h5 className='text-disabled max-sm:text-sm'>RAW WPM</h5>
+                                <h5 className='text-disabled max-sm:text-sm'>raw wpm</h5>
                                 <p className='text-primary text-xl max-sm:text-lg font-extrabold'>{result?.rawWPM}</p>
                             </div>
                             <div className='flex flex-col items-center'>
-                                <h5 className='text-disabled max-sm:text-sm'>Correct Words</h5>
+                                <h5 className='text-disabled max-sm:text-sm'>correct words</h5>
                                 <p className='text-primary text-xl max-sm:text-lg font-extrabold'>{result?.correctWords.length}</p>
                             </div>
                             <div className='flex flex-col items-center'>
-                                <h5 className='text-disabled max-sm:text-sm'>Wrong Words</h5>
+                                <h5 className='text-disabled max-sm:text-sm'>wrong words</h5>
                                 <p className='text-primary text-xl max-sm:text-lg font-extrabold'>{result?.wrongWords.length}</p>
                             </div>
                             {/* <div className='flex flex-col items-center'>
@@ -355,7 +329,7 @@ const TestResult = () => {
                             </Dropdown>
                         </div> */}
                             <div className='flex flex-col items-center'>
-                                <h5 className='text-disabled max-sm:text-sm'>Keystrokes</h5>
+                                <h5 className='text-disabled max-sm:text-sm'>keystrokes</h5>
                                 <p className='text-primary text-xl max-sm:text-lg cursor-pointer font-extrabold'>
                                     {result?.keystrokes?.length}
                                 </p>
@@ -385,9 +359,9 @@ const TestResult = () => {
                                     }
                                 }
                             }}>
-                                <span className='cursor-pointer select-none'>Export/ Download Result</span>
+                                <span className='cursor-pointer select-none'>export/ download result</span>
                             </Dropdown>
-                            <span>View Result in Detail</span>
+                            <span>view result in detail</span>
                         </div>
                     </div>
                 </div>

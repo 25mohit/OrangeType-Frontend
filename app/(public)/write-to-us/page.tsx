@@ -6,7 +6,7 @@ const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 export const metadata: Metadata = {
   metadataBase: new URL('https://orangetype.in'),
 
-  title: 'Write to Us | OrangeType',
+  title: 'Contact Us',
   description:
     "Contact OrangeType for feedback, support, or business inquiries. We'd love to hear from you.",
 
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: 'Contact OrangeType',
+    title: 'Contact Us',
     description:
       'Have questions, feedback, or suggestions? Write to the OrangeType team.',
     url: 'https://orangetype.in/write-to-us',
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 
   twitter: {
     card: 'summary_large_image',
-    title: 'Write to Us | OrangeType',
+    title: 'Contact Us',
     description:
       'Reach out to OrangeType for support, feedback, or collaboration.',
     images: ['/og-default.png'],
@@ -51,7 +51,16 @@ export const metadata: Metadata = {
 const WriteUs = () => {
 
   return (
-    <WriteToUsForm />
+    <>
+      <section className="sr-only">
+        <h1>Contact OrangeType</h1>
+        <p>
+          Contact the OrangeType team for support, feedback, or business inquiries.
+          We are here to help improve your typing experience.
+        </p>
+      </section>
+      <WriteToUsForm />
+    </>
   )
 }
 
