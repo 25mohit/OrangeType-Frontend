@@ -334,8 +334,8 @@ export default function PracticeKeyboard() {
   const typedLetters = useMemo(() => typedText.split(""), [typedText]);
 
   return (
-    <div className="flex flex-col justify-center min-h-[calc(100vh-8.5rem)]">
-      <section className="w-full rounded-[2rem] border border-white/10 bg-[radial-gradient(circle_at_top,_rgba(182,93,29,0.22),_transparent_32%),linear-gradient(180deg,_#161b1a_0%,_#0d1110_100%)] p-5 text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)] md:p-8">
+    <div className="flex px-10 max-sm:px-5 xl:px-0 my-6 flex-col justify-center">
+      <section className="w-full rounded-[2rem] max-sm:rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_top,_rgba(182,93,29,0.22),_transparent_32%),linear-gradient(180deg,_#161b1a_0%,_#0d1110_100%)] p-5 max-sm:p-3 text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)] md:p-8">
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
@@ -375,7 +375,7 @@ export default function PracticeKeyboard() {
                   )}
               </div>
 
-              <h1 className={`mt-3 text-4xl font-bold tracking-tight text-white md:text-5xl transition duration-300 ${isPracticeActive ? 'opacity-60' : ''}`}>
+              <h1 className={`mt-3 text-4xl max-sm:text-3xl font-bold tracking-tight text-white md:text-5xl transition duration-300 ${isPracticeActive ? 'opacity-60' : ''}`}>
                 practice typing
               </h1>
             </div>
@@ -500,7 +500,7 @@ export default function PracticeKeyboard() {
             </div>
 
             <div
-              className={`absolute inset-0 z-20 flex items-center justify-center px-6 transition-all duration-300 ease-out ${isPracticeActive
+              className={`absolute inset-0 z-20 flex items-center justify-center px-6 max-sm:px-3 transition-all duration-300 ease-out ${isPracticeActive
                 ? "pointer-events-none bg-black/0 opacity-0 backdrop-blur-none"
                 : "bg-black/70 opacity-100 backdrop-blur-[2px]"
                 }`}
