@@ -30,16 +30,16 @@ const Footer = () => {
           {/* <MessageIcon className='w-4' /> */}
           <TiMessageTyping className='text-[16px]' />
 
-          Write us</Link> }
+          write us</Link> }
         <Link className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1' href="/about-us">
           {/* <InfoIcon className='w-4' /> */}
           <IoMdInformationCircleOutline className='text-[12px]' />
 
-          About</Link>
+          about</Link>
         <Link className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1' href="/features">
           {/* <InfoIcon className='w-4' /> */}
           <SiCodeblocks className='text-[12px]' />
-          Features</Link>
+          features</Link>
         {/* <Link className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1' href="/data-deletion">
           <BsDatabaseFillDash className='text-[12px]'/>
           Data Deletion</Link> */}
@@ -47,15 +47,15 @@ const Footer = () => {
         <Link href="/privacy-policy" target="_self" rel="noopener" className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1'>
           {/* <PrivacyIcon className='w-4' /> */}
           <MdLockOutline className='text-[12px]' />
-          Privacy Policy
+          privacy policy
         </Link>
         <Link href="/typing-speed-test" target="_self" rel="noopener" className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1'>
           {/* <PrivacyIcon className='w-4' /> */}
           <MdSpeed className='text-[12px]' />
-          Typing Test
+          typing test
         </Link>
       </div>
-      <span className='text-[10px] text-gray-600 select-none'>© 2026 OrangeType. All rights reserved.</span>
+      <span className='text-[10px] text-gray-600 select-none'>© 2026 OrangeType. all rights reserved.</span>
     </footer>
   )
 }

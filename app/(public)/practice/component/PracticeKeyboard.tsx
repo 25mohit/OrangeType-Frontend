@@ -376,28 +376,28 @@ export default function PracticeKeyboard() {
               </div>
 
               <h1 className={`mt-3 text-4xl font-bold tracking-tight text-white md:text-5xl transition duration-300 ${isPracticeActive ? 'opacity-60' : ''}`}>
-                Practice Typing
+                practice typing
               </h1>
             </div>
 
             <div className="flex gap-4 rounded-2xl border border-white/10 p-4">
               <div className="border-r border-white/10 pr-2 text-center">
                 <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
-                  Typed
+                  typed
                 </p>
                 <p className="mt-2 text-3xl font-bold text-white">{typedText.length}</p>
               </div>
 
               <div className="border-r border-white/10 pr-2 text-center">
                 <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
-                  Correct
+                  correct
                 </p>
                 <p className="mt-2 text-3xl font-bold text-white">{rightLetters.length}</p>
               </div>
 
               <div className="text-center">
                 <p className="text-xs uppercase tracking-[0.3em] text-gray-500">
-                  Wrong
+                  wrong
                 </p>
                 <p className="mt-2 text-3xl font-bold text-white">{wrongLetters.length}</p>
               </div>

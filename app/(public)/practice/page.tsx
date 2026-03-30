@@ -16,9 +16,7 @@ export const metadata: Metadata = {
 export default function PracticePage() {
   return (
     <PageLayout>
-      {/* <section> */}
-        <PracticeKeyboard />
-      {/* </section> */}
+      <PracticeKeyboard />
     </PageLayout>
   );
 }
