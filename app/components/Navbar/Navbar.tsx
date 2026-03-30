@@ -93,6 +93,8 @@ export default function Navbar() {
     (n: any) => n.isRead === false
   );
 
+  const loggedInUser = isLoggedIn && isLoggedInUser
+
   return (
     <>
       <header className="z-50! w-full">
@@ -102,28 +104,19 @@ export default function Navbar() {
             <div className="flex items-center">
               <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
             </div>
-            
-            <div className={`text-white/70 text-sm duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
 
-              <Link href="/practice" className="flex max-sm:hidden items-center gap-1"><LiaHandPeace className="text-lg" />
-                Practice
+            <div className={`text-white/70 text-sm duration-300 ease-in-out ${loggedInUser ? 'max-sm:hidden' : ''} ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+
+              <Link href="/practice" className="flex items-center gap-1">
+                <LiaHandPeace className="text-lg max-sm:hidden" />
+                practice
               </Link>
             </div>
-            {/* Middle */}
-            {/* <nav className="hidden items-center gap-8 text-sm md:flex">
-              <Link
-                href="#"
-                className="inline-flex items-center gap-2 text-white/70 transition hover:text-white"
-              >
-                <TutorialIcon className="h-4 w-4" />
-                Tutorial
-              </Link>
-            </nav> */}
 
             {/* Right */}
             <div className="flex items-center text-white/70 gap-4 max-sm:gap-1">
 
-              {(isLoggedIn && isLoggedInUser) ?
+              {loggedInUser ?
                 <>
                   <div className={`flex max-sm:hidden w-fit gap-3 h-fit duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
                     <Link className="text-sm" href="/users-feed">feed</Link>
