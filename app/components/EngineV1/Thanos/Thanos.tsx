@@ -854,7 +854,7 @@ const Thanos = () => {
     }, [buffer[0].text])
 
     return (
-        <section className="flex -z-1 flex-col w-full justify-center">
+        <section className="flex z-1 flex-col w-full justify-center">
             <h1 className='text-5xl text-white w-fit mx-auto my-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
             <div className={`w-full flex p-1 flex-col ${isTest ? 'bg-red-200' : ''} justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
                 <div className={`p-2 ${isTest ? 'bg-orange-400' : ''}`}>
