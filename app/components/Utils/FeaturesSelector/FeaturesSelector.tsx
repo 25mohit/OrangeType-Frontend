@@ -78,9 +78,9 @@ const FeaturesSelector = () => {
   }
 
   return (
-    <div ref={containerRef} className={` bg-surface w-fit ${activeMenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-xl px-4 max-md:py-2 py-3 transition-opacity z-10 duration-300 ease-in-out ${isRunning ? 'hidden' : ''}`}>
+    <div ref={containerRef} className={`bg-surface relative w-fit ${activeMenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-xl px-4 max-md:py-2 py-3 transition-opacity z-10 duration-300 ease-in-out ${isRunning ? 'hidden' : ''}`}>
       {/* OPTIONS */}
-      <div className="relative max-md:max-w-full max-md:overflow-auto flex max-md:gap-1 items-center">
+      <div className=" max-md:max-w-full max-md:overflow-auto flex max-md:gap-1 items-center">
         {options.map((opt, index) => {
           const hasSelection =
             opt.key === 'content'
@@ -109,11 +109,10 @@ const FeaturesSelector = () => {
           )
         })}
         <Tooltip title="Reset" placement='top'>
-          <FaUndoAlt onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer text-secondary ml-3"/>
+          <FaUndoAlt onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer text-secondary ml-3" />
           {/* <RefreshIcon onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer ml-3" /> */}
         </Tooltip>
       </div>
-
       {/* CONTENT (AUTO HEIGHT + SMOOTH) */}
       <AnimatePresence mode="wait">
         {activeMenu && (
@@ -130,6 +129,7 @@ const FeaturesSelector = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
     </div>
   )
 }
