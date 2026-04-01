@@ -13,6 +13,21 @@ const nextConfig: NextConfig = {
   //     },
   //   ]
   // },
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'www.orangetype.in',
+          },
+        ],
+        destination: 'https://orangetype.in/:path*',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
