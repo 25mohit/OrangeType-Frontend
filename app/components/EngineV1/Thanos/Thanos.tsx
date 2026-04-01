@@ -885,9 +885,9 @@ const Thanos = () => {
                                 let color = 'text-gray-500'
 
                                 if (typedStatuses.length === item.parts.length && typedStatuses.every((status) => status === 'correct')) {
-                                    color = 'text-white'
+                                    color = 'text-white transition-all duration-400'
                                 } else if (typedStatuses.length > 0 && typedStatuses[typedStatuses.length - 1] === 'wrong') {
-                                    color = 'text-red-500'
+                                    color = 'text-red-500 transition-all duration-200'
                                 }
 
                                 return (

@@ -24,6 +24,12 @@ export default function PracticePage() {
           Improve your typing speed, accuracy, and consistency with real-time feedback.
           This typing practice tool helps users learn faster and track their performance effectively.
         </p>
+        <p>
+          Whether you are a beginner learning the basics of keyboard placement or an advanced
+          user aiming to boost your typing speed and accuracy, this typing practice page offers
+          a seamless experience. It provides instant visual feedback, enabling you to identify
+          mistakes and correct them quickly without interrupting your flow.
+        </p>
       </section>
       <PracticeKeyboard />
     </PageLayout>
