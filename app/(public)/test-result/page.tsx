@@ -361,7 +361,7 @@ const TestResult = () => {
                             }}>
                                 <span className='cursor-pointer select-none'>export/ download result</span>
                             </Dropdown>
-                            <span>view result in detail</span>
+                            {/* <span>view result in detail</span> */}
                         </div>
                     </div>
                 </div>

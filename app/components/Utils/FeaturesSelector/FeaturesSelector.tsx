@@ -45,7 +45,7 @@ const FeaturesSelector = () => {
   }, [dispatch])
 
   const options = [
-    { key: 'language', label: `${selected.language === 'hi' ? 'Hindi' : 'English'}` },
+    // { key: 'language', label: `${selected.language === 'hi' ? 'Hindi' : 'English'}` },
     { key: 'time', label: `${selected.time ? `T. ${selected.time}` : 'Time'}` },
     {
       key: 'content', label: `${selected.content.length
