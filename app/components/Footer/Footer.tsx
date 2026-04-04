@@ -25,7 +25,7 @@ const Footer = () => {
         improve typing speed, accuracy, and consistency through timed tests,
         custom content selection, and detailed performance statistics.
       </p> */}
-      <div className='flex px-4 max-sm:justify-center flex-wrap items-center gap-6 max-sm:gap-3'>
+      <div className='flex px-4 max-sm:justify-center flex-wrap items-center gap-6 max-sm:gap-1'>
         {isLoggedInUser?.role !== 'org_student' && <Link className='flex text-gray-600 hover:text-gray-200 items-center text-[10px] gap-1' href="/write-to-us">
           {/* <MessageIcon className='w-4' /> */}
           <TiMessageTyping className='text-[16px]' />
@@ -56,8 +56,8 @@ const Footer = () => {
           typing test
         </Link>
       </div>
-      <div className='text-[10px] text-gray-600 select-none flex gap-5'>
-        <span >© 2026 OrangeType. all rights reserved</span>
+      <div className='text-[10px] text-gray-600 select-none flex gap-3 flex-wrap justify-center px-2 max-sm:gap-0'>
+        <span >© 2026 OrangeType. all rights reserved&nbsp;</span>
         <span>Powered by <Link href="https://whiteunicorn.in/" target="_blank" rel="noopener" className='hover:text-gray-200'>WhiteUnicorn</Link></span>
       </div>
     </footer>
