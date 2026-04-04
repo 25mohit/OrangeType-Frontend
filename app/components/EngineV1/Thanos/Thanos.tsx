@@ -200,8 +200,6 @@ const Thanos = () => {
         ]
     })
 
-    console.log('buffersentenceListPool', buffer, sentenceListPool)
-
     const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
     // const currentLine = lines[0]
 
