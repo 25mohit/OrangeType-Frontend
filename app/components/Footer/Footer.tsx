@@ -58,7 +58,7 @@ const Footer = () => {
       </div>
       <div className='text-[10px] text-gray-600 select-none flex gap-3 flex-wrap justify-center px-2 max-sm:gap-0'>
         <span >© 2026 OrangeType. all rights reserved&nbsp;</span>
-        <span>Powered by <Link href="https://whiteunicorn.in/" target="_blank" rel="noopener" className='hover:text-gray-200'>WhiteUnicorn</Link></span>
+        <span>Designed & Developed by <Link href="https://whiteunicorn.in/" target="_blank" rel="noopener" className='hover:text-gray-200'>WhiteUnicorn</Link></span>
       </div>
     </footer>
   )
