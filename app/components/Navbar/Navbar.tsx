@@ -101,24 +101,25 @@ export default function Navbar() {
         <div className="mx-auto items-center flex h-16 max-w-7xl px-10 max-sm:px-5 xl:px-0 justify-between">
           {/* Left */}
           <div className="flex items-center">
-            <OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
+            <OrangeTypeLogo.OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 max-sm:hidden h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
+            <OrangeTypeLogo.OrangeTypeLogoMobile onClick={() => redirect('/')} className={`w-17 max-sm:block hidden h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
           </div>
 
-          <div className={`text-white/70 text-sm duration-300 ease-in-out ${loggedInUser ? 'max-sm:hidden' : ''} ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+          <div className={`text-white/70 text-sm duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
 
             <Link href="/practice" className="flex items-center gap-1">
-              <LiaHandPeace className="text-lg max-sm:hidden" />
-              practice
+              <LiaHandPeace className="text-lg" />
+              Practice
             </Link>
           </div>
 
           {/* Right */}
           <div className="flex items-center text-white/70 gap-4 max-sm:gap-1">
 
+            <Link className="text-sm" href="/users-feed">Feed</Link>
             {loggedInUser ?
               <>
                 <div className={`flex max-sm:hidden w-fit gap-3 h-fit duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
-                  <Link className="text-sm" href="/users-feed">feed</Link>
                   <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
                     <BellIcon className="" />
                     {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
@@ -140,7 +141,6 @@ export default function Navbar() {
               </>
               :
               <span className={`flex items-center gap-3 duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
-                <Link className="text-sm" href="/users-feed">feed</Link>
                 <Link className="transition-opacity flex items-center gap-3 " aria-label="Login to your account" href='/login'>
                   <LuUser className="h-5 w-5" />
                 </Link>
