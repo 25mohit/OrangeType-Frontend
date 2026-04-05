@@ -253,7 +253,7 @@ const TestResult = () => {
              items-center justify-between 
               border-b border-white/10">
                     <div className="flex items-center gap-3">
-                        <OrangeTypeLogo className={`w-40 h-fit cursor-pointer`} />
+                        <OrangeTypeLogo.OrangeTypeLogo className={`w-40 h-fit cursor-pointer`} />
                     </div>
 
                     <div className='flex flex-col items-end'>
