@@ -362,3 +362,11 @@ body {
 .ant-modal-container{
   padding-inline: 10px !important;
 }
+
+.custom-modal .ant-modal-close {
+  color: white;
+}
+
+.custom-modal .ant-modal-close:hover {
+  color: #d1d5db;
+}

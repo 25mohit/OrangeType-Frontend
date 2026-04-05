@@ -376,7 +376,7 @@ export default function PracticeKeyboard() {
               </div>
 
               <h1 className={`mt-3 text-4xl max-sm:text-3xl font-bold tracking-tight text-white md:text-5xl transition duration-300 ${isPracticeActive ? 'opacity-60' : ''}`}>
-                practice typing
+                Practice Typing
               </h1>
             </div>
 

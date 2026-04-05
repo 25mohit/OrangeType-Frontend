@@ -78,7 +78,7 @@ const FeaturesSelector = () => {
   }
 
   return (
-    <div ref={containerRef} className={`bg-surface relative w-fit ${activeMenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-xl px-4 max-md:py-2 py-3 transition-opacity z-10 duration-300 ease-in-out ${isRunning ? 'hidden' : ''}`}>
+    <div ref={containerRef} className={`bg-surface mb-3 relative w-fit ${activeMenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-xl px-4 max-md:py-2 py-3 transition-opacity z-10 duration-300 ease-in-out ${isRunning ? 'hidden' : ''}`}>
       {/* OPTIONS */}
       <div className=" max-md:max-w-full max-md:overflow-auto flex max-md:gap-1 items-center">
         {options.map((opt, index) => {

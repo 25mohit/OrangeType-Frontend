@@ -12,28 +12,28 @@ import lottieLoading from "@/app/assets/lotties/small-loading.json";
 import { formatDuration } from '@/lib/function';
 
 const MySelf = () => {
-    const [isSplit, setIsSplit] = useState(false)
-    const [activeTimeStamp, setActiveTimeStamp] = useState('daily')
-    const [activeMetrics, setActiveMetrics] = useState('wpm')
-  
-    const dispatch = useDispatch<AppDispatch>();
-    const { statistics, isStatisticsLoading, statisticsError, isTypingPerformanceLoading, typingPerformance, typingPerformanceError } = useSelector((state: RootState) => state.statistics);
-  
-    useEffect(() => {
-      dispatch(getStatisticsOverview())
-    }, [])
+  const [isSplit, setIsSplit] = useState(false)
+  const [activeTimeStamp, setActiveTimeStamp] = useState('daily')
+  const [activeMetrics, setActiveMetrics] = useState('wpm')
 
-    useEffect(() => {
-      dispatch(getUserTypingPerformance({type: activeTimeStamp, metrics: activeMetrics}))
-    }, [activeTimeStamp, activeMetrics])
-  
-  
-    const radius = 45
-    const circumference = 2 * Math.PI * radius
-    const accuracy = statistics?.avgAccuracy ?? 0
-  
-    const offset = circumference * (1 - accuracy / 100)
-  
+  const dispatch = useDispatch<AppDispatch>();
+  const { statistics, isStatisticsLoading, statisticsError, isTypingPerformanceLoading, typingPerformance, typingPerformanceError } = useSelector((state: RootState) => state.statistics);
+
+  useEffect(() => {
+    dispatch(getStatisticsOverview())
+  }, [])
+
+  useEffect(() => {
+    dispatch(getUserTypingPerformance({ type: activeTimeStamp, metrics: activeMetrics }))
+  }, [activeTimeStamp, activeMetrics])
+
+
+  const radius = 45
+  const circumference = 2 * Math.PI * radius
+  const accuracy = statistics?.avgAccuracy ?? 0
+
+  const offset = circumference * (1 - accuracy / 100)
+
   return (
     <div className={`flex text-white max-lg:flex-col w-full gap-5`}>
       <div className={`max-lg:w-full 
@@ -126,14 +126,16 @@ const MySelf = () => {
             {/* <span className='absolute backdrop-blur-xs rounded-lg w-full h-full flex items-center justify-center text-white text-xs'>Comming Soon</span> */}
             <div className='flex items-center justify-between p-3'>
               <h1 className='text-[20px] font-bold'>Typing Performance</h1>
-              <div className='text-xs flex gap-4'>
-                <span className={`cursor-pointer ${activeMetrics === 'wpm' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveMetrics('wpm')}>WPM</span>
-                <span className={`cursor-pointer ${activeMetrics === 'accuracy' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveMetrics('accuracy')}>Accuracy</span>
-              </div>
-              <div className='flex items-center gap-4 text-xs'>
-                <span className={`cursor-pointer ${activeTimeStamp === 'daily' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('daily')}>Daily</span>
-                <span className={`cursor-pointer ${activeTimeStamp === 'weekly' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('weekly')}>Weekly</span>
-                <span className={`cursor-pointer ${activeTimeStamp === 'monthly' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('monthly')}>Monthly</span>
+              <div className='flex items-center gap-8 max-sm:flex-col max-sm:items-end max-sm:gap-2'>
+                <div className='text-xs flex gap-4 max-sm:gap-3'>
+                  <span className={`cursor-pointer ${activeMetrics === 'wpm' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveMetrics('wpm')}>WPM</span>
+                  <span className={`cursor-pointer ${activeMetrics === 'accuracy' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveMetrics('accuracy')}>Accuracy</span>
+                </div>
+                <div className='flex items-center gap-4 max-sm:gap-3 text-xs'>
+                  <span className={`cursor-pointer ${activeTimeStamp === 'daily' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('daily')}>Daily</span>
+                  <span className={`cursor-pointer ${activeTimeStamp === 'weekly' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('weekly')}>Weekly</span>
+                  <span className={`cursor-pointer ${activeTimeStamp === 'monthly' ? 'text-primary' : 'text-secondary'}`} onClick={() => setActiveTimeStamp('monthly')}>Monthly</span>
+                </div>
               </div>
             </div>
             <div className='pb-1'>
@@ -145,7 +147,7 @@ const MySelf = () => {
                   className="w-20 h-20"
                 />
               </div> :
-                <TypingPerformanceChart typingPerformance={typingPerformance} />
+                <TypingPerformanceChart timeStamp={activeTimeStamp} metrics={activeMetrics} typingPerformance={typingPerformance} />
               }
             </div>
           </CardLayout>

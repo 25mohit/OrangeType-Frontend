@@ -143,12 +143,6 @@ export default function NotificationPanel({
                         {/* Content */}
                         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6 text-sm">
 
-                            <section>
-                                <Link href="/practice" className="flex items-center gap-1 text-orange-400">- <LiaHandPeace className="text-lg" />
-                                    practice
-                                </Link>
-                            </section>
-
                             {/* Friend Requests */}
                             <section>
                                 <p className="text-white/60 mb-3">friend requests</p>
