@@ -90,7 +90,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       {/* GTM Script - Load only this for Google Tracking */}
-      {isP && (
+      {isP && <>
         <Script
           id="gtm-script"
           strategy="afterInteractive"
@@ -104,7 +104,12 @@ export default function RootLayout({
               `,
           }}
         />
-      )}
+        <Script
+          src="https://analytics.ahrefs.com/analytics.js"
+          data-key="ZYJGGfyL6WfnzwfQ5Vfo4w"
+          strategy="afterInteractive"
+        />
+      </>}
       {/* <Script
         id="microsoft-clarity"
         strategy="afterInteractive"
