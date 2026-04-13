@@ -50,11 +50,12 @@ export const metadata: Metadata = {
   keywords: [
     "typing practice",
     "typing speed test",
-    "wpm test",
+    "wpm",
     "online typing test",
     "orangetype",
     "free typing practice",
     "orange type",
+    "hindi typing",
   ],
   authors: [{ name: "OrangeType Team" }],
   creator: "OrangeType",
