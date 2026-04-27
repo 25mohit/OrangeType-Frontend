@@ -114,7 +114,6 @@ export default function TypingPerformanceChart({ timeStamp, metrics, typingPerfo
     ],
   })
 
-  console.log('typingPerformance', typingPerformance)
   const options: ChartOptions<"line"> = {
     responsive: true,
     maintainAspectRatio: false,

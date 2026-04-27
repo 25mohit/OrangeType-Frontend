@@ -70,8 +70,6 @@ const AddNewMemberTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
             password: values.password?.trim(),
         };
 
-        console.log(values)
-
         // ✅ Optional fields: send only if user filled
         if (values.admissionNo?.trim()) payload.admissionNo = values.admissionNo.trim();
         if (values.className?.trim()) payload.className = values.className.trim();

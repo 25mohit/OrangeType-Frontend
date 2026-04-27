@@ -115,11 +115,10 @@ export default function Navbar() {
 
           {/* Right */}
           <div className="flex items-center text-white/70 gap-4 max-sm:gap-1">
-
-            <Link className="text-sm" href="/users-feed">Feed</Link>
             {loggedInUser ?
               <>
                 <div className={`flex max-sm:hidden w-fit gap-3 h-fit duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+                  <Link className="text-sm" href="/users-feed">Feed</Link>
                   <span onClick={() => setOpenNotification(true)} className="relative cursor-pointer">
                     <BellIcon className="" />
                     {hasUnreadNotification ? <span className="absolute -top-1 right-0 h-3 w-3 rounded-full bg-error" /> : null}
@@ -141,6 +140,7 @@ export default function Navbar() {
               </>
               :
               <span className={`flex items-center gap-3 duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+                <Link className="text-sm" href="/users-feed">Feed</Link>
                 <Link className="transition-opacity flex items-center gap-3 " aria-label="Login to your account" href='/login'>
                   <LuUser className="h-5 w-5" />
                 </Link>
