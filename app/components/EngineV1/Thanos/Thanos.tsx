@@ -341,6 +341,7 @@ const Thanos = () => {
         redirect('/challenge-result')
     }
 
+    console.log('isRunning', test.isRunning)
     /* Keyboard handler */
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -854,12 +855,12 @@ const Thanos = () => {
     return (
         <section className="flex z-1 flex-col w-full justify-center">
             <h1 className='text-5xl text-white w-fit mx-auto my-10'>{remainingTime.toFixed(0)}<span className='font-extralight text-[25px] ml-1'>s</span></h1>
-            <div className={`w-full flex p-1 flex-col ${isTest ? 'bg-red-200' : ''} justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
-                <div className={`p-2 ${isTest ? 'bg-orange-400' : ''}`}>
+            <div className={`w-full flex p-1 flex-col  justify-center items-center gap-20 mx-auto overflow-hidden transition-transform duration-300 ease-in-out ${test.isRunning ? 'scale-[1.1]' : 'scale-100'}`}>
+                <div className={`p-2 `}>
                     <div
-                        className="w-full ${isTest ? 'bg-red-300' : ''} flex flex-col gap-3 max-sm:gap-0 p-1">
+                        className="w-full flex flex-col gap-3 max-sm:gap-0 p-1">
                         {/* CURRENT LINE */}
-                        <h1 ref={lineRef} className={`h-10 ${isTest ? 'bg-red-400' : ''} max-sm:h-8 justify-center flex flex-wrap text-3xl max-sm:text-xl ${language === 'hi' ? languageFontClass : 'font-mono'}`}>
+                        <h1 ref={lineRef} className={`h-10  max-sm:h-8 justify-center flex flex-wrap text-3xl max-sm:text-xl ${language === 'hi' ? languageFontClass : 'font-mono'}`}>
                             {/* {typedChars.map((item, index) => {
                                 let color = 'text-gray-500 mb-2'
                                 if (item.status === 'correct') color = 'text-white'
@@ -891,7 +892,7 @@ const Thanos = () => {
                                 return (
                                     <span
                                         key={item.indices[0]}
-                                        className={`${color} ${item.indices.includes(charIndex) ? 'cursor-blink' : ''}`}
+                                        className={`${color} transition-all ${item.indices.includes(charIndex) ? 'cursor-blink' : ''}`}
                                     >
                                         {item.text === ' ' ? '\u00A0' : item.text}
                                     </span>
@@ -900,7 +901,7 @@ const Thanos = () => {
                         </h1>
 
                         {/* NEXT LINE */}
-                        <h1 className={`h-10 ${isTest ? 'bg-red-500' : ''} max-sm:h-8 w-full overflow-hidden text-center text-3xl max-sm:text-xl text-gray-500 ${language === 'hi' ? languageFontClass : 'font-mono'}`}>
+                        <h1 className={`h-10 max-sm:h-8 w-full overflow-hidden text-center text-3xl max-sm:text-xl text-gray-500 ${language === 'hi' ? languageFontClass : 'font-mono'}`}>
                             {/* {lines[1]} */}
                             {buffer[1].text}
                         </h1>

@@ -243,9 +243,9 @@ const UsersFeedUI = () => {
           onChange={(e: any) => setSearchInput(e.target.value)}
         />
         <div className='flex max-lg:w-full max-lg:justify-center max-sm:flex-wrap items-center w-1/2 justify-end gap-5'>
-          <SelectField onChange={(e) => setSort(e.target.value)} value={sort} className='w-fit' options={sortByOptions} label='Sort by' />
-          <SelectField onChange={(e) => setWpm(e.target.value)} value={wpm} className='w-fit' options={wpmOptions} label='WPM' />
-          <SelectField onChange={(e) => setAchievements(e.target.value)} value={achievements} className='w-[20%] max-sm:w-1/4' options={achivementsOptions} label='Achivements' />
+          <SelectField small onChange={(e) => setSort(e.target.value)} value={sort} className='w-fit' options={sortByOptions} label='Sort by' />
+          <SelectField small onChange={(e) => setWpm(e.target.value)} value={wpm} className='w-fit' options={wpmOptions} label='WPM' />
+          <SelectField small onChange={(e) => setAchievements(e.target.value)} value={achievements} className='w-[20%] max-sm:w-1/4' options={achivementsOptions} label='Achivements' />
           <ButtonField small label='Reset' onClick={() => {
             setSearch('')
             setSearchInput('')
@@ -283,7 +283,7 @@ const UsersFeedUI = () => {
                       </div>
                     </div>
                     <p className='text-secondary text-xs'>{moment(user.createdAt).format('DD/MM/YYYY')}</p>
-                    <p className='text-secondary text-xs break-all'>{user.email}</p>
+                    {/* <p className='text-secondary text-xs break-all'>{user.email}</p> */}
                   </div>
                 </div>
                 <div className=''>
