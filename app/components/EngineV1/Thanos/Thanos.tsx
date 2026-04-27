@@ -341,6 +341,7 @@ const Thanos = () => {
         redirect('/challenge-result')
     }
 
+    console.log('isRunning', test.isRunning)
     /* Keyboard handler */
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {

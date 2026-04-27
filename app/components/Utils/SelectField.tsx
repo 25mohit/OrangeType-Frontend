@@ -12,6 +12,7 @@ type SelectFieldProps = React.SelectHTMLAttributes<HTMLSelectElement> & {
     options: Option[]
     loading?: boolean
     error?: boolean | string
+    small?: boolean
 }
 
 const SelectField: React.FC<SelectFieldProps> = ({
@@ -21,13 +22,15 @@ const SelectField: React.FC<SelectFieldProps> = ({
     disabled,
     loading,
     error,
+    small = false,
     ...props
 }) => {
     const id = useId()
     const hasError = Boolean(error)
 
     return (
-        <div className={`h-11 shadow-lg rounded-lg relative ${className}`}>
+
+        <div className={`${small ? 'h-9' : 'h-11'} shadow-lg rounded-lg relative ${className}`}>
             <select
                 id={id}
                 {...props}

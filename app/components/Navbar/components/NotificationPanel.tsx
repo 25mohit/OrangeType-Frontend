@@ -15,6 +15,7 @@ import { useMinBreakpoint } from '@/app/hooks/useScreenSize'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { LiaHandPeace } from 'react-icons/lia'
+import { FaArrowLeftLong, FaArrowRightLong } from 'react-icons/fa6'
 interface NotificationPanelProps {
     open: boolean
     onClose: () => void
@@ -143,9 +144,12 @@ export default function NotificationPanel({
                         {/* Content */}
                         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6 text-sm">
 
+                            <span className="hidden max-sm:block items-center py-0">
+                                <Link className="text-sm flex items-center gap-2" href="/users-feed"><FaArrowRightLong /> Feed</Link>
+                            </span>
                             {/* Friend Requests */}
                             <section>
-                                <p className="text-white/60 mb-3">friend requests</p>
+                                <p className="text-white/60 mb-3">Friend requests</p>
 
                                 {
                                     notification?.length ? notification?.map((notify: any, ind: number) => <FriendRequest accpetReqstLoading={accpetReqstLoading} rejectReqstLoading={rejectReqstLoading} key={ind} content={notify} />) :
