@@ -1,10 +1,13 @@
-import { Scatter } from '@ant-design/plots';
+import { Line, Scatter } from '@ant-design/plots';
+import { Segmented } from 'antd';
+import { useMemo, useState } from 'react';
 
 interface ResultGraphProps {
     result: any
 }
 
 const ResultGraph = ({ result }: ResultGraphProps) => {
+    const [graphStyle, setGraphStyle] = useState<'scatter' | 'line'>('scatter')
     // 1. Get the counts from the result object
     const correctCount = result?.correctWords?.length || 0;
     const wrongCount = result?.wrongWords?.length || 0;
@@ -29,6 +32,76 @@ const ResultGraph = ({ result }: ResultGraphProps) => {
     }
 
     const data = buildGraphData(result)
+
+    const lineData = useMemo(() => {
+        const sorted = [...buildGraphData(result)].sort((a, b) => a.typedAt - b.typedAt)
+        let n = 0
+        const durationSec = Number(result?.duration) || 0
+        return sorted.map((row) => {
+            n += 1
+            const timeProgressPct =
+                durationSec > 0 ? Math.min(100, Math.round((row.typedAt / durationSec) * 100)) : null
+            return {
+                ...row,
+                _series: 'words',
+                progressWords: n,
+                timeProgressPct,
+            }
+        })
+    }, [result])
+
+    const lineConfig = {
+        data: lineData,
+        xField: 'typedAt',
+        yField: 'progressWords',
+        seriesField: '_series',
+        theme: 'dark',
+        style: {
+            stroke: '#64748b',
+            lineWidth: 2,
+        },
+        point: {
+            sizeField: 5,
+            shapeField: 'circle',
+            style: {
+                fill: (d: { type?: string }) => (d.type === 'Wrong' ? '#EF4444' : '#22C55E'),
+                stroke: (d: { type?: string }) => (d.type === 'Wrong' ? '#b91c1c' : '#15803d'),
+                lineWidth: 1,
+            },
+        },
+        tooltip: {
+            title: (d: any) => `Word : ${d.word}`,
+            items: [
+                (d: any) => ({
+                    name: 'Time',
+                    value: `${d.typedAt}s`,
+                }),
+                (d: any) => ({
+                    name: 'Words completed',
+                    value: d.progressWords,
+                }),
+                (d: any) => ({
+                    name: 'Test time used',
+                    value:
+                        d.timeProgressPct != null ? `${d.timeProgressPct}%` : '—',
+                }),
+                (d: any) => ({
+                    name: 'Status',
+                    value: d.errors ? `❌ Errors: ${d.errors}` : '✅',
+                    color: d.type === 'Wrong' ? '#EF4444' : '#22C55E',
+                }),
+            ],
+        },
+        axis: {
+            x: { title: 'Time (seconds)', labelFill: '#fff', titleFill: '#fff' },
+            y: {
+                title: 'Words completed (progress)',
+                labelFill: '#fff',
+                titleFill: '#fff',
+            },
+        },
+        legend: false,
+    }
 
     const config = {
         data,
@@ -86,7 +159,17 @@ const ResultGraph = ({ result }: ResultGraphProps) => {
 
     return (
         <div className='max-w-full'>
-            <Scatter {...config} />
+            <div className='flex justify-end mb-2'>
+                <Segmented
+                    value={graphStyle}
+                    onChange={(v) => setGraphStyle(v as 'scatter' | 'line')}
+                    options={[
+                        { label: 'Scatter', value: 'scatter' },
+                        { label: 'Line', value: 'line' },
+                    ]}
+                />
+            </div>
+            {graphStyle === 'scatter' ? <Scatter {...config} /> : <Line {...lineConfig} />}
         </div>
     )
 }
