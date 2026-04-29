@@ -6,6 +6,70 @@ interface ResultGraphProps {
     result: any
 }
 
+/** Rolling-window WPM from char keystrokes; drops toward 0 when idle (no keys in window). */
+const ROLLING_WPM_WINDOW_SEC = 3
+const WPM_SAMPLE_STEP_SEC = 1
+
+/** Word the user was working toward at second `t` (next completion after t), or — after the last word. */
+function getActiveWordAtTime(result: any, t: number): string {
+    const completions = [
+        ...(result?.correctWords || []).map((w: any) => ({
+            word: String(w.word ?? ''),
+            typedAt: Number(w.typedAt),
+        })),
+        ...(result?.wrongWords || []).map((w: any) => ({
+            word: String(w.word ?? ''),
+            typedAt: Number(w.typedAt),
+        })),
+    ]
+        .filter((x) => !Number.isNaN(x.typedAt))
+        .sort((a, b) => a.typedAt - b.typedAt)
+
+    if (completions.length === 0) return '—'
+
+    const next = completions.find((c) => c.typedAt > t)
+    if (next) return next.word || '—'
+
+    return '—'
+}
+
+function buildRollingWpmLineData(result: any) {
+    const keystrokes = result?.keystrokes ?? []
+    const durationSec = Number(result?.duration) || 0
+    const charTimes = (keystrokes as { type?: string; time?: number }[])
+        .filter((k) => k.type === 'char')
+        .map((k) => Number(k.time))
+        .filter((t) => !Number.isNaN(t))
+        .sort((a, b) => a - b)
+
+    const maxTFromKeys = charTimes.length ? Math.ceil(charTimes[charTimes.length - 1]) : 0
+    const endT = Math.max(durationSec, maxTFromKeys, 1)
+
+    const points: Array<{ typedAt: number; rollingWpm: number; _series: string }> = []
+    const W = ROLLING_WPM_WINDOW_SEC
+    const windowMinutes = W / 60
+
+    for (let t = 0; t <= endT; t += WPM_SAMPLE_STEP_SEC) {
+        const windowStart = Math.max(0, t - W)
+        let charsInWindow = 0
+        for (let i = 0; i < charTimes.length; i++) {
+            const ct = charTimes[i]
+            if (ct <= windowStart) continue
+            if (ct > t) break
+            charsInWindow++
+        }
+        const rollingWpm =
+            windowMinutes > 0 ? Math.round((charsInWindow / 5) / windowMinutes) : 0
+        points.push({
+            typedAt: t,
+            rollingWpm,
+            _series: 'wpm',
+        })
+    }
+
+    return points
+}
+
 const ResultGraph = ({ result }: ResultGraphProps) => {
     const [graphStyle, setGraphStyle] = useState<'scatter' | 'line'>('scatter')
     // 1. Get the counts from the result object
@@ -33,69 +97,51 @@ const ResultGraph = ({ result }: ResultGraphProps) => {
 
     const data = buildGraphData(result)
 
-    const lineData = useMemo(() => {
-        const sorted = [...buildGraphData(result)].sort((a, b) => a.typedAt - b.typedAt)
-        let n = 0
-        const durationSec = Number(result?.duration) || 0
-        return sorted.map((row) => {
-            n += 1
-            const timeProgressPct =
-                durationSec > 0 ? Math.min(100, Math.round((row.typedAt / durationSec) * 100)) : null
-            return {
-                ...row,
-                _series: 'words',
-                progressWords: n,
-                timeProgressPct,
-            }
-        })
-    }, [result])
+    const lineData = useMemo(() => buildRollingWpmLineData(result), [result])
 
     const lineConfig = {
         data: lineData,
         xField: 'typedAt',
-        yField: 'progressWords',
+        yField: 'rollingWpm',
         seriesField: '_series',
         theme: 'dark',
+        /** Single line mark only: nested `line: { shape }` adds a duplicate blue smooth series. */
+        shape: 'smooth',
         style: {
-            stroke: '#64748b',
+            stroke: '#fb923c',
             lineWidth: 2,
         },
         point: {
-            sizeField: 5,
+            shape: 'circle',
+            sizeField: 3,
             shapeField: 'circle',
             style: {
-                fill: (d: { type?: string }) => (d.type === 'Wrong' ? '#EF4444' : '#22C55E'),
-                stroke: (d: { type?: string }) => (d.type === 'Wrong' ? '#b91c1c' : '#15803d'),
+                fill: '#fdba74',
+                stroke: '#ea580c',
                 lineWidth: 1,
             },
         },
         tooltip: {
-            title: (d: any) => `Word : ${d.word}`,
+            title: (d: any) => `${d.typedAt}s`,
             items: [
                 (d: any) => ({
-                    name: 'Time',
-                    value: `${d.typedAt}s`,
+                    name: 'Word',
+                    value: getActiveWordAtTime(result, d.typedAt),
                 }),
                 (d: any) => ({
-                    name: 'Words completed',
-                    value: d.progressWords,
+                    name: 'Rolling WPM',
+                    value: d.rollingWpm,
                 }),
                 (d: any) => ({
-                    name: 'Test time used',
-                    value:
-                        d.timeProgressPct != null ? `${d.timeProgressPct}%` : '—',
-                }),
-                (d: any) => ({
-                    name: 'Status',
-                    value: d.errors ? `❌ Errors: ${d.errors}` : '✅',
-                    color: d.type === 'Wrong' ? '#EF4444' : '#22C55E',
+                    name: 'Window',
+                    value: `last ${ROLLING_WPM_WINDOW_SEC}s`,
                 }),
             ],
         },
         axis: {
             x: { title: 'Time (seconds)', labelFill: '#fff', titleFill: '#fff' },
             y: {
-                title: 'Words completed (progress)',
+                title: `WPM (${ROLLING_WPM_WINDOW_SEC}s rolling)`,
                 labelFill: '#fff',
                 titleFill: '#fff',
             },
