@@ -36,26 +36,33 @@ function rollingWpmAt(charTimes: number[], t: number, windowSec: number): number
 }
 
 /** Word the user was working toward at second `t` (next completion after t), or — after the last word. */
-function getActiveWordAtTime(result: any, t: number): string {
+function getActiveWordAtTime(result: any, t: number): { word: string; status: string } {
     const completions = [
         ...(result?.correctWords || []).map((w: any) => ({
             word: String(w.word ?? ''),
             typedAt: Number(w.typedAt),
+            isCorrect: true,
         })),
         ...(result?.wrongWords || []).map((w: any) => ({
             word: String(w.word ?? ''),
             typedAt: Number(w.typedAt),
+            isCorrect: false,
         })),
     ]
         .filter((x) => !Number.isNaN(x.typedAt))
         .sort((a, b) => a.typedAt - b.typedAt)
 
-    if (completions.length === 0) return '—'
+    if (completions.length === 0) return { word: '—', status: '—' }
 
     const next = completions.find((c) => c.typedAt > t)
-    if (next) return next.word || '—'
+    if (next) {
+        return { 
+            word: next.word || '—', 
+            status: next.isCorrect ? 'Correct' : 'Wrong' 
+        }
+    }
 
-    return '—'
+    return { word: '—', status: '—' }
 }
 
 function buildRollingWpmLineData(result: any) {
@@ -377,54 +384,51 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
             },
         },
         tooltip: {
-            shared: false,
-            showTitle: true,
-            title: 'x',
-            customContent: (title: string, items: any[]) => {
-                if (!items || !items.length) return ''
-                const item = items[0]
-                const d = item.data
-                if (!d) return ''
-
-                const series = String(d.series ?? '')
-                const color = series === SERIES_ROLLING_LONG ? LINE_COLOR_ROLLING_LONG : LINE_COLOR_ROLLING_SHORT
-                const word = getActiveWordAtTime(result, Number(d.x ?? 0))
-                const wpm = Number(d.y ?? 0)
-                const windowStr =
-                    series === SERIES_ROLLING_LONG
+            title: (d: any) => `${d.x}s`,
+            items: [
+                (d: any) => ({
+                    name: 'Series',
+                    value: d.series,
+                    color: d.series === SERIES_ROLLING_LONG ? LINE_COLOR_ROLLING_LONG : LINE_COLOR_ROLLING_SHORT
+                }),
+                (d: any) => {
+                    const wordInfo = getActiveWordAtTime(result, Number(d.x ?? 0))
+                    return {
+                        name: 'Word',
+                        value: wordInfo.word,
+                        color: wordInfo.status === 'Correct' ? '#4ade80' : '#ef4444'
+                    }
+                },
+                (d: any) => {
+                    const wordInfo = getActiveWordAtTime(result, Number(d.x ?? 0))
+                    return {
+                        name: 'Status',
+                        value: wordInfo.status,
+                        color: wordInfo.status === 'Correct' ? '#4ade80' : '#ef4444'
+                    }
+                },
+                (d: any) => ({
+                    name: 'WPM',
+                    value: d.y,
+                    color: d.series === SERIES_ROLLING_LONG ? LINE_COLOR_ROLLING_LONG : LINE_COLOR_ROLLING_SHORT
+                }),
+                (d: any) => {
+                    const windowStr = d.series === SERIES_ROLLING_LONG
                         ? `last ${ROLLING_WPM_LONG_WINDOW_SEC}s`
                         : `last ${ROLLING_WPM_WINDOW_SEC}s`
-
-                return `<div style="padding:4px 2px;min-width:180px">
-                    <div style="font-weight:600;margin-bottom:6px;color:#fafafa">${escapeHtml(String(d.x ?? 0))}s</div>
-                    <div style="display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:12px;line-height:1.35;color:#e5e5e5">
-                        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:8px;flex-shrink:0"></span>
-                        <span style="opacity:.85">Series</span>
-                        <span style="margin-left:auto;text-align:right">${escapeHtml(series)}</span>
-                    </div>
-                    <div style="display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:12px;line-height:1.35;color:#e5e5e5">
-                        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:8px;flex-shrink:0"></span>
-                        <span style="opacity:.85">Word</span>
-                        <span style="margin-left:auto;text-align:right">${escapeHtml(word)}</span>
-                    </div>
-                    <div style="display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:12px;line-height:1.35;color:#e5e5e5">
-                        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:8px;flex-shrink:0"></span>
-                        <span style="opacity:.85">WPM</span>
-                        <span style="margin-left:auto;text-align:right">${wpm}</span>
-                    </div>
-                    <div style="display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:12px;line-height:1.35;color:#e5e5e5">
-                        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:8px;flex-shrink:0"></span>
-                        <span style="opacity:.85">Window</span>
-                        <span style="margin-left:auto;text-align:right">${escapeHtml(windowStr)}</span>
-                    </div>
-                </div>`
-            }
+                    return {
+                        name: 'Window',
+                        value: windowStr,
+                        color: d.series === SERIES_ROLLING_LONG ? LINE_COLOR_ROLLING_LONG : LINE_COLOR_ROLLING_SHORT
+                    }
+                }
+            ],
         },
         interaction: {
             elementHighlight: true,
             elementHighlightByColor: { background: false },
             tooltip: {
-                shared: false
+                series: false
             }
         },
         onReady: (chart: any) => {
