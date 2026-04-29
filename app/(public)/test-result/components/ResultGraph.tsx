@@ -1,5 +1,6 @@
 import { Segmented } from 'antd';
 import { useState } from 'react';
+import { MdScatterPlot, MdShowChart } from 'react-icons/md';
 
 import ResultLineGraph from './ResultLineGraph';
 import ResultScatterGraph from './ResultScatterGraph';
@@ -9,7 +10,7 @@ interface ResultGraphProps {
 }
 
 const ResultGraph = ({ result }: ResultGraphProps) => {
-    const [graphStyle, setGraphStyle] = useState<'scatter' | 'line'>('scatter')
+    const [graphStyle, setGraphStyle] = useState<'scatter' | 'line'>('line')
 
     return (
         <div className='max-w-full'>
@@ -18,8 +19,22 @@ const ResultGraph = ({ result }: ResultGraphProps) => {
                     value={graphStyle}
                     onChange={(v) => setGraphStyle(v as 'scatter' | 'line')}
                     options={[
-                        { label: 'Scatter', value: 'scatter' },
-                        { label: 'Line', value: 'line' },
+                        { 
+                            label: (
+                                <div className="flex items-center justify-center p-1 text-lg" title="Line Graph">
+                                    <MdShowChart />
+                                </div>
+                            ), 
+                            value: 'line' 
+                        },
+                        { 
+                            label: (
+                                <div className="flex items-center justify-center p-1 text-lg" title="Scatter Graph">
+                                    <MdScatterPlot />
+                                </div>
+                            ), 
+                            value: 'scatter' 
+                        },
                     ]}
                 />
             </div>
