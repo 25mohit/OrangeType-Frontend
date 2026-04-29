@@ -85,20 +85,15 @@ function buildRollingWpmLineData(result: any) {
 type TooltipItemRow = { name?: string; value?: unknown; color?: string }
 
 function splitTooltipItemsBySeriesColor(items: TooltipItemRow[]): TooltipItemRow[][] {
-    const groups: TooltipItemRow[][] = []
-    let cur: TooltipItemRow[] = []
-    let prevColor: string | undefined
+    const map: Record<string, TooltipItemRow[]> = {}
     for (const it of items) {
         const c = String(it.color ?? '')
-        if (prevColor !== undefined && c !== prevColor && cur.length) {
-            groups.push(cur)
-            cur = []
+        if (!map[c]) {
+            map[c] = []
         }
-        cur.push(it)
-        prevColor = c
+        map[c].push(it)
     }
-    if (cur.length) groups.push(cur)
-    return groups
+    return Object.values(map)
 }
 
 function escapeHtml(s: string): string {
@@ -316,34 +311,6 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
     const lineData = useMemo(() => buildRollingWpmLineData(result), [result])
     const lineChartRef = useRef<any>(null)
 
-    const rollingLineTooltip = useMemo(
-        () => ({
-            title: (d: any) => `${Number(d?.x ?? 0)}s`,
-            items: [
-                (d: any) => ({
-                    name: 'Series',
-                    value: String(d?.series ?? ''),
-                }),
-                (d: any) => ({
-                    name: 'Word',
-                    value: getActiveWordAtTime(result, Number(d?.x ?? 0)),
-                }),
-                (d: any) => ({
-                    name: 'WPM',
-                    value: Number(d?.y ?? 0),
-                }),
-                (d: any) => ({
-                    name: 'Window',
-                    value:
-                        d?.series === SERIES_ROLLING_LONG
-                            ? `last ${ROLLING_WPM_LONG_WINDOW_SEC}s`
-                            : `last ${ROLLING_WPM_WINDOW_SEC}s`,
-                }),
-            ],
-        }),
-        [result],
-    )
-
     const rollingLineTooltipRender = useMemo(
         () => (event: any, { items, title }: { items?: TooltipItemRow[]; title?: string }) => {
             const list = items ?? []
@@ -364,14 +331,36 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
                 const { index, minDist } = measureNearestSeriesDistance(groups, event, chart, xSec)
                 if (minDist > LINE_HIT_MAX_PX) {
                     chart?.emit?.('tooltip:hide', { nativeEvent: true })
+                    chart?.emit?.('element:highlight', { data: null })
+                    const tooltipEl = document.querySelector('.g2-tooltip') as HTMLElement
+                    if (tooltipEl) {
+                        tooltipEl.style.visibility = 'hidden'
+                        tooltipEl.style.opacity = '0'
+                    }
                     return ''
                 }
                 chosenIdx = index
             }
 
             const chosen = groups[chosenIdx] ?? groups[0]
-            // #region agent log
             const chosenSeries = String(chosen.find((r) => r.name === 'Series')?.value ?? '')
+
+            if (chart && chosenSeries) {
+                chart.emit('element:highlight', {
+                    data: {
+                        series: chosenSeries,
+                        color: chosenSeries
+                    }
+                })
+            }
+
+            const tooltipEl = document.querySelector('.g2-tooltip') as HTMLElement
+            if (tooltipEl) {
+                tooltipEl.style.visibility = 'visible'
+                tooltipEl.style.opacity = '1'
+            }
+
+            // #region agent log
             fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'eb7902' },
@@ -396,6 +385,39 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
         [],
     )
 
+    const rollingLineTooltip = useMemo(
+        () => ({
+            title: (d: any) => `${Number(d?.x ?? 0)}s`,
+            shared: false,
+            series: true,
+            crosshairs: false,
+            marker: false,
+            render: rollingLineTooltipRender,
+            items: [
+                (d: any) => ({
+                    name: 'Series',
+                    value: String(d?.series ?? ''),
+                }),
+                (d: any) => ({
+                    name: 'Word',
+                    value: getActiveWordAtTime(result, Number(d?.x ?? 0)),
+                }),
+                (d: any) => ({
+                    name: 'WPM',
+                    value: Number(d?.y ?? 0),
+                }),
+                (d: any) => ({
+                    name: 'Window',
+                    value:
+                        d?.series === SERIES_ROLLING_LONG
+                            ? `last ${ROLLING_WPM_LONG_WINDOW_SEC}s`
+                            : `last ${ROLLING_WPM_WINDOW_SEC}s`,
+                }),
+            ],
+        }),
+        [result, rollingLineTooltipRender],
+    )
+
     const lineConfig = {
         /** Default canvas `@antv/g-canvas` Renderer — `renderer: 'svg'` is invalid here (must be a Renderer instance with registerPlugin, not a string). */
         data: lineData,
@@ -414,11 +436,40 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
         style: {
             lineWidth: 2,
         },
+        state: {
+            active: {
+                style: {
+                    lineWidth: 4,
+                    strokeOpacity: 1,
+                }
+            },
+            inactive: {
+                style: {
+                    strokeOpacity: 0.15,
+                    opacity: 0.15,
+                }
+            },
+        },
         point: {
             shape: 'circle',
             sizeField: 3,
             shapeField: 'circle',
             tooltip: rollingLineTooltip,
+            state: {
+                active: {
+                    style: {
+                        r: 5,
+                        fillOpacity: 1,
+                    }
+                },
+                inactive: {
+                    style: {
+                        r: 2,
+                        fillOpacity: 0.15,
+                        strokeOpacity: 0.15,
+                    }
+                }
+            }
         },
         interaction: {
             tooltip: {
@@ -428,6 +479,7 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
                 marker: false,
                 render: rollingLineTooltipRender,
             },
+            elementHighlight: true,
             elementHighlightByColor: {
                 background: false,
             },
