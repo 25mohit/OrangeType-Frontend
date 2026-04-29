@@ -376,33 +376,59 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
                 }
             },
         },
-        tooltip: false,
+        tooltip: {
+            shared: false,
+            showTitle: true,
+            title: 'x',
+            customContent: (title: string, items: any[]) => {
+                if (!items || !items.length) return ''
+                const item = items[0]
+                const d = item.data
+                if (!d) return ''
+
+                const series = String(d.series ?? '')
+                const color = series === SERIES_ROLLING_LONG ? LINE_COLOR_ROLLING_LONG : LINE_COLOR_ROLLING_SHORT
+                const word = getActiveWordAtTime(result, Number(d.x ?? 0))
+                const wpm = Number(d.y ?? 0)
+                const windowStr =
+                    series === SERIES_ROLLING_LONG
+                        ? `last ${ROLLING_WPM_LONG_WINDOW_SEC}s`
+                        : `last ${ROLLING_WPM_WINDOW_SEC}s`
+
+                return `<div style="padding:4px 2px;min-width:180px">
+                    <div style="font-weight:600;margin-bottom:6px;color:#fafafa">${escapeHtml(String(d.x ?? 0))}s</div>
+                    <div style="display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:12px;line-height:1.35;color:#e5e5e5">
+                        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:8px;flex-shrink:0"></span>
+                        <span style="opacity:.85">Series</span>
+                        <span style="margin-left:auto;text-align:right">${escapeHtml(series)}</span>
+                    </div>
+                    <div style="display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:12px;line-height:1.35;color:#e5e5e5">
+                        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:8px;flex-shrink:0"></span>
+                        <span style="opacity:.85">Word</span>
+                        <span style="margin-left:auto;text-align:right">${escapeHtml(word)}</span>
+                    </div>
+                    <div style="display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:12px;line-height:1.35;color:#e5e5e5">
+                        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:8px;flex-shrink:0"></span>
+                        <span style="opacity:.85">WPM</span>
+                        <span style="margin-left:auto;text-align:right">${wpm}</span>
+                    </div>
+                    <div style="display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:12px;line-height:1.35;color:#e5e5e5">
+                        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:8px;flex-shrink:0"></span>
+                        <span style="opacity:.85">Window</span>
+                        <span style="margin-left:auto;text-align:right">${escapeHtml(windowStr)}</span>
+                    </div>
+                </div>`
+            }
+        },
         interaction: {
             elementHighlight: true,
             elementHighlightByColor: { background: false },
+            tooltip: {
+                shared: false
+            }
         },
         onReady: (chart: any) => {
             lineChartRef.current = chart
-
-            const handleHover = (event: any) => {
-                const dataObj = event?.data?.data || event?.data
-                if (dataObj) {
-                    setActiveTooltip({
-                        x: mouseCoordsRef.current.x,
-                        y: mouseCoordsRef.current.y,
-                        data: dataObj
-                    })
-                }
-            }
-
-            const handleLeave = () => {
-                setActiveTooltip(null)
-            }
-
-            chart.on('element:pointerover', handleHover)
-            chart.on('element:pointerout', handleLeave)
-            chart.on('line:pointerover', handleHover)
-            chart.on('line:pointerout', handleLeave)
         },
         axis: {
             x: { title: 'Time (seconds)', labelFill: '#fff', titleFill: '#fff' },
@@ -418,73 +444,9 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
         },
     }
 
-    const tooltipData = useMemo(() => {
-        if (!activeTooltip || !activeTooltip.data) return null
-        const d = activeTooltip.data
-        const series = String(d.series ?? '')
-        const color = series === SERIES_ROLLING_LONG ? LINE_COLOR_ROLLING_LONG : LINE_COLOR_ROLLING_SHORT
-        const word = getActiveWordAtTime(result, Number(d.x ?? 0))
-        const wpm = Number(d.y ?? 0)
-        const windowStr =
-            series === SERIES_ROLLING_LONG
-                ? `last ${ROLLING_WPM_LONG_WINDOW_SEC}s`
-                : `last ${ROLLING_WPM_WINDOW_SEC}s`
-        return { x: d.x, series, color, word, wpm, windowStr }
-    }, [activeTooltip, result])
-
     return (
-        <div
-            className="relative w-full h-full"
-            onMouseMove={(e) => {
-                mouseCoordsRef.current = { x: e.clientX, y: e.clientY }
-                if (activeTooltip) {
-                    setActiveTooltip(prev => prev ? { ...prev, x: e.clientX, y: e.clientY } : null)
-                }
-            }}
-            onMouseLeave={() => setActiveTooltip(null)}
-        >
+        <div className="relative w-full h-full">
             <Line {...lineConfig} />
-
-            {activeTooltip && tooltipData && (
-                <div
-                    style={{
-                        position: 'fixed',
-                        left: activeTooltip.x + 15,
-                        top: activeTooltip.y + 15,
-                        zIndex: 9999,
-                        pointerEvents: 'none',
-                        backgroundColor: '#1f1f1f',
-                        border: '1px solid #333',
-                        borderRadius: '6px',
-                        padding: '12px',
-                        minWidth: '180px',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
-                        color: '#e5e5e5',
-                    }}
-                >
-                    <div style={{ fontWeight: 600, marginBottom: '6px', color: '#fafafa' }}>{tooltipData.x}s</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12px' }}>
-                        <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: tooltipData.color, flexShrink: 0 }}></span>
-                        <span style={{ opacity: 0.85 }}>Series</span>
-                        <span style={{ marginLeft: 'auto', textAlign: 'right' }}>{tooltipData.series}</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12px' }}>
-                        <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: tooltipData.color, flexShrink: 0 }}></span>
-                        <span style={{ opacity: 0.85 }}>Word</span>
-                        <span style={{ marginLeft: 'auto', textAlign: 'right' }}>{tooltipData.word}</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12px' }}>
-                        <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: tooltipData.color, flexShrink: 0 }}></span>
-                        <span style={{ opacity: 0.85 }}>WPM</span>
-                        <span style={{ marginLeft: 'auto', textAlign: 'right' }}>{tooltipData.wpm}</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12px' }}>
-                        <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: tooltipData.color, flexShrink: 0 }}></span>
-                        <span style={{ opacity: 0.85 }}>Window</span>
-                        <span style={{ marginLeft: 'auto', textAlign: 'right' }}>{tooltipData.windowStr}</span>
-                    </div>
-                </div>
-            )}
         </div>
     )
 }
