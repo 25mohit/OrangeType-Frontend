@@ -1,5 +1,5 @@
 import { Line } from '@ant-design/plots';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 export interface ResultLineGraphProps {
     result: any
@@ -161,8 +161,8 @@ function matchStrokeOrFillToGroupIndex(
 
 function pickSeriesIndexFromElementStack(event: any, groups: TooltipItemRow[][]): number | null {
     if (typeof document === 'undefined' || !groups.length) return null
-    const cx = event?.clientX ?? event?.nativeEvent?.clientX
-    const cy = event?.clientY ?? event?.nativeEvent?.clientY
+    const cx = event?.clientX ?? event?.nativeEvent?.clientX ?? event?.originalEvent?.clientX
+    const cy = event?.clientY ?? event?.nativeEvent?.clientY ?? event?.originalEvent?.clientY
     if (cx == null || cy == null) return null
 
     let stack: Element[] = []
@@ -241,7 +241,15 @@ function measureNearestSeriesDistance(
     if (!coord || !surface || !event) return { index: 0, minDist: Infinity }
 
     const rect = surface.getBoundingClientRect()
-    const my = event.clientY - rect.top
+    const cy = event?.clientY ?? event?.nativeEvent?.clientY ?? event?.originalEvent?.clientY
+    let my = 0
+    if (cy != null) {
+        my = cy - rect.top
+    } else if (event?.y != null) {
+        my = event.y
+    } else {
+        return { index: 0, minDist: Infinity }
+    }
 
     let best = 0
     let bestDist = Infinity
@@ -310,116 +318,74 @@ function rollingLineTooltipHtml(title: string, rows: TooltipItemRow[]): string {
 const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
     const lineData = useMemo(() => buildRollingWpmLineData(result), [result])
     const lineChartRef = useRef<any>(null)
+    const containerRef = useRef<HTMLDivElement>(null)
+    const [customTooltip, setCustomTooltip] = useState<{
+        x: number
+        y: number
+        title: string
+        series: string
+        color: string
+        word: string
+        wpm: number
+        windowStr: string
+    } | null>(null)
 
-    const rollingLineTooltipRender = useMemo(
-        () => (event: any, { items, title }: { items?: TooltipItemRow[]; title?: string }) => {
-            const list = items ?? []
-            if (!list.length) return undefined
-            const groups = splitTooltipItemsBySeriesColor(list)
-            if (!groups.length) return undefined
+    const handleMouseMove = (e: React.MouseEvent) => {
+        if (!containerRef.current) return
+        const chart = lineChartRef.current
+        if (!chart) return
 
-            const titleStr = String(title ?? '')
-            const xMatch = /^(\d+)/.exec(titleStr)
-            const xSec = xMatch ? Number(xMatch[1]) : 0
-            const chart = lineChartRef.current
+        const surface =
+            (containerRef.current.querySelector('canvas') as HTMLElement | null) ??
+            (containerRef.current.querySelector('svg') as HTMLElement | null) ??
+            containerRef.current
 
-            const domHit = pickSeriesIndexFromElementStack(event, groups)
-            let chosenIdx: number
-            if (domHit !== null) {
-                chosenIdx = domHit
-            } else {
-                const { index, minDist } = measureNearestSeriesDistance(groups, event, chart, xSec)
-                if (minDist > LINE_HIT_MAX_PX) {
-                    chart?.emit?.('tooltip:hide', { nativeEvent: true })
-                    chart?.emit?.('element:highlight', { data: null })
-                    const tooltipEl = document.querySelector('.g2-tooltip') as HTMLElement
-                    if (tooltipEl) {
-                        tooltipEl.style.visibility = 'hidden'
-                        tooltipEl.style.opacity = '0'
-                    }
-                    return ''
-                }
-                chosenIdx = index
+        const rect = surface.getBoundingClientRect()
+        const mx = e.clientX - rect.left
+        const my = e.clientY - rect.top
+
+        let bestPoint: any = null
+        let minDist = Infinity
+
+        for (const pt of lineData) {
+            const px = chart.getPosition?.({ x: pt.x, y: pt.y })
+            if (!px) continue
+            const d = Math.hypot(px.x - mx, px.y - my)
+            if (d < minDist) {
+                minDist = d
+                bestPoint = pt
             }
+        }
 
-            const chosen = groups[chosenIdx] ?? groups[0]
-            const chosenSeries = String(chosen.find((r) => r.name === 'Series')?.value ?? '')
+        if (bestPoint && minDist <= 25) {
+            const color = bestPoint.series === SERIES_ROLLING_LONG ? LINE_COLOR_ROLLING_LONG : LINE_COLOR_ROLLING_SHORT
+            const word = getActiveWordAtTime(result, bestPoint.x)
+            const windowStr =
+                bestPoint.series === SERIES_ROLLING_LONG
+                    ? `last ${ROLLING_WPM_LONG_WINDOW_SEC}s`
+                    : `last ${ROLLING_WPM_WINDOW_SEC}s`
 
-            if (chart && chosenSeries) {
-                chart.emit('element:highlight', {
-                    data: {
-                        series: chosenSeries,
-                        color: chosenSeries
-                    }
-                })
-            }
+            setCustomTooltip({
+                x: e.clientX,
+                y: e.clientY,
+                title: `${bestPoint.x}s`,
+                series: bestPoint.series,
+                color,
+                word,
+                wpm: bestPoint.y,
+                windowStr,
+            })
 
-            const tooltipEl = document.querySelector('.g2-tooltip') as HTMLElement
-            if (tooltipEl) {
-                tooltipEl.style.visibility = 'visible'
-                tooltipEl.style.opacity = '1'
-            }
-
-            // #region agent log
-            fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'eb7902' },
-                body: JSON.stringify({
-                    sessionId: 'eb7902',
-                    hypothesisId: 'H4',
-                    location: 'ResultLineGraph:rollingLineTooltipRender',
-                    message: 'tooltip chosen',
-                    data: {
-                        chosenIdx,
-                        chosenSeries,
-                        titleStr,
-                        groupsLen: groups.length,
-                        usedDomStrokeHit: domHit !== null,
-                    },
-                    timestamp: Date.now(),
-                }),
-            }).catch(() => {})
-            // #endregion
-            return rollingLineTooltipHtml(titleStr, chosen)
-        },
-        [],
-    )
-
-    const rollingLineTooltip = useMemo(
-        () => ({
-            title: (d: any) => `${Number(d?.x ?? 0)}s`,
-            shared: false,
-            series: true,
-            crosshairs: false,
-            marker: false,
-            render: rollingLineTooltipRender,
-            items: [
-                (d: any) => ({
-                    name: 'Series',
-                    value: String(d?.series ?? ''),
-                }),
-                (d: any) => ({
-                    name: 'Word',
-                    value: getActiveWordAtTime(result, Number(d?.x ?? 0)),
-                }),
-                (d: any) => ({
-                    name: 'WPM',
-                    value: Number(d?.y ?? 0),
-                }),
-                (d: any) => ({
-                    name: 'Window',
-                    value:
-                        d?.series === SERIES_ROLLING_LONG
-                            ? `last ${ROLLING_WPM_LONG_WINDOW_SEC}s`
-                            : `last ${ROLLING_WPM_WINDOW_SEC}s`,
-                }),
-            ],
-        }),
-        [result, rollingLineTooltipRender],
-    )
+            chart.emit('element:highlight', {
+                data: { series: bestPoint.series }
+            })
+        } else {
+            setCustomTooltip(null)
+            chart.emit('element:highlight', { data: null })
+        }
+    }
 
     const lineConfig = {
-        /** Default canvas `@antv/g-canvas` Renderer — `renderer: 'svg'` is invalid here (must be a Renderer instance with registerPlugin, not a string). */
         data: lineData,
         xField: 'x',
         yField: 'y',
@@ -454,7 +420,7 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
             shape: 'circle',
             sizeField: 3,
             shapeField: 'circle',
-            tooltip: rollingLineTooltip,
+            tooltip: false,
             state: {
                 active: {
                     style: {
@@ -471,20 +437,10 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
                 }
             }
         },
+        tooltip: false,
         interaction: {
-            tooltip: {
-                shared: false,
-                series: true,
-                crosshairs: false,
-                marker: false,
-                render: rollingLineTooltipRender,
-            },
             elementHighlight: true,
-            elementHighlightByColor: {
-                background: false,
-            },
         },
-        tooltip: rollingLineTooltip,
         onReady: (chart: any) => {
             lineChartRef.current = chart
         },
@@ -502,7 +458,63 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
         },
     }
 
-    return <Line {...lineConfig} />
+    return (
+        <div
+            ref={containerRef}
+            className="relative w-full h-full"
+            onMouseMove={handleMouseMove}
+            onMouseLeave={() => {
+                setCustomTooltip(null)
+                if (lineChartRef.current) {
+                    lineChartRef.current.emit('element:highlight', { data: null })
+                }
+            }}
+        >
+            <Line {...lineConfig} />
+
+            {customTooltip && (
+                <div
+                    style={{
+                        position: 'fixed',
+                        left: customTooltip.x + 15,
+                        top: customTooltip.y + 15,
+                        backgroundColor: 'rgba(20, 20, 23, 0.95)',
+                        border: '1px solid #3f3f46',
+                        borderRadius: '8px',
+                        padding: '12px',
+                        pointerEvents: 'none',
+                        zIndex: 99999,
+                        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)',
+                        minWidth: '180px',
+                    }}
+                >
+                    <div style={{ fontWeight: 600, marginBottom: '6px', color: '#fafafa' }}>
+                        {customTooltip.title}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12px', color: '#e5e5e5' }}>
+                        <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: customTooltip.color }} />
+                        <span style={{ opacity: 0.85 }}>Series</span>
+                        <span style={{ marginLeft: 'auto', textAlign: 'right' }}>{customTooltip.series}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12px', color: '#e5e5e5' }}>
+                        <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: customTooltip.color }} />
+                        <span style={{ opacity: 0.85 }}>Word</span>
+                        <span style={{ marginLeft: 'auto', textAlign: 'right' }}>{customTooltip.word}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12px', color: '#e5e5e5' }}>
+                        <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: customTooltip.color }} />
+                        <span style={{ opacity: 0.85 }}>WPM</span>
+                        <span style={{ marginLeft: 'auto', textAlign: 'right' }}>{customTooltip.wpm}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', fontSize: '12px', color: '#e5e5e5' }}>
+                        <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: customTooltip.color }} />
+                        <span style={{ opacity: 0.85 }}>Window</span>
+                        <span style={{ marginLeft: 'auto', textAlign: 'right' }}>{customTooltip.windowStr}</span>
+                    </div>
+                </div>
+            )}
+        </div>
+    )
 }
 
 export default ResultLineGraph
