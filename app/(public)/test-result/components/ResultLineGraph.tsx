@@ -177,6 +177,22 @@ function pickSeriesIndexFromElementStack(event: any, groups: TooltipItemRow[][])
         return null
     }
 
+    // #region agent log
+    const stackPreview = stack.slice(0, 8).map((e) => (e instanceof Element ? e.tagName : '?'))
+    fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'eb7902' },
+        body: JSON.stringify({
+            sessionId: 'eb7902',
+            hypothesisId: 'H1',
+            location: 'ResultLineGraph:pickSeriesIndexFromElementStack',
+            message: 'elementsFromPoint stack (canvas vs svg)',
+            data: { stackPreview, cx, cy },
+            timestamp: Date.now(),
+        }),
+    }).catch(() => {})
+    // #endregion
+
     for (const el of stack) {
         if (!(el instanceof Element)) continue
         if (el.closest?.('.g2-tooltip')) continue
@@ -192,7 +208,23 @@ function pickSeriesIndexFromElementStack(event: any, groups: TooltipItemRow[][])
         const fillCss = fill || cs.fill || ''
 
         const idx = matchStrokeOrFillToGroupIndex(strokeCss, fillCss, groups)
-        if (idx !== null) return idx
+        if (idx !== null) {
+            // #region agent log
+            fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'eb7902' },
+                body: JSON.stringify({
+                    sessionId: 'eb7902',
+                    hypothesisId: 'H1',
+                    location: 'ResultLineGraph:pickSeriesIndexFromElementStack:hit',
+                    message: 'SVG stroke/fill matched group',
+                    data: { idx, tag },
+                    timestamp: Date.now(),
+                }),
+            }).catch(() => {})
+            // #endregion
+            return idx
+        }
     }
     return null
 }
@@ -212,16 +244,43 @@ function pickNearestSeriesGroupIndexFallback(
 
     let best = 0
     let bestDist = Infinity
+    const perSeries: { i: number; wpm: number; py: number; d: number }[] = []
     for (let i = 0; i < groups.length; i++) {
         const wpm = Number(groups[i].find((r) => r.name === 'WPM')?.value ?? 0)
         const mapped = coord.map([xSec, wpm])
         const py = mapped[1]
         const d = Math.abs(py - my)
+        perSeries.push({ i, wpm, py, d })
         if (d < bestDist) {
             bestDist = d
             best = i
         }
     }
+
+    // #region agent log
+    const cOpt = coord.getOptions?.() ?? {}
+    fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'eb7902' },
+        body: JSON.stringify({
+            sessionId: 'eb7902',
+            hypothesisId: 'H2',
+            location: 'ResultLineGraph:pickNearestSeriesGroupIndexFallback',
+            message: 'Y distance fallback',
+            data: {
+                xSec,
+                my,
+                canvasH: rect.height,
+                coordBox: { x: cOpt.x, y: cOpt.y, w: cOpt.width, h: cOpt.height },
+                perSeries,
+                best,
+                chartMissing: !chart,
+            },
+            timestamp: Date.now(),
+        }),
+    }).catch(() => {})
+    // #endregion
+
     return best
 }
 
@@ -232,8 +291,53 @@ function resolveSeriesGroupIndex(
     xSec: number,
 ): number {
     const hit = pickSeriesIndexFromElementStack(event, groups)
-    if (hit !== null) return hit
-    return pickNearestSeriesGroupIndexFallback(groups, event, chart, xSec)
+    if (hit !== null) {
+        // #region agent log
+        fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'eb7902' },
+            body: JSON.stringify({
+                sessionId: 'eb7902',
+                hypothesisId: 'H3',
+                location: 'ResultLineGraph:resolveSeriesGroupIndex',
+                message: 'domHit',
+                data: {
+                    domIdx: hit,
+                    chartRefNull: chart == null,
+                    xSec,
+                    groupSeriesLabels: groups.map((g) =>
+                        String(g.find((r) => r.name === 'Series')?.value ?? ''),
+                    ),
+                },
+                timestamp: Date.now(),
+            }),
+        }).catch(() => {})
+        // #endregion
+        return hit
+    }
+    const fb = pickNearestSeriesGroupIndexFallback(groups, event, chart, xSec)
+    // #region agent log
+    fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'eb7902' },
+        body: JSON.stringify({
+            sessionId: 'eb7902',
+            hypothesisId: 'H3',
+            location: 'ResultLineGraph:resolveSeriesGroupIndex',
+            message: 'fallbackOnly',
+            data: {
+                fallbackIdx: fb,
+                chartRefNull: chart == null,
+                xSec,
+                groupSeriesLabels: groups.map((g) =>
+                    String(g.find((r) => r.name === 'Series')?.value ?? ''),
+                ),
+            },
+            timestamp: Date.now(),
+        }),
+    }).catch(() => {})
+    // #endregion
+    return fb
 }
 
 function rollingLineTooltipHtml(title: string, rows: TooltipItemRow[]): string {
@@ -297,6 +401,21 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
             const xSec = xMatch ? Number(xMatch[1]) : 0
             const idx = resolveSeriesGroupIndex(groups, event, lineChartRef.current, xSec)
             const chosen = groups[idx] ?? groups[0]
+            // #region agent log
+            const chosenSeries = String(chosen.find((r) => r.name === 'Series')?.value ?? '')
+            fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'eb7902' },
+                body: JSON.stringify({
+                    sessionId: 'eb7902',
+                    hypothesisId: 'H4',
+                    location: 'ResultLineGraph:rollingLineTooltipRender',
+                    message: 'tooltip chosen',
+                    data: { idx, chosenSeries, titleStr, groupsLen: groups.length },
+                    timestamp: Date.now(),
+                }),
+            }).catch(() => {})
+            // #endregion
             return rollingLineTooltipHtml(titleStr, chosen)
         },
         [],
