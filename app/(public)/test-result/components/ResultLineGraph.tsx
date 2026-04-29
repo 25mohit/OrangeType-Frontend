@@ -229,17 +229,23 @@ function pickSeriesIndexFromElementStack(event: any, groups: TooltipItemRow[][])
     return null
 }
 
-function pickNearestSeriesGroupIndexFallback(
+/** Pixel distance from pointer to each series' snapped point; uses canvas coords vs `coord.map`. */
+function measureNearestSeriesDistance(
     groups: TooltipItemRow[][],
     event: any,
     chart: any,
     xSec: number,
-): number {
+): { index: number; minDist: number } {
     const coord = chart?.getCoordinate?.()
-    const canvas = chart?.getContainer?.()?.querySelector?.('canvas') as HTMLElement | null
-    if (!coord || !canvas || !event) return 0
+    const container = chart?.getContainer?.()
+    const plot = container?.querySelector?.('.g2-plot') ?? container
+    const surface =
+        (plot?.querySelector?.('canvas') as HTMLElement | null) ??
+        (plot?.querySelector?.('svg') as HTMLElement | null) ??
+        (plot as HTMLElement | null)
+    if (!coord || !surface || !event) return { index: 0, minDist: Infinity }
 
-    const rect = canvas.getBoundingClientRect()
+    const rect = surface.getBoundingClientRect()
     const my = event.clientY - rect.top
 
     let best = 0
@@ -265,8 +271,8 @@ function pickNearestSeriesGroupIndexFallback(
         body: JSON.stringify({
             sessionId: 'eb7902',
             hypothesisId: 'H2',
-            location: 'ResultLineGraph:pickNearestSeriesGroupIndexFallback',
-            message: 'Y distance fallback',
+            location: 'ResultLineGraph:measureNearestSeriesDistance',
+            message: 'Y distance measure',
             data: {
                 xSec,
                 my,
@@ -274,6 +280,7 @@ function pickNearestSeriesGroupIndexFallback(
                 coordBox: { x: cOpt.x, y: cOpt.y, w: cOpt.width, h: cOpt.height },
                 perSeries,
                 best,
+                bestDist,
                 chartMissing: !chart,
             },
             timestamp: Date.now(),
@@ -281,64 +288,11 @@ function pickNearestSeriesGroupIndexFallback(
     }).catch(() => {})
     // #endregion
 
-    return best
+    return { index: best, minDist: bestDist }
 }
 
-function resolveSeriesGroupIndex(
-    groups: TooltipItemRow[][],
-    event: any,
-    chart: any,
-    xSec: number,
-): number {
-    const hit = pickSeriesIndexFromElementStack(event, groups)
-    if (hit !== null) {
-        // #region agent log
-        fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'eb7902' },
-            body: JSON.stringify({
-                sessionId: 'eb7902',
-                hypothesisId: 'H3',
-                location: 'ResultLineGraph:resolveSeriesGroupIndex',
-                message: 'domHit',
-                data: {
-                    domIdx: hit,
-                    chartRefNull: chart == null,
-                    xSec,
-                    groupSeriesLabels: groups.map((g) =>
-                        String(g.find((r) => r.name === 'Series')?.value ?? ''),
-                    ),
-                },
-                timestamp: Date.now(),
-            }),
-        }).catch(() => {})
-        // #endregion
-        return hit
-    }
-    const fb = pickNearestSeriesGroupIndexFallback(groups, event, chart, xSec)
-    // #region agent log
-    fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': 'eb7902' },
-        body: JSON.stringify({
-            sessionId: 'eb7902',
-            hypothesisId: 'H3',
-            location: 'ResultLineGraph:resolveSeriesGroupIndex',
-            message: 'fallbackOnly',
-            data: {
-                fallbackIdx: fb,
-                chartRefNull: chart == null,
-                xSec,
-                groupSeriesLabels: groups.map((g) =>
-                    String(g.find((r) => r.name === 'Series')?.value ?? ''),
-                ),
-            },
-            timestamp: Date.now(),
-        }),
-    }).catch(() => {})
-    // #endregion
-    return fb
-}
+/** Max perpendicular-ish distance (px) so empty plot area does not open a tooltip. */
+const LINE_HIT_MAX_PX = 14
 
 function rollingLineTooltipHtml(title: string, rows: TooltipItemRow[]): string {
     const body = rows
@@ -395,12 +349,27 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
             const list = items ?? []
             if (!list.length) return undefined
             const groups = splitTooltipItemsBySeriesColor(list)
-            if (groups.length <= 1) return undefined
+            if (!groups.length) return undefined
+
             const titleStr = String(title ?? '')
             const xMatch = /^(\d+)/.exec(titleStr)
             const xSec = xMatch ? Number(xMatch[1]) : 0
-            const idx = resolveSeriesGroupIndex(groups, event, lineChartRef.current, xSec)
-            const chosen = groups[idx] ?? groups[0]
+            const chart = lineChartRef.current
+
+            const domHit = pickSeriesIndexFromElementStack(event, groups)
+            let chosenIdx: number
+            if (domHit !== null) {
+                chosenIdx = domHit
+            } else {
+                const { index, minDist } = measureNearestSeriesDistance(groups, event, chart, xSec)
+                if (minDist > LINE_HIT_MAX_PX) {
+                    chart?.emit?.('tooltip:hide', { nativeEvent: true })
+                    return ''
+                }
+                chosenIdx = index
+            }
+
+            const chosen = groups[chosenIdx] ?? groups[0]
             // #region agent log
             const chosenSeries = String(chosen.find((r) => r.name === 'Series')?.value ?? '')
             fetch('http://127.0.0.1:7855/ingest/aec33a56-25f3-40bb-92bf-3936cb39c001', {
@@ -411,7 +380,13 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
                     hypothesisId: 'H4',
                     location: 'ResultLineGraph:rollingLineTooltipRender',
                     message: 'tooltip chosen',
-                    data: { idx, chosenSeries, titleStr, groupsLen: groups.length },
+                    data: {
+                        chosenIdx,
+                        chosenSeries,
+                        titleStr,
+                        groupsLen: groups.length,
+                        usedDomStrokeHit: domHit !== null,
+                    },
                     timestamp: Date.now(),
                 }),
             }).catch(() => {})
@@ -422,6 +397,7 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
     )
 
     const lineConfig = {
+        /** Default canvas `@antv/g-canvas` Renderer — `renderer: 'svg'` is invalid here (must be a Renderer instance with registerPlugin, not a string). */
         data: lineData,
         xField: 'x',
         yField: 'y',
@@ -451,6 +427,9 @@ const ResultLineGraph = ({ result }: ResultLineGraphProps) => {
                 crosshairs: false,
                 marker: false,
                 render: rollingLineTooltipRender,
+            },
+            elementHighlightByColor: {
+                background: false,
             },
         },
         tooltip: rollingLineTooltip,
