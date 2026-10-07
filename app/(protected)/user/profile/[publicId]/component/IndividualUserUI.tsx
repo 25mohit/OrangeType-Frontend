@@ -54,7 +54,7 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
             key: 'twitter',
             // icon: <XIcon />,
             label: (
-                <a href={socialLinks.twitter} target="_blank">
+                <a href={socialLinks.twitter} target="_blank" rel="noopener noreferrer">
                     Share on X
                 </a>
             ),
@@ -63,7 +63,7 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
             key: 'facebook',
             // icon: <FacebookIcon />,
             label: (
-                <a href={socialLinks.facebook} target="_blank">
+                <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">
                     Share on Facebook
                 </a>
             ),
@@ -71,7 +71,7 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
         {
             key: 'whatsapp',
             label: (
-                <a href={socialLinks.whatsapp} target="_blank">
+                <a href={socialLinks.whatsapp} target="_blank" rel="noopener noreferrer">
                     Share on WhatsApp
                 </a>
             ),
@@ -79,7 +79,7 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
         {
             key: 'linkedin',
             label: (
-                <a href={socialLinks.linkedin} target="_blank">
+                <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">
                     Share on LinkedIn
                 </a>
             ),
@@ -245,9 +245,9 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
                             userProfile && Object.keys(userProfile?.socialLinks).length > 0 ?
                                 <div className='flex justify-center items-center gap-8'>
                                     <>
-                                        {userProfile?.socialLinks?.twitter && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.twitter || ""}><XIcon /></Link>}
-                                        {userProfile?.socialLinks?.facebook && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link>}
-                                        {userProfile?.socialLinks?.instagram && <Link target="_blank" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.instagram || ""}><InstagramIcon /></Link>}
+                                        {userProfile?.socialLinks?.twitter && <Link target="_blank" rel="noopener noreferrer" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.twitter || ""}><XIcon /></Link>}
+                                        {userProfile?.socialLinks?.facebook && <Link target="_blank" rel="noopener noreferrer" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.facebook || ""}><FacebookIcon /></Link>}
+                                        {userProfile?.socialLinks?.instagram && <Link target="_blank" rel="noopener noreferrer" className='bg-background-black hover:bg-primary w-10.75 h-10.75 flex items-center justify-center rounded-lg cursor-pointer' href={userProfile?.socialLinks?.instagram || ""}><InstagramIcon /></Link>}
                                     </>
                                 </div>
                                 :

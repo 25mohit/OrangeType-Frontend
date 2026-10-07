@@ -9,13 +9,11 @@ import { showNotification } from "@/slices/notificationSlice"
 import { redirect } from 'next/navigation'
 import ButtonField from "@/app/components/Utils/ButtonField"
 import { decryptData } from "@/lib/encryption.server"
-import { signOut } from "next-auth/react"
 import Lottie from "lottie-react"
 import signin1 from "@/app/assets/lotties/signin1.json";
 import signin2 from "@/app/assets/lotties/signin2.json";
 import signin3 from "@/app/assets/lotties/signin3.json";
 import ImageSlider from "./ImageSlider"
-import SocialLoginSection from "@/app/components/SocialLoginSection"
 
 const slides = [
   {
@@ -82,7 +80,6 @@ const LoginUI = () => {
   const { isLoading, isError, errorMessage, user } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
-    signOut({ redirect: false })
     const a = sessionStorage.getItem('b');
     if (!a) return
 
@@ -180,7 +177,6 @@ const LoginUI = () => {
 
             <span className="text-[14px] font-semibold text-gray-200">Don't have an account? <Link href="sign-up" className="text-primary">Sign up</Link></span>
           </div>
-          <SocialLoginSection label="login"/>
         </section>
       </div>
       <div className='w-1/2 flex flex-col justify-center max-lg:w-3/4 max-lg:mx-auto max-md:hidden'>

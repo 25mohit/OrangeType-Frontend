@@ -19,12 +19,8 @@ import register2 from "@/app/assets/lotties/register2.json";
 import register3 from "@/app/assets/lotties/register3.json";
 import SelectField from '@/app/components/Utils/SelectField'
 import { countries } from './countriesList'
-import { FaGithub, FaGitlab, FaGoogle } from 'react-icons/fa'
-import { FaXTwitter } from 'react-icons/fa6'
-import { signIn, signOut } from 'next-auth/react'
 import { registerOrganization, resetOrganizationState } from '@/slices/organizationSlice'
 import { hideLoader, showLoader } from '@/slices/uiSlice'
-import SocialLoginSection from '@/app/components/SocialLoginSection'
 
 type FormErrors = {
     username: boolean
@@ -102,10 +98,6 @@ const SignUpUI = () => {
         orgName: false,
 
     })
-
-    const [socialLoading, setSocialLoading] = useState<
-        "google" | "github" | "facebook" | "gitlab" | "twitter" | null
-    >(null)
 
     const isValidEmail = (email: string) =>
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -319,7 +311,6 @@ const SignUpUI = () => {
                         <ButtonField disabled={isLoading || isorganizationLoading} loading={isLoading || isorganizationLoading} className='w-full' onClick={onRegisterHandler} label='Create account' />
                         <span className="text-[14px] font-semibold text-gray-200">Already have an account? <Link href="login" className="text-primary">Login</Link></span>
                     </div>
-                    <SocialLoginSection label="sign up"/>
                 </section>
             </div>
         </section>

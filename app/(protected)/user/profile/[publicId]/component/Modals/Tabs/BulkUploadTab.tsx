@@ -4,7 +4,7 @@ import { Button, Upload, Table, Select, message } from "antd";
 import type { UploadProps } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import Papa from "papaparse";
-import * as XLSX from "xlsx";
+import readXlsxFile from 'read-excel-file'
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/store/store";
 import { bulkUploadMembers } from "@/slices/organizationSlice";
@@ -230,17 +230,21 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
             Papa.parse(file, {
                 header: true,
                 skipEmptyLines: true,
-                complete: (results) => resolve(results.data as any[]),
+                // One extra row lets us reject over-limit files without parsing
+                // an unbounded dataset into application state.
+                complete: (results) => resolve((results.data as any[]).slice(0, 101)),
                 error: (err) => reject(err),
             });
         });
     };
 
     const parseXLSX = async (file: File) => {
-        const data = await file.arrayBuffer();
-        const workbook = XLSX.read(data);
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        return XLSX.utils.sheet_to_json(sheet);
+        const [headerRow, ...dataRows] = await readXlsxFile(file)
+        if (!headerRow) return []
+        const headers = headerRow.map((value) => String(value || '').trim())
+        return dataRows.slice(0, 101).map((row) => Object.fromEntries(
+            headers.map((header, index) => [header, row[index] ?? ''])
+        ))
     };
 
     const uploadProps: UploadProps = {
@@ -249,6 +253,10 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
         showUploadList: false,
 
         async beforeUpload(file) {
+            if (file.size > 2 * 1024 * 1024) {
+                message.error("File must be 2 MB or smaller.");
+                return Upload.LIST_IGNORE;
+            }
             setUploadedFileName(file.name);
 
             const fileName = file.name.toLowerCase();
@@ -265,6 +273,10 @@ const BulkUploadTab: React.FC<Props> = ({ onCancel, onSuccess }) => {
 
                 if (!rows.length) {
                     message.error("File is empty.");
+                    return Upload.LIST_IGNORE;
+                }
+                if (rows.length > 100) {
+                    message.error("A maximum of 100 records is allowed.");
                     return Upload.LIST_IGNORE;
                 }
 

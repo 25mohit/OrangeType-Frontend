@@ -702,14 +702,6 @@ const Thanos = () => {
         hasStartedRef.current = false
     }, [customText, sentenceListPool, selected.category, selected.content])
 
-    if (sentenceListPool.length === 0) {
-        return (
-            <div className="text-red-500">
-                No sentences available for selected filters
-            </div>
-        )
-    }
-
     useEffect(() => {
         if (sentenceListPool.length < 2) return
 
@@ -851,6 +843,14 @@ const Thanos = () => {
         window.addEventListener('resize', handleResize)
         return () => window.removeEventListener('resize', handleResize)
     }, [buffer[0].text])
+
+    if (sentenceListPool.length === 0) {
+        return (
+            <div className="text-red-500">
+                No sentences available for selected filters
+            </div>
+        )
+    }
 
     return (
         <section className="flex z-1 flex-col w-full justify-center">

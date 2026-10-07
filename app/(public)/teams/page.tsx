@@ -164,9 +164,9 @@ const Teams = () => {
                       {founder.role}
                     </p>
                     <div className='flex items-center gap-3'>
-                      {founder.socialMedia.x && <Link href={founder.socialMedia.x} target='_blank'><XIcon /></Link>}
-                      {founder.socialMedia.linkedin && <Link href={founder.socialMedia.linkedin} target='_blank'><LinkedinIcon /></Link>}
-                      {founder.socialMedia.instagram && <Link href={founder.socialMedia.instagram} target='_blank'><InstagramIcon /></Link>}
+                      {founder.socialMedia.x && <Link href={founder.socialMedia.x} target='_blank' rel='noopener noreferrer'><XIcon /></Link>}
+                      {founder.socialMedia.linkedin && <Link href={founder.socialMedia.linkedin} target='_blank' rel='noopener noreferrer'><LinkedinIcon /></Link>}
+                      {founder.socialMedia.instagram && <Link href={founder.socialMedia.instagram} target='_blank' rel='noopener noreferrer'><InstagramIcon /></Link>}
                     </div>
                   </div>
                 </div>
@@ -240,7 +240,7 @@ const Teams = () => {
 
                   <div className="flex items-center justify-center gap-3">
                     {team.linkedin && (
-                      <Link target="_blank" href={team.linkedin}>
+                      <Link target="_blank" rel="noopener noreferrer" href={team.linkedin}>
                         <LinkedinIcon />
                       </Link>
                     )}

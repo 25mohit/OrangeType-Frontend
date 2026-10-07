@@ -1,43 +1,47 @@
 'use client'
 
 import { useEffect } from 'react'
-import { getSocket } from '@/lib/socket'
+import { AUTH_CHANGED_EVENT, getStoredUser } from '@/lib/authStorage'
+import { refreshSession } from '@/lib/axios'
+import { disconnectSocket, getSocket } from '@/lib/socket'
 
-export default function SocketProvider({
-    children,
-}: {
-    children: React.ReactNode
-}) {
+export default function SocketProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
-        const token = localStorage.getItem('auth_token')
-        if (!token) {
-            // console.warn('⏳ No token yet, skipping socket connect')
-            return
+        let refreshing = false
+
+        const connect = () => {
+            if (!getStoredUser()) {
+                // Keep the singleton and its listeners; a later login can safely
+                // reconnect it with fresh credentials from the auth callback.
+                getSocket().disconnect()
+                return
+            }
+            const socket = getSocket()
+            if (!socket.connected) socket.connect()
         }
+
         const socket = getSocket()
+        const onConnectError = async (error: Error) => {
+            if (error.message !== 'Unauthorized' || refreshing || !getStoredUser()) return
+            refreshing = true
+            try {
+                await refreshSession()
+                if (getStoredUser()) socket.connect()
+            } catch {
+                disconnectSocket()
+            } finally {
+                refreshing = false
+            }
+        }
 
-        socket.auth = { token }
-
-        socket.connect()
-
-        socket.on('connect', () => {
-            // console.log('✅ socket connected', socket.id)
-        })
-
-        
-        socket.on('connect_error', (err: any) => {
-            // console.error('❌ socket error', err.message)
-        })
-
-        // socket.on('match:incoming', ({ from }) => {
-        //     console.log('📩 Incoming match request from', from)
-        //     // open modal / toast / global store
-        // })
+        socket.on('connect_error', onConnectError)
+        window.addEventListener(AUTH_CHANGED_EVENT, connect)
+        connect()
 
         return () => {
-            socket.off('connect')
-            // socket.off('match:incoming')
-            // socket.disconnect()
+            socket.off('connect_error', onConnectError)
+            window.removeEventListener(AUTH_CHANGED_EVENT, connect)
+            disconnectSocket()
         }
     }, [])
 

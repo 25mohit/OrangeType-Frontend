@@ -5,7 +5,6 @@ import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
 import ReduxProvider from "@/providers/ReduxProvider";
 import NotificationProvider from "@/lib/NotificationProvider";
-import SessionProvider from "@/providers/SessionProvider";
 import Script from "next/script";
 import GlobalLoader from "./components/Utils/GlobalLoader";
 import SocketProvider from "@/providers/SocketProvider";
@@ -126,7 +125,6 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${tiroHindi.variable} overflow-x-hidden antialiased font-mono`}
       >
-        <SessionProvider>
           <ReduxProvider>
             <NotificationProvider />
             <GlobalLoader />
@@ -141,7 +139,6 @@ export default function RootLayout({
               </MatchProvider>
             </SocketProvider>
           </ReduxProvider>
-        </SessionProvider>
       </body>
     </html>
   );

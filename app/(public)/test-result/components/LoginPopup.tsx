@@ -1,7 +1,7 @@
 import ButtonField from '@/app/components/Utils/ButtonField'
 import { CrossIcon } from '@/app/icons'
 import { motion, Variants } from 'framer-motion'
-import { redirect } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 
 const popupVariants: Variants = {
     hidden: {
@@ -30,6 +30,8 @@ const popupVariants: Variants = {
 }
 
 const LoginPopup = ({ onClose, label = 'result' }: { onClose: any, label?: string }) => {
+    const router = useRouter()
+
     return (
         <motion.div
             variants={popupVariants}
@@ -45,8 +47,8 @@ const LoginPopup = ({ onClose, label = 'result' }: { onClose: any, label?: strin
             </span>
             <h3 className='text-sm select-none'>Login to Save your {label}.</h3>
             <div className='flex gap-3'>
-                <ButtonField onClick={() => redirect('/sign-up')} className='w-1/2 select-none' small label='Signup' />
-                <button onClick={() => redirect('/login')} className='rounded-lg cursor-pointer select-none w-1/2 text-[12px] text-white font-[500] shadow-2xl border border-disabled'>Login</button>
+                <ButtonField onClick={() => router.push('/sign-up')} className='w-1/2 select-none' small label='Signup' />
+                <button onClick={() => router.push('/login')} className='rounded-lg cursor-pointer select-none w-1/2 text-[12px] text-white font-[500] shadow-2xl border border-disabled'>Login</button>
             </div>
         </motion.div>
     )

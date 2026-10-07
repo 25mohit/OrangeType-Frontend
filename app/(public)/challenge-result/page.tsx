@@ -5,7 +5,6 @@ import React, { useEffect, useState } from 'react'
 import DataChart from './components/DataChart'
 import { useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
-import { setDefaultResultOrder } from 'dns'
 import { TimelinePoint } from '@/slices/challengeResultSlice'
 
 interface Result {
@@ -14,7 +13,7 @@ interface Result {
     timeline: TimelinePoint[]
 }
 
-const page = () => {
+const ChallengeResultPage = () => {
 
     const [result, setResult] = useState<Result>({ owner: null, opponent: null, timeline: [] })
 
@@ -139,4 +138,4 @@ const page = () => {
     )
 }
 
-export default page
+export default ChallengeResultPage

@@ -10,8 +10,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import { saveTestResult } from '@/slices/testThunk'
 import TimelineBar from './components/TimelineBar'
-import { checkLoginStatus, isJwtExpired } from '@/lib/function'
-import { logoutUser } from '@/slices/authSlice'
+import { checkLoginStatus } from '@/lib/function'
 import LoginPopup from './components/LoginPopup'
 import { AnimatePresence } from 'framer-motion'
 import * as htmlToImage from 'html-to-image'
@@ -41,15 +40,7 @@ const TestResult = () => {
         const checkAuth = async () => {
             const data = await checkLoginStatus()
 
-            if (!data || !data.token) {
-                setisUserLoggedIn(false)
-                return
-            }
-
-            const expired = isJwtExpired(data.token)
-
-            if (expired) {
-                dispatch(logoutUser())
+            if (!data?.isLoggedIn) {
                 setisUserLoggedIn(false)
                 return
             }

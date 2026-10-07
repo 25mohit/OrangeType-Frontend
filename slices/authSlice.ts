@@ -1,7 +1,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store/store";
 import axiosInstance from "../lib/axios";
-import { decryptData, encryptData } from "@/lib/encryption.server";
+import { decryptData } from "@/lib/encryption.server";
+import { clearAuthSession, getRefreshToken, saveAuthSession } from '@/lib/authStorage';
 // Types
 interface AuthState {
     user: any | null;
@@ -27,9 +28,6 @@ interface AuthState {
     resetLoading: boolean;
     resetRes: any | null;
     resetErr: string | null;
-    socialLoading: boolean;
-    socialRes: any | null;
-    socialErr: string | null;
 }
 
 type DecryptedError = {
@@ -60,9 +58,6 @@ const initialState: AuthState = {
     resetLoading: false,
     resetRes: null,
     resetErr: null,
-    socialLoading: false,
-    socialRes: null,
-    socialErr: null,
 };
 
 // Async Thunks
@@ -89,12 +84,11 @@ export const loginUser = createAsyncThunk(
     async (data: { email: string; password: string }, thunkAPI) => {
         try {
             const res = await axiosInstance.post("/api/auth/login", data);
-            localStorage.setItem('a', JSON.stringify(res.data))
-
             const decrypt = await decryptData(res.data)
 
-            if (decrypt && typeof decrypt === 'object' && 'token' in decrypt) {
-                localStorage.setItem("auth_token", decrypt.token as string);
+            if (decrypt && typeof decrypt === 'object' && 'user' in decrypt) {
+                const payload = decrypt as { user: any; token?: string; refreshToken?: string }
+                saveAuthSession(payload)
             }
 
             return decrypt
@@ -106,42 +100,20 @@ export const loginUser = createAsyncThunk(
     }
 );
 
-export const socialMediaLogin = createAsyncThunk(
-    "auth/socialMediaLogin",
-    async ({ payload }: { payload: any }, thunkAPI) => {
-
-        try {
-            const res = await axiosInstance.post("/api/auth/social-login", payload);
-
-            localStorage.setItem('a', JSON.stringify(res.data))
-
-            const decrypt = await decryptData(res.data)
-
-            if (decrypt && typeof decrypt === 'object' && 'token' in decrypt) {
-                localStorage.setItem("auth_token", decrypt.token as string);
-            }
-
-            return decrypt
-        } catch (error: any) {
-            const dec = await decryptData(error.response?.data);
-
-            return thunkAPI.rejectWithValue((dec as any)?.message || "Unable to process social login");
-        }
-    }
-);
-
 export const logoutUser = createAsyncThunk(
     "auth/logout",
     async (_, thunkAPI) => {
         try {
-            const res = await axiosInstance.get("/api/auth/logout");
-            localStorage.clear()
+            const refreshToken = getRefreshToken()
+            const res = await axiosInstance.post("/api/auth/logout", refreshToken ? { refreshToken } : {});
+            clearAuthSession()
             sessionStorage.removeItem('m')
             sessionStorage.removeItem('u')
             sessionStorage.removeItem('v')
 
             return res.data;
         } catch (error: any) {
+            clearAuthSession()
             return thunkAPI.rejectWithValue(error.response?.data?.message || "logout failed");
         }
     }
@@ -366,23 +338,6 @@ const authSlice = createSlice({
             state.resetLoading = false;
             state.isError = true;
             state.resetErr = action.payload as string;
-        });
-
-        // Social Login
-        builder.addCase(socialMediaLogin.pending, (state) => {
-            state.socialLoading = true;
-            state.isError = false;
-        });
-        builder.addCase(socialMediaLogin.fulfilled, (state, action: PayloadAction<any>) => {
-            state.socialLoading = false;
-            state.socialRes = action.payload;
-            state.user = action.payload;
-            state.isLoggedInUser = action.payload.user;
-        });
-        builder.addCase(socialMediaLogin.rejected, (state, action) => {
-            state.socialLoading = false;
-            state.isError = true;
-            state.socialErr = action.payload as string;
         });
 
     },

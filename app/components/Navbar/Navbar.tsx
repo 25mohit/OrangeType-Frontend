@@ -11,7 +11,7 @@ import { AppDispatch, RootState } from "@/store/store";
 import { logout, logoutUser, setAuthFromStorage } from "@/slices/authSlice";
 import { showNotification } from "@/slices/notificationSlice";
 import { redirect } from "next/navigation";
-import { checkLoginStatus, isJwtExpired, LoggedInUser } from "@/lib/function";
+import { checkLoginStatus } from "@/lib/function";
 import { BellIcon, OrangeTypeLogo } from "@/app/icons";
 import NotificationPanel from "./components/NotificationPanel";
 import { getNotification } from "@/slices/notificationAuth";
@@ -41,22 +41,14 @@ export default function Navbar() {
       setIsLoggedIn(false)
       return
     }
-    if (!data.token) {
-      setIsLoggedIn(false)
-      return
-    }
-
-    const expired = isJwtExpired(data.token)
-
-    if (expired) {
-      dispatch(logoutUser())
+    if (!data.isLoggedIn || !data.user) {
       setIsLoggedIn(false)
       return
     }
     dispatch(
       setAuthFromStorage({
         user: data.user,
-        token: data.token,
+        token: data.token || '',
       })
     )
     // ✅ token valid

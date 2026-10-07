@@ -1,10 +1,11 @@
 import moment from "moment";
-import { decryptData } from "./encryption.server";
+import { clearAuthSession, getAccessToken, getStoredUser } from './authStorage';
+import { refreshSession } from './axios';
 export type LoggedInUser = {
-    id: string
+    id?: string
     _id?:string
     username: string
-    email: string
+    email?: string
     mobile?: string | null
 }
 
@@ -16,19 +17,27 @@ export interface LoginStatus {
 
 export const checkLoginStatus = async (): Promise<LoginStatus | null> => {
     if (typeof window === 'undefined') return null
-    const a = localStorage.getItem('a')
-    
-    if (!a) {
+    const user = getStoredUser()
+    let token = getAccessToken()
+
+    if (!user) {
         return {
             token: null,
             user: null,
             isLoggedIn: false,
         }
-    } else {
-        const js = JSON.parse(a || '')
-        
-        return await decryptData(js)
     }
+
+    if (!token || isJwtExpired(token)) {
+        try {
+            token = await refreshSession()
+        } catch {
+            clearAuthSession()
+            return { token: null, user: null, isLoggedIn: false }
+        }
+    }
+
+    return { token, user, isLoggedIn: true }
 }
 
 export const isJwtExpired = (token: string): boolean => {

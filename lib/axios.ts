@@ -1,87 +1,101 @@
-import { showNotification } from "@/slices/notificationSlice";
-// import { store } from "@/store/store";
-import axios from "axios";
-import type { AppStore } from "@/store/store";
-import { decryptData } from "./encryption.server";
+import { showNotification } from '@/slices/notificationSlice'
+import type { AppStore } from '@/store/store'
+import axios, { AxiosError, type AxiosRequestConfig } from 'axios'
+import { decryptData } from './encryption.server'
+import { clearAuthSession, getAccessToken, getRefreshToken, saveAuthSession } from './authStorage'
 
-// ✅ We'll call these dynamically later, no direct store import
-let appStore: AppStore | null = null;
-let isHandlingUnauthorized = false;
+let appStore: AppStore | null = null
+let refreshPromise: Promise<string | null> | null = null
+let isHandlingUnauthorized = false
 
-export const setAxiosStore = (storeInstance: AppStore) => {
-  appStore = storeInstance;
-};
+type RetryableConfig = AxiosRequestConfig & { _retry?: boolean }
+type RefreshPayload = { success: boolean; token?: string; refreshToken?: string }
 
-const requireStore = () => {
-  if (!appStore) {
-    throw new Error("Axios store not initialized");
-  }
-  return appStore;
-};
+export const setAxiosStore = (storeInstance: AppStore) => { appStore = storeInstance }
+
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL
+if (!apiBaseUrl) throw new Error('NEXT_PUBLIC_API_URL is required')
+
+const refreshClient = axios.create({
+  baseURL: apiBaseUrl,
+  headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
+  timeout: 15_000,
+})
 
 const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL, // ✅ set base URL
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: apiBaseUrl,
+  headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
-});
+  timeout: 30_000,
+})
 
-// 🔹 Request interceptor
-axiosInstance.interceptors.request.use(
-  (config) => {
-    if (typeof window !== "undefined") {
-      const isRealProd =
-      process.env.NODE_ENV === "production" &&
-      process.env.NEXT_PUBLIC_APP_ENV === "production";
+const isMutation = (method?: string) => method
+  ? !['get', 'head', 'options'].includes(method.toLowerCase())
+  : false
 
-    let token: string | null = null;
+export const refreshSession = async (): Promise<string | null> => {
+  if (refreshPromise) return refreshPromise
 
-    if (isRealProd) {
-      // 🍪 Get token from cookies in production
-      const match = document.cookie.match(
-        /(^| )auth_token=([^;]+)/
-      );
-      token = match ? match[2] : null;
-    } else {
-      // 💾 Get token from localStorage in dev/staging
-      token = localStorage.getItem("auth_token");
-    }
+  refreshPromise = (async () => {
+    const refreshToken = getRefreshToken()
+    const response = await refreshClient.post(
+      '/api/auth/refresh',
+      refreshToken ? { refreshToken } : {},
+      { headers: { 'X-Requested-With': 'XMLHttpRequest' } }
+    )
+    const payload = await decryptData<RefreshPayload>(response.data)
+    if (!payload?.success) throw new Error('Session refresh failed')
+    saveAuthSession({ token: payload.token, refreshToken: payload.refreshToken })
+    return payload.token || null
+  })()
 
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+  try {
+    return await refreshPromise
+  } finally {
+    refreshPromise = null
+  }
+}
 
+axiosInstance.interceptors.request.use((config) => {
+  const token = getAccessToken()
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (isMutation(config.method)) config.headers['X-Requested-With'] = 'XMLHttpRequest'
+  return config
+})
 
-// 🔹 Response interceptor
 axiosInstance.interceptors.response.use(
   (response) => response,
-  (error) => {
-    const message = error.response?.data?.message;
+  async (error: AxiosError) => {
+    const original = error.config as RetryableConfig | undefined
+    const requestUrl = original?.url || ''
+    const isAuthEndpoint = [
+      '/api/auth/login', '/api/auth/register', '/api/auth/forgot-password',
+      '/api/auth/reset-password', '/api/auth/refresh',
+    ].some((path) => requestUrl.startsWith(path))
 
-    if ((message === "Not authorized" || message === "Session expired or inactive. Please log in again." || message === "No token provided") && !isHandlingUnauthorized) {
-      isHandlingUnauthorized = true;
-      // Show error notification
-      requireStore().dispatch(
-        showNotification({
-          message: 'Session expired! Please Login again',
-          type: "error",
-          placement: "bottomRight",
-        })
-      );
-
-      // Auto logout
-      //   requireStore().dispatch(endSession());
-      window.location.href = '/login';
+    if (error.response?.status === 401 && original && !original._retry && !isAuthEndpoint) {
+      original._retry = true
+      try {
+        const token = await refreshSession()
+        if (token) original.headers = { ...original.headers, Authorization: `Bearer ${token}` }
+        return axiosInstance.request(original)
+      } catch {
+        clearAuthSession()
+      }
     }
 
-    return Promise.reject(error);
+    if (error.response?.status === 401 && !isAuthEndpoint && !isHandlingUnauthorized) {
+      isHandlingUnauthorized = true
+      appStore?.dispatch(showNotification({
+        message: 'Session expired. Please log in again.',
+        type: 'error',
+        placement: 'bottomRight',
+      }))
+      if (typeof window !== 'undefined') window.location.assign('/login')
+    }
+    return Promise.reject(error)
   }
-);
+)
 
-export default axiosInstance;
+export default axiosInstance

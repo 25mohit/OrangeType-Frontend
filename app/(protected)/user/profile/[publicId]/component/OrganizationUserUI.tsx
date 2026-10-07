@@ -54,7 +54,7 @@ const OrganizationUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {se
       key: 'twitter',
       // icon: <XIcon />,
       label: (
-        <a href={socialLinks.twitter} target="_blank">
+        <a href={socialLinks.twitter} target="_blank" rel="noopener noreferrer">
           Share on X
         </a>
       ),
@@ -63,7 +63,7 @@ const OrganizationUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {se
       key: 'facebook',
       // icon: <FacebookIcon />,
       label: (
-        <a href={socialLinks.facebook} target="_blank">
+        <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer">
           Share on Facebook
         </a>
       ),
@@ -71,7 +71,7 @@ const OrganizationUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {se
     {
       key: 'whatsapp',
       label: (
-        <a href={socialLinks.whatsapp} target="_blank">
+        <a href={socialLinks.whatsapp} target="_blank" rel="noopener noreferrer">
           Share on WhatsApp
         </a>
       ),
@@ -79,7 +79,7 @@ const OrganizationUserUI = ({setProfileUpdateView, setProfieImg, profieImg}: {se
     {
       key: 'linkedin',
       label: (
-        <a href={socialLinks.linkedin} target="_blank">
+        <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer">
           Share on LinkedIn
         </a>
       ),
