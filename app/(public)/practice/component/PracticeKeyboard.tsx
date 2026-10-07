@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import axiosInstance from '@/lib/axios'
 import { AUTH_CHANGED_EVENT } from '@/lib/authStorage'
@@ -152,6 +152,7 @@ export default function PracticeKeyboard() {
   const [remainingSeconds, setRemainingSeconds] = useState(0)
   const [isPracticeActive, setIsPracticeActive] = useState(false)
   const [showPracticeError, setShowPracticeError] = useState(false)
+  const [showSuggestedKeyHint, setShowSuggestedKeyHint] = useState(false)
   const [isUserLoggedIn, setIsUserLoggedIn] = useState(false)
   const [summary, setSummary] = useState<PracticeSummary | null>(null)
 
@@ -178,6 +179,23 @@ export default function PracticeKeyboard() {
     : isAlternateLayerActive
       ? languageConfig.layers.default
       : languageConfig.layers.shift
+  const suggestedKey = useMemo(() => {
+    const defaultEntry = Object.entries(languageConfig.layers.default)
+      .find(([, value]) => value === practiceText)
+    if (defaultEntry) {
+      return { code: defaultEntry[0] as KeyboardCode, alternateLayer: false }
+    }
+
+    const alternateEntry = Object.entries(languageConfig.layers.shift)
+      .find(([, value]) => value === practiceText)
+    return alternateEntry
+      ? { code: alternateEntry[0] as KeyboardCode, alternateLayer: true }
+      : null
+  }, [languageConfig, practiceText])
+  const suggestedKeyNeedsShift = Boolean(
+    isPracticeActive && showSuggestedKeyHint && suggestedKey &&
+    suggestedKey.alternateLayer !== isAlternateLayerActive,
+  )
   const updatePracticeText = useCallback((value: string) => {
     practiceTextRef.current = value
     setPracticeText(value)
@@ -247,6 +265,17 @@ export default function PracticeKeyboard() {
   useEffect(() => {
     languageRef.current = language
   }, [language])
+
+  useEffect(() => {
+    setShowSuggestedKeyHint(false)
+    if (!isPracticeActive || !practiceText) return
+
+    const hintTimer = window.setTimeout(() => {
+      setShowSuggestedKeyHint(true)
+    }, 4_000)
+
+    return () => window.clearTimeout(hintTimer)
+  }, [isPracticeActive, practiceText])
 
   useEffect(() => {
     if (!isPracticeActive || !sessionStartedAtRef.current || !sessionEndAtRef.current ||
@@ -345,6 +374,43 @@ export default function PracticeKeyboard() {
     const timer = window.setInterval(tick, 250)
     return () => window.clearInterval(timer)
   }, [isPracticeActive])
+
+  useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!isPracticeActiveRef.current) return
+      event.preventDefault()
+      // Browsers intentionally ignore custom text and display their standard
+      // unsaved-changes message when returnValue is set.
+      event.returnValue = true
+    }
+
+    const handleNavigationClick = (event: MouseEvent) => {
+      if (!isPracticeActiveRef.current || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+      const target = event.target
+      if (!(target instanceof Element)) return
+      const anchor = target.closest<HTMLAnchorElement>('a[href]')
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return
+
+      const destination = new URL(anchor.href, window.location.href)
+      if (destination.href === window.location.href) return
+
+      // Next.js links normally use client-side navigation, which does not fire
+      // beforeunload. Promote the click to a document navigation so the browser
+      // can show its native leave-page confirmation.
+      event.preventDefault()
+      event.stopPropagation()
+      window.location.assign(destination.href)
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    document.addEventListener('click', handleNavigationClick, true)
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+      document.removeEventListener('click', handleNavigationClick, true)
+    }
+  }, [])
 
   const registerInput = useCallback((entered: string, key: string) => {
     if (!isPracticeActiveRef.current) return
@@ -585,7 +651,7 @@ export default function PracticeKeyboard() {
                           setShift((current) => !current)
                           flashActiveKey('shift')
                         }}
-                        className={`flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-37 ${shift ? 'border-orange-400 bg-orange-500/20 text-orange-50' : 'border-white/10 bg-[#151a19] text-gray-200'}`}
+                        className={`flex h-14 w-20 select-none items-center justify-center rounded-2xl border md:h-18 md:w-37 ${shift ? 'border-orange-400 bg-orange-500/20 text-orange-50' : suggestedKeyNeedsShift ? 'animate-pulse border-amber-300 bg-amber-500/20 text-amber-50 shadow-[0_0_28px_rgba(251,191,36,0.3)]' : 'border-white/10 bg-[#151a19] text-gray-200'}`}
                       >
                         <span className="font-sans">shift</span>
                       </button>
@@ -598,7 +664,7 @@ export default function PracticeKeyboard() {
                         aria-label={`Type ${displayCharacter(activeLayer[code])}`}
                         key={code}
                         onClick={() => handleVirtualKey(code)}
-                        className={`relative flex h-14 w-12 select-none items-center justify-center rounded-2xl border text-lg font-bold transition duration-150 md:h-18 md:w-20 ${activeKey === code ? 'scale-105 border-orange-300 bg-orange-400 text-black shadow-[0_0_30px_rgba(251,146,60,0.45)]' : 'border-white/10 bg-[#151a19] text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'}`}
+                        className={`relative flex h-14 w-12 select-none items-center justify-center rounded-2xl border text-lg font-bold transition duration-150 md:h-18 md:w-20 ${activeKey === code ? 'scale-105 border-orange-300 bg-orange-400 text-black shadow-[0_0_30px_rgba(251,146,60,0.45)]' : isPracticeActive && showSuggestedKeyHint && suggestedKey?.code === code ? 'animate-pulse border-amber-300 bg-amber-500/20 text-amber-50 shadow-[0_0_30px_rgba(251,191,36,0.35)]' : 'border-white/10 bg-[#151a19] text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'}`}
                       >
                         <span>{displayCharacter(activeLayer[code])}</span>
                         {hintLayer && <span className="absolute bottom-2 left-3 text-[0.9rem] font-semibold text-gray-400">{displayCharacter(hintLayer[code])}</span>}
