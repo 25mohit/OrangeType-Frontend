@@ -8,6 +8,7 @@ import prince from "@/app/assets/founders/prince.jpeg";
 import bhavana from "@/app/assets/founders/bhavana.png";
 import mohini from "@/app/assets/founders/mohini.jpeg";
 import manish from "@/app/assets/founders/manish.jpg";
+import JsonLd from '@/app/components/JsonLd'
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 
@@ -107,10 +108,8 @@ const coreTeams = [
 const Teams = () => {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+      <JsonLd
+        data={{
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             "itemListElement": [
@@ -127,7 +126,6 @@ const Teams = () => {
                 "item": "https://orangetype.in/teams",
               },
             ],
-          }),
         }}
       />
 

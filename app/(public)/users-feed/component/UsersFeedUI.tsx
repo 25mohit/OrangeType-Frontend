@@ -70,7 +70,6 @@ const UsersFeedUI = () => {
   const [isLoggedIn, setIsLoggedIn] = useState<LoginStatus>({
     user: null,
     isLoggedIn: false,
-    token: null,
   })
   const [actionLoading, setActionLoading] = useState<string | null>(null)
 
@@ -211,7 +210,7 @@ const UsersFeedUI = () => {
   useEffect(() => {
     const checkLogin = async () => {
       const loginStatus = await checkLoginStatus()
-      setIsLoggedIn(loginStatus || { user: null, isLoggedIn: false, token: null })
+      setIsLoggedIn(loginStatus || { user: null, isLoggedIn: false })
     }
     checkLogin()
   }, [])

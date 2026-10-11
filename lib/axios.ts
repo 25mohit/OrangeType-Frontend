@@ -2,14 +2,14 @@ import { showNotification } from '@/slices/notificationSlice'
 import type { AppStore } from '@/store/store'
 import axios, { AxiosError, type AxiosRequestConfig } from 'axios'
 import { decryptData } from './encryption.server'
-import { clearAuthSession, getAccessToken, getRefreshToken, saveAuthSession } from './authStorage'
+import { clearAuthSession } from './authStorage'
 
 let appStore: AppStore | null = null
-let refreshPromise: Promise<string | null> | null = null
+let refreshPromise: Promise<void> | null = null
 let isHandlingUnauthorized = false
 
 type RetryableConfig = AxiosRequestConfig & { _retry?: boolean }
-type RefreshPayload = { success: boolean; token?: string; refreshToken?: string }
+type RefreshPayload = { success: boolean }
 
 export const setAxiosStore = (storeInstance: AppStore) => { appStore = storeInstance }
 
@@ -34,20 +34,27 @@ const isMutation = (method?: string) => method
   ? !['get', 'head', 'options'].includes(method.toLowerCase())
   : false
 
-export const refreshSession = async (): Promise<string | null> => {
+export const refreshSession = async (): Promise<void> => {
   if (refreshPromise) return refreshPromise
 
   refreshPromise = (async () => {
-    const refreshToken = getRefreshToken()
-    const response = await refreshClient.post(
-      '/api/auth/refresh',
-      refreshToken ? { refreshToken } : {},
-      { headers: { 'X-Requested-With': 'XMLHttpRequest' } }
-    )
+    const requestRefresh = () => refreshClient.post(
+        '/api/auth/refresh',
+        {},
+        { headers: { 'X-Requested-With': 'XMLHttpRequest' } }
+      )
+
+    let response
+    try {
+      response = await requestRefresh()
+    } catch (error) {
+      const data = axios.isAxiosError(error) ? error.response?.data as { code?: string } : null
+      if (data?.code !== 'REFRESH_ALREADY_ROTATED') throw error
+      await new Promise((resolve) => window.setTimeout(resolve, 150))
+      response = await requestRefresh()
+    }
     const payload = await decryptData<RefreshPayload>(response.data)
     if (!payload?.success) throw new Error('Session refresh failed')
-    saveAuthSession({ token: payload.token, refreshToken: payload.refreshToken })
-    return payload.token || null
   })()
 
   try {
@@ -58,8 +65,6 @@ export const refreshSession = async (): Promise<string | null> => {
 }
 
 axiosInstance.interceptors.request.use((config) => {
-  const token = getAccessToken()
-  if (token) config.headers.Authorization = `Bearer ${token}`
   if (isMutation(config.method)) config.headers['X-Requested-With'] = 'XMLHttpRequest'
   return config
 })
@@ -71,14 +76,13 @@ axiosInstance.interceptors.response.use(
     const requestUrl = original?.url || ''
     const isAuthEndpoint = [
       '/api/auth/login', '/api/auth/register', '/api/auth/forgot-password',
-      '/api/auth/reset-password', '/api/auth/refresh',
+      '/api/auth/reset-password', '/api/auth/refresh', '/api/auth/me',
     ].some((path) => requestUrl.startsWith(path))
 
     if (error.response?.status === 401 && original && !original._retry && !isAuthEndpoint) {
       original._retry = true
       try {
-        const token = await refreshSession()
-        if (token) original.headers = { ...original.headers, Authorization: `Bearer ${token}` }
+        await refreshSession()
         return axiosInstance.request(original)
       } catch {
         clearAuthSession()

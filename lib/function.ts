@@ -1,5 +1,5 @@
 import moment from "moment";
-import { clearAuthSession, getAccessToken, getStoredUser } from './authStorage';
+import { clearAuthSession, getStoredUser } from './authStorage';
 import { refreshSession } from './axios';
 export type LoggedInUser = {
     id?: string
@@ -10,7 +10,6 @@ export type LoggedInUser = {
 }
 
 export interface LoginStatus {
-    token: string | null
     user: LoggedInUser | null
     isLoggedIn: boolean,
 }
@@ -18,44 +17,21 @@ export interface LoginStatus {
 export const checkLoginStatus = async (): Promise<LoginStatus | null> => {
     if (typeof window === 'undefined') return null
     const user = getStoredUser()
-    let token = getAccessToken()
-
     if (!user) {
         return {
-            token: null,
             user: null,
             isLoggedIn: false,
         }
     }
 
-    if (!token || isJwtExpired(token)) {
-        try {
-            token = await refreshSession()
-        } catch {
-            clearAuthSession()
-            return { token: null, user: null, isLoggedIn: false }
-        }
-    }
-
-    return { token, user, isLoggedIn: true }
-}
-
-export const isJwtExpired = (token: string): boolean => {
     try {
-        const payloadBase64 = token.split('.')[1]
-        if (!payloadBase64) return true
-
-        const base64 = payloadBase64.replace(/-/g, '+').replace(/_/g, '/')
-        const payload = JSON.parse(atob(base64))
-
-        if (!payload.exp) return true
-
-        const currentTime = Math.floor(Date.now() / 1000)
-
-        return payload.exp < currentTime
-    } catch (error) {
-        return true
+        await refreshSession()
+    } catch {
+        clearAuthSession()
+        return { user: null, isLoggedIn: false }
     }
+
+    return { user, isLoggedIn: true }
 }
 
 export const formatDuration = (seconds: number) => {

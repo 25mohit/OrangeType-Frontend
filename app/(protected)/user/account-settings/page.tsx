@@ -14,6 +14,7 @@ import { AppDispatch, RootState } from '@/store/store'
 import { redirect } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import axiosInstance from '@/lib/axios'
 
 const isValidUsername = (value: string) => {
   return /^[a-z0-9_]{3,20}$/.test(value);
@@ -37,6 +38,12 @@ const AccountSettings = () => {
     confirm: '',
   })
   const [country, setCountry] = useState('')
+  const [emailPreferences, setEmailPreferences] = useState({
+    achievements: true,
+    friends: true,
+    product: true,
+  })
+  const [emailPreferencesLoading, setEmailPreferencesLoading] = useState(false)
 
   const dispatch = useDispatch<AppDispatch>()
   const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes, mobileError } = useSelector((state: RootState) => state.user);
@@ -137,6 +144,36 @@ const AccountSettings = () => {
       setUsername(d3.username);
     }
   }, [])
+
+  useEffect(() => {
+    axiosInstance.get('/api/user/email-preferences')
+      .then((response) => {
+        if (response.data?.preferences) setEmailPreferences(response.data.preferences)
+      })
+      .catch(() => undefined)
+  }, [])
+
+  const updateEmailPreference = async (key: keyof typeof emailPreferences) => {
+    const nextValue = !emailPreferences[key]
+    setEmailPreferencesLoading(true)
+    try {
+      const response = await axiosInstance.put('/api/user/email-preferences', { [key]: nextValue })
+      if (response.data?.preferences) setEmailPreferences(response.data.preferences)
+      dispatch(showNotification({
+        message: 'Email preferences updated',
+        type: 'success',
+        placement: 'bottomRight',
+      }))
+    } catch (error: any) {
+      dispatch(showNotification({
+        message: error.response?.data?.message || 'Unable to update email preferences',
+        type: 'error',
+        placement: 'bottomRight',
+      }))
+    } finally {
+      setEmailPreferencesLoading(false)
+    }
+  }
 
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
@@ -293,6 +330,25 @@ const AccountSettings = () => {
               <InputField value={socialMediaLink.twitter} onChange={(e) => setSocialMediaLink({ ...socialMediaLink, 'twitter': e.target.value })} className='w-full' label='Enter Twitter handle' type="text" />
               <ButtonField loading={isSocialLoading} onClick={() => handleAddSocial('twitter')} label='Add' />
             </div>
+          </CardLayout>
+          <CardLayout className='p-4 flex flex-col gap-4 h-fit pb-6'>
+            <h3 className='text-xl font-semibold'>Email notifications</h3>
+            {([
+              ['achievements', 'Achievement emails'],
+              ['friends', 'Friend activity emails'],
+              ['product', 'Product updates'],
+            ] as const).map(([key, label]) => (
+              <label key={key} className='flex items-center justify-between gap-4 text-sm'>
+                <span>{label}</span>
+                <input
+                  type='checkbox'
+                  checked={emailPreferences[key]}
+                  disabled={emailPreferencesLoading}
+                  onChange={() => updateEmailPreference(key)}
+                  className='h-4 w-4'
+                />
+              </label>
+            ))}
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Want to logout ?</h3>

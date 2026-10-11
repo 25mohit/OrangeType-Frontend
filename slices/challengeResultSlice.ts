@@ -47,6 +47,7 @@ const challengeResultSlice = createSlice({
         }>) {
             state.matchId = action.payload.matchId
             state.players = action.payload.players
+            state.timeline = action.payload.timeline
             state.winnerId = action.payload.winnerId
             state.finalized = true
             state.selection = action.payload.selection

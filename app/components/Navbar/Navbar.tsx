@@ -3,69 +3,58 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import {
-  UserIcon,
-} from "./icons";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/store/store";
-import { logout, logoutUser, setAuthFromStorage } from "@/slices/authSlice";
+import { logout, setAuthFromStorage } from "@/slices/authSlice";
 import { showNotification } from "@/slices/notificationSlice";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { checkLoginStatus } from "@/lib/function";
 import { BellIcon, OrangeTypeLogo } from "@/app/icons";
 import NotificationPanel from "./components/NotificationPanel";
 import { getNotification } from "@/slices/notificationAuth";
 import { Twirl as Hamburger } from 'hamburger-react'
-import { LuType, LuUser } from "react-icons/lu";
+import { LuUser } from "react-icons/lu";
 import { GoOrganization } from "react-icons/go";
 import { LiaHandPeace } from "react-icons/lia";
 
 export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [openNotification, setOpenNotification] = useState(false)
+  const router = useRouter()
 
   // const [loggedInUser, setLoggedInUser] = useState<LoggedInUser | null>(null)
 
   const dispatch = useDispatch<AppDispatch>();
-  const { isLoading, isError, errorMessage, logoutResponse, isLoggedInUser } = useSelector(
+  const { logoutResponse, isLoggedInUser } = useSelector(
     (state: RootState) => state.auth
   );
   const { isRunning } = useSelector((state: RootState) => state.test)
   const { notification } = useSelector((state: RootState) => state.notifyAuth)
 
-  const checkAuth = async () => {
-    const data = await checkLoginStatus()
-    // ✅ HANDLE NULL FIRST
-
-    if (!data) {
-      setIsLoggedIn(false)
-      return
-    }
-    if (!data.isLoggedIn || !data.user) {
-      setIsLoggedIn(false)
-      return
-    }
-    dispatch(
-      setAuthFromStorage({
-        user: data.user,
-        token: data.token || '',
-      })
-    )
-    // ✅ token valid
-    setIsLoggedIn(true)
-
-  }
-
   useEffect(() => {
+    let active = true
+    if (isLoggedIn) return
 
-    !isLoggedIn && checkAuth()
-  }, [isLoggedInUser, isLoggedIn])
+    const checkAuth = async () => {
+      const data = await checkLoginStatus()
+      if (!active) return
+      if (!data?.isLoggedIn || !data.user) {
+        setIsLoggedIn(false)
+        return
+      }
+      dispatch(setAuthFromStorage({ user: data.user }))
+      setIsLoggedIn(true)
+    }
+
+    void checkAuth()
+    return () => { active = false }
+  }, [dispatch, isLoggedIn, isLoggedInUser])
 
   useEffect(() => {
     if (isLoggedInUser && Object.keys(isLoggedInUser).length > 0) {
       dispatch(getNotification())
     }
-  }, [isLoggedInUser])
+  }, [dispatch, isLoggedInUser])
 
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
@@ -77,9 +66,9 @@ export default function Navbar() {
         }))
       }
       dispatch(logout())
-      redirect('/login')
+      router.push('/login')
     }
-  }, [logoutResponse])
+  }, [dispatch, logoutResponse, router])
 
   const hasUnreadNotification = notification?.some(
     (n: any) => n.isRead === false
@@ -93,8 +82,8 @@ export default function Navbar() {
         <div className="mx-auto items-center flex h-16 max-w-7xl px-10 max-sm:px-5 xl:px-0 justify-between">
           {/* Left */}
           <div className="flex items-center">
-            <OrangeTypeLogo.OrangeTypeLogo onClick={() => redirect('/')} className={`w-40 max-sm:hidden h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
-            <OrangeTypeLogo.OrangeTypeLogoMobile onClick={() => redirect('/')} className={`w-17 max-sm:block hidden h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
+            <OrangeTypeLogo.OrangeTypeLogo onClick={() => router.push('/')} className={`w-40 max-sm:hidden h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
+            <OrangeTypeLogo.OrangeTypeLogoMobile onClick={() => router.push('/')} className={`w-17 max-sm:block hidden h-full cursor-pointer ${isRunning ? 'opacity-50 pointer-events-none' : 'opacity-100'}`} />
           </div>
 
           <div className={`text-white/70 text-sm duration-300 ease-in-out ${isRunning ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>

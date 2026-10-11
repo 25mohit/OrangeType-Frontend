@@ -2,12 +2,12 @@ import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store/store";
 import axiosInstance from "../lib/axios";
 import { decryptData } from "@/lib/encryption.server";
-import { clearAuthSession, getRefreshToken, saveAuthSession } from '@/lib/authStorage';
+import { clearAuthSession, saveAuthSession } from '@/lib/authStorage';
+import { getApiErrorMessage } from '@/lib/apiError';
 // Types
 interface AuthState {
     user: any | null;
     otpRes: any | null;
-    token: string | null;
     isLoading: boolean;
     isError: boolean;
     errorMessage: string | null;
@@ -30,14 +30,9 @@ interface AuthState {
     resetErr: string | null;
 }
 
-type DecryptedError = {
-    message?: string
-}
-
 const initialState: AuthState = {
     user: null,
     otpRes: null,
-    token: null,
     isLoading: false,
     isError: false,
     errorMessage: null,
@@ -67,14 +62,8 @@ export const registerUser = createAsyncThunk(
         try {
             const res = await axiosInstance.post("/api/auth/register", data);
             return await decryptData(res.data);
-        } catch (error: any) {
-            if (error.response.data.message !== null) {
-                return thunkAPI.rejectWithValue(error.response.data.message);
-            } else {
-                const decrypt = await decryptData<DecryptedError>(error.response.data)
-
-                return thunkAPI.rejectWithValue(decrypt?.message || "Register failed");
-            }
+        } catch (error: unknown) {
+            return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Register failed"));
         }
     }
 );
@@ -87,15 +76,13 @@ export const loginUser = createAsyncThunk(
             const decrypt = await decryptData(res.data)
 
             if (decrypt && typeof decrypt === 'object' && 'user' in decrypt) {
-                const payload = decrypt as { user: any; token?: string; refreshToken?: string }
+                const payload = decrypt as { user: any }
                 saveAuthSession(payload)
             }
 
             return decrypt
-        } catch (error: any) {
-
-            const decrypt = await decryptData<DecryptedError>(error.response.data)
-            return thunkAPI.rejectWithValue(decrypt?.message || "Login failed");
+        } catch (error: unknown) {
+            return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Login failed"));
         }
     }
 );
@@ -104,8 +91,7 @@ export const logoutUser = createAsyncThunk(
     "auth/logout",
     async (_, thunkAPI) => {
         try {
-            const refreshToken = getRefreshToken()
-            const res = await axiosInstance.post("/api/auth/logout", refreshToken ? { refreshToken } : {});
+            const res = await axiosInstance.post("/api/auth/logout", {});
             clearAuthSession()
             sessionStorage.removeItem('m')
             sessionStorage.removeItem('u')
@@ -193,12 +179,11 @@ const authSlice = createSlice({
         clearAuthState: () => initialState,
         logout: (state) => {
             state.user = null;
-            state.token = null;
             state.logoutResponse = null
         },
         setAuthFromStorage: (
             state,
-            action: PayloadAction<{ user: any; token: string }>
+            action: PayloadAction<{ user: any }>
         ) => {
             state.isLoggedInUser = action.payload.user
         },
@@ -225,7 +210,6 @@ const authSlice = createSlice({
         builder.addCase(registerUser.fulfilled, (state, action: PayloadAction<any>) => {
             state.isLoading = false;
             state.user = action.payload;
-            state.token = action.payload.token;
         });
         builder.addCase(registerUser.rejected, (state, action) => {
             state.isLoading = false;

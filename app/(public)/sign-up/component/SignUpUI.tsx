@@ -5,7 +5,7 @@ import Link from 'next/link'
 import InputField from '@/app/components/Utils/InputField'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
-import { checkUserName, clearAuthState, registerUser, resetIsValidUserName, resetRegisterState } from '@/slices/authSlice'
+import { checkUserName, registerUser, resetRegisterState } from '@/slices/authSlice'
 import ButtonField from '@/app/components/Utils/ButtonField'
 import { showNotification } from '@/slices/notificationSlice'
 import { redirect } from 'next/navigation'
@@ -20,7 +20,7 @@ import register3 from "@/app/assets/lotties/register3.json";
 import SelectField from '@/app/components/Utils/SelectField'
 import { countries } from './countriesList'
 import { registerOrganization, resetOrganizationState } from '@/slices/organizationSlice'
-import { hideLoader, showLoader } from '@/slices/uiSlice'
+import SocialLoginSection from '@/app/components/SocialLoginSection'
 
 type FormErrors = {
     username: boolean
@@ -82,7 +82,6 @@ const SignUpUI = () => {
         password: '',
         confirmPassword: '',
         country: 'IN',
-        type: 'web',
         termsAndConditions: false,
         usertype: 'individual',
         orgName: '',
@@ -98,12 +97,14 @@ const SignUpUI = () => {
         orgName: false,
 
     })
+    const emailRef = useRef(signUpForm.email)
+    emailRef.current = signUpForm.email
 
     const isValidEmail = (email: string) =>
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
     const dispatch = useDispatch<AppDispatch>();
-    const { isLoading, isError, errorMessage, user, checkUsernameLoading, isValidUserName } = useSelector((state: RootState) => state.auth);
+    const { isLoading, errorMessage, user, checkUsernameLoading, isValidUserName } = useSelector((state: RootState) => state.auth);
     const { isorganizationLoading, organizationError, organizationRes } = useSelector((state: RootState) => state.organization);
 
     useEffect(() => {
@@ -139,7 +140,7 @@ const SignUpUI = () => {
                 type: "success",
                 placement: "bottomRight",
             }))
-            const a = encryptData({ email: signUpForm.email });
+            const a = encryptData({ email: emailRef.current });
             sessionStorage.setItem('b', JSON.stringify(a));
             dispatch(resetRegisterState())
             redirect(`/login`)
@@ -150,7 +151,7 @@ const SignUpUI = () => {
                 type: "success",
                 placement: "bottomRight",
             }))
-            const a = encryptData({ email: signUpForm.email });
+            const a = encryptData({ email: emailRef.current });
             sessionStorage.setItem('b', JSON.stringify(a));
             dispatch(resetRegisterState())
             redirect(`/login`)
@@ -164,7 +165,7 @@ const SignUpUI = () => {
             dispatch(resetRegisterState())
             dispatch(resetOrganizationState())
         }
-    }, [user, errorMessage, isValidUserName, organizationRes, organizationError])
+    }, [dispatch, user, errorMessage, isValidUserName, organizationRes, organizationError])
 
     const validateForm = () => {
         const newErrors = {
@@ -311,6 +312,9 @@ const SignUpUI = () => {
                         <ButtonField disabled={isLoading || isorganizationLoading} loading={isLoading || isorganizationLoading} className='w-full' onClick={onRegisterHandler} label='Create account' />
                         <span className="text-[14px] font-semibold text-gray-200">Already have an account? <Link href="login" className="text-primary">Login</Link></span>
                     </div>
+                    {signUpForm.usertype === 'individual' && (
+                        <SocialLoginSection intent="signup" disabled={!signUpForm.termsAndConditions} />
+                    )}
                 </section>
             </div>
         </section>

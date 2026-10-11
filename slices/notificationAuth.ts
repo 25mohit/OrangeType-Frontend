@@ -2,10 +2,8 @@ import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store/store";
 import axiosInstance from "../lib/axios";
 import { decryptData } from "@/lib/encryption.server";
+import { getApiErrorMessage } from "@/lib/apiError";
 
-type DecryptedError = {
-    message?: string
-}
 interface notifyInterface {
     isLoading: boolean;
     isError: boolean;
@@ -32,10 +30,8 @@ export const getNotification = createAsyncThunk(
         try {
             const res = await axiosInstance.get("/api/notification");
             return await decryptData(res.data);
-        } catch (error: any) {
-            const decrypt = await decryptData<DecryptedError>(error.response.data)
-
-            return thunkAPI.rejectWithValue(decrypt?.message || "Register failed");
+        } catch (error: unknown) {
+            return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Unable to load notifications"));
         }
     }
 );
@@ -49,10 +45,8 @@ export const markAsRead = createAsyncThunk(
             const decrypt = await decryptData(res.data)
             thunkAPI.dispatch(getNotification());
             return decrypt;
-        } catch (error: any) {
-            const decrypt = await decryptData<DecryptedError>(error.response.data)
-
-            return thunkAPI.rejectWithValue(decrypt?.message || "Register failed");
+        } catch (error: unknown) {
+            return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Unable to update notification"));
         }
     }
 );

@@ -109,7 +109,10 @@ const FeaturesSelector = () => {
           )
         })}
         <Tooltip title="Reset" placement='top'>
-          <FaUndoAlt onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer text-secondary ml-3" />
+          <FaUndoAlt onClick={() => {
+            dispatch(resetAll())
+            dispatch(resetDuration())
+          }} className="cursor-pointer text-secondary ml-3" />
           {/* <RefreshIcon onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer ml-3" /> */}
         </Tooltip>
       </div>

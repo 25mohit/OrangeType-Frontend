@@ -109,9 +109,8 @@ const FriendsTable = () => {
                 setOpenForUser(null)
                 setChallengeConfig({})
 
-                res?.ok
-                    ? message.success(res.message || 'Challenge sent')
-                    : message.error(res?.message || 'Failed to send request')
+                if (res?.ok) message.success(res.message || 'Challenge sent')
+                else message.error(res?.message || 'Failed to send request')
             }
         )
         dispatch(setChallengeSelectionData({ time, difficulty, category }))

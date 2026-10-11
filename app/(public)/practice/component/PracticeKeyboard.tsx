@@ -47,6 +47,7 @@ type StoredPracticeSession = {
   endAt: number
   practiceText: string
   attempts: Attempt[]
+  testSessionId: string | null
 }
 
 const getLanguagePracticePool = (language: Language) => {
@@ -159,6 +160,7 @@ export default function PracticeKeyboard() {
   const attemptsRef = useRef<Attempt[]>([])
   const practiceTextRef = useRef('')
   const sessionStartedAtRef = useRef<string | null>(null)
+  const testSessionIdRef = useRef<string | null>(null)
   const sessionEndAtRef = useRef<number | null>(null)
   const languageRef = useRef<Language>('en')
   const isPracticeActiveRef = useRef(false)
@@ -256,6 +258,7 @@ export default function PracticeKeyboard() {
     updateAttempts(restored.attempts)
     setSelectedDurationMinutes(restored.durationMinutes)
     sessionStartedAtRef.current = restored.startedAt
+    testSessionIdRef.current = restored.testSessionId || null
     sessionEndAtRef.current = restored.endAt
     isPracticeActiveRef.current = true
     setIsPracticeActive(true)
@@ -288,6 +291,7 @@ export default function PracticeKeyboard() {
       endAt: sessionEndAtRef.current,
       practiceText,
       attempts,
+      testSessionId: testSessionIdRef.current,
     }
     sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(stored))
   }, [attempts, isPracticeActive, language, practiceText, selectedDurationMinutes])
@@ -312,6 +316,7 @@ export default function PracticeKeyboard() {
         difficulty: 'practice',
         content: [],
       },
+      testSessionId: testSessionIdRef.current,
     })
   }, [])
 
@@ -512,7 +517,7 @@ export default function PracticeKeyboard() {
     }
   }, [])
 
-  const startPractice = (minutes: typeof PRACTICE_DURATIONS[number]) => {
+  const startPractice = async (minutes: typeof PRACTICE_DURATIONS[number]) => {
     const now = Date.now()
     const nextPracticeText = getNextPracticeItem(getLanguagePracticePool(language))
     updateAttempts([])
@@ -528,6 +533,24 @@ export default function PracticeKeyboard() {
     isPracticeActiveRef.current = true
     setIsPracticeActive(true)
     setShowPracticeError(false)
+    try {
+      const response = await axiosInstance.post('/api/test/session', {
+        mode: 'custom',
+        duration: minutes * 60,
+      })
+      testSessionIdRef.current = response.data.testSessionId
+      const current = sessionStorage.getItem(SESSION_STORAGE_KEY)
+      if (current) {
+        const stored = JSON.parse(current) as StoredPracticeSession
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          ...stored,
+          testSessionId: testSessionIdRef.current,
+        }))
+      }
+    } catch {
+      testSessionIdRef.current = null
+      setShowPracticeError(true)
+    }
   }
 
   const changeLanguage = (nextLanguage: Language) => {

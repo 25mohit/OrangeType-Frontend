@@ -2,11 +2,8 @@ import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { RootState } from "../store/store";
 import axiosInstance from "../lib/axios";
 import { decryptData } from "@/lib/encryption.server";
+import { getApiErrorMessage } from "@/lib/apiError";
 // Types
-
-interface DecryptedError {
-    message?: string
-}
 
 interface statsState {
     organizationRes: any | null,
@@ -85,10 +82,8 @@ export const registerOrganization = createAsyncThunk(
             const res = await axiosInstance.post(`/api/org/auth/register`, data);
 
             return await decryptData(res.data);
-        } catch (error: any) {
-            const decrypt = await decryptData<DecryptedError>(error.response.data)
-
-            return thunkAPI.rejectWithValue(decrypt?.message || "Unable to register organization");
+        } catch (error: unknown) {
+            return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Unable to register organization"));
         }
     }
 );
@@ -158,9 +153,8 @@ export const createStudent = createAsyncThunk(
 
             return await decryptData(res.data);
         }
-        catch (error: any) {
-            const decrypt = await decryptData<DecryptedError>(error.response.data)
-            return thunkAPI.rejectWithValue(decrypt?.message || "Unable to create student");
+        catch (error: unknown) {
+            return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Unable to create student"));
         }
     }
 );
@@ -177,9 +171,8 @@ export const createTeacher = createAsyncThunk(
             thunkAPI.dispatch(getDashboardOverview());
 
             return decrypted;
-        } catch (error: any) {
-            const decrypt = await decryptData<DecryptedError>(error.response.data)
-            return thunkAPI.rejectWithValue(decrypt?.message || "Unable to create teacher");
+        } catch (error: unknown) {
+            return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Unable to create teacher"));
         }
     }
 );
@@ -202,10 +195,9 @@ export const bulkUploadMembers = createAsyncThunk(
             thunkAPI.dispatch(getDashboardOverview());
 
             return decrypted;
-        } catch (error: any) {
-            const decrypt = await decryptData<DecryptedError>(error.response.data);
+        } catch (error: unknown) {
             return thunkAPI.rejectWithValue(
-                decrypt?.message || "Unable to bulk upload members"
+                getApiErrorMessage(error, "Unable to bulk upload members")
             );
         }
     }

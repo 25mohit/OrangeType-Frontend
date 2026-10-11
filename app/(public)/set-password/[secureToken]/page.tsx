@@ -3,7 +3,6 @@ import InputField from "@/app/components/Utils/InputField"
 import { useEffect, useState } from "react"
 import ImageSlider from "../../login/component/ImageSlider"
 import { useParams } from 'next/navigation'
-import { decryptData } from "@/lib/encryption.server"
 import Lottie from "lottie-react";
 import notFountJson from "@/app/assets/lotties/not-found.json";
 import ButtonField from "@/app/components/Utils/ButtonField"
@@ -71,23 +70,10 @@ const SetPassword = () => {
             return
         }
         if (token) {
-            try {
-                const decodedStr = decodeURIComponent(token);
-                const data = JSON.parse(decodedStr);
-
-                const dec = decryptData(data) as { valid: any; hashedToken: string } // This now returns T | null
-
-                if (dec && dec.valid) {
-                    setValidToken(dec.hashedToken);
-                    setIsValid(true);
-                } else {
-                    setIsValid(false); // Link is invalid or tampered
-                }
-            } catch (err) {
-                setIsValid(false);
-            } finally {
-                setChecking(false) // ✅ validation finished
-            }
+            const isWellFormedToken = /^[a-f0-9]{64}$/i.test(token)
+            setValidToken(isWellFormedToken ? token : '')
+            setIsValid(isWellFormedToken)
+            setChecking(false)
         }
     }, [token]);
 
@@ -139,8 +125,8 @@ const SetPassword = () => {
 
         if (!signInForm.password.trim()) {
             newErrors.password = 'Password is required'
-        } else if (signInForm.password.length < 8) {
-            newErrors.password = 'Password must be at least 8 characters'
+        } else if (signInForm.password.length < 12) {
+            newErrors.password = 'Password must be at least 12 characters'
         } else if (
             !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(signInForm.password)
         ) {

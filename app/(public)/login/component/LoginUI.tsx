@@ -14,6 +14,9 @@ import signin1 from "@/app/assets/lotties/signin1.json";
 import signin2 from "@/app/assets/lotties/signin2.json";
 import signin3 from "@/app/assets/lotties/signin3.json";
 import ImageSlider from "./ImageSlider"
+import axiosInstance from '@/lib/axios'
+import SocialLoginSection from '@/app/components/SocialLoginSection'
+import { saveAuthSession } from '@/lib/authStorage'
 
 const slides = [
   {
@@ -74,10 +77,12 @@ const LoginUI = () => {
     email: false,
     password: false,
   })
+  const [needsVerification, setNeedsVerification] = useState(false)
+  const [resendingVerification, setResendingVerification] = useState(false)
 
 
   const dispatch = useDispatch<AppDispatch>();
-  const { isLoading, isError, errorMessage, user } = useSelector((state: RootState) => state.auth);
+  const { isLoading, errorMessage, user } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
     const a = sessionStorage.getItem('b');
@@ -98,7 +103,53 @@ const LoginUI = () => {
   }, [])
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const oauthError = params.get('oauth_error')
+    const oauthSuccess = params.get('oauth') === 'success'
+    if (!oauthError && !oauthSuccess) return
+
+    window.history.replaceState({}, '', window.location.pathname)
+    if (oauthError) {
+      const messages: Record<string, string> = {
+        account_link_required: 'An account already uses this email. Sign in with its existing method first.',
+        account_disabled: 'This account is disabled.',
+        oauth_cancelled: 'Social sign-in was cancelled.',
+        verified_email_required: 'The provider did not supply a verified email address.',
+        expired_oauth_state: 'Social sign-in expired. Please try again.',
+        invalid_oauth_state: 'Social sign-in could not be verified. Please try again.',
+      }
+      dispatch(showNotification({
+        message: messages[oauthError] || 'Social sign-in failed. Please try again.',
+        type: 'error',
+        placement: 'bottomRight',
+      }))
+      return
+    }
+
+    axiosInstance.get('/api/auth/me')
+      .then(async (response) => {
+        const payload = await decryptData<{ success: boolean; user: any }>(response.data)
+        if (!payload?.success || !payload.user) throw new Error('Session could not be loaded')
+        saveAuthSession({ user: payload.user })
+        dispatch(showNotification({
+          message: 'Login successful',
+          type: 'success',
+          placement: 'bottomRight',
+        }))
+        window.location.assign('/')
+      })
+      .catch(() => {
+        dispatch(showNotification({
+          message: 'Social sign-in completed, but the session could not be loaded.',
+          type: 'error',
+          placement: 'bottomRight',
+        }))
+      })
+  }, [dispatch])
+
+  useEffect(() => {
     if (errorMessage && errorMessage?.length && errorMessage !== null) {
+      setNeedsVerification(errorMessage.toLowerCase().includes('verify your email'))
       dispatch(showNotification({
         message: errorMessage || 'Error',
         type: "error",
@@ -119,7 +170,7 @@ const LoginUI = () => {
     }
 
 
-  }, [user, errorMessage])
+  }, [dispatch, user, errorMessage])
 
   const validateLoginForm = () => {
     const newErrors: LoginErrors = {
@@ -148,6 +199,30 @@ const LoginUI = () => {
     sessionStorage.removeItem('b');
   }
 
+  const resendVerification = async () => {
+    if (!isValidEmail(signInForm.email)) {
+      setErrors((current) => ({ ...current, email: true }))
+      return
+    }
+    setResendingVerification(true)
+    try {
+      const response = await axiosInstance.post('/api/auth/resend-verification', { email: signInForm.email })
+      dispatch(showNotification({
+        message: response.data?.message || 'Verification email requested',
+        type: 'success',
+        placement: 'bottomRight',
+      }))
+    } catch (error: any) {
+      dispatch(showNotification({
+        message: error.response?.data?.message || 'Unable to resend verification email',
+        type: 'error',
+        placement: 'bottomRight',
+      }))
+    } finally {
+      setResendingVerification(false)
+    }
+  }
+
 
   return (
     <section className='flex w-full max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-8.5rem)] pt-5 text-white max-w-7xl max-lg:flex-col max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
@@ -174,9 +249,13 @@ const LoginUI = () => {
           </div>
           <div className="flex flex-col items-center gap-3">
             <ButtonField loading={isLoading} onClick={onClickHandler} className="w-full" label="Login" />
+            {needsVerification && (
+              <ButtonField outlined loading={resendingVerification} onClick={resendVerification} className="w-full" label="Resend verification email" />
+            )}
 
             <span className="text-[14px] font-semibold text-gray-200">Don't have an account? <Link href="sign-up" className="text-primary">Sign up</Link></span>
           </div>
+          <SocialLoginSection intent="login" />
         </section>
       </div>
       <div className='w-1/2 flex flex-col justify-center max-lg:w-3/4 max-lg:mx-auto max-md:hidden'>

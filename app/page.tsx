@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import HomeLayout from "./components/Utils/HomeLayout";
+import JsonLd from "./components/JsonLd";
 
 export const metadata: Metadata = {
   title: "Free Typing Speed Test & Practice",
@@ -32,10 +33,8 @@ export default function Home() {
   return (
     <>
       {/* ✅ JSON-LD SCHEMA (THIS IS WHERE IT GOES) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+      <JsonLd
+        data={{
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
             "name": "OrangeType",
@@ -51,7 +50,6 @@ export default function Home() {
               "availability": "https://schema.org/InStock"
             }
 
-          }),
         }}
       />
       {/* ✅ SEO CONTENT (VISIBLE - VERY IMPORTANT FOR HOMEPAGE) */}

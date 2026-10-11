@@ -1,5 +1,4 @@
 import { io, Socket } from 'socket.io-client'
-import { getAccessToken } from './authStorage'
 
 let socket: Socket | null = null
 
@@ -9,10 +8,6 @@ export const getSocket = () => {
             autoConnect: false,
             withCredentials: true,
             transports: ['websocket', 'polling'],
-            auth: (callback) => {
-                const token = getAccessToken()
-                callback(token ? { token } : {})
-            },
         })
     }
     return socket

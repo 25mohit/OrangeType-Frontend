@@ -1,6 +1,7 @@
 // app/(public)/typing-speed-test/page.tsx
 import PageLayout from "@/app/Layout/PageLayout";
 import TypingSpeedClient from "./TypingSpeedClient";
+import JsonLd from "@/app/components/JsonLd";
 
 const CONTAINER = "w-full flex flex-col gap-15 px-10 max-sm:px-5 xl:px-0 ";
 
@@ -10,10 +11,8 @@ export default function TypingSpeedTestPage() {
         <main className={`${CONTAINER} my-16 text-gray-300`}>
 
             {/* ================= FAQ SCHEMA ================= */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
+            <JsonLd
+                data={{
                         "@context": "https://schema.org",
                         "@type": "FAQPage",
                         "mainEntity": [
@@ -36,7 +35,6 @@ export default function TypingSpeedTestPage() {
                                 }
                             }
                         ]
-                    })
                 }}
             />
 

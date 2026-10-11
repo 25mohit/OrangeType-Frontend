@@ -15,6 +15,7 @@ import {
     recordKeystroke,
     recordCorrectWord,
     recordWrongWord,
+    setTestSessionId,
 } from '@/slices/testSlice'
 import { Tooltip } from 'antd'
 import { encryptData } from '@/lib/encryption.server'
@@ -29,6 +30,7 @@ import { getSocket } from '@/lib/socket'
 import { addTimelinePoint } from '@/slices/challengeResultSlice'
 import { clearIncomingMatch, stopRunningChallenge } from '@/slices/challengeSlice'
 import { KEYBOARD_ROWS, LANGUAGE_CONFIGS, type KeyboardCode } from '@/app/(public)/practice/component/language-configs'
+import axiosInstance from '@/lib/axios'
 
 interface TypedChar {
     char: string
@@ -387,6 +389,16 @@ const Thanos = () => {
             if (!test.isRunning && !hasStartedRef.current && isTypingKey
             ) {
                 dispatch(startTest())
+                if (!challengeActive) {
+                    axiosInstance.post('/api/test/session', {
+                        mode: 'time',
+                        duration: test.duration,
+                    }).then((response) => {
+                        dispatch(setTestSessionId(response.data.testSessionId))
+                    }).catch(() => {
+                        dispatch(setTestSessionId(null))
+                    })
+                }
                 socket.emit('presence:busy')
 
                 sessionStorage.removeItem('r')

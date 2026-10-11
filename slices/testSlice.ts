@@ -30,6 +30,7 @@ interface WrongWord {
 export interface TestState {
     /* test run */
     startedAt: number | null
+    testSessionId: string | null
     duration: number
     isRunning: boolean
 
@@ -62,6 +63,7 @@ export interface TestState {
 
 const initialState: TestState = {
     startedAt: null,
+    testSessionId: null,
     duration: 30, // ✅ default 30s
     isRunning: false,
     isCompleted: false,
@@ -100,6 +102,9 @@ const testSlice = createSlice({
             state.keystrokes = []
             state.totalKeyPresses = 0
         },
+        setTestSessionId(state, action: PayloadAction<string | null>) {
+            state.testSessionId = action.payload
+        },
         stopTest(state) {
             state.isRunning = false
             // state.isCompleted = false
@@ -121,6 +126,7 @@ const testSlice = createSlice({
         },
         resetTest(state) {
             state.startedAt = null
+            state.testSessionId = null
             state.isRunning = false
             state.isCompleted = false
             state.totalCharsServed = 0
@@ -228,6 +234,7 @@ const testSlice = createSlice({
 
 export const {
     startTest,
+    setTestSessionId,
     stopTest,
     recordChar,
     completedLine,

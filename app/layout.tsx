@@ -10,6 +10,7 @@ import GlobalLoader from "./components/Utils/GlobalLoader";
 import SocketProvider from "@/providers/SocketProvider";
 import { MatchProvider } from "@/context/MatchContext";
 import ChallengeRequestModal from "./components/Utils/Modals/ChallengeRequestModal";
+import { headers } from "next/headers";
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 
@@ -81,17 +82,20 @@ export const metadata: Metadata = {
 };
 const GTM_ID = "GTM-5P6S79H5";
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get('x-nonce') || undefined;
+
   return (
     <html lang="en">
       {/* GTM Script - Load only this for Google Tracking */}
       {isP && <>
         <Script
           id="gtm-script"
+          nonce={nonce}
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
@@ -105,6 +109,7 @@ export default function RootLayout({
         />
         <Script
           src="https://analytics.ahrefs.com/analytics.js"
+          nonce={nonce}
           data-key="ZYJGGfyL6WfnzwfQ5Vfo4w"
           strategy="afterInteractive"
         />
