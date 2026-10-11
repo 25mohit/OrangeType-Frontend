@@ -33,7 +33,7 @@ export default function VerifyEmailPage() {
 
   return (
     <main className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-5 text-white">
-      <section className="w-full max-w-lg rounded-3xl border border-gray-700 p-8 flex flex-col gap-5 text-center">
+      <section className="w-full max-w-lg rounded-lg border border-gray-700 p-8 flex flex-col gap-5 text-center">
         <h1 className="text-3xl font-semibold">Verify your email</h1>
         <p className="text-gray-400">{message}</p>
         {success ? (
