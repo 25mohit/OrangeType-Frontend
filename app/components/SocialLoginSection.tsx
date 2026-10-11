@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { FaGithub, FaGitlab, FaGoogle } from 'react-icons/fa'
 import axiosInstance from '@/lib/axios'
+import { getApiErrorMessage } from '@/lib/apiError'
 
 type Provider = 'google' | 'github' | 'gitlab'
 
@@ -19,14 +20,24 @@ const providers: Array<{
 const SocialLoginSection = ({
   intent,
   disabled = false,
+  termsAccepted = false,
+  rememberMe = false,
 }: {
   intent: 'login' | 'signup'
   disabled?: boolean
+  termsAccepted?: boolean
+  rememberMe?: boolean
 }) => {
   const [enabledProviders, setEnabledProviders] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
+  const [loadingProvider, setLoadingProvider] = useState<Provider | null>(null)
+  const [availabilityError, setAvailabilityError] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
 
-  useEffect(() => {
+  const loadProviders = () => {
+    setLoading(true)
+    setAvailabilityError(false)
+    setErrorMessage('')
     let active = true
     axiosInstance.get('/api/auth/oauth/providers')
       .then((response) => {
@@ -35,21 +46,38 @@ const SocialLoginSection = ({
         }
       })
       .catch(() => {
-        if (active) setEnabledProviders(new Set())
+        if (active) {
+          setEnabledProviders(new Set())
+          setAvailabilityError(true)
+        }
       })
       .finally(() => {
         if (active) setLoading(false)
       })
     return () => { active = false }
+  }
+
+  useEffect(() => {
+    return loadProviders()
   }, [])
 
-  const beginSignIn = (provider: Provider) => {
+  const beginSignIn = async (provider: Provider) => {
     if (!enabledProviders.has(provider)) return
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL
-    if (!apiUrl) return
-    const startUrl = new URL(`/api/auth/oauth/${provider}/start`, apiUrl)
-    startUrl.searchParams.set('intent', intent)
-    window.location.assign(startUrl.toString())
+    setLoadingProvider(provider)
+    try {
+      const response = await axiosInstance.post(`/api/auth/oauth/${provider}/start`, {
+        intent,
+        termsAccepted: intent === 'signup' ? termsAccepted : undefined,
+        rememberMe,
+      })
+      if (!response.data?.authorizationUrl) throw new Error('Authorization URL is missing')
+      window.location.assign(response.data.authorizationUrl)
+    } catch (error) {
+      setAvailabilityError(true)
+      setLoadingProvider(null)
+      const message = getApiErrorMessage(error, 'Unable to start social sign-in')
+      setErrorMessage(message)
+    }
   }
 
   return (
@@ -62,7 +90,7 @@ const SocialLoginSection = ({
       <div className="flex w-full items-center gap-3">
         {providers.map((provider) => {
           const enabled = enabledProviders.has(provider.id)
-          const unavailable = loading || !enabled || disabled
+          const unavailable = loading || loadingProvider !== null || !enabled || disabled
           const unavailableReason = disabled
             ? 'Agree to the Terms and Privacy Policy first'
             : `${provider.label} sign-in is not configured`
@@ -81,6 +109,12 @@ const SocialLoginSection = ({
           )
         })}
       </div>
+      {availabilityError && (
+        <div className="mt-3 flex items-center justify-between gap-3 text-xs text-error" role="alert">
+          <span>{errorMessage || 'Social sign-in is temporarily unavailable.'}</span>
+          <button type="button" onClick={loadProviders} className="text-primary underline">Retry</button>
+        </div>
+      )}
     </section>
   )
 }

@@ -273,7 +273,10 @@ const SignUpUI = () => {
                 </section>
             </div>
             <div className='w-1/2 flex flex-col my-auto h-full justify-center max-lg:w-3/4 max-lg:mx-auto max-md:w-full'>
-                <section className="flex flex-col gap-6">
+                <form className="flex flex-col gap-6" onSubmit={(event) => {
+                    event.preventDefault()
+                    onRegisterHandler()
+                }}>
                     <div className="flex flex-col gap-4">
                         <h1 className="text-3xl">Sign up</h1>
                         <p className="text-gray-500">Let's get you all setup so you can access your account.</p>
@@ -309,13 +312,17 @@ const SignUpUI = () => {
                         </div>
                     </div>
                     <div className="flex flex-col items-center gap-3">
-                        <ButtonField disabled={isLoading || isorganizationLoading} loading={isLoading || isorganizationLoading} className='w-full' onClick={onRegisterHandler} label='Create account' />
+                        <ButtonField type="submit" disabled={isLoading || isorganizationLoading} loading={isLoading || isorganizationLoading} className='w-full' label='Create account' />
                         <span className="text-[14px] font-semibold text-gray-200">Already have an account? <Link href="login" className="text-primary">Login</Link></span>
                     </div>
                     {signUpForm.usertype === 'individual' && (
-                        <SocialLoginSection intent="signup" disabled={!signUpForm.termsAndConditions} />
+                        <SocialLoginSection
+                            intent="signup"
+                            disabled={!signUpForm.termsAndConditions}
+                            termsAccepted={signUpForm.termsAndConditions}
+                        />
                     )}
-                </section>
+                </form>
             </div>
         </section>
     )

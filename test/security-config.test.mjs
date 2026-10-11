@@ -29,3 +29,28 @@ test('match socket listeners are removed by their exact handler', async () => {
   assert.match(context, /socket\.off\(event, handler\)/)
   assert.doesNotMatch(context, /socket\.off\(['"]match:[^,]+\)/)
 })
+
+test('OAuth starts through protected API POSTs and signup carries Terms acceptance', async () => {
+  const [social, login, signup] = await Promise.all([
+    read('app/components/SocialLoginSection.tsx'),
+    read('app/(public)/login/component/LoginUI.tsx'),
+    read('app/(public)/sign-up/component/SignUpUI.tsx'),
+  ])
+  assert.match(social, /axiosInstance\.post\(`\/api\/auth\/oauth\/\$\{provider\}\/start`/)
+  assert.match(social, /termsAccepted/)
+  assert.match(login, /<form/)
+  assert.match(login, /rememberMe/)
+  assert.match(signup, /termsAccepted=\{signUpForm\.termsAndConditions\}/)
+  assert.match(signup, /<form/)
+})
+
+test('session bootstrap is server-authoritative and provider linking requires authenticated API calls', async () => {
+  const [authFunction, connections] = await Promise.all([
+    read('lib/function.ts'),
+    read('app/(protected)/user/account-settings/OAuthConnections.tsx'),
+  ])
+  assert.match(authFunction, /axiosInstance\.get\('\/api\/auth\/me'\)/)
+  assert.match(authFunction, /refreshSession\(\)/)
+  assert.match(connections, /\/api\/auth\/oauth\/connections/)
+  assert.match(connections, /\/link\/start/)
+})

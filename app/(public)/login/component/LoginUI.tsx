@@ -16,7 +16,7 @@ import signin3 from "@/app/assets/lotties/signin3.json";
 import ImageSlider from "./ImageSlider"
 import axiosInstance from '@/lib/axios'
 import SocialLoginSection from '@/app/components/SocialLoginSection'
-import { saveAuthSession } from '@/lib/authStorage'
+import { checkLoginStatus } from '@/lib/function'
 
 const slides = [
   {
@@ -79,6 +79,7 @@ const LoginUI = () => {
   })
   const [needsVerification, setNeedsVerification] = useState(false)
   const [resendingVerification, setResendingVerification] = useState(false)
+  const [rememberMe, setRememberMe] = useState(false)
 
 
   const dispatch = useDispatch<AppDispatch>();
@@ -117,6 +118,8 @@ const LoginUI = () => {
         verified_email_required: 'The provider did not supply a verified email address.',
         expired_oauth_state: 'Social sign-in expired. Please try again.',
         invalid_oauth_state: 'Social sign-in could not be verified. Please try again.',
+        account_not_found: 'No account is connected to that provider. Use Sign up first.',
+        oauth_conflict: 'The account was created by another request. Please try signing in again.',
       }
       dispatch(showNotification({
         message: messages[oauthError] || 'Social sign-in failed. Please try again.',
@@ -126,11 +129,9 @@ const LoginUI = () => {
       return
     }
 
-    axiosInstance.get('/api/auth/me')
-      .then(async (response) => {
-        const payload = await decryptData<{ success: boolean; user: any }>(response.data)
-        if (!payload?.success || !payload.user) throw new Error('Session could not be loaded')
-        saveAuthSession({ user: payload.user })
+    checkLoginStatus()
+      .then((session) => {
+        if (!session?.isLoggedIn || !session.user) throw new Error('Session could not be loaded')
         dispatch(showNotification({
           message: 'Login successful',
           type: 'success',
@@ -195,7 +196,7 @@ const LoginUI = () => {
     const isValid = validateLoginForm()
     if (!isValid) return
 
-    dispatch(loginUser(signInForm))
+    dispatch(loginUser({ ...signInForm, rememberMe }))
     sessionStorage.removeItem('b');
   }
 
@@ -227,7 +228,10 @@ const LoginUI = () => {
   return (
     <section className='flex w-full max-md:flex-col max-md:min-h-[calc(100vh-11rem)] min-h-[calc(100vh-8.5rem)] pt-5 text-white max-w-7xl max-lg:flex-col max-lg:py-10 px-10 max-sm:px-5 xl:px-0 mx-auto gap-18'>
       <div className='w-1/2 flex flex-col max-md:my-auto justify-center max-lg:w-3/4 max-lg:mx-auto max-md:w-full'>
-        <section className="flex flex-col gap-6">
+        <form className="flex flex-col gap-6" onSubmit={(event) => {
+          event.preventDefault()
+          onClickHandler()
+        }}>
           <div className="flex flex-col gap-4">
             <h1 className="text-3xl">Login</h1>
             <p className="text-gray-500">Login to access your Orange account</p>
@@ -241,22 +245,27 @@ const LoginUI = () => {
               onChange={(e) => setSignInForm({ ...signInForm, 'password': e.target.value })} />
             <div className="flex items-center justify-between text-[14px]">
               <div className="flex gap-2 items-center">
-                <input type="checkbox" name="" id="" />
-                <span>Remember me</span>
+                <input
+                  type="checkbox"
+                  id="remember-me"
+                  checked={rememberMe}
+                  onChange={(event) => setRememberMe(event.target.checked)}
+                />
+                <label htmlFor="remember-me">Remember me</label>
               </div>
               <Link href='forgot-password' className="text-error">Forgot Password</Link>
             </div>
           </div>
           <div className="flex flex-col items-center gap-3">
-            <ButtonField loading={isLoading} onClick={onClickHandler} className="w-full" label="Login" />
+            <ButtonField type="submit" loading={isLoading} className="w-full" label="Login" />
             {needsVerification && (
               <ButtonField outlined loading={resendingVerification} onClick={resendVerification} className="w-full" label="Resend verification email" />
             )}
 
             <span className="text-[14px] font-semibold text-gray-200">Don't have an account? <Link href="sign-up" className="text-primary">Sign up</Link></span>
           </div>
-          <SocialLoginSection intent="login" />
-        </section>
+          <SocialLoginSection intent="login" rememberMe={rememberMe} />
+        </form>
       </div>
       <div className='w-1/2 flex flex-col justify-center max-lg:w-3/4 max-lg:mx-auto max-md:hidden'>
         <section className="rounded-3xl">

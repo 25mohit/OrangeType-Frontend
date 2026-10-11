@@ -70,7 +70,7 @@ export const registerUser = createAsyncThunk(
 
 export const loginUser = createAsyncThunk(
     "auth/login",
-    async (data: { email: string; password: string }, thunkAPI) => {
+    async (data: { email: string; password: string; rememberMe?: boolean }, thunkAPI) => {
         try {
             const res = await axiosInstance.post("/api/auth/login", data);
             const decrypt = await decryptData(res.data)

@@ -74,12 +74,14 @@ axiosInstance.interceptors.response.use(
   async (error: AxiosError) => {
     const original = error.config as RetryableConfig | undefined
     const requestUrl = original?.url || ''
+    const errorCode = (error.response?.data as { code?: string } | undefined)?.code
+    const isCredentialConfirmationFailure = errorCode === 'INVALID_CURRENT_PASSWORD'
     const isAuthEndpoint = [
       '/api/auth/login', '/api/auth/register', '/api/auth/forgot-password',
       '/api/auth/reset-password', '/api/auth/refresh', '/api/auth/me',
     ].some((path) => requestUrl.startsWith(path))
 
-    if (error.response?.status === 401 && original && !original._retry && !isAuthEndpoint) {
+    if (error.response?.status === 401 && original && !original._retry && !isAuthEndpoint && !isCredentialConfirmationFailure) {
       original._retry = true
       try {
         await refreshSession()
@@ -89,7 +91,7 @@ axiosInstance.interceptors.response.use(
       }
     }
 
-    if (error.response?.status === 401 && !isAuthEndpoint && !isHandlingUnauthorized) {
+    if (error.response?.status === 401 && !isAuthEndpoint && !isCredentialConfirmationFailure && !isHandlingUnauthorized) {
       isHandlingUnauthorized = true
       appStore?.dispatch(showNotification({
         message: 'Session expired. Please log in again.',

@@ -9,12 +9,13 @@ import { decryptData, encryptData } from '@/lib/encryption.server'
 import { clearAuthSession } from '@/lib/authStorage'
 import { clearAuthState, logoutUser, updateCurrentPassword, updateUsernameAfterUpdate } from '@/slices/authSlice'
 import { showNotification } from '@/slices/notificationSlice'
-import { addMobileNumber, addSocialMedia, addUserName, getUserProfile, resetUserState } from '@/slices/userSlice'
+import { addMobileNumber, addSocialMedia, addUserName, resetUserState } from '@/slices/userSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import { redirect } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import axiosInstance from '@/lib/axios'
+import OAuthConnections from './OAuthConnections'
 
 const isValidUsername = (value: string) => {
   return /^[a-z0-9_]{3,20}$/.test(value);
@@ -27,17 +28,14 @@ const AccountSettings = () => {
     twitter: '',
   })
   const [mobile, setMobile] = useState('')
-  const [status, setStatus] = useState<{
-    type: 'success' | 'error' | null
-    text: string
-  }>({ type: null, text: '' })
   const [username, setUsername] = useState('');
+  const usernameRef = useRef(username)
+  usernameRef.current = username
   const [passwordForm, setPasswordForm] = useState({
     old: '',
     new: '',
     confirm: '',
   })
-  const [country, setCountry] = useState('')
   const [emailPreferences, setEmailPreferences] = useState({
     achievements: true,
     friends: true,
@@ -46,7 +44,7 @@ const AccountSettings = () => {
   const [emailPreferencesLoading, setEmailPreferencesLoading] = useState(false)
 
   const dispatch = useDispatch<AppDispatch>()
-  const { isSocialLoading, isError, socialError, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes, mobileError } = useSelector((state: RootState) => state.user);
+  const { isSocialLoading, socialResponse, isMobileLoading, mobileResponse, isUserLoading, mobileRes, usernameError, usernameRes, mobileError } = useSelector((state: RootState) => state.user);
   const { logoutResponse, isUpdateRes, updatePassErr, updatePassLoad } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
@@ -77,7 +75,7 @@ const AccountSettings = () => {
         type: "success",
         placement: "bottomRight",
       }))
-      dispatch(updateUsernameAfterUpdate({ username }))
+      dispatch(updateUsernameAfterUpdate({ username: usernameRef.current }))
     }
     if (isUpdateRes && Object.keys(isUpdateRes).length > 0 && isUpdateRes.success) {
       dispatch(showNotification({
@@ -112,7 +110,7 @@ const AccountSettings = () => {
         placement: "bottomRight",
       }))
     }
-  }, [socialResponse, mobileResponse, mobileRes, usernameRes, usernameError, updatePassErr, isUpdateRes, mobileError])
+  }, [dispatch, socialResponse, mobileResponse, mobileRes, usernameRes, usernameError, updatePassErr, isUpdateRes, mobileError])
 
   useEffect(() => {
 
@@ -207,7 +205,6 @@ const AccountSettings = () => {
 
     if (addSocialMedia.fulfilled.match(res)) {
       // sessionStorage.setItem('v', JSON.stringify(encryptData(userProfile.socialLinks)));
-      setStatus({ type: 'success', text: 'Social handle updated' })
       setSocialMediaLink((prev) => ({ ...prev, [type]: '' }))
 
 
@@ -236,10 +233,11 @@ const AccountSettings = () => {
 
 
     } else {
-      setStatus({
+      dispatch(showNotification({
+        message: (res.payload as string) || 'Something went wrong',
         type: 'error',
-        text: (res.payload as string) || 'Something went wrong',
-      })
+        placement: 'bottomRight',
+      }))
     }
   }
 
@@ -315,6 +313,10 @@ const AccountSettings = () => {
             <h3 className='text-xl font-semibold'>Add Mobile</h3>
             <InputField onChange={(e) => setMobile(e.target.value)} value={mobile} label='Enter your mobile' type="number" />
             <ButtonField disabled={mobile?.length < 10} loading={isMobileLoading} onClick={onMobileAdd} label='Add' />
+          </CardLayout>
+          <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
+            <h3 className='text-xl font-semibold'>Connected login providers</h3>
+            <OAuthConnections />
           </CardLayout>
           <CardLayout className='p-4 flex flex-col gap-5 h-fit pb-6'>
             <h3 className='text-xl font-semibold'>Add Social Media handle</h3>

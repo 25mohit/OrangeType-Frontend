@@ -1,9 +1,9 @@
 import moment from "moment";
-import { clearAuthSession, getStoredUser } from './authStorage';
-import { refreshSession } from './axios';
+import { clearAuthSession, saveAuthSession } from './authStorage';
+import axiosInstance, { refreshSession } from './axios';
 export type LoggedInUser = {
     id?: string
-    _id?:string
+    _id: string
     username: string
     email?: string
     mobile?: string | null
@@ -16,22 +16,22 @@ export interface LoginStatus {
 
 export const checkLoginStatus = async (): Promise<LoginStatus | null> => {
     if (typeof window === 'undefined') return null
-    const user = getStoredUser()
-    if (!user) {
-        return {
-            user: null,
-            isLoggedIn: false,
-        }
-    }
-
     try {
-        await refreshSession()
+        let response
+        try {
+            response = await axiosInstance.get('/api/auth/me')
+        } catch {
+            await refreshSession()
+            response = await axiosInstance.get('/api/auth/me')
+        }
+        const user = response.data?.user as LoggedInUser | undefined
+        if (!response.data?.success || !user) throw new Error('Session user is unavailable')
+        saveAuthSession({ user })
+        return { user, isLoggedIn: true }
     } catch {
         clearAuthSession()
         return { user: null, isLoggedIn: false }
     }
-
-    return { user, isLoggedIn: true }
 }
 
 export const formatDuration = (seconds: number) => {
