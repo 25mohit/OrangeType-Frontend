@@ -12,6 +12,9 @@ import { showNotification } from '@/slices/notificationSlice'
 type Provider = 'google' | 'github' | 'gitlab'
 type Connection = { provider: Provider; connected: boolean }
 
+const isProvider = (value: unknown): value is Provider =>
+  value === 'google' || value === 'github' || value === 'gitlab'
+
 const details = {
   google: { label: 'Google', icon: <FaGoogle /> },
   github: { label: 'GitHub', icon: <FaGithub /> },
@@ -31,7 +34,16 @@ const OAuthConnections = () => {
     setError('')
     try {
       const response = await axiosInstance.get('/api/auth/oauth/connections')
-      setConnections(Array.isArray(response.data?.providers) ? response.data.providers : [])
+      const providers = Array.isArray(response.data?.providers)
+        ? response.data.providers.filter(
+          (connection: unknown): connection is Connection => {
+            if (!connection || typeof connection !== 'object') return false
+            const candidate = connection as Partial<Connection>
+            return isProvider(candidate.provider) && typeof candidate.connected === 'boolean'
+          }
+        )
+        : []
+      setConnections(providers)
     } catch (loadError) {
       setError(getApiErrorMessage(loadError, 'Unable to load connected accounts'))
     } finally {

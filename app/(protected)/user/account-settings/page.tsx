@@ -11,7 +11,7 @@ import { clearAuthState, logoutUser, updateCurrentPassword, updateUsernameAfterU
 import { showNotification } from '@/slices/notificationSlice'
 import { addMobileNumber, addSocialMedia, addUserName, resetUserState } from '@/slices/userSlice'
 import { AppDispatch, RootState } from '@/store/store'
-import { redirect } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import axiosInstance from '@/lib/axios'
@@ -21,7 +21,21 @@ const isValidUsername = (value: string) => {
   return /^[a-z0-9_]{3,20}$/.test(value);
 };
 
+const readSessionValue = <T,>(key: string): T | null => {
+  const value = sessionStorage.getItem(key)
+  if (!value || value === 'null') return null
+
+  try {
+    return decryptData<T>(JSON.parse(value))
+  } catch {
+    // Old or partially-written profile data must not crash the settings page.
+    sessionStorage.removeItem(key)
+    return null
+  }
+}
+
 const AccountSettings = () => {
+  const router = useRouter()
   const [socialMediaLink, setSocialMediaLink] = useState({
     facebook: '',
     instagram: '',
@@ -86,7 +100,7 @@ const AccountSettings = () => {
       setPasswordForm({ old: '', new: '', confirm: '' })
       clearAuthSession()
       dispatch(clearAuthState())
-      redirect('/login')
+      router.replace('/login')
     }
     if (usernameError && usernameError.length) {
       dispatch(showNotification({
@@ -110,27 +124,17 @@ const AccountSettings = () => {
         placement: "bottomRight",
       }))
     }
-  }, [dispatch, socialResponse, mobileResponse, mobileRes, usernameRes, usernameError, updatePassErr, isUpdateRes, mobileError])
+  }, [dispatch, router, socialResponse, mobileResponse, mobileRes, usernameRes, usernameError, updatePassErr, isUpdateRes, mobileError])
 
   useEffect(() => {
+    const d = readSessionValue<{ facebook?: string; instagram?: string; twitter?: string }>('v')
+    const d2 = readSessionValue<unknown>('m')
+    const d3 = readSessionValue<{ username?: string }>('u')
 
-    const v = sessionStorage.getItem('v');
-    const m = sessionStorage.getItem('m');
-    const u = sessionStorage.getItem('u');
-
-    if (!v || !m || !u) return;
-
-    const mo = JSON.parse(m);
-    const us = JSON.parse(u);
-
-    const d = v !== 'null' && decryptData(JSON.parse(v)) as { facebook?: string; instagram?: string; twitter?: string };
-    const d2 = m !== 'null' && decryptData(mo) as any
-    const d3 = u !== 'null' && decryptData(us) as { username: string }
-
-    if (d2 && d2.length > 0) {
+    if (typeof d2 === 'string' && d2.length > 0) {
       setMobile(d2);
     }
-    if (d && Object.keys(d).length > 0) {
+    if (d && typeof d === 'object' && !Array.isArray(d)) {
       setSocialMediaLink({
         facebook: d.facebook || '',
         instagram: d.instagram || '',
@@ -138,7 +142,7 @@ const AccountSettings = () => {
       })
     }
 
-    if (d3 && Object.keys(d3).length > 0 && d3.username) {
+    if (d3 && typeof d3 === 'object' && d3.username) {
       setUsername(d3.username);
     }
   }, [])
@@ -175,9 +179,9 @@ const AccountSettings = () => {
 
   useEffect(() => {
     if (logoutResponse && Object.keys(logoutResponse).length > 0) {
-      redirect('/login')
+      router.replace('/login')
     }
-  }, [logoutResponse])
+  }, [logoutResponse, router])
 
   const handlePasswordChange = (
     key: 'old' | 'new' | 'confirm',
@@ -212,8 +216,7 @@ const AccountSettings = () => {
       let decryptedPreviousSocialLinks: Record<string, any> = {};
 
       if (previousSocialLinks) {
-        const parsed = JSON.parse(previousSocialLinks);
-        const decrypted = decryptData(parsed);
+        const decrypted = readSessionValue<unknown>('v')
 
         if (decrypted && typeof decrypted === "object" && !Array.isArray(decrypted)) {
           decryptedPreviousSocialLinks = decrypted as Record<string, any>;
