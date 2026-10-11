@@ -7,8 +7,7 @@ import PageLayout from '@/app/Layout/PageLayout'
 import { decryptData } from '@/lib/encryption.server'
 import { Image, message, Pagination, Tooltip } from 'antd'
 import moment from 'moment'
-import React, { useEffect, useState } from 'react'
-import { CiGrid2V, CiGrid2H } from "react-icons/ci";
+import React, { useCallback, useEffect, useState } from 'react'
 import ResultLoading from '../../test-result/loading'
 import { FaUserCircle } from 'react-icons/fa'
 import { clearFindFriends, clearFollowUserResponse, followUser, sendFriendRequest, unfollowUser } from '@/slices/friendsSlice'
@@ -56,8 +55,45 @@ type PublicUsersResponse = {
   };
 };
 
+const formatMetric = (value: unknown) => {
+  const number = Number(value)
+  if (!Number.isFinite(number)) return '0'
+
+  return new Intl.NumberFormat('en-IN', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(number)
+}
+
+const getAvatarUrl = (user: { avatar?: string; providerAvatar?: string }) => {
+  const avatar = user.avatar || user.providerAvatar
+  if (!avatar) return null
+  if (/^https:\/\//i.test(avatar)) return avatar
+
+  const endpoint = process.env.NEXT_PUBLIC_AWS_S3_ENDPOINT
+  if (!endpoint) return null
+  return `${endpoint.replace(/\/+$/, '')}/${avatar.replace(/^\/+/, '')}`
+}
+
+const UserAvatar = ({ src, alt }: { src: string | null; alt: string }) => {
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => setFailed(false), [src])
+
+  if (!src || failed) return <FaUserCircle className='w-full h-full text-disabled' />
+
+  return (
+    <Image
+      className='rounded-full w-full aspect-square object-cover'
+      preview={false}
+      src={src}
+      alt={alt}
+      onError={() => setFailed(true)}
+    />
+  )
+}
+
 const UsersFeedUI = () => {
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [pagination, setPagination] = useState<PublicUsersResponse["pagination"] | null>(null)
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(1)
@@ -67,12 +103,11 @@ const UsersFeedUI = () => {
   const [wpm, setWpm] = useState('all')
   const [achievements, setAchievements] = useState('all')
   const [sort, setSort] = useState('newest')
+  const [users, setUsers] = useState<any[]>([])
   const [isLoggedIn, setIsLoggedIn] = useState<LoginStatus>({
     user: null,
     isLoggedIn: false,
   })
-  const [actionLoading, setActionLoading] = useState<string | null>(null)
-
   // const [searchInput, setSearchInput] = useState('')
   const dispatch = useDispatch<AppDispatch>()
 
@@ -97,7 +132,7 @@ const UsersFeedUI = () => {
       dispatch(clearFindFriends())
     }
 
-  }, [frndRequestRes, frndRequestErr])
+  }, [dispatch, frndRequestRes, frndRequestErr])
 
   useEffect(() => {
     if (followUserRes && Object.keys(followUserRes).length > 0) {
@@ -136,15 +171,7 @@ const UsersFeedUI = () => {
       message.error(unfollowUserErr)
       dispatch(clearFollowUserResponse())
     }
-  }, [followUserRes, followUserErr, unfollowUserRes, unfollowUserErr])
-
-  useEffect(() => {
-    fetchUsers();
-    // behaviour smooth
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [page, limit, search, wpm, achievements, sort]);
-
-  const [users, setUsers] = useState<any[]>([]);
+  }, [dispatch, followUserRes, followUserErr, unfollowUserRes, unfollowUserErr])
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -156,7 +183,7 @@ const UsersFeedUI = () => {
   }, [searchInput])
 
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     setLoading(true)
     const params = new URLSearchParams({
       page: page.toString(),
@@ -175,13 +202,18 @@ const UsersFeedUI = () => {
       setUsers(dec?.data);
       setPagination(dec?.pagination);
       setLoading(false)
-    } catch (error) {
+    } catch {
       setLoading(false)
       setUsers([])
       setPagination(null)
     }
 
-  };
+  }, [achievements, limit, page, search, sort, wpm])
+
+  useEffect(() => {
+    fetchUsers()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [fetchUsers])
 
   const handleFollow = async (userId: string) => {
     if (!isLoggedIn.user?._id) {
@@ -262,71 +294,72 @@ const UsersFeedUI = () => {
     lg:grid-cols-3
     xl:grid-cols-4'>
           {
-            users?.map((user, index) => (
-              <CardLayout className='flex flex-col justify-between p-3 h-full ' key={index}>
-                <div className='flex gap-3'>
-                  <div className='w-1/4'>
-                    {
-                      user.avatar ? <Image className='rounded-full w-full aspect-square object-cover' preview src={`${process.env.NEXT_PUBLIC_AWS_S3_ENDPOINT}${user.avatar}`} alt={user.name} />
-                        : <FaUserCircle className='w-full h-full text-disabled' />
-                    }
-                  </div>
-                  <div className='w-3/4 flex flex-col gap-1'>
-                    <div className='mb-2'>
-                      {user.name && <h3>{user.name}</h3>}
-                      <h3>{user.username}</h3>
-                      <div className='w-fit'>
-                        <Tooltip title="Total Tests">
-                          <p className='text-sm'>{user.totalTests}</p>
-                        </Tooltip>
+            users?.map((user) => {
+              const avatarUrl = getAvatarUrl(user)
+
+              return (
+                <CardLayout className='flex flex-col justify-between p-3 h-full ' key={user._id}>
+                  <div className='flex gap-3'>
+                    <div className='w-1/4'>
+                      <UserAvatar src={avatarUrl} alt={user.name || user.username} />
+                    </div>
+                    <div className='w-3/4 flex flex-col gap-1'>
+                      <div className='mb-2'>
+                        {user.name && <h3>{user.name}</h3>}
+                        <h3>{user.username}</h3>
+                        <div className='w-fit'>
+                          <Tooltip title="Total Tests">
+                            <p className='text-sm'>{user.totalTests}</p>
+                          </Tooltip>
+                        </div>
                       </div>
+                      <p className='text-secondary text-xs'>{moment(user.createdAt).format('DD/MM/YYYY')}</p>
+                      {/* <p className='text-secondary text-xs break-all'>{user.email}</p> */}
                     </div>
-                    <p className='text-secondary text-xs'>{moment(user.createdAt).format('DD/MM/YYYY')}</p>
-                    {/* <p className='text-secondary text-xs break-all'>{user.email}</p> */}
                   </div>
-                </div>
-                <div className=''>
-                  <div className='flex border-y border-white/10 my-3 py-3 justify-between'>
-                    <div className='flex flex-col items-center flex-1 px-2'>
-                      <h2 className='text-sm'>{user.netWpm}</h2>
-                      <p className='text-secondary text-xs'>WPM</p>
-                    </div>
-                    <div className='flex flex-col border-x border-white/10 items-center flex-1 px-2'>
-                      <h2 className='text-sm'>{user.avgAccuracy?.toFixed(2)}%</h2>
-                      <p className='text-secondary text-xs'>Accuracy</p>
-                    </div>
-                    {/* <div className='flex flex-col border-r border-white/10 items-center flex-1 px-2'>
+                  <div className=''>
+                    <div className='flex border-y border-white/10 my-3 py-3 justify-between'>
+                      <div className='flex flex-col items-center flex-1 px-2'>
+                        <h2 className='text-sm'>{formatMetric(user.netWpm)}</h2>
+                        <p className='text-secondary text-xs'>WPM</p>
+                      </div>
+                      <div className='flex flex-col border-x border-white/10 items-center flex-1 px-2'>
+                        <h2 className='text-sm'>{formatMetric(user.avgAccuracy)}%</h2>
+                        <p className='text-secondary text-xs'>Accuracy</p>
+                      </div>
+                      {/* <div className='flex flex-col border-r border-white/10 items-center flex-1 px-2'>
                     <h2 className='text-sm'>{user.totalTests}</h2>
                     <p className='text-secondary text-xs'>Tests</p>
                   </div> */}
-                    <div className='flex flex-col items-center flex-1 px-2'>
-                      <h2 className='text-sm'>{user.achievements}</h2>
-                      <p className='text-secondary break-all text-center text-xs'>Achivement</p>
+                      <div className='flex flex-col items-center flex-1 px-2'>
+                        <h2 className='text-sm'>{user.achievements}</h2>
+                        <p className='text-secondary text-center text-xs'>Achievements</p>
+                      </div>
                     </div>
-                  </div>
-                  {
-                    isLoggedIn.user?._id !== user._id ? <div className='flex justify-between gap-3'>
-                      {/* <ButtonField small outlined className='w-[32%] border-success text-success' label='View' /> */}
-                      {
-                        user.follow ? (
-                          <ButtonField loading={unfollowUserLoading} disabled={unfollowUserLoading} onClick={() => handleUnfollow(user._id)} className='!text-error !border-error w-1/2' small outlined label='Unfollow' />
-                        ) : (
-                          <ButtonField loading={followUserLoading} disabled={followUserLoading} onClick={() => handleFollow(user._id)} small outlined className='w-1/2 border-warning text-warning' label='Follow' />
-                        )
-                      }
-                      {
-                        user.isFriend ? (
-                          <ButtonField small outlined disabled className='w-1/2' label='Friends' />
-                        ) : (
-                          <ButtonField loading={frndRequestLoading} disabled={frndRequestLoading} onClick={() => handleAddFriend(user._id)} small outlined className='w-1/2' label='Add Friend' />
-                        )
-                      }
-                    </div> : <div className='text-primary text-xs mx-auto text-center'>This is you</div>
-                  }
+                    {
+                      isLoggedIn.user?._id !== user._id ? <div className='flex justify-between gap-3'>
+                        {/* <ButtonField small outlined className='w-[32%] border-success text-success' label='View' /> */}
+                        {
+                          user.follow ? (
+                            <ButtonField loading={unfollowUserLoading} disabled={unfollowUserLoading} onClick={() => handleUnfollow(user._id)} className='!text-error !border-error w-1/2' small outlined label='Unfollow' />
+                          ) : (
+                            <ButtonField loading={followUserLoading} disabled={followUserLoading} onClick={() => handleFollow(user._id)} small outlined className='w-1/2 border-warning text-warning' label='Follow' />
+                          )
+                        }
+                        {
+                          user.isFriend ? (
+                            <ButtonField small outlined disabled className='w-1/2' label='Friends' />
+                          ) : (
+                            <ButtonField loading={frndRequestLoading} disabled={frndRequestLoading} onClick={() => handleAddFriend(user._id)} small outlined className='w-1/2' label='Add Friend' />
+                          )
+                        }
+                      </div> : <div className='text-primary text-xs mx-auto text-center'>This is you</div>
+                    }
 
-                </div>
-              </CardLayout>
-            ))
+                  </div>
+                </CardLayout>
+              )
+            })
           }
         </section>
         <div className='my-4'>
