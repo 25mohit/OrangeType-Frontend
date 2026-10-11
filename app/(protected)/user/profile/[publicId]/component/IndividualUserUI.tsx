@@ -1,6 +1,6 @@
 import { EditPencilIcon, FacebookIcon, InstagramIcon, ShareIcon, XIcon } from '@/app/icons'
 import CardLayout from '@/app/Layout/HOC/CardLayout'
-import { Dropdown, MenuProps, message, Skeleton, Tooltip, Image as ANTDImage } from 'antd'
+import { Avatar, Dropdown, MenuProps, message, Modal, Pagination, Skeleton, Spin, Tooltip, Image as ANTDImage } from 'antd'
 import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 import { GiAmericanFootballPlayer } from 'react-icons/gi'
@@ -10,11 +10,57 @@ import { useParams } from 'next/navigation'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import moment from 'moment'
-import { encryptData } from '@/lib/encryption.server'
+import { decryptData, encryptData } from '@/lib/encryption.server'
 import { getUserProfile } from '@/slices/userSlice'
+import axiosInstance from '@/lib/axios'
+import { FaUserCircle } from 'react-icons/fa'
+
+type ConnectionKind = 'followers' | 'following'
+
+type ProfileConnection = {
+    id: string
+    publicId: string
+    username: string
+    avatar: string | null
+}
+
+type ConnectionsResponse = {
+    success: boolean
+    type: ConnectionKind
+    data: ProfileConnection[]
+    pagination: {
+        page: number
+        limit: number
+        totalRecords: number
+        totalPages: number
+    }
+}
+
+const resolveAvatarUrl = (avatar: string | null) => {
+    if (!avatar) return undefined
+    if (/^https:\/\//i.test(avatar)) return avatar
+
+    const endpoint = process.env.NEXT_PUBLIC_AWS_S3_ENDPOINT
+    if (!endpoint) return undefined
+    return `${endpoint.replace(/\/+$/, '')}/${avatar.replace(/^\/+/, '')}`
+}
 
 const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { setProfileUpdateView: (value: boolean) => void, setProfieImg: (value: string) => void, profieImg: string }) => {
     const [value, setValue] = useState('')
+    const [connectionView, setConnectionView] = useState<{ open: boolean; type: ConnectionKind; page: number }>({
+        open: false,
+        type: 'followers',
+        page: 1,
+    })
+    const [connections, setConnections] = useState<ProfileConnection[]>([])
+    const [connectionsLoading, setConnectionsLoading] = useState(false)
+    const [connectionsError, setConnectionsError] = useState('')
+    const [connectionsPagination, setConnectionsPagination] = useState({
+        page: 1,
+        limit: 12,
+        totalRecords: 0,
+        totalPages: 0,
+    })
 
     const params = useParams();
     const publicId = params.publicId as string;
@@ -33,15 +79,6 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
         await navigator.clipboard.writeText(profileUrl)
     }
 
-    const handleNativeShare = async () => {
-        if (navigator.share) {
-            await navigator.share({
-                title: 'OrangeType Profile',
-                text: shareText,
-                url: profileUrl,
-            })
-        }
-    }
     const socialLinks = {
         twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(profileUrl)}&text=${encodeURIComponent(shareText)}`,
         facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(profileUrl)}`,
@@ -98,7 +135,42 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
 
     useEffect(() => {
         dispatch(getUserProfile(publicId))
-    }, [])
+    }, [dispatch, publicId])
+
+    useEffect(() => {
+        if (!connectionView.open || !publicId) return
+
+        let cancelled = false
+        setConnectionsLoading(true)
+        setConnectionsError('')
+
+        const loadConnections = async () => {
+            try {
+                const response = await axiosInstance.get(`/api/profile/${encodeURIComponent(publicId)}/connections`, {
+                    params: { type: connectionView.type, page: connectionView.page, limit: 12 },
+                })
+                const result = await decryptData<ConnectionsResponse>(response.data)
+                if (cancelled) return
+                if (!result?.success || !result.pagination) {
+                    throw new Error('Invalid connections response')
+                }
+
+                setConnections(result.data || [])
+                setConnectionsPagination(result.pagination)
+            } catch {
+                if (cancelled) return
+                setConnections([])
+                setConnectionsError(`Unable to load ${connectionView.type}`)
+            } finally {
+                if (!cancelled) setConnectionsLoading(false)
+            }
+        }
+
+        void loadConnections()
+        return () => {
+            cancelled = true
+        }
+    }, [connectionView.open, connectionView.page, connectionView.type, publicId])
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -126,10 +198,60 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
                 sessionStorage.setItem('u', JSON.stringify(encryptData({ publicId, username: userProfile?.username })));
             }
         }
-    }, [userProfile])
+    }, [publicId, setProfieImg, userProfile])
 
     return (
         <div className='flex flex-col gap-[20]'>
+            <Modal
+                open={connectionView.open}
+                onCancel={() => setConnectionView((current) => ({ ...current, open: false }))}
+                footer={null}
+                centered
+                title={`${connectionView.type === 'followers' ? 'Followers' : 'Following'} (${connectionsPagination.totalRecords})`}
+            >
+                <div className='min-h-64 flex flex-col'>
+                    {connectionsLoading ? (
+                        <div className='flex flex-1 items-center justify-center py-16'>
+                            <Spin />
+                        </div>
+                    ) : connectionsError ? (
+                        <p className='flex flex-1 items-center justify-center text-sm text-red-500'>{connectionsError}</p>
+                    ) : connections.length === 0 ? (
+                        <p className='flex flex-1 items-center justify-center text-sm text-gray-500'>
+                            No {connectionView.type} yet
+                        </p>
+                    ) : (
+                        <div className='divide-y divide-[#3A3F3C]'>
+                            {connections.map((connection) => (
+                                <Link
+                                    key={connection.id}
+                                    href={`/user/profile/${connection.publicId}`}
+                                    onClick={() => setConnectionView((current) => ({ ...current, open: false }))}
+                                    className='flex items-center gap-3 px-2 py-3 text-inherit transition-colors hover:bg-[#1c1f1d]'
+                                >
+                                    <Avatar
+                                        size={42}
+                                        src={resolveAvatarUrl(connection.avatar)}
+                                        icon={<FaUserCircle />}
+                                    />
+                                    <span className='font-medium'>{connection.username}</span>
+                                </Link>
+                            ))}
+                        </div>
+                    )}
+
+                    {connectionsPagination.totalPages > 1 && !connectionsLoading && (
+                        <Pagination
+                            className='mt-5 self-center'
+                            current={connectionsPagination.page}
+                            pageSize={connectionsPagination.limit}
+                            total={connectionsPagination.totalRecords}
+                            showSizeChanger={false}
+                            onChange={(page) => setConnectionView((current) => ({ ...current, page }))}
+                        />
+                    )}
+                </div>
+            </Modal>
             <section className='flex max-md:flex-col w-full gap-[20]'>
                 <CardLayout className='px-10.5 max-md:px-5 max-md:w-full relative py-7.75 flex flex-col justify-between items-center gap-5 pb-6 w-1/2'>
                     {/* Logo */}
@@ -201,7 +323,12 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
                                 }
                                 <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Friends</span>
                             </Link>
-                            <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+                            <button
+                                type='button'
+                                disabled={isLoading}
+                                onClick={() => setConnectionView({ open: true, type: 'followers', page: 1 })}
+                                className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center transition-colors hover:bg-[#2a2f2c] disabled:cursor-wait'
+                            >
                                 {
                                     !isLoading ?
                                         <p className='text-[16.5px] font-bold'>{userProfile?.counts.followers}</p>
@@ -213,8 +340,13 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
                                         </span>
                                 }
                                 <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Followers</span>
-                            </div>
-                            <div className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
+                            </button>
+                            <button
+                                type='button'
+                                disabled={isLoading}
+                                onClick={() => setConnectionView({ open: true, type: 'following', page: 1 })}
+                                className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center transition-colors hover:bg-[#2a2f2c] disabled:cursor-wait'
+                            >
                                 {
                                     !isLoading ?
                                         <p className='text-[16.5px] font-bold'>{userProfile?.counts.following}</p>
@@ -226,7 +358,7 @@ const IndividualUserUI = ({ setProfileUpdateView, setProfieImg, profieImg }: { s
                                         </span>
                                 }
                                 <span className='text-[14.7px] max-lg:text-sm text-tertiary'>Following</span>
-                            </div>
+                            </button>
                             <Link href={`${userProfile?.counts.tests > 0 ? '/user/statistics/view-all' : ''}`} className='flex rounded-lg px-3.25 py-3 bg-background-black flex-col justify-center items-center'>
                                 {
                                     !isLoading ?

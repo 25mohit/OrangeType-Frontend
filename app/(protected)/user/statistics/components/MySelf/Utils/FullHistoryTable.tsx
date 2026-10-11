@@ -10,8 +10,8 @@ import ApiWaitLoader from '@/app/components/Loaders/ApiWaitLoader'
 import NoDataFound from '@/app/components/NoDataFound'
 import { getTestResults } from '@/slices/testThunk'
 import { DownArrow, ShareIcon } from '@/app/icons'
-import { exportResultPDF } from '@/app/components/Utils/Funcitons'
-import { TestState } from '@/slices/testSlice'
+import { ExportableTestResult, exportResultPDF, normalizeExportResult } from '@/app/components/Utils/Funcitons'
+import { showNotification } from '@/slices/notificationSlice'
 
 const FullHistoryTable = () => {
 
@@ -41,8 +41,8 @@ const FullHistoryTable = () => {
         dispatch(getTestResults({ page, limit }))
     }
 
-    const correctWordItems =
-        testResults?.correctWords?.map((w: any, index: number) => ({
+    const correctWordItems = (result: ExportableTestResult) =>
+        result.correctWords?.map((w, index) => ({
             key: index.toString(),
             label: (
                 <div className='flex justify-between w-35'>
@@ -54,8 +54,8 @@ const FullHistoryTable = () => {
                 </div>
             ),
         })) || []
-    const WrongWordItems =
-        testResults?.wrongWords?.map((w: any, index: number) => ({
+    const wrongWordItems = (result: ExportableTestResult) =>
+        result.wrongWords?.map((w, index) => ({
             key: index.toString(),
             label: (
                 <div className='flex justify-between w-35'>
@@ -69,32 +69,33 @@ const FullHistoryTable = () => {
         })) || []
 
 
-    const exportResultToCSV = (result: TestState) => {
+    const exportResultToCSV = (result: ExportableTestResult) => {
         if (!result) return
+        const normalized = normalizeExportResult(result)
 
         const rows: string[][] = []
 
         // ===== SUMMARY =====
         rows.push(['SECTION', 'FIELD', 'VALUE'])
-        rows.push(['SUMMARY', 'Net WPM', String(result.netWPM)])
-        rows.push(['SUMMARY', 'Raw WPM', String(result.rawWPM)])
-        rows.push(['SUMMARY', 'Accuracy', `${result.accuracy}%`])
-        rows.push(['SUMMARY', 'Duration (s)', String(result.duration)])
-        rows.push(['SUMMARY', 'Correct Words', String(result.correctWords.length)])
-        rows.push(['SUMMARY', 'Wrong Words', String(result.wrongWords.length)])
-        rows.push(['SUMMARY', 'Backspaces', String(result.backspaceCount)])
+        rows.push(['SUMMARY', 'Net WPM', normalized.netWPM === null ? 'Not recorded' : String(normalized.netWPM)])
+        rows.push(['SUMMARY', 'Raw WPM', normalized.rawWPM === null ? 'Not recorded' : String(normalized.rawWPM)])
+        rows.push(['SUMMARY', 'Accuracy', normalized.accuracy === null ? 'Not recorded' : `${normalized.accuracy}%`])
+        rows.push(['SUMMARY', 'Duration (s)', normalized.duration === null ? 'Not recorded' : String(normalized.duration)])
+        rows.push(['SUMMARY', 'Correct Words', String(normalized.correctWords.length)])
+        rows.push(['SUMMARY', 'Wrong Words', String(normalized.wrongWords.length)])
+        rows.push(['SUMMARY', 'Backspaces', normalized.backspaceCount === null ? 'Not recorded' : String(normalized.backspaceCount)])
         rows.push([])
 
         // ===== CORRECT WORDS =====
         rows.push(['SECTION', 'WORD', 'TYPED_AT (s)'])
-        result.correctWords.forEach((w) => {
+        normalized.correctWords.forEach((w) => {
             rows.push(['CORRECT_WORD', w.word, w.typedAt.toFixed(3)])
         })
         rows.push([])
 
         // ===== WRONG WORDS =====
         rows.push(['SECTION', 'WORD', 'TYPED_AT (s)', 'WRONG_LETTERS'])
-        result.wrongWords.forEach((w) => {
+        normalized.wrongWords.forEach((w) => {
             rows.push([
                 'WRONG_WORD',
                 w.word,
@@ -146,6 +147,55 @@ const FullHistoryTable = () => {
         })
     }
 
+    const handleShare = async (data: ExportableTestResult) => {
+        const normalized = normalizeExportResult(data)
+        const netWpm = normalized.netWPM === null ? 'an unrecorded WPM' : `${normalized.netWPM} WPM`
+        const accuracy = normalized.accuracy === null ? '' : ` with ${normalized.accuracy}% accuracy`
+        const text = `I scored ${netWpm}${accuracy} on OrangeType.`
+        const url = `${window.location.origin}/typing-speed-test`
+
+        const copyShareText = async () => {
+            const shareText = `${text} ${url}`
+
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(shareText)
+                return
+            }
+
+            const textArea = document.createElement('textarea')
+            textArea.value = shareText
+            textArea.style.position = 'fixed'
+            textArea.style.opacity = '0'
+            document.body.appendChild(textArea)
+            textArea.select()
+            const copied = document.execCommand('copy')
+            textArea.remove()
+
+            if (!copied) throw new Error('Clipboard copy failed')
+        }
+
+        try {
+            if (navigator.share) {
+                await navigator.share({ title: 'My OrangeType result', text, url })
+                return
+            }
+
+            await copyShareText()
+            dispatch(showNotification({
+                message: 'Result copied to clipboard',
+                type: 'success',
+                placement: 'bottomRight',
+            }))
+        } catch (error) {
+            if (error instanceof DOMException && error.name === 'AbortError') return
+            dispatch(showNotification({
+                message: 'Unable to share this result',
+                type: 'error',
+                placement: 'bottomRight',
+            }))
+        }
+    }
+
     const exportMenu: MenuProps['items'] = [
         {
             key: 'export',
@@ -193,12 +243,12 @@ const FullHistoryTable = () => {
                                                     <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.accuracy}%</td>
                                                     <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">{data.totalKeyPressed}</td>
                                                     <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">
-                                                        <Dropdown menu={{ items: correctWordItems }}>
+                                                        <Dropdown menu={{ items: correctWordItems(data) }}>
                                                             {data.correctWords?.length}
                                                         </Dropdown>
                                                     </td>
                                                     <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2 text-sm">
-                                                        <Dropdown menu={{ items: WrongWordItems }}>
+                                                        <Dropdown menu={{ items: wrongWordItems(data) }}>
                                                             {data.wrongWords?.length}
                                                         </Dropdown>
                                                     </td>
@@ -206,8 +256,16 @@ const FullHistoryTable = () => {
                                                     <td className="border border-[#3A3F3C] text-[#EAE8E4] px-4 py-2">
                                                         <div className='flex items-center gap-4'>
                                                             {/* <span className='cursor-pointer text-[12px]'>View</span> */}
-                                                            <div className='flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200'>
-                                                                <ShareIcon style={{ cursor: 'pointer' }} width={16} height={16} />
+                                                            <div className='flex items-center gap-3 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'>
+                                                                <button
+                                                                    type='button'
+                                                                    onClick={() => void handleShare(data)}
+                                                                    aria-label='Share typing test result'
+                                                                    title='Share result'
+                                                                    className='inline-flex cursor-pointer items-center justify-center'
+                                                                >
+                                                                    <ShareIcon width={16} height={16} />
+                                                                </button>
                                                                 <Dropdown menu={{
                                                                     items: exportMenu, onClick: ({ key }) => {
                                                                         if (key === 'export-pdf') {

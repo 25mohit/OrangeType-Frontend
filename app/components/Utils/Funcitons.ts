@@ -1,8 +1,20 @@
-import jsPDF from 'jspdf'
-import { TestState } from '@/slices/testSlice'
+import { jsPDF } from 'jspdf'
+import type { TestState } from '@/slices/testSlice'
+
+export interface ExportableTestResult {
+    netWPM?: number
+    netWpm?: number
+    rawWPM?: number
+    rawWpm?: number
+    accuracy?: number
+    duration?: number
+    backspaceCount?: number
+    correctWords?: TestState['correctWords']
+    wrongWords?: TestState['wrongWords']
+}
 
 interface ExportPDFParams {
-    result: TestState
+    result: ExportableTestResult
     generatedAt: string
 
     // logoBase64: string
@@ -14,6 +26,38 @@ const logoBase64 = '/9j/4AAQSkZJRgABAQAASABIAAD/4QEyRXhpZgAATU0AKgAAAAgABwEOAAIA
 const TOP_PADDING = 24
 const BOTTOM_PADDING = 24
 
+const finiteNumber = (...values: unknown[]) => {
+    const value = values.find((candidate) => typeof candidate === 'number' && Number.isFinite(candidate))
+    return typeof value === 'number' ? value : null
+}
+
+export const normalizeExportResult = (result: ExportableTestResult) => ({
+    netWPM: finiteNumber(result.netWPM, result.netWpm),
+    rawWPM: finiteNumber(result.rawWPM, result.rawWpm),
+    accuracy: finiteNumber(result.accuracy),
+    duration: finiteNumber(result.duration),
+    backspaceCount: finiteNumber(result.backspaceCount),
+    correctWords: Array.isArray(result.correctWords) ? result.correctWords : [],
+    wrongWords: Array.isArray(result.wrongWords) ? result.wrongWords : [],
+})
+
+const displayMetric = (value: number | null, suffix = '') =>
+    value === null ? 'Not recorded' : `${value}${suffix}`
+
+const getTableRowHeight = (
+    pdf: jsPDF,
+    cells: string[],
+    x: number[],
+    minimumHeight: number
+) => {
+    const lineHeight = 10
+    const maxLines = Math.max(...cells.map((cell, index) => {
+        const cellWidth = x[index + 1] - x[index]
+        return pdf.splitTextToSize(String(cell), Math.max(1, cellWidth - 12)).length
+    }))
+    return Math.max(minimumHeight, maxLines * lineHeight + 8)
+}
+
 const drawTableRow = (
     pdf: jsPDF,
     cells: string[],
@@ -21,19 +65,24 @@ const drawTableRow = (
     y: number,
     rowHeight = 18,
     isHeader = false
-) => {
+): number => {
     pdf.setFontSize(10)
     pdf.setTextColor(isHeader ? 70 : 0)
+
+    const resolvedHeight = getTableRowHeight(pdf, cells, x, rowHeight)
 
     for (let i = 0; i < cells.length; i++) {
         const cellWidth = x[i + 1] - x[i]
 
         // border
-        pdf.rect(x[i], y, cellWidth, rowHeight)
+        pdf.rect(x[i], y, cellWidth, resolvedHeight)
 
         // text
-        pdf.text(cells[i], x[i] + 6, y + 12)
+        const lines = pdf.splitTextToSize(String(cells[i]), Math.max(1, cellWidth - 12))
+        pdf.text(lines, x[i] + 6, y + 12)
     }
+
+    return resolvedHeight
 }
 
 export const exportResultPDF = ({
@@ -41,6 +90,7 @@ export const exportResultPDF = ({
     generatedAt
 }: ExportPDFParams) => {
     const pdf = new jsPDF({ unit: 'px', format: 'a4' })
+    const normalized = normalizeExportResult(result)
 
     const pageWidth = pdf.internal.pageSize.getWidth()
     const pageHeight = pdf.internal.pageSize.getHeight()
@@ -73,22 +123,20 @@ export const exportResultPDF = ({
     const summaryX = [30, 200, pageWidth - 30]
     const summaryRowHeight = 18
 
-    drawTableRow(pdf, ['Metric', 'Value'], summaryX, y, summaryRowHeight, true)
-    y += summaryRowHeight
+    y += drawTableRow(pdf, ['Metric', 'Value'], summaryX, y, summaryRowHeight, true)
 
     const summaryRows = [
-        ['Net WPM', String(result.netWPM)],
-        ['Raw WPM', String(result.rawWPM)],
-        ['Accuracy', `${result.accuracy}%`],
-        ['Duration', `${result.duration}s`],
-        ['Correct Words', String(result.correctWords.length)],
-        ['Wrong Words', String(result.wrongWords.length)],
-        ['Backspaces', String(result.backspaceCount)],
+        ['Net WPM', displayMetric(normalized.netWPM)],
+        ['Raw WPM', displayMetric(normalized.rawWPM)],
+        ['Accuracy', displayMetric(normalized.accuracy, '%')],
+        ['Duration', displayMetric(normalized.duration, 's')],
+        ['Correct Words', String(normalized.correctWords.length)],
+        ['Wrong Words', String(normalized.wrongWords.length)],
+        ['Backspaces', displayMetric(normalized.backspaceCount)],
     ]
 
     summaryRows.forEach((row) => {
-        drawTableRow(pdf, row, summaryX, y, summaryRowHeight)
-        y += summaryRowHeight
+        y += drawTableRow(pdf, row, summaryX, y, summaryRowHeight)
     })
 
     /* ================= CORRECT WORDS ================= */
@@ -105,7 +153,7 @@ export const exportResultPDF = ({
     const correctX = [30, 60, 200, pageWidth - 30]
     const correctRowHeight = 16
 
-    drawTableRow(
+    y += drawTableRow(
         pdf,
         ['#', 'Word', 'Typed At (s)'],
         correctX,
@@ -113,22 +161,24 @@ export const exportResultPDF = ({
         correctRowHeight,
         true
     )
-    y += correctRowHeight
+    normalized.correctWords.forEach((w, i) => {
+        const cells = [String(i + 1), w.word, w.typedAt.toFixed(2)]
+        const requiredHeight = getTableRowHeight(pdf, cells, correctX, correctRowHeight)
 
-    result.correctWords.forEach((w, i) => {
-        if (y + correctRowHeight > pageHeight - BOTTOM_PADDING) {
+        if (y + requiredHeight > pageHeight - BOTTOM_PADDING) {
             pdf.addPage()
             y = TOP_PADDING
+            y += drawTableRow(
+                pdf,
+                ['#', 'Word', 'Typed At (s)'],
+                correctX,
+                y,
+                correctRowHeight,
+                true
+            )
         }
 
-        drawTableRow(
-            pdf,
-            [String(i + 1), w.word, w.typedAt.toFixed(2)],
-            correctX,
-            y,
-            correctRowHeight
-        )
-        y += correctRowHeight
+        y += drawTableRow(pdf, cells, correctX, y, correctRowHeight)
     })
 
     /* ================= WRONG WORDS (NO FORCED PAGE) ================= */
@@ -145,7 +195,7 @@ export const exportResultPDF = ({
     const wrongX = [30, 60, 140, 260, pageWidth - 30]
     const wrongRowHeight = 18
 
-    drawTableRow(
+    y += drawTableRow(
         pdf,
         ['#', 'Word', 'Typed At (s)', 'Errors'],
         wrongX,
@@ -153,31 +203,27 @@ export const exportResultPDF = ({
         wrongRowHeight,
         true
     )
-    y += wrongRowHeight
+    normalized.wrongWords.forEach((w, i) => {
+        const errors = (w.wrongLetters || [])
+            .map((letter) => `${letter.expected || '(blank)'} -> ${letter.typed || '(blank)'} @ ${letter.index}`)
+            .join(', ')
+        const cells = [String(i + 1), w.word, w.typedAt.toFixed(2), errors || '-']
+        const requiredHeight = getTableRowHeight(pdf, cells, wrongX, wrongRowHeight)
 
-    result.wrongWords.forEach((w, i) => {
-        if (y + wrongRowHeight > pageHeight - BOTTOM_PADDING) {
+        if (y + requiredHeight > pageHeight - BOTTOM_PADDING) {
             pdf.addPage()
             y = TOP_PADDING
+            y += drawTableRow(
+                pdf,
+                ['#', 'Word', 'Typed At (s)', 'Errors'],
+                wrongX,
+                y,
+                wrongRowHeight,
+                true
+            )
         }
 
-        const errors = (w.wrongLetters || [])
-            .map((l) => `${l.expected}→${l.typed}@${l.index}`)
-            .join(', ')
-
-        drawTableRow(
-            pdf,
-            [
-                String(i + 1),
-                w.word,
-                w.typedAt.toFixed(2),
-                errors || '-',
-            ],
-            wrongX,
-            y,
-            wrongRowHeight
-        )
-        y += wrongRowHeight
+        y += drawTableRow(pdf, cells, wrongX, y, wrongRowHeight)
     })
 
     /* ================= FOOTER ================= */
