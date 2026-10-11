@@ -19,7 +19,8 @@ const TimeSection = () => {
   return (
     <div className='flex gap-5'>
       {times.map(time => (
-        <span
+        <button
+          type="button"
           key={time}
           onClick={() => {
             dispatch(setMenuSelection({ menu: 'time', value: time }))
@@ -29,9 +30,10 @@ const TimeSection = () => {
           className={`cursor-pointer text-sm transition-colors
             ${selected === time ? 'text-primary' : 'text-secondary'}
           `}
+          aria-pressed={selected === time}
         >
           {time}
-        </span>
+        </button>
       ))
       }
     </div >

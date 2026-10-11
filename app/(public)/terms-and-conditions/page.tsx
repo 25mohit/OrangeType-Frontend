@@ -1,7 +1,6 @@
-import PageLayout from '@/app/Layout/PageLayout'
 import React from 'react'
 import { Metadata } from "next";
-import BackButton from '@/app/components/Utils/BackButton';
+import StaticPageShell from '@/app/components/StaticContent/StaticPageShell';
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 
@@ -52,22 +51,18 @@ export const metadata: Metadata = {
 
 const TermsAndConditions = () => {
     return (
-        <PageLayout>
-            <section className="py-12 px-10 xl:px-0 max-sm:px-5">
-                {/* Title */}
-                <div className='flex gap-2 items-center mb-2'>
-                    <BackButton />
-                    <h1 className="text-3xl md:text-4xl font-bold text-primary">
-                        Terms & Conditions
-                    </h1>
-                </div>
-                <p className="text-sm text-disabled mb-8">
-                    Last updated: December 2025
-                </p>
+        <StaticPageShell
+            title="Terms & Conditions"
+            eyebrow="Legal"
+            description="The rules and responsibilities that govern access to and use of the OrangeType platform."
+            updated="December 2025"
+            back
+        >
+            <article className="static-prose">
 
                 {/* Intro */}
                 <p className="mb-6 text-base leading-relaxed">
-                    Welcome to <span className="text-primary font-medium">OrangeType</span>.
+                    Welcome to <span className="static-accent">OrangeType</span>.
                     These Terms and Conditions (&quot;Terms&quot;) govern your access to and
                     use of our typing practice platform, website, and related services.
                     By accessing or using OrangeType, you agree to be bound by these Terms.
@@ -223,18 +218,18 @@ const TermsAndConditions = () => {
                     If you have any questions about these Terms & Conditions, please
                     contact us at:
                     <br />
-                    <span className="text-primary font-medium">
-                        support@orangetype.com
+                    <span className="static-accent">
+                        support@orangetype.in
                     </span>
                 </p>
 
                 {/* Footer Note */}
-                <p className="mt-12 text-sm text-disabled">
+                <p className="static-note">
                     By continuing to use OrangeType, you acknowledge that you have read,
                     understood, and agreed to these Terms & Conditions.
                 </p>
-            </section>
-        </PageLayout>
+            </article>
+        </StaticPageShell>
     )
 }
 

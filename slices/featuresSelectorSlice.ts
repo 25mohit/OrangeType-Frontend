@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
 export type Language = 'en' | 'hi'
 export type HindiTypingMode = 'combined' | 'individual'
@@ -12,10 +12,9 @@ interface FeaturesSelectorState {
         hindiMode?: HindiTypingMode
         time?: string
         category?: string
-        custom?: string
         difficulty?: string
-        content: ContentFilter[] // 👈 multi-select
-        customText?: string | null // 👈 NEW
+        content: ContentFilter[]
+        customText?: string | null
     }
 }
 
@@ -26,7 +25,6 @@ const initialState: FeaturesSelectorState = {
         hindiMode: 'combined',
         time: '30s',
         category: 'normal',
-        custom: '',
         difficulty: 'medium',
         content: [],
         customText: null,
@@ -46,7 +44,6 @@ const featuresSelectorSlice = createSlice({
         ) {
             const { menu, value } = action.payload
 
-            // 🟢 MULTI-SELECT (content)
             if (menu === 'content') {
                 const content = state.selected.content
 
@@ -55,12 +52,14 @@ const featuresSelectorSlice = createSlice({
                 } else {
                     content.push(value as ContentFilter)
                 }
+                state.selected.category = ''
+                state.selected.customText = null
                 return
             }
 
-            // 🔵 SINGLE-SELECT (time, category, custom)
             if (menu === 'language') {
                 state.selected.language = value as Language
+                state.selected.customText = null
 
                 if (value !== 'en') {
                     state.selected.content = []
@@ -77,7 +76,22 @@ const featuresSelectorSlice = createSlice({
                 return
             }
 
-            state.selected[menu] = value
+            if (menu === 'time') {
+                state.selected.time = value
+                return
+            }
+
+            if (menu === 'difficulty') {
+                state.selected.difficulty = value
+                state.selected.customText = null
+                return
+            }
+
+            if (menu === 'category') {
+                state.selected.category = value
+                state.selected.content = []
+                state.selected.customText = null
+            }
         },
         resetAll(state) {
             state.activeMenu = null
@@ -87,7 +101,6 @@ const featuresSelectorSlice = createSlice({
                 time: '30s',
                 content: [],
                 category: 'normal',
-                custom: '',
                 difficulty: 'medium',
                 customText: null,
             }
@@ -100,6 +113,8 @@ const featuresSelectorSlice = createSlice({
         },
         setCustomText(state, action: PayloadAction<string>) {
             state.selected.customText = action.payload
+            state.selected.category = ''
+            state.selected.content = []
         },
 
         clearCustomText(state) {

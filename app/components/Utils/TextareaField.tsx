@@ -7,6 +7,7 @@ type TextareaFieldProps = {
     className?: string
     disabled?: boolean
     rows?: number
+    maxLength?: number
     error?: boolean | string
 
 }
@@ -18,6 +19,7 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
     className = '',
     disabled,
     rows = 3,
+    maxLength,
     error
 }) => {
     const id = useId()
@@ -32,6 +34,7 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
                 disabled={disabled}
                 placeholder=" "
                 rows={rows}
+                maxLength={maxLength}
                 className={`
           peer
           w-full h-full

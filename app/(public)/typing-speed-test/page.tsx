@@ -1,14 +1,16 @@
 // app/(public)/typing-speed-test/page.tsx
-import PageLayout from "@/app/Layout/PageLayout";
 import TypingSpeedClient from "./TypingSpeedClient";
 import JsonLd from "@/app/components/JsonLd";
-
-const CONTAINER = "w-full flex flex-col gap-15 px-10 max-sm:px-5 xl:px-0 ";
+import StaticPageShell from "@/app/components/StaticContent/StaticPageShell";
 
 export default function TypingSpeedTestPage() {
     return (
-        <PageLayout>
-        <main className={`${CONTAINER} my-16 text-gray-300`}>
+        <StaticPageShell
+            title="Free Typing Speed Test – Check Your WPM, Accuracy & Consistency Online"
+            eyebrow="Typing guide"
+            description="Measure real typing performance with live WPM, accuracy, error-rate, and consistency insights in a focused, distraction-free experience."
+            wide
+        >
 
             {/* ================= FAQ SCHEMA ================= */}
             <JsonLd
@@ -39,19 +41,7 @@ export default function TypingSpeedTestPage() {
             />
 
             {/* ================= HERO / INTRO ================= */}
-            <section className={`text-secondary flex flex-col gap-8`}>
-                <h1 className="text-5xl max-sm:text-3xl font-bold leading-tight">
-                    Free Typing Speed Test – Check Your WPM, Accuracy & Consistency Online
-                </h1>
-
-                <p>
-                    OrangeType offers a free, accurate, and modern typing speed test that
-                    helps you measure your real typing performance. Instantly check your
-                    words per minute (WPM), typing accuracy, error rate, and overall typing
-                    consistency using a distraction-free interface designed for focus and
-                    improvement.
-                </p>
-
+            <section className="static-prose w-full max-w-none">
                 <p>
                     Whether you are a student preparing for exams, a professional improving
                     productivity, a programmer writing code daily, or a job seeker practicing
@@ -68,7 +58,7 @@ export default function TypingSpeedTestPage() {
             </section>
 
             {/* ================= CORE SEO CONTENT ================= */}
-            <section className={`flex flex-col gap-8`}>
+            <section className="static-prose w-full max-w-none">
 
                 <SeoBlock
                     title="What Is a Typing Speed Test?"
@@ -171,7 +161,7 @@ keyboard proficiency, productivity, and improvement over time.`}
             <TypingSpeedClient />
 
             {/* ================= EXTENDED SEO / FAQs ================= */}
-            <section className={`flex flex-col gap-8`}>
+            <section className="static-prose w-full max-w-none">
 
                 <SeoBlock
                     title="Is Typing Speed Important for Jobs?"
@@ -208,8 +198,8 @@ keyboard proficiency, productivity, and improvement over time.`}
           maintain motivation and identify areas for improvement.`}
                 />
 
-                <div>
-                    <h2 className="text-2xl font-semibold text-primary mb-6">
+                <div className="mt-12">
+                    <h2>
                         Frequently Asked Questions
                     </h2>
 
@@ -230,25 +220,24 @@ keyboard proficiency, productivity, and improvement over time.`}
                 </div>
 
             </section>
-        </main>
-        </PageLayout>
+        </StaticPageShell>
     );
 }
 
 function SeoBlock({ title, text }: { title: string; text: string }) {
     return (
-        <section className="flex flex-col gap-4">
-            <h2 className="text-2xl font-semibold text-primary">{title}</h2>
-            <p className="text-gray-400">{text}</p>
+        <section>
+            <h2>{title}</h2>
+            <p>{text}</p>
         </section>
     );
 }
 
 function Faq({ q, a }: { q: string; a: string }) {
     return (
-        <div className="bg-[#121212] border border-gray-800 rounded-lg p-4">
-            <p className="text-white font-medium">{q}</p>
-            <p className="text-gray-400 mt-2">{a}</p>
+        <div className="static-card p-5 sm:p-6">
+            <p className="mb-2 font-mono font-medium text-white">{q}</p>
+            <p className="mb-0 text-secondary">{a}</p>
         </div>
     );
 }

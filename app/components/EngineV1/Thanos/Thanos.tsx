@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
 import {
@@ -31,6 +31,7 @@ import { addTimelinePoint } from '@/slices/challengeResultSlice'
 import { clearIncomingMatch, stopRunningChallenge } from '@/slices/challengeSlice'
 import { KEYBOARD_ROWS, LANGUAGE_CONFIGS, type KeyboardCode } from '@/app/(public)/practice/component/language-configs'
 import axiosInstance from '@/lib/axios'
+import { buildCustomLines } from './utils/customText'
 
 interface TypedChar {
     char: string
@@ -43,6 +44,12 @@ interface LineBuffer {
     chars?: TypedChar[] // present only for split lines
 }
 
+const splitLine = (line: string): TypedChar[] =>
+    Array.from(line).map(char => ({
+        char,
+        status: 'pending',
+    }))
+
 const isCombiningCharacter = (char: string) =>
     /\p{Mark}/u.test(char) || char === '्'
 
@@ -52,6 +59,7 @@ const Thanos = () => {
 
     const dispatch = useDispatch<AppDispatch>()
     const hasStartedRef = useRef(false)
+    const runStartedAtRef = useRef<number | null>(null)
 
     const test = useSelector((state: RootState) => state.test)
     const { challengeActive, matchId, matchStarted } = useSelector(
@@ -95,7 +103,7 @@ const Thanos = () => {
         }, 300) // ✅ throttle
 
         return () => clearInterval(interval)
-    }, [challengeActive, matchStarted, matchId])
+    }, [challengeActive, dispatch, isLoggedInUser?._id, matchId, matchStarted, socket])
 
     const testRef = useRef(test)
 
@@ -121,28 +129,39 @@ const Thanos = () => {
     const languageFontClass = LANGUAGE_CONFIGS[language].fontClass
     const languageConfig = LANGUAGE_CONFIGS[language]
 
-    const sentenceListPool = getWords(language, difficulty as Difficulty)
+    const sentenceListPool = useMemo(
+        () => getWords(language, difficulty as Difficulty),
+        [difficulty, language]
+    )
 
-    const customLines = customText
-        ? customText
-            .split('\n')
-            .map(l => l.trim())
-            .filter(Boolean)
-        : []
+    const customLines = useMemo(
+        () => buildCustomLines(customText || '', maxCharsPerLine),
+        [customText, maxCharsPerLine]
+    )
 
-    const splitLine = (line: string): TypedChar[] =>
-        Array.from(line).map(char => ({
-            char,
-            status: 'pending',
-        }))
-
-    const buildSentence = () =>
+    const buildSentence = useCallback(() =>
         generateSentence(sentenceListPool, {
             maxWords: maxWordsPerLine,
             maxChars: maxCharsPerLine,
             category: selected.category,
             content: selected.content,
-        })
+        }), [maxCharsPerLine, maxWordsPerLine, selected.category, selected.content, sentenceListPool])
+
+    const buildBuffer = useCallback((customStartIndex = 0): LineBuffer[] => {
+        const getLine = (offset: number) => customLines.length > 0
+            ? customLines[customStartIndex + offset] || ''
+            : buildSentence()
+
+        const first = getLine(0)
+        const second = getLine(1)
+        const third = getLine(2)
+
+        return [
+            { text: first, chars: splitLine(first) },
+            { text: second, chars: splitLine(second) },
+            { text: third },
+        ]
+    }, [buildSentence, customLines])
 
     const getRenderableChars = (chars: TypedChar[]) => {
         if (language !== 'hi') {
@@ -190,19 +209,7 @@ const Thanos = () => {
     // const [offsetY, setOffsetY] = useState(0)
     const [remainingTime, setRemainingTime] = useState<number>(test.duration)
     const [customIndex, setCustomIndex] = useState(0)
-    const [buffer, setBuffer] = useState<LineBuffer[]>(() => {
-        const l1 = buildSentence()
-        const l2 = buildSentence()
-        const l3 = buildSentence()
-
-        return [
-            { text: l1, chars: splitLine(l1) }, // active
-            { text: l2, chars: splitLine(l2) }, // next
-            { text: l3 }                        // hidden buffer
-        ]
-    })
-
-    const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
+    const [buffer, setBuffer] = useState<LineBuffer[]>(() => buildBuffer())
     // const currentLine = lines[0]
 
     /* Init typed chars */
@@ -220,6 +227,7 @@ const Thanos = () => {
 
     useEffect(() => {
         testRef.current = test
+        if (test.startedAt) runStartedAtRef.current = test.startedAt
     }, [test])
 
     // const getWordRange = (index: number) => {
@@ -232,7 +240,7 @@ const Thanos = () => {
     //     return { start, end: end - 1 }
     // }
 
-    const getWordRange = (index: number) => {
+    const getWordRange = useCallback((index: number) => {
         const chars = buffer[0].chars!
 
         let start = index
@@ -242,10 +250,10 @@ const Thanos = () => {
         while (end < chars.length && chars[end].char !== ' ') end++
 
         return { start, end: end - 1 }
-    }
+    }, [buffer])
 
 
-    const finalizeWordIfNeeded = () => {
+    const finalizeWordIfNeeded = useCallback(() => {
         const wordData = activeWordMistakeRef.current
         if (!wordData || wordData.saved) return
 
@@ -259,9 +267,9 @@ const Thanos = () => {
         }
 
         wordData.saved = true
-    }
+    }, [dispatch])
 
-    const getTypedValue = (event: KeyboardEvent) => {
+    const getTypedValue = useCallback((event: KeyboardEvent) => {
         if (!KEYBOARD_CODES.has(event.code as KeyboardCode)) {
             return event.key
         }
@@ -276,7 +284,7 @@ const Thanos = () => {
             : languageConfig.layers.default
 
         return activeLayer[event.code as KeyboardCode] || event.key
-    }
+    }, [language, languageConfig.layers.default, languageConfig.layers.shift])
 
     useEffect(() => {
         if (!test.isRunning) return
@@ -289,7 +297,7 @@ const Thanos = () => {
         dispatch,
     ])
 
-    const finalizeTest = (elapsedSeconds: number) => {
+    const finalizeTest = useCallback((elapsedSeconds: number) => {
         dispatch(stopTest())
         socket.emit('presence:free')
         dispatch(clearIncomingMatch())
@@ -323,13 +331,9 @@ const Thanos = () => {
             sessionStorage.setItem('r', JSON.stringify(enc))
             dispatch(setActiveMenu(null))
             redirect('/test-result')
+            return
         }
-        // else {
-        //     redirect('/challenge-result')
 
-        // }
-
-        // 🔴 CHALLENGE FLOW
         socket.emit('match:complete', {
             matchId,
             stats: {
@@ -341,9 +345,8 @@ const Thanos = () => {
         })
 
         redirect('/challenge-result')
-    }
+    }, [challengeActive, dispatch, isLoggedInUser?._id, matchId, selected, socket])
 
-    console.log('isRunning', test.isRunning)
     /* Keyboard handler */
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -388,6 +391,7 @@ const Thanos = () => {
             // ✅ Start test only once
             if (!test.isRunning && !hasStartedRef.current && isTypingKey
             ) {
+                runStartedAtRef.current = Date.now()
                 dispatch(startTest())
                 if (!challengeActive) {
                     axiosInstance.post('/api/test/session', {
@@ -452,16 +456,6 @@ const Thanos = () => {
                 })
                 setCharIndex(0)
 
-                // Handle Custom Mode Index
-                if (customLines.length > 0) {
-                    const nextCustomIndex = customIndex + 1
-                    if (nextCustomIndex >= customLines.length) {
-                        const elapsed = (Date.now() - test.startedAt!) / 1000
-                        finalizeTest(Number(elapsed.toFixed(2)))
-                        return
-                    }
-                    setCustomIndex(nextCustomIndex)
-                }
                 return // Exit after swapping
             }
 
@@ -607,35 +601,22 @@ const Thanos = () => {
                 // })
                 // setCharIndex(0)
 
-                // 🟣 CUSTOM MODE
                 if (customLines.length > 0) {
                     const nextCustomIndex = customIndex + 1
 
-                    // 🛑 CUSTOM TEXT FINISHED
                     if (nextCustomIndex >= customLines.length) {
-                        // dispatch(completeTest())
-                        // dispatch(calculateResult())
-                        // dispatch(stopTest())
-                        // return
-                        const elapsed =
-                            (Date.now() - test.startedAt!) / 1000
+                        const elapsed = Math.max(
+                            (Date.now() - (runStartedAtRef.current || Date.now())) / 1000,
+                            0.01,
+                        )
 
                         finalizeTest(Number(elapsed.toFixed(2)))
                         return
                     }
 
-                    // setIsAnimating(true)
-                    // setOffsetY(-LINE_HEIGHT)
-
-                    setTimeout(() => {
-                        // setLines([
-                        //     customLines[nextCustomIndex],
-                        //     customLines[nextCustomIndex + 1] || '',
-                        // ])
-                        setCustomIndex(nextCustomIndex)
-                        // setOffsetY(0)
-                        // setIsAnimating(false)
-                    }, 1)
+                    setCustomIndex(nextCustomIndex)
+                    setBuffer(buildBuffer(nextCustomIndex))
+                    setCharIndex(0)
 
                     return
                 }
@@ -658,7 +639,22 @@ const Thanos = () => {
 
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [charIndex, buffer, sentenceListPool, test.isRunning])
+    }, [
+        buffer,
+        buildBuffer,
+        buildSentence,
+        challengeActive,
+        charIndex,
+        customIndex,
+        customLines.length,
+        dispatch,
+        finalizeTest,
+        finalizeWordIfNeeded,
+        getTypedValue,
+        getWordRange,
+        socket,
+        test,
+    ])
 
     /* Timer */
     useEffect(() => {
@@ -687,7 +683,7 @@ const Thanos = () => {
         }, 10)
 
         return () => clearInterval(interval)
-    }, [test.isRunning, test.startedAt, test.duration, dispatch])
+    }, [finalizeTest, test.duration, test.isRunning, test.startedAt])
 
     useEffect(() => {
         if (!test.isRunning) {
@@ -696,25 +692,23 @@ const Thanos = () => {
     }, [test.duration, test.isRunning])
 
     useEffect(() => {
+        if (!test.isRunning && test.startedAt === null) {
+            hasStartedRef.current = false
+            runStartedAtRef.current = null
+        }
+    }, [test.isRunning, test.startedAt])
+
+    useEffect(() => {
         if (!customText) return
 
         setCustomIndex(0)
-        // setLines([customLines[0] || '', customLines[1] || ''])
-        // setTypedChars([])
         setCharIndex(0)
-        const l1 = buildSentence()
-        const l2 = buildSentence()
-        const l3 = buildSentence()
-
-        setBuffer([
-            { text: l1, chars: splitLine(l1) },
-            { text: l2, chars: splitLine(l2) },
-            { text: l3 },
-        ])
+        setBuffer(buildBuffer(0))
         hasStartedRef.current = false
-    }, [customText, sentenceListPool, selected.category, selected.content])
+    }, [buildBuffer, customText])
 
     useEffect(() => {
+        if (customText) return
         if (sentenceListPool.length < 2) return
 
         // setLines([
@@ -737,24 +731,19 @@ const Thanos = () => {
         // setIsAnimating(false)
         hasStartedRef.current = false
 
-        const l1 = buildSentence()
-        const l2 = buildSentence()
-        const l3 = buildSentence()
-
-        setBuffer([
-            { text: l1, chars: splitLine(l1) }, // active
-            { text: l2, chars: splitLine(l2) }, // next
-            { text: l3 },                       // hidden buffer
-        ])
-    }, [selected.category, selected.content, selected.difficulty, selected.language])
+        setBuffer(buildBuffer())
+    }, [buildBuffer, customText, sentenceListPool.length])
 
     const handleReset = () => {
         dispatch(resetTest())
 
         hasStartedRef.current = false
+        runStartedAtRef.current = null
         // setTypedChars([])
         setRemainingTime(test.duration)
         setCharIndex(0)
+        setCustomIndex(0)
+        activeWordMistakeRef.current = null
         // setIsAnimating(false)
         // setOffsetY(0)
 
@@ -762,15 +751,7 @@ const Thanos = () => {
         //     generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
         //     generateSentence(sentenceListPool, { maxWords: 10, maxChars: 80, category: selected.category, content: selected.content }),
         // ])
-        const l1 = buildSentence()
-        const l2 = buildSentence()
-        const l3 = buildSentence()
-
-        setBuffer([
-            { text: l1, chars: splitLine(l1) }, // active
-            { text: l2, chars: splitLine(l2) }, // next
-            { text: l3 },                       // hidden buffer
-        ])
+        setBuffer(buildBuffer(0))
     }
     // const measureCanvas = document.createElement('canvas')
     // const ctx = measureCanvas.getContext('2d')!
@@ -789,7 +770,7 @@ const Thanos = () => {
 
         window.addEventListener('beforeunload', handleUnload)
         return () => window.removeEventListener('beforeunload', handleUnload)
-    }, [])
+    }, [socket])
 
     const lineRef = useRef<HTMLDivElement>(null)
 
@@ -825,13 +806,23 @@ const Thanos = () => {
         return count
     }
 
+    const activeLineText = buffer[0]?.text || ''
+
     useEffect(() => {
         const handleResize = () => {
             if (!lineRef.current) return
 
             const width = lineRef.current.clientWidth
+            const fullText = activeLineText
 
-            const fullText = buffer[0].text
+            if (customText) {
+                setBuffer(prev => {
+                    const copy = [...prev]
+                    copy[0] = { ...copy[0], visibleText: fullText, chars: splitLine(fullText) }
+                    return copy
+                })
+                return
+            }
 
             const wordCount = getVisibleWordCount(fullText, width)
 
@@ -854,7 +845,7 @@ const Thanos = () => {
         handleResize()
         window.addEventListener('resize', handleResize)
         return () => window.removeEventListener('resize', handleResize)
-    }, [buffer[0].text])
+    }, [activeLineText, customText])
 
     if (sentenceListPool.length === 0) {
         return (
@@ -872,7 +863,7 @@ const Thanos = () => {
                     <div
                         className="w-full flex flex-col gap-3 max-sm:gap-0 p-1">
                         {/* CURRENT LINE */}
-                        <h1 ref={lineRef} className={`h-10  max-sm:h-8 justify-center flex flex-wrap text-3xl max-sm:text-xl ${language === 'hi' ? languageFontClass : 'font-mono'}`}>
+                        <h1 ref={lineRef} className={`${customText ? 'min-h-10' : 'h-10 max-sm:h-8'} justify-center flex flex-wrap text-3xl max-sm:text-xl ${language === 'hi' ? languageFontClass : 'font-mono'}`}>
                             {/* {typedChars.map((item, index) => {
                                 let color = 'text-gray-500 mb-2'
                                 if (item.status === 'correct') color = 'text-white'
@@ -922,7 +913,14 @@ const Thanos = () => {
                 {
                     !matchStarted && (
                         <Tooltip title="Reload Test" placement='top'>
-                            <FaRedoAlt onClick={handleReset} className="cursor-pointer text-secondary" />
+                            <button
+                                type="button"
+                                aria-label="Reload test"
+                                onClick={handleReset}
+                                className="rounded p-2 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                            >
+                                <FaRedoAlt aria-hidden="true" />
+                            </button>
                         </Tooltip>
                     )
                 }

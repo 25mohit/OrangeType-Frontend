@@ -1,4 +1,4 @@
-import { clearContent, setMenuSelection } from '@/slices/featuresSelectorSlice'
+import { setMenuSelection } from '@/slices/featuresSelectorSlice'
 import { RootState } from '@/store/store'
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -22,8 +22,8 @@ const CategorySection = () => {
   return (
     <div className='flex gap-5'>
       {
-        visibleCategories?.map((category: any) => (
-          <span onClick={() => [dispatch(setMenuSelection({ menu: 'category', value: category.key })), dispatch(clearContent())]} key={category.key} className={`${selected === category.key ? 'text-primary' : 'text-secondary'} text-sm cursor-pointer`}>{category.value}</span>
+        visibleCategories.map((category) => (
+          <button type="button" onClick={() => dispatch(setMenuSelection({ menu: 'category', value: category.key }))} aria-pressed={selected === category.key} key={category.key} className={`${selected === category.key ? 'text-primary' : 'text-secondary'} text-sm cursor-pointer`}>{category.value}</button>
         ))
       }
     </div>

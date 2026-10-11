@@ -1,5 +1,6 @@
-import PageLayout from '@/app/Layout/PageLayout'
+import StaticPageShell from '@/app/components/StaticContent/StaticPageShell'
 import { Metadata } from "next";
+import Link from 'next/link';
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production';
 
@@ -57,40 +58,34 @@ export const metadata: Metadata = {
 
 const AboutUs = () => {
   return (
-    <PageLayout>
-      <div className="w-full flex flex-col gap-15 px-10 max-sm:px-5 xl:px-0 text-white my-16">
-
-        {/* HERO SECTION */}
-        <section className="text-center space-y-6">
-          <h1 className="text-5xl max-sm:text-3xl font-bold leading-tight">
-            About <span className="text-primary">OrangeType</span>
-          </h1>
-          <p className="text-secondary">
-            OrangeType is a modern typing practice platform designed to help you
-            improve speed, accuracy, and confidence — one keystroke at a time.
-          </p>
-        </section>
+    <StaticPageShell
+      title="About OrangeType"
+      eyebrow="Our story"
+      description="A modern typing practice platform designed to improve speed, accuracy, and confidence—one keystroke at a time."
+      wide
+    >
+      <div className="space-y-16 sm:space-y-20">
 
         {/* WHO WE ARE */}
         <section className="grid md:grid-cols-2 gap-10 items-center">
           <div className="space-y-4">
-            <h2 className="text-3xl font-semibold text-gray-300">
+            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               Who We Are
             </h2>
-            <p className="text-gray-400">
+            <p className="font-sans leading-7 text-secondary">
               We are passionate developers and productivity enthusiasts who
               believe that typing is a foundational skill for the digital world.
               Whether you're a student, professional, or creator, faster and
               more accurate typing gives you a real edge.
             </p>
-            <p className="text-gray-400">
+            <p className="font-sans leading-7 text-secondary">
               OrangeType was built with a focus on clean design, meaningful
               analytics, and distraction-free practice.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-gradient-to-br from-[#ff7a18]/10 to-transparent p-8">
-            <ul className="space-y-4 text-primary/80">
+          <div className="static-card p-7 sm:p-8">
+            <ul className="space-y-4 font-sans text-secondary">
               <li>⚡ Performance-focused experience</li>
               <li>🎯 Accuracy-first training</li>
               <li>📊 Insightful progress tracking</li>
@@ -101,10 +96,10 @@ const AboutUs = () => {
 
         {/* OUR MISSION */}
         <section className="text-center space-y-6">
-          <h2 className="text-3xl font-semibold text-gray-300">
+          <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             Our Mission
           </h2>
-          <p className="max-w-4xl mx-auto text-gray-400">
+          <p className="mx-auto max-w-4xl font-sans leading-7 text-secondary">
             Our mission is to make typing practice engaging, measurable, and
             effective. We want to help millions of users build a habit of daily
             practice that leads to real, lasting improvement.
@@ -113,7 +108,7 @@ const AboutUs = () => {
 
         {/* WHY ORANGETYPE */}
         <section className="space-y-10">
-          <h2 className="text-3xl font-semibold text-gray-300 text-center">
+          <h2 className="text-center text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             Why Choose OrangeType?
           </h2>
 
@@ -134,12 +129,12 @@ const AboutUs = () => {
             ].map((item, index) => (
               <div
                 key={index}
-                className="rounded-xl border border-white/10 p-6 bg-white/5 hover:bg-white/10 transition"
+                className="static-card p-6 transition hover:-translate-y-1 hover:border-primary/50"
               >
                 <h3 className="text-xl font-medium text-primary">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-gray-400">
+                <p className="mt-3 font-sans text-sm leading-6 text-secondary">
                   {item.desc}
                 </p>
               </div>
@@ -149,7 +144,7 @@ const AboutUs = () => {
 
         {/* OUR VALUES */}
         <section className="space-y-8">
-          <h2 className="text-3xl font-semibold text-gray-300 text-center">
+          <h2 className="text-center text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             Our Core Values
           </h2>
 
@@ -162,7 +157,7 @@ const AboutUs = () => {
             ].map((value, index) => (
               <div
                 key={index}
-                className="text-center rounded-lg border border-white/10 p-6"
+                className="static-card p-6 text-center"
               >
                 <p className="text-lg text-primary font-medium">
                   {value}
@@ -174,10 +169,10 @@ const AboutUs = () => {
 
         {/* FUTURE ROADMAP */}
         <section className="text-center space-y-6">
-          <h2 className="text-3xl font-semibold text-gray-300">
+          <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             What’s Coming Next
           </h2>
-          <p className="max-w-4xl mx-auto text-gray-400">
+          <p className="mx-auto max-w-4xl font-sans leading-7 text-secondary">
             We’re actively working on advanced analytics, personalized practice
             modes, leaderboards, and competitive challenges to make OrangeType
             even more powerful and fun.
@@ -185,20 +180,20 @@ const AboutUs = () => {
         </section>
 
         {/* CTA */}
-        <section className="text-center space-y-6">
-          <h2 className="text-3xl font-semibold text-gray-300">
+        <section className="static-card space-y-6 px-6 py-10 text-center sm:px-10 sm:py-12">
+          <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
             Start Typing Smarter Today
           </h2>
-          <p className="text-gray-400">
+          <p className="font-sans text-secondary">
             Join OrangeType and turn typing practice into a daily habit.
           </p>
-          <button className="px-8 py-3 rounded-full bg-color-primary text-primary border border-primary cursor-pointer font-semibold hover:opacity-90 transition">
+          <Link href="/" className="inline-flex rounded-lg bg-primary px-7 py-3 font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             Start Practicing
-          </button>
+          </Link>
         </section>
 
       </div>
-    </PageLayout>
+    </StaticPageShell>
   )
 }
 

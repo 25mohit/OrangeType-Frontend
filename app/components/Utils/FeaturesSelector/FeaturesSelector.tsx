@@ -13,7 +13,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 import { Tooltip } from 'antd'
 import { useEffect, useRef } from 'react'
-import { resetDuration } from '@/slices/testSlice'
+import { resetDuration, resetTest } from '@/slices/testSlice'
 import DifficultySection from './sections/DifficultySection'
 import { FaUndoAlt } from 'react-icons/fa'
 import LanguageSection from './sections/LanguageSection'
@@ -49,7 +49,7 @@ const FeaturesSelector = () => {
     { key: 'time', label: `${selected.time ? `T. ${selected.time}` : 'Time'}` },
     {
       key: 'content', label: `${selected.content.length
-        ? `Con. ${selected.content.join(', ')}`
+        ? `Content - ${selected.content.map((item) => item === 'caps' ? 'CAPS' : item[0].toUpperCase() + item.slice(1)).join(', ')}`
         : 'Content'
         }`
     },
@@ -78,19 +78,24 @@ const FeaturesSelector = () => {
   }
 
   return (
-    <div ref={containerRef} className={`bg-surface mb-3 relative w-fit ${activeMenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-xl px-4 max-md:py-2 py-3 transition-opacity z-10 duration-300 ease-in-out ${isRunning ? 'hidden' : ''}`}>
+    <div ref={containerRef} className={`bg-surface mb-3 relative w-fit max-w-full ${activeMenu ? 'rounded-t-lg' : 'rounded-lg'} shadow-xl px-4 max-md:py-2 py-3 transition-opacity z-10 duration-300 ease-in-out ${isRunning ? 'hidden' : ''}`}>
       {/* OPTIONS */}
       <div className=" max-md:max-w-full max-md:overflow-auto flex max-md:gap-1 items-center">
         {options.map((opt, index) => {
           const hasSelection =
             opt.key === 'content'
               ? selected.content.length > 0
+              : opt.key === 'custom'
+                ? Boolean(selected.customText)
               : !!selected[opt.key as keyof typeof selected]
 
           return (
             <div key={opt.key} title={opt.key.toUpperCase()} className='flex items-center'>
               <button
+                type="button"
                 onClick={() => dispatch(setActiveMenu(activeMenu === opt.key ? null : opt.key))}
+                aria-expanded={activeMenu === opt.key}
+                aria-controls={`feature-panel-${opt.key}`}
                 className={`relative flex items-center cursor-pointer gap-1 transition-colors
                 ${hasSelection ? 'text-primary' : 'text-disabled'}
               `}
@@ -108,12 +113,19 @@ const FeaturesSelector = () => {
             </div>
           )
         })}
-        <Tooltip title="Reset" placement='top'>
-          <FaUndoAlt onClick={() => {
-            dispatch(resetAll())
-            dispatch(resetDuration())
-          }} className="cursor-pointer text-secondary ml-3" />
-          {/* <RefreshIcon onClick={() => { dispatch(resetAll()), dispatch(resetDuration()) }} className="cursor-pointer ml-3" /> */}
+        <Tooltip title="Reset settings and test" placement='top'>
+          <button
+            type="button"
+            aria-label="Reset settings and test"
+            onClick={() => {
+              dispatch(resetAll())
+              dispatch(resetDuration())
+              dispatch(resetTest())
+            }}
+            className="ml-3 rounded p-1 text-secondary transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <FaUndoAlt aria-hidden="true" />
+          </button>
         </Tooltip>
       </div>
       {/* CONTENT (AUTO HEIGHT + SMOOTH) */}
@@ -121,6 +133,7 @@ const FeaturesSelector = () => {
         {activeMenu && (
           <motion.div
             key={activeMenu}
+            id={`feature-panel-${activeMenu}`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}

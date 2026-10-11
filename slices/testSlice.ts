@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { ContentFilter, HindiTypingMode, Language } from './featuresSelectorSlice'
 
 export interface Keystroke {
@@ -54,7 +54,6 @@ export interface TestState {
         hindiMode?: HindiTypingMode
         time?: string
         category?: string
-        custom?: string
         difficulty?: string
         content: ContentFilter[]
         customText?: string | null
@@ -101,6 +100,10 @@ const testSlice = createSlice({
             state.correctWords = []
             state.keystrokes = []
             state.totalKeyPresses = 0
+            state.backspaceCount = 0
+            state.rawWPM = 0
+            state.netWPM = 0
+            state.accuracy = 0
         },
         setTestSessionId(state, action: PayloadAction<string | null>) {
             state.testSessionId = action.payload
@@ -140,6 +143,7 @@ const testSlice = createSlice({
             state.backspaceCount = 0
             state.keystrokes = []
             state.correctWords = []
+            state.wrongWords = []
 
         },
         completeTest(state) {

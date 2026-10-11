@@ -1,7 +1,6 @@
 'use client';
 
 import FeaturesSelector from './FeaturesSelector/FeaturesSelector'
-import { useMinBreakpoint } from '@/app/hooks/useScreenSize';
 import { useMounted } from '@/app/hooks/useMounted';
 import MainLoading from '@/app/Layout/MainLoading';
 import Thanos from '../EngineV1/Thanos/Thanos';
@@ -18,7 +17,7 @@ const HomeLayout = () => {
         (state: RootState) => state.challenge.challengeActive
     )
 
-    const { isLoggedInUser, user } = useSelector(
+    const { isLoggedInUser } = useSelector(
         (state: RootState) => state.auth
     );
 
@@ -53,16 +52,15 @@ const HomeLayout = () => {
         ) {
             dispatch(checkSystemHealth());
         }
-    }, [isLoggedInUser]);
+    }, [dispatch, isLoggedInUser]);
 
-    const isMedium = useMinBreakpoint('sm')
     if (!mounted) return <MainLoading />
 
     return (
         <div className="flex h-full w-full items-center justify-center">
             {true ?
                 <div className='flex w-full max-w-[90vw] flex-col items-center p-1'>
-                    {isMedium && !challengeActive && <FeaturesSelector />}
+                    {!challengeActive && <FeaturesSelector />}
                     {challengeActive && <ChallengeStats />}
                     <Thanos />
                 </div> :

@@ -1,17 +1,18 @@
-import PageLayout from '@/app/Layout/PageLayout'
-import React from 'react'
+import StaticPageShell from '@/app/components/StaticContent/StaticPageShell'
 
 const page = () => {
     return (
-        <PageLayout>
-            <main className="py-12 px-10 xl:px-0 max-sm:px-5">
-                <div className="">
-                    <h1 className="text-3xl font-bold text-primary mb-6">
-                        Data Deletion Instructions
-                    </h1>
+        <StaticPageShell
+            title="Data Deletion Instructions"
+            eyebrow="Privacy controls"
+            description="Request deletion of your OrangeType account information and connected authentication data."
+            updated="January 2026"
+            back
+        >
+                <article className="static-prose">
 
                     <p className="mb-4">
-                        At <span className="text-primary font-medium">orangetype.in</span>,
+                        At <span className="static-accent">orangetype.in</span>,
                         we respect your privacy and are committed to protecting your data.
                     </p>
 
@@ -29,13 +30,13 @@ const page = () => {
                         <ol className="list-decimal list-inside space-y-2">
                             <li>
                                 Send an email to{" "}
-                                <span className="text-primary font-medium">
+                                <span className="static-accent">
                                     support@orangetype.in
                                 </span>
                             </li>
                             <li>
                                 Use the subject line:{" "}
-                                <span className="text-primary">
+                                <span className="static-accent">
                                     “Facebook Data Deletion Request”
                                 </span>
                             </li>
@@ -68,7 +69,7 @@ const page = () => {
 
                         <p>
                             Once we receive your request, we will process the data deletion
-                            within <span className="text-primary">7 business days</span>. After
+                            within <span className="static-accent">7 business days</span>. After
                             completion, you will receive a confirmation email.
                         </p>
                     </section>
@@ -85,7 +86,7 @@ const page = () => {
                         <ol className="list-decimal list-inside space-y-2 mt-2">
                             <li>Go to Facebook Settings</li>
                             <li>Select “Apps and Websites”</li>
-                            <li>Find <span className="text-primary">orangetype.in</span></li>
+                            <li>Find <span className="static-accent">orangetype.in</span></li>
                             <li>Click “Remove”</li>
                         </ol>
 
@@ -95,20 +96,16 @@ const page = () => {
                         </p>
                     </section>
 
-                    <footer className="border-t border-gray-700 pt-6 text-sm text-gray-400">
+                    <footer className="static-note">
                         <p>
                             If you have any questions, contact us at{" "}
-                            <span className="text-primary">
+                            <span className="static-accent">
                                 support@orangetype.in
                             </span>
                         </p>
-                        <p className="mt-2">
-                            Last updated: <span className="text-primary">January 2026</span>
-                        </p>
                     </footer>
-                </div>
-            </main>
-        </ PageLayout>
+                </article>
+        </StaticPageShell>
     )
 }
 

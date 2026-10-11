@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { InstagramIcon, LinkedinIcon, XIcon } from '@/app/icons'
-import PageLayout from '@/app/Layout/PageLayout'
+import StaticPageShell from '@/app/components/StaticContent/StaticPageShell'
 import Image from 'next/image'
 import Link from 'next/link'
 import founder from "@/app/assets/founders/mohit_agarwal.png";
@@ -129,21 +129,20 @@ const Teams = () => {
         }}
       />
 
-      <PageLayout>
-        <section className='flex justify-between max-lg:gap-15 max-lg:flex-col max-lg:py-10 max-sm:px-6 px-10 xl:px-0 max-lg:my-0 my-35'>
-          <div className='flex flex-col justify-between max-lg:w-full w-1/2'>
-            <div className="max-lg:flex text-7xl max-md:text-3xl max-md:gap-4 max-lg:gap-10 justify-center">
-              <h2 className='font-bold mb-2'>MEET</h2>
-              <h2 className='font-bold mb-2'>THE</h2>
-              <h2 className='font-bold mb-2'>TEAM</h2>
-            </div>
-            <p className='text-gray-300 max-lg:text-center  max-lg:text-md'>A passionate group of builders, designers, and problem-solvers dedicated to crafting a fast, focused, and delightful typing experience. Every feature is shaped by precision, performance, and a love for continuous improvement.</p>
-          </div>
-          <div className="flex max-md:w-3/4 max-sm:w-full h-105 w-105 gap-4 max-lg:w-1/2  max-lg:mx-auto">
+      <StaticPageShell
+        title="Meet the OrangeType Team"
+        eyebrow="The people behind the product"
+        description="A passionate group of builders, designers, and problem-solvers crafting a fast, focused, and delightful typing experience."
+        wide
+      >
+        <div className="space-y-16 sm:space-y-20">
+        <section>
+          <h2 className="mb-6 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Founders</h2>
+          <div className="grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2">
             {
               founders?.map((founder, index) =>
                 <div key={index}
-                  className="group relative flex-1 overflow-hidden rounded-xl transition-all duration-500 ease-out hover:flex-[1.4]">
+                  className="static-card group relative aspect-[4/5] overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-primary/50">
                   {/* IMAGE */}
                   <Image
                     src={founder.image}
@@ -154,11 +153,11 @@ const Teams = () => {
 
                   {/* OVERLAY */}
                   <div
-                    className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-all duration-500 ease-out bg-gradient-to-t from-black/80 via-black/50 to-transparent p-4 gap-2 flex flex-col">
-                    <h4 className="text-white whitespace-nowrap font-semibold text-sm">
+                    className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-gradient-to-t from-black via-black/80 to-transparent p-5 pt-16">
+                    <h3 className="whitespace-nowrap font-semibold text-white">
                       {founder.name}
-                    </h4>
-                    <p className="text-gray-300 whitespace-nowrap text-xs">
+                    </h3>
+                    <p className="whitespace-nowrap font-sans text-sm text-secondary">
                       {founder.role}
                     </p>
                     <div className='flex items-center gap-3'>
@@ -173,33 +172,14 @@ const Teams = () => {
             }
           </div>
         </section>
-        <section className='text-center mt-10 max-sm:px-6 mb-10'>
-          <h2 className='text-7xl font-bold mb-2 max-md:text-3xl'>OUR CORE TEAM</h2>
-          <p className='text-gray-300 '>Meet the dedicated team behind OrangeType, where passion meets performance. Each member brings unique skills and a shared commitment to delivering exceptional typing experiences.</p>
-          <div
-            className="
-    grid
-    grid-cols-3
-    max-md:grid-cols-2
-    max-sm:grid-cols-1
-    gap-6
-    mt-10 max-md:px-6
-    h-105 max-md:h-180
-  "
-          >
+        <section>
+          <h2 className='mb-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl'>Our Core Team</h2>
+          <p className='max-w-3xl font-sans leading-7 text-secondary'>Meet the dedicated team behind OrangeType, where passion meets performance. Each member brings unique skills and a shared commitment to delivering exceptional typing experiences.</p>
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {coreTeams?.map((team, index) => (
               <div
                 key={index}
-                className="
-        group
-        relative
-        overflow-hidden
-        rounded-xl
-        transition-all
-        duration-500
-        ease-out
-        hover:scale-105
-      "
+                className="static-card group relative aspect-[4/5] overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-primary/50"
               >
                 {/* IMAGE */}
                 <Image
@@ -211,32 +191,17 @@ const Teams = () => {
 
                 {/* OVERLAY */}
                 <div
-                  className="
-          absolute inset-x-0 bottom-0
-          translate-y-full
-          group-hover:translate-y-0
-          transition-all
-          duration-500
-          ease-out
-          bg-gradient-to-t
-          from-black/80
-          via-black/50
-          to-transparent
-          p-4
-          flex
-          flex-col
-          gap-2
-        "
+                  className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-gradient-to-t from-black via-black/80 to-transparent p-5 pt-16"
                 >
-                  <h4 className="text-white font-semibold text-sm truncate">
+                  <h3 className="truncate font-semibold text-white">
                     {team.name}
-                  </h4>
+                  </h3>
 
-                  <p className="text-gray-300 text-xs truncate">
+                  <p className="truncate font-sans text-sm text-secondary">
                     {team.role}
                   </p>
 
-                  <div className="flex items-center justify-center gap-3">
+                  <div className="flex items-center gap-3">
                     {team.linkedin && (
                       <Link target="_blank" rel="noopener noreferrer" href={team.linkedin}>
                         <LinkedinIcon />
@@ -249,7 +214,8 @@ const Teams = () => {
           </div>
 
         </section>
-      </PageLayout>
+        </div>
+      </StaticPageShell>
     </>
   )
 }

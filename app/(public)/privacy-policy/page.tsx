@@ -1,7 +1,6 @@
-import PageLayout from '@/app/Layout/PageLayout'
 import React from 'react'
 import { Metadata } from "next";
-import BackButton from '@/app/components/Utils/BackButton';
+import StaticPageShell from '@/app/components/StaticContent/StaticPageShell';
 
 const isP = process.env.NEXT_PUBLIC_ENV === 'production'
 
@@ -50,22 +49,18 @@ export const metadata: Metadata = {
 
 const PrivacyPolicy = () => {
     return (
-        <PageLayout>
-            <section className="py-12 px-10 xl:px-0 max-sm:px-5 text-white">
-                {/* Title */}
-                <div className='flex gap-2 items-center mb-2'>
-                    <BackButton />
-                    <h1 className="text-3xl md:text-4xl font-bold text-primary">
-                        Privacy Policy
-                    </h1>
-                </div>
-                <p className="text-sm text-disabled mb-8">
-                    Last updated: December 2025
-                </p>
+        <StaticPageShell
+            title="Privacy Policy"
+            eyebrow="Legal"
+            description="How OrangeType collects, uses, stores, and protects information when you use our platform."
+            updated="December 2025"
+            back
+        >
+            <article className="static-prose">
 
                 {/* Intro */}
                 <p className="mb-6 text-base leading-relaxed">
-                    At <span className="text-primary font-medium">OrangeType</span>, your
+                    At <span className="static-accent">OrangeType</span>, your
                     privacy is extremely important to us. This Privacy Policy explains how
                     we collect, use, store, and protect your information when you use our
                     typing practice platform, website, and related services.
@@ -215,18 +210,18 @@ const PrivacyPolicy = () => {
                     If you have any questions or concerns about this Privacy Policy or how
                     your data is handled, please contact us at:
                     <br />
-                    <span className="text-primary font-medium">
-                        support@orangetype.com
+                    <span className="static-accent">
+                        support@orangetype.in
                     </span>
                 </p>
 
                 {/* Footer Note */}
-                <p className="mt-12 text-sm text-disabled">
+                <p className="static-note">
                     By using OrangeType, you acknowledge that you have read and understood
                     this Privacy Policy and agree to its terms.
                 </p>
-            </section>
-        </PageLayout>
+            </article>
+        </StaticPageShell>
     )
 }
 

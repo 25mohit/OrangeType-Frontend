@@ -6,7 +6,7 @@ import TypingChart from "./typing-chart";
 
 export default function TypingSpeedClient() {
     return (
-        <section className="flex flex-col gap-8">
+        <section className="my-14 flex flex-col gap-8 sm:my-16">
             {/* FEATURES */}
             <div className="grid md:grid-cols-3 gap-6">
                 <Feature
@@ -36,7 +36,7 @@ export default function TypingSpeedClient() {
             >
                 <a
                     href="/"
-                    className="inline-block bg-orange-600 hover:bg-orange-700 text-white px-8 text-md max-sm:text-sm py-3 rounded-xl"
+                    className="inline-block rounded-lg bg-primary px-8 py-3 font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-sm:text-sm"
                 >
                     Start Free Typing Test
                 </a>
@@ -55,10 +55,10 @@ function Feature({
     desc: string;
 }) {
     return (
-        <div className="bg-[#121212] border border-gray-800 rounded-xl p-6">
-            <div className="text-orange-500 text-2xl mb-3">{icon}</div>
+        <div className="static-card p-6">
+            <div className="mb-3 text-2xl text-primary">{icon}</div>
             <h3 className="text-white font-semibold mb-2">{title}</h3>
-            <p className="text-sm text-gray-400">{desc}</p>
+            <p className="font-sans text-sm leading-6 text-secondary">{desc}</p>
         </div>
     );
 }

@@ -65,9 +65,9 @@ export default function TypingChart() {
     };
 
     return (
-        <div className="bg-[#121212] border border-gray-800 rounded-xl p-6">
+        <div className="static-card p-4 sm:p-6">
             <Line data={data} options={options} />
-            <p className="text-sm text-gray-500 mt-4">
+            <p className="mt-4 font-sans text-sm text-tertiary">
                 Example progress visualization based on consistent typing practice.
             </p>
         </div>

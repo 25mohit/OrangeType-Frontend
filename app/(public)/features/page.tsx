@@ -3,7 +3,7 @@ import ClutchFinish from "@/app/(protected)/user/profile/component/Achivements/I
 import DailyTypist from "@/app/(protected)/user/profile/component/Achivements/Icons/DailyTypist";
 import SpeedStarter from "@/app/(protected)/user/profile/component/Achivements/Icons/SpeedStarter";
 import StreakMaster from "@/app/(protected)/user/profile/component/Achivements/Icons/StreakMaster";
-import PageLayout from "@/app/Layout/PageLayout";
+import StaticPageShell from "@/app/components/StaticContent/StaticPageShell";
 import { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -97,36 +97,29 @@ const FEATURES = [
 
 export default function FeaturesPage() {
     return (
-        <PageLayout>
-            <main className={`w-full flex flex-col gap-15 px-10 max-sm:px-5 xl:px-0 text-white my-16`}>
-
-                {/* HERO */}
-                <section className={`text-center  space-y-4`}>
-                    <h1 className="text-5xl max-sm:text-3xl font-bold leading-tight">
-                        Powerful Features Built for Typing Improvement
-                    </h1>
-                    <p className="text-secondary">
-                        OrangeType is more than a typing test. It’s a complete typing
-                        practice platform designed to improve speed, accuracy, and
-                        consistency through analytics, social features, and smart tracking.
-                    </p>
-                </section>
+        <StaticPageShell
+            title="Powerful Features Built for Typing Improvement"
+            eyebrow="Platform features"
+            description="More than a typing test: real-time feedback, meaningful analytics, social competition, and smart progress tracking in one focused platform."
+            wide
+        >
+            <div className="space-y-16 sm:space-y-20">
 
                 {/* FEATURE GRID */}
                 <section className={`grid sm:grid-cols-2 lg:grid-cols-3 gap-6 `}>
                     {FEATURES.map((f, i) => (
                         <div
                             key={i}
-                            className="border border-gray-800 rounded-xl p-6 bg-[#15151A] hover:border-primary transition"
+                            className="static-card p-6 transition hover:-translate-y-1 hover:border-primary/50"
                         >
                             <div className="text-primary text-2xl mb-3">{f.icon}</div>
-                            <h3 className="text-lg font-semibold mb-2">{f.title}</h3>
-                            <p className="text-secondary text-sm">{f.desc}</p>
+                            <h2 className="mb-2 text-lg font-semibold text-white">{f.title}</h2>
+                            <p className="font-sans text-sm leading-6 text-secondary">{f.desc}</p>
                         </div>
                     ))}
                 </section>
 
-                <section className={``}>
+                <section className="static-prose">
                     <h2 className="text-xl font-semibold text-white mb-4">
                         About Achievements
                     </h2>
@@ -154,13 +147,13 @@ export default function FeaturesPage() {
                     </div>
                 </section>
 
-                <section className={``}>
-                    <h3 className="text-lg font-semibold text-primary mb-4">
+                <section>
+                    <h2 className="mb-5 text-2xl font-semibold tracking-tight text-white">
                         Types of Achievements
-                    </h3>
+                    </h2>
 
-                    <ul className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-gray-400">
-                        <li className="border border-gray-800 rounded-xl p-6 bg-[#15151A] hover:border-primary transition">
+                    <ul className="grid gap-4 font-sans text-secondary sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                        <li className="static-card p-6 transition hover:border-primary/50">
                             <SpeedStarter className="w-12 h-12 mb-2" />
                             <p className="text-white font-medium mb-1">Speed Milestones</p>
                             <p className="text-sm">
@@ -168,7 +161,7 @@ export default function FeaturesPage() {
                             </p>
                         </li>
 
-                        <li className="border border-gray-800 rounded-xl p-6 bg-[#15151A] hover:border-primary transition">
+                        <li className="static-card p-6 transition hover:border-primary/50">
                             <AccuracyImprover className="w-12 h-12 mb-2" />
                             <p className="text-white font-medium mb-1">Accuracy Achievements</p>
                             <p className="text-sm">
@@ -176,7 +169,7 @@ export default function FeaturesPage() {
                             </p>
                         </li>
 
-                        <li className="border border-gray-800 rounded-xl p-6 bg-[#15151A] hover:border-primary transition">
+                        <li className="static-card p-6 transition hover:border-primary/50">
                             <StreakMaster className="w-12 h-12 mb-2" />
                             <p className="text-white font-medium mb-1">Consistency Badges</p>
                             <p className="text-sm">
@@ -184,7 +177,7 @@ export default function FeaturesPage() {
                             </p>
                         </li>
 
-                        <li className="border border-gray-800 rounded-xl p-6 bg-[#15151A] hover:border-primary transition">
+                        <li className="static-card p-6 transition hover:border-primary/50">
                             <ClutchFinish className="w-12 h-12 mb-2" />
                             <p className="text-white font-medium mb-1">Challenge Achievements</p>
                             <p className="text-sm">
@@ -192,7 +185,7 @@ export default function FeaturesPage() {
                             </p>
                         </li>
 
-                        <li className="border border-gray-800 rounded-xl p-6 bg-[#15151A] hover:border-primary transition">
+                        <li className="static-card p-6 transition hover:border-primary/50">
                             <DailyTypist className="w-12 h-12 mb-2" />
                             <p className="text-white font-medium mb-1">Progress-Based Rewards</p>
                             <p className="text-sm">
@@ -209,7 +202,7 @@ export default function FeaturesPage() {
                     </p>
                 </section>
 
-                <section className={` space-y-6`}>
+                <section className="static-prose">
                     <h2 className="text-3xl font-semibold text-primary">
                         A Complete Typing Practice Ecosystem
                     </h2>
@@ -228,7 +221,7 @@ export default function FeaturesPage() {
                     </p>
                 </section>
 
-                <section className={` space-y-6`}>
+                <section className="static-prose">
                     <h2 className="text-2xl font-semibold text-primary">
                         Real-Time Analytics & Performance Tracking
                     </h2>
@@ -247,7 +240,7 @@ export default function FeaturesPage() {
                     </p>
                 </section>
 
-                <section className={` space-y-6`}>
+                <section className="static-prose">
                     <h2 className="text-2xl font-semibold text-primary">
                         Social & Competitive Typing Features
                     </h2>
@@ -265,7 +258,7 @@ export default function FeaturesPage() {
                     </p>
                 </section>
 
-                <section className={` space-y-6`}>
+                <section className="static-prose">
                     <h2 className="text-2xl font-semibold text-primary">
                         Accuracy-First Typing Improvement
                     </h2>
@@ -283,7 +276,7 @@ export default function FeaturesPage() {
                     </p>
                 </section>
 
-                <section className={` space-y-4`}>
+                <section className="static-prose static-card p-6 sm:p-8">
                     <p className="text-secondary">
                         Want to experience these features in action? Try the{" "}
                         <Link
@@ -298,7 +291,7 @@ export default function FeaturesPage() {
 
 
                 {/* SEO CONTENT */}
-                <section className={` space-y-12`}>
+                <section className="static-prose">
                     <SeoBlock
                         title="Why OrangeType Is Different from Basic Typing Tests"
                         text="Unlike basic typing speed tests that only show final WPM, OrangeType focuses on accuracy, consistency, and long-term improvement. With real-time feedback, progress analytics, and social comparison, users can understand their typing habits and improve efficiently."
@@ -311,7 +304,7 @@ export default function FeaturesPage() {
                 </section>
 
                 {/* CTA */}
-                <section className="text-center ">
+                <section className="static-card p-8 text-center sm:p-10">
                     <Link
                         href="/"
                         className="inline-block bg-primary hover:bg-primary/90 text-white px-10 max-sm:px-4 py-4 max-sm:py-2 rounded-xl max-sm:rounded-lg max-sm:text-sm font-medium"
@@ -320,16 +313,16 @@ export default function FeaturesPage() {
                     </Link>
                 </section>
 
-            </main>
-        </PageLayout>
+            </div>
+        </StaticPageShell>
     );
 }
 
 function SeoBlock({ title, text }: { title: string; text: string }) {
     return (
-        <div className="space-y-3">
-            <h2 className="text-2xl font-semibold text-primary">{title}</h2>
-            <p className="text-secondary">{text}</p>
+        <div>
+            <h2>{title}</h2>
+            <p>{text}</p>
         </div>
     );
 }
