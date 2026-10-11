@@ -16,6 +16,7 @@ import { AppDispatch, RootState } from '@/store/store'
 import { showNotification } from '@/slices/notificationSlice'
 import axiosInstance from '@/lib/axios'
 import { checkLoginStatus, LoginStatus } from '@/lib/function'
+import { getStoredUser } from '@/lib/authStorage'
 
 const sortByOptions = [
   { label: 'Newest', value: 'newest' },
@@ -240,6 +241,14 @@ const UsersFeedUI = () => {
   }
 
   useEffect(() => {
+    // Browsing the directory is public. Only validate a server session when
+    // this browser already has the non-sensitive user marker created at login.
+    // This avoids noisy /me and /refresh 401s for anonymous visitors.
+    if (!getStoredUser()) {
+      setIsLoggedIn({ user: null, isLoggedIn: false })
+      return
+    }
+
     const checkLogin = async () => {
       const loginStatus = await checkLoginStatus()
       setIsLoggedIn(loginStatus || { user: null, isLoggedIn: false })

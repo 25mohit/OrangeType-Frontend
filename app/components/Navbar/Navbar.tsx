@@ -9,6 +9,7 @@ import { logout, setAuthFromStorage } from "@/slices/authSlice";
 import { showNotification } from "@/slices/notificationSlice";
 import { useRouter } from "next/navigation";
 import { checkLoginStatus } from "@/lib/function";
+import { getStoredUser } from "@/lib/authStorage";
 import { BellIcon, OrangeTypeLogo } from "@/app/icons";
 import NotificationPanel from "./components/NotificationPanel";
 import { getNotification } from "@/slices/notificationAuth";
@@ -34,6 +35,13 @@ export default function Navbar() {
   useEffect(() => {
     let active = true
     if (isLoggedIn) return
+
+    // Public pages do not need to probe protected auth endpoints for guests.
+    // OAuth completion still performs its explicit session check on /login.
+    if (!getStoredUser()) {
+      setIsLoggedIn(false)
+      return
+    }
 
     const checkAuth = async () => {
       const data = await checkLoginStatus()
