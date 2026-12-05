@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
-import { ContentFilter, HindiTypingMode, Language } from './featuresSelectorSlice'
+import type { ContentFilter, HindiTypingMode, Language } from './featuresSelectorSlice'
 
 export interface Keystroke {
     key: string
@@ -87,8 +87,8 @@ const testSlice = createSlice({
     name: 'test',
     initialState,
     reducers: {
-        startTest(state) {
-            state.startedAt = Date.now()
+        startTest(state, action: PayloadAction<number | undefined>) {
+            state.startedAt = action.payload ?? Date.now()
             // state.duration = 30
             state.isRunning = true
             state.isCompleted = false

@@ -87,12 +87,14 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const nonce = (await headers()).get('x-nonce') || undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get('x-nonce') || undefined;
+  const analyticsEnabled = isP && requestHeaders.get('x-analytics-enabled') === '1';
 
   return (
     <html lang="en">
       {/* GTM Script - Load only this for Google Tracking */}
-      {isP && <>
+      {analyticsEnabled && <>
         <Script
           id="gtm-script"
           nonce={nonce}

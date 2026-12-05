@@ -161,7 +161,7 @@ export const resetPassword = createAsyncThunk(
     "auth/reset-password",
     async ({ token, password }: { token: string, password: string }, thunkAPI) => {
         try {
-            const res = await axiosInstance.post(`/api/auth/reset-password/${token}`, { password });
+            const res = await axiosInstance.post('/api/auth/reset-password', { token, password });
             return await decryptData(res.data);
         } catch (error: any) {
             const dec = await decryptData(error.response?.data);

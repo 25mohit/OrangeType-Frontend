@@ -19,7 +19,7 @@ import {
 } from '@/slices/testSlice'
 import { Tooltip } from 'antd'
 import { encryptData } from '@/lib/encryption.server'
-import { redirect } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { generateSentence } from './utils/generateSentence'
 import { saveTestResult } from '@/slices/testThunk'
 import { getWords } from './snaps/words/getWords'
@@ -27,10 +27,10 @@ import { Difficulty, Language } from './snaps/words/languages/en/easy'
 import { setActiveMenu } from '@/slices/featuresSelectorSlice'
 import { FaRedoAlt } from 'react-icons/fa'
 import { getSocket } from '@/lib/socket'
-import { addTimelinePoint } from '@/slices/challengeResultSlice'
-import { clearIncomingMatch, stopRunningChallenge } from '@/slices/challengeSlice'
+import { resetMatch } from '@/slices/challengeSlice'
 import { KEYBOARD_ROWS, LANGUAGE_CONFIGS, type KeyboardCode } from '@/app/(public)/practice/component/language-configs'
 import axiosInstance from '@/lib/axios'
+import { startCountdown } from './utils/countdown'
 import { buildCustomLines } from './utils/customText'
 
 interface TypedChar {
@@ -57,12 +57,15 @@ const KEYBOARD_CODES = new Set<KeyboardCode>(KEYBOARD_ROWS.flat())
 
 const Thanos = () => {
 
+    const router = useRouter()
+    const [submissionError, setSubmissionError] = useState('')
+    const submitting = useRef(false)
     const dispatch = useDispatch<AppDispatch>()
     const hasStartedRef = useRef(false)
     const runStartedAtRef = useRef<number | null>(null)
 
     const test = useSelector((state: RootState) => state.test)
-    const { challengeActive, matchId, matchStarted } = useSelector(
+    const { challengeActive, matchId, matchStarted, lines: challengeLines } = useSelector(
         (state: RootState) => state.challenge
     )
     const { isLoggedInUser } = useSelector(
@@ -92,18 +95,10 @@ const Thanos = () => {
                     netWPM: Number(netWPM.toFixed(2)),
                 },
             })
-
-            // 👇 ADD THIS
-            dispatch(addTimelinePoint({
-                time: Date.now(),
-                userId: isLoggedInUser?._id, // from auth
-                netWPM,
-                accuracy,
-            }))
         }, 300) // ✅ throttle
 
         return () => clearInterval(interval)
-    }, [challengeActive, dispatch, isLoggedInUser?._id, matchId, matchStarted, socket])
+    }, [challengeActive, matchId, matchStarted, socket])
 
     const testRef = useRef(test)
 
@@ -135,8 +130,8 @@ const Thanos = () => {
     )
 
     const customLines = useMemo(
-        () => buildCustomLines(customText || '', maxCharsPerLine),
-        [customText, maxCharsPerLine]
+        () => challengeLines.length ? challengeLines : buildCustomLines(customText || '', maxCharsPerLine),
+        [challengeLines, customText, maxCharsPerLine]
     )
 
     const buildSentence = useCallback(() =>
@@ -149,7 +144,7 @@ const Thanos = () => {
 
     const buildBuffer = useCallback((customStartIndex = 0): LineBuffer[] => {
         const getLine = (offset: number) => customLines.length > 0
-            ? customLines[customStartIndex + offset] || ''
+            ? customLines[challengeLines.length ? (customStartIndex + offset) % customLines.length : customStartIndex + offset] || ''
             : buildSentence()
 
         const first = getLine(0)
@@ -161,7 +156,7 @@ const Thanos = () => {
             { text: second, chars: splitLine(second) },
             { text: third },
         ]
-    }, [buildSentence, customLines])
+    }, [buildSentence, customLines, challengeLines.length])
 
     const getRenderableChars = (chars: TypedChar[]) => {
         if (language !== 'hi') {
@@ -300,8 +295,6 @@ const Thanos = () => {
     const finalizeTest = useCallback((elapsedSeconds: number) => {
         dispatch(stopTest())
         socket.emit('presence:free')
-        dispatch(clearIncomingMatch())
-        dispatch(stopRunningChallenge())
 
         dispatch(completeTest())
 
@@ -330,22 +323,25 @@ const Thanos = () => {
             const enc = encryptData(latestTest as any)
             sessionStorage.setItem('r', JSON.stringify(enc))
             dispatch(setActiveMenu(null))
-            redirect('/test-result')
+            router.push('/test-result')
             return
         }
 
-        socket.emit('match:complete', {
-            matchId,
-            stats: {
-                netWPM: testRef.current.netWPM,
-                accuracy: testRef.current.accuracy,
-                correctChars: testRef.current.correctChars,
-                wrongChars: testRef.current.wrongChars,
-            },
+        if (!matchId || submitting.current) return
+        submitting.current = true
+        setSubmissionError('')
+        const typed = testRef.current.keystrokes.map(stroke =>
+            stroke.type === 'backspace' ? '\b' : stroke.key
+        ).join('')
+        socket.timeout(8000).emit('match:complete', { matchId, typed }, (error: Error | null, reply?: { ok: boolean; message?: string }) => {
+            if (error || !reply?.ok) {
+                submitting.current = false
+                setSubmissionError(reply?.message || 'Your score could not be confirmed.')
+                return
+            }
+            router.push(`/challenge-result?match=${matchId}`)
         })
-
-        redirect('/challenge-result')
-    }, [challengeActive, dispatch, isLoggedInUser?._id, matchId, selected, socket])
+    }, [challengeActive, dispatch, isLoggedInUser?._id, matchId, router, selected, socket])
 
     /* Keyboard handler */
     useEffect(() => {
@@ -360,20 +356,20 @@ const Thanos = () => {
             ) {
                 return
             }
+            if (challengeActive && (!matchStarted || !test.isRunning)) return
+            if (challengeActive && test.startedAt && Date.now() >= test.startedAt + test.duration * 1000) return
             // ⛔ Stop test on ESC if already started
             if (e.key === 'Escape' && test.isRunning) {
                 dispatch(calculateResult())
                 dispatch(stopTest())
-                dispatch(clearIncomingMatch())
-                dispatch(stopRunningChallenge())
+                dispatch(resetMatch())
 
                 hasStartedRef.current = true // prevent auto-restart
 
-                if (test && Object.keys(test).length > 0) {
+                if (!challengeActive) {
                     dispatch(saveTestResult({ ...test, isCompleted: false }))
                 }
                 socket.emit('presence:free')
-                socket.disconnect()
                 return
             }
 
@@ -389,20 +385,18 @@ const Thanos = () => {
                 !e.altKey
 
             // ✅ Start test only once
-            if (!test.isRunning && !hasStartedRef.current && isTypingKey
+            if (!challengeActive && !test.isRunning && !hasStartedRef.current && isTypingKey
             ) {
                 runStartedAtRef.current = Date.now()
                 dispatch(startTest())
-                if (!challengeActive) {
-                    axiosInstance.post('/api/test/session', {
-                        mode: 'time',
-                        duration: test.duration,
-                    }).then((response) => {
-                        dispatch(setTestSessionId(response.data.testSessionId))
-                    }).catch(() => {
-                        dispatch(setTestSessionId(null))
-                    })
-                }
+                axiosInstance.post('/api/test/session', {
+                    mode: 'time',
+                    duration: test.duration,
+                }).then((response) => {
+                    dispatch(setTestSessionId(response.data.testSessionId))
+                }).catch(() => {
+                    dispatch(setTestSessionId(null))
+                })
                 socket.emit('presence:busy')
 
                 sessionStorage.removeItem('r')
@@ -602,7 +596,7 @@ const Thanos = () => {
                 // setCharIndex(0)
 
                 if (customLines.length > 0) {
-                    const nextCustomIndex = customIndex + 1
+                    const nextCustomIndex = challengeActive ? (customIndex + 1) % customLines.length : customIndex + 1
 
                     if (nextCustomIndex >= customLines.length) {
                         const elapsed = Math.max(
@@ -644,6 +638,7 @@ const Thanos = () => {
         buildBuffer,
         buildSentence,
         challengeActive,
+        matchStarted,
         charIndex,
         customIndex,
         customLines.length,
@@ -659,37 +654,13 @@ const Thanos = () => {
     /* Timer */
     useEffect(() => {
         if (!test.isRunning || !test.startedAt) return
-        const startedAt = test.startedAt // 👈 capture once
-
-        const interval = setInterval(() => {
-            const elapsed = (Date.now() - startedAt) / 1000
-            const remaining = Math.max(test.duration - elapsed, 0)
-
-            setRemainingTime(remaining)
-
-            if (remaining <= 0) {
-                // dispatch(completeTest())
-                // dispatch(calculateResult())
-
-                // dispatch(stopTest())
-                // const latestTest = testRef.current // ✅ ALWAYS LATEST
-
-                // const enc = encryptData(latestTest as any)
-                // sessionStorage.setItem('r', JSON.stringify(enc))
-                // redirect('/test-result')
-                finalizeTest(test.duration)
-
-            }
-        }, 10)
-
-        return () => clearInterval(interval)
+        const endsAt = test.startedAt + test.duration * 1000
+        return startCountdown(endsAt, setRemainingTime, () => finalizeTest(test.duration))
     }, [finalizeTest, test.duration, test.isRunning, test.startedAt])
 
     useEffect(() => {
-        if (!test.isRunning) {
-            setRemainingTime(test.duration)
-        }
-    }, [test.duration, test.isRunning])
+        if (!test.isRunning && !test.isCompleted) setRemainingTime(test.duration)
+    }, [test.duration, test.isRunning, test.isCompleted])
 
     useEffect(() => {
         if (!test.isRunning && test.startedAt === null) {
@@ -762,15 +733,7 @@ const Thanos = () => {
     useEffect(() => {
         canvasRef.current = document.createElement('canvas')
         ctxRef.current = canvasRef.current.getContext('2d')
-
-        const handleUnload = () => {
-            socket.emit('presence:free')
-            socket.disconnect()
-        }
-
-        window.addEventListener('beforeunload', handleUnload)
-        return () => window.removeEventListener('beforeunload', handleUnload)
-    }, [socket])
+    }, [])
 
     const lineRef = useRef<HTMLDivElement>(null)
 
@@ -815,6 +778,7 @@ const Thanos = () => {
             const width = lineRef.current.clientWidth
             const fullText = activeLineText
 
+            if (challengeLines.length) return
             if (customText) {
                 setBuffer(prev => {
                     const copy = [...prev]
@@ -845,7 +809,14 @@ const Thanos = () => {
         handleResize()
         window.addEventListener('resize', handleResize)
         return () => window.removeEventListener('resize', handleResize)
-    }, [activeLineText, customText])
+    }, [activeLineText, challengeLines.length, customText])
+
+    if (challengeActive && test.isCompleted) {
+        return <div role="status" className="my-10 text-center">
+            <p>{submissionError || 'Submitting your challenge score…'}</p>
+            {submissionError && <button className="mt-3 text-primary" onClick={() => finalizeTest(test.duration)}>Retry submission</button>}
+        </div>
+    }
 
     if (sentenceListPool.length === 0) {
         return (
@@ -911,7 +882,7 @@ const Thanos = () => {
                     </div>
                 </div>
                 {
-                    !matchStarted && (
+                    !challengeActive && (
                         <Tooltip title="Reload Test" placement='top'>
                             <button
                                 type="button"

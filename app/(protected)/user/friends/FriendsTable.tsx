@@ -55,6 +55,7 @@ const FriendsTable = () => {
         (state: RootState) => state.friends
     );
     const { challengeSelectionData, incomingMatch, challengeActive, challengeRequestActive } = useSelector((state: RootState) => state.challenge)
+    const language = useSelector((state: RootState) => state.features.selected.language)
     const disableChallenges = challengeRequestActive || !!incomingMatch || challengeActive
 
     useEffect(() => {
@@ -99,6 +100,7 @@ const FriendsTable = () => {
             {
                 toUserId: dt.id,
                 selectOptions: {
+                    language,
                     time,
                     difficulty,
                     category

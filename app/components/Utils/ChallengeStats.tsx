@@ -1,49 +1,29 @@
-import { startMatch } from '@/slices/challengeSlice'
 import { getFriendProfile } from '@/slices/friendsSlice'
-import { startTest } from '@/slices/testSlice'
 import { AppDispatch, RootState } from '@/store/store'
 import { message } from 'antd'
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
 const ChallengeStats = () => {
-    const [messageApi, contextHolder] = message.useMessage();
 
-    const { countdown, matchStarted, challengeActive, matchId, incomingMatch, playerJoined } = useSelector(
+
+    const { playerJoined } = useSelector(
         (state: RootState) => state.challenge
     )
 
-    const { userId, words, accuracy, netWPM, users } = useSelector((state: RootState) => state.opponent)
+    const { userId, accuracy, netWPM, users } = useSelector((state: RootState) => state.opponent)
     
-    const success = () => {
-        messageApi.open({
-            type: 'success',
-            content: 'Match started',
-        });
-    };
     const dispatch = useDispatch<AppDispatch>()
 
-    const { friendProfile, isFriendProfileLoading, friendProfileError } = useSelector((state: RootState) => state.friends)
+    const viewerId = useSelector((state: RootState) => state.auth.isLoggedInUser?._id)
+    const opponentId = playerJoined?.fronPlayerId === viewerId ? playerJoined?.toPlayerId : playerJoined?.fronPlayerId
+    const { friendProfile } = useSelector((state: RootState) => state.friends)
     const { isRunning } = useSelector((state: RootState) => state.test)
     const isTest = process.env.NEXT_PUBLIC_ENV === 'test'
 
     useEffect(() => {
-        if (!friendProfile) {
-
-            if (incomingMatch) {
-                dispatch(getFriendProfile({ friendId: incomingMatch }))
-            } else {
-                dispatch(getFriendProfile({ friendId: playerJoined?.fronPlayerId }))
-            }
-        }
-    }, [incomingMatch, friendProfile])
-
-    useEffect(() => {
-        if (countdown === 0) {
-            success()
-            dispatch(startTest())
-        }
-    }, [countdown])
+        if (opponentId && viewerId) dispatch(getFriendProfile({ friendId: opponentId }))
+    }, [opponentId, viewerId, dispatch])
 
     useEffect(() => {
         if(userId && Object.keys(users).length > 0 && !users[userId as string]) {
@@ -53,7 +33,6 @@ const ChallengeStats = () => {
 
     return (
         <>
-            {contextHolder}
             <div className={`text-white flex w-fit mx-auto items-center gap-7 text-sm border border-white/10 rounded-lg py-4 px-6 bg-gray-800/20 shadow-lg ${isRunning && !isTest ? 'opacity-40' : 'opacity-100'}`}>
                 {/* <p className={`text-white w-fit px-2 shadow-xl py-0.5 rounded-md text-sm ${matchStarted ? 'bg-success' : 'bg-error'}`}>{matchStarted ? 'Started' : 'Not Started'}</p> */}
                 <div className='flex items-center gap-2' title={`Opponent Available Status`}>

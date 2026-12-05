@@ -11,6 +11,7 @@ import { checkSystemHealth } from '@/slices/systemServices';
 import ChallengeStats from './ChallengeStats';
 
 const HomeLayout = () => {
+    const matchId = useSelector((state: RootState) => state.challenge.matchId)
     const mounted = useMounted()
     const dispatch = useDispatch<AppDispatch>();
     const challengeActive = useSelector(
@@ -62,7 +63,7 @@ const HomeLayout = () => {
                 <div className='flex w-full max-w-[90vw] flex-col items-center p-1'>
                     {!challengeActive && <FeaturesSelector />}
                     {challengeActive && <ChallengeStats />}
-                    <Thanos />
+                    <Thanos key={matchId || 'practice'} />
                 </div> :
                 <div className='text-disabled flex flex-col text-sm gap-2 h-full items-center justify-center text-center px-10'>
                     <p>Typing practice is not supported on small screens at the moment.</p>

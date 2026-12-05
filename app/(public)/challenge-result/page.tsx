@@ -1,141 +1,113 @@
 'use client'
 
+import { Suspense, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { useDispatch, useSelector } from 'react-redux'
 import PageLayout from '@/app/Layout/PageLayout'
-import React, { useEffect, useState } from 'react'
+import axiosInstance from '@/lib/axios'
+import { resetMatch } from '@/slices/challengeSlice'
+import { resetTest } from '@/slices/testSlice'
+import { setMatchResult, type ChallengeResult, type PlayerStats } from '@/slices/challengeResultSlice'
+import type { RootState } from '@/store/store'
 import DataChart from './components/DataChart'
-import { useSelector } from 'react-redux'
-import { RootState } from '@/store/store'
-import { TimelinePoint } from '@/slices/challengeResultSlice'
+import axios from 'axios'
 
-interface Result {
-    owner: any
-    opponent: any
-    timeline: TimelinePoint[]
+function PlayerScore({ label, score, duration }: { label: string; score: PlayerStats; duration: string }) {
+    const metrics = [
+        ['WPM', score.netWPM], ['Accuracy', `${score.accuracy}%`], ['Time', duration],
+        ['Correct chars', score.correctChars], ['Wrong chars', score.wrongChars],
+    ]
+    return <section className="flex-1">
+        <h2 className="mb-3 text-lg">{label}</h2>
+        <dl className="flex flex-wrap justify-between gap-3">
+            {metrics.map(([name, value]) => <div key={name} className="text-center">
+                <dt className="text-secondary text-sm">{name}</dt>
+                <dd className="text-primary text-2xl font-bold">{value}</dd>
+            </div>)}
+        </dl>
+    </section>
 }
 
-const ChallengeResultPage = () => {
+type Lookup = { status: 'pending' | 'expired' } | { status: 'completed'; viewerId: string; result: ChallengeResult }
 
-    const [result, setResult] = useState<Result>({ owner: null, opponent: null, timeline: [] })
-
-    const { players, timeline, winnerId, finalized, matchId, selection } = useSelector((state: RootState) => state.challengeResult)
-    const { isLoggedInUser } = useSelector(
-        (state: RootState) => state.auth
-    );
+function MatchResult({ matchId }: { matchId: string }) {
+    const dispatch = useDispatch()
+    const saved = useSelector((s: RootState) => s.challengeResult)
+    const activeId = useSelector((s: RootState) => s.challenge.matchId)
+    const signedInId = useSelector((s: RootState) => s.auth.isLoggedInUser?._id)
+    const [verifiedId, setVerifiedId] = useState('')
+    const [status, setStatus] = useState('Loading challenge result…')
+    const [attempt, setAttempt] = useState(0)
+    const [canRetry, setCanRetry] = useState(false)
+    const viewerId = signedInId || verifiedId
+    const result = saved?.matchId === matchId && saved.players.some(p => p.userId === viewerId) ? saved : null
 
     useEffect(() => {
-        // if (players.length > 0 && timeline?.length) {
-        //     const playersStats: { owner: any, opponent: any } = { owner: null, opponent: null }
-        //     players.forEach((player) => {
-        //         if (player.userId === isLoggedInUser?._id) {
-        //             playersStats.owner = player
-        //         } else {
-        //             playersStats.opponent = player
-        //         }
-        //         return player
-        //     })
-        //     setResult((prev) => { return { ...prev, playersStats } })
-        // }
-        // if (timeline?.length) {
-        //     setResult((prev) => { return { ...prev, timeline } })
-        // }
-        if (!players.length && !timeline?.length) return
+        if (activeId === matchId && matchId) {
+            dispatch(resetMatch())
+            dispatch(resetTest())
+        }
+    }, [activeId, dispatch, matchId])
 
-        setResult((prev) => {
-            // const next: { players: any, timeline: any } = { ...prev, players: null, timeline: null }
-
-            // const playersStats: { owner: any, opponent: any } = { owner: null, opponent: null }
-            const playersStats: { owner: any; opponent: any } = {
-                owner: prev.owner,
-                opponent: prev.opponent,
-            }
-
-            players.forEach((player) => {
-                if (player.userId === isLoggedInUser?._id) {
-                    playersStats.owner = player
+    useEffect(() => {
+        if (!matchId || result) return
+        const controller = new AbortController()
+        let timer: ReturnType<typeof setTimeout>
+        const load = async () => {
+            try {
+                const { data } = await axiosInstance.get<Lookup>(`/api/test/challenges/${encodeURIComponent(matchId)}/result`, { signal: controller.signal })
+                if (controller.signal.aborted) return
+                if (data.status === 'completed') {
+                    setVerifiedId(data.viewerId)
+                    dispatch(setMatchResult(data.result))
+                } else if (data.status === 'expired') {
+                    setStatus('Challenge expired before both scores arrived.')
                 } else {
-                    playersStats.opponent = player
+                    setStatus('Waiting for both players to finish…')
+                    timer = setTimeout(load, 4000)
                 }
-                // return player
-            })
-            // next.players = playersStats
-
-            // if (timeline?.length) {
-            //     next.timeline = timeline
-            // }
-
-            // return next
-            return {
-                owner: playersStats.owner,
-                opponent: playersStats.opponent,
-                timeline: timeline?.length ? timeline : prev.timeline,
+            } catch (error) {
+                if (controller.signal.aborted) return
+                const code = axios.isAxiosError(error) ? error.response?.status : undefined
+                const missing = code === 404 || code === 400
+                setStatus(missing ? 'Challenge result unavailable.' : 'Could not load the challenge result.')
+                setCanRetry(!missing)
             }
-        })
-    }, [players, timeline, isLoggedInUser])
+        }
+        void load()
+        return () => { controller.abort(); clearTimeout(timer) }
+    }, [attempt, dispatch, matchId, result])
 
-    return (
-        <PageLayout>
-            <section className='max-w-7xl w-full mx-auto px-10 max-sm:px-5 xl:px-0 my-5 flex flex-col gap-4'>
-                <div className='border flex items-center max-lg:flex-col max-lg:gap-4 justify-between w-full border-white/10 rounded-lg py-4 px-6'>
-                    <div className='flex max-lg:w-full w-1/2 flex-col gap-3'>
-                        <h3 className='text-lg'>You</h3>
-                        <div className='flex items-center gap-7 bg-full justify-between max-lg:pr-0 pr-6'>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-secondary text-sm'>WPM</p>
-                                <h1 className='text-2xl text-primary font-bold'>{result.owner?.netWPM || '-'}</h1>
-                            </div>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-secondary text-sm'>Accuracy</p>
-                                <h1 className='text-2xl text-primary font-bold'>{result.owner?.accuracy || '-'}%</h1>
-                            </div>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-secondary text-sm'>Time</p>
-                                <h1 className='text-2xl text-primary font-bold'>28s</h1>
-                            </div>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-secondary text-sm'>Correct Char</p>
-                                <h1 className='text-2xl text-primary font-bold'>{result.owner?.correctChars || '-'}</h1>
-                            </div>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-secondary text-sm'>Wrong Char</p>
-                                <h1 className='text-2xl text-primary font-bold'>{result.owner?.wrongChars || '-'}</h1>
-                            </div>
-                        </div>
-                    </div>
-                    <div className='flex flex-col items-center gap-1 border-l border-r border-white/10 px-6'>
-                        <span className='text-primary text-xl font-bold'>{selection?.time}</span>
-                        <span className='whitespace-nowrap text-sm text-secondary'>Difficulty : {selection?.difficulty}</span>
-                        <span className='whitespace-nowrap text-sm text-secondary'>Category : {selection?.category}</span>
-                    </div>
-                    <div className='flex max-lg:w-full w-1/2 flex-col gap-3 max-lg:text-left text-end'>
-                        <h3 className='text-lg'>Opponent</h3>
-                        <div className='flex items-center gap-7 w-full justify-between max-lg:pl-0 pl-6'>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-secondary text-sm'>WPM</p>
-                                <h1 className='text-2xl text-primary font-bold'>{result.opponent?.netWPM || '-'}</h1>
-                            </div>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-secondary text-sm'>Accuracy</p>
-                                <h1 className='text-2xl text-primary font-bold'>{result.opponent?.accuracy || '-'}%</h1>
-                            </div>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-secondary text-sm'>Time</p>
-                                <h1 className='text-2xl text-primary font-bold'>28s</h1>
-                            </div>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-secondary text-sm'>Correct Char</p>
-                                <h1 className='text-2xl text-primary font-bold'>{result.opponent?.correctChars || '-'}</h1>
-                            </div>
-                            <div className='flex flex-col items-center'>
-                                <p className='text-secondary text-sm'>Wrong Char</p>
-                                <h1 className='text-2xl text-primary font-bold'>{result.opponent?.wrongChars || '-'}</h1>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <DataChart />
-            </section>
-        </PageLayout>
-    )
+    if (!result) return <div role="status" className="my-10 text-center">
+        <p>{matchId ? status : 'No challenge selected.'}</p>
+        {canRetry && <button className="mt-3 text-primary" onClick={() => {
+            setStatus('Loading challenge result…')
+            setCanRetry(false)
+            setAttempt(n => n + 1)
+        }}>Retry</button>}
+    </div>
+
+    const owner = result.players.find(p => p.userId === viewerId)!
+    const opponent = result.players.find(p => p.userId !== viewerId)!
+    return <>
+        <h1 className="text-xl font-semibold">Challenge result</h1>
+        <p>{owner.netWPM === opponent.netWPM ? 'Tied on WPM' : result.winnerId === viewerId ? 'You won' : 'Opponent won'}</p>
+        <p className="text-secondary">{result.selection.difficulty} · {result.selection.category}</p>
+        <div className="flex flex-col gap-6 rounded-lg border border-white/10 px-6 py-4 lg:flex-row">
+            <PlayerScore label="You" score={owner} duration={result.selection.time} />
+            <PlayerScore label="Opponent" score={opponent} duration={result.selection.time} />
+        </div>
+        <DataChart timeline={result.timeline} viewerId={viewerId} />
+    </>
 }
 
-export default ChallengeResultPage
+function SelectedResult() {
+    const matchId = useSearchParams().get('match') || ''
+    return <MatchResult key={matchId} matchId={matchId} />
+}
+
+export default function ChallengeResultPage() {
+    return <PageLayout><section className="mx-auto my-5 flex w-full max-w-7xl flex-col gap-4 px-5">
+        <Suspense fallback={<p>Loading challenge result…</p>}><SelectedResult /></Suspense>
+    </section></PageLayout>
+}

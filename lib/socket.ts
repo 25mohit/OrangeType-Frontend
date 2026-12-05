@@ -16,5 +16,4 @@ export const getSocket = () => {
 export const disconnectSocket = () => {
     if (!socket) return
     socket.disconnect()
-    socket = null
 }

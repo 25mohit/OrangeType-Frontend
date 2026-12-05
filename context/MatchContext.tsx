@@ -1,16 +1,16 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { getSocket } from '@/lib/socket'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
-import { clearIncomingMatch, matchAccepted, playerJoined, rejectMatchByReceiver, setChallengeRequestActive, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
+import { clearIncomingMatch, matchAccepted, playerJoined, rejectMatchByReceiver, setChallengeRequestActive, setChallengeSelectionData, setIncomingMatch, startMatch, updateCountdown } from '@/slices/challengeSlice'
 import { useRouter } from 'next/navigation'
 import AnimatedCountdown from '@/app/components/Utils/AnimatedCountdown'
-import { updateAvailability, updateOpponentProgress } from '@/slices/opponentSlice'
-import { addTimelinePoint, setMatchResult, type PlayerStats, type TimelinePoint } from '@/slices/challengeResultSlice'
+import { resetOpponent, updateAvailability, updateOpponentProgress } from '@/slices/opponentSlice'
+import { resetChallengeResult, setMatchResult, type ChallengeResult } from '@/slices/challengeResultSlice'
 import { setMenuSelection } from '@/slices/featuresSelectorSlice'
-import { setDuration } from '@/slices/testSlice'
+import { resetTest, setDuration, startTest } from '@/slices/testSlice'
 import { parseTimeToSeconds } from '@/app/components/Utils/FeaturesSelector/sections/TimeSection'
 import { message } from 'antd'
 import ChallengeInviteCountdown from '@/app/components/Utils/ChallengeInviteCountdown'
@@ -46,17 +46,6 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
         (state: RootState) => state.challenge
     )
 
-    const { challengeSelectionData } = useSelector((state: RootState) => state.challenge)
-    const { selected } = useSelector((state: RootState) => state.features)
-
-    const challengeSelectionRef = useRef(challengeSelectionData)
-    const featuresSelectionRef = useRef(selected)
-
-    useEffect(() => {
-        challengeSelectionRef.current = challengeSelectionData
-        featuresSelectionRef.current = selected
-    }, [challengeSelectionData, selected])
-
     const socket = getSocket()
     useEffect(() => {
         const onRejected = ({ to }: { to: string }) => {
@@ -66,12 +55,9 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             setRequestTimer({ active: false, counter: 120, toUserId: null })
             dispatch(setChallengeRequestActive(false))
         }
-        const onIncoming = ({ from, selectOptions }: { from: string, selectOptions: { time: number, difficulty: string, category: string } }) => {
+        const onIncoming = ({ from, selectOptions }: { from: string, selectOptions: { time: string, difficulty: string, category: string } }) => {
             dispatch(setIncomingMatch(from))
-            dispatch(setDuration(parseTimeToSeconds(selectOptions.time.toString())))
-            dispatch(setMenuSelection({ menu: 'time', value: selectOptions.time.toString() }))
-            dispatch(setMenuSelection({ menu: 'difficulty', value: selectOptions.difficulty }))
-            dispatch(setMenuSelection({ menu: 'category', value: selectOptions.category }))
+            dispatch(setChallengeSelectionData(selectOptions))
         }
         const onRequestTimer = ({ toUserId, counter }: { toUserId: string, counter: number }) => {
             dispatch(setChallengeRequestActive(true))
@@ -92,20 +78,22 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             dispatch(clearIncomingMatch())
             message.info(reason === 'timeout' ? 'Challenge request expired' : 'Challenge request cancelled')
         }
-        const onAccepted = ({ matchId, countdown }: { matchId: string, countdown: number }) => {
-            const selection = challengeSelectionRef.current
-            dispatch(matchAccepted({ matchId, countdown }))
-            if (selection) {
-                dispatch(setDuration(parseTimeToSeconds(selection.time.toString())))
-                dispatch(setMenuSelection({ menu: 'time', value: selection.time.toString() }))
-                dispatch(setMenuSelection({ menu: 'difficulty', value: selection.difficulty }))
-                dispatch(setMenuSelection({ menu: 'category', value: selection.category }))
-            }
+        const onAccepted = ({ matchId, countdown, options, lines }: {
+            matchId: string; countdown: number; lines: string[]; options: ChallengeResult['selection'] & { language: string }
+        }) => {
+            dispatch(resetTest())
+            dispatch(resetOpponent())
+            dispatch(resetChallengeResult())
+            dispatch(matchAccepted({ matchId, countdown, lines }))
+            dispatch(setMenuSelection({ menu: 'language', value: options.language || 'en' }))
+            dispatch(setDuration(parseTimeToSeconds(options.time)))
+            dispatch(setMenuSelection({ menu: 'time', value: options.time }))
+            dispatch(setMenuSelection({ menu: 'difficulty', value: options.difficulty }))
+            dispatch(setMenuSelection({ menu: 'category', value: options.category }))
             router.push('/')
         }
         const onOpponentProgress = ({ userId, progress }: { userId: string, progress: { words: number, accuracy: number, netWPM: number } }) => {
             dispatch(updateOpponentProgress({ userId, progress }))
-            dispatch(addTimelinePoint({ time: Date.now(), userId, netWPM: progress.netWPM, accuracy: progress.accuracy }))
         }
         const onPresenceSnapshot = (users: { userId: string, available: boolean }[]) => {
             users.forEach(({ userId, available }) => dispatch(updateAvailability({ userId, available })))
@@ -114,21 +102,14 @@ export const MatchProvider = ({ children }: { children: React.ReactNode }) => {
             dispatch(updateAvailability({ userId, available }))
         }
         const onCountdown = ({ counter }: { counter: number }) => dispatch(updateCountdown(counter))
-        const onPlayerJoined = (data: { fronPlayerId: string; toPlayerId: string }) => dispatch(playerJoined(data))
-        const onStart = ({ matchId }: { matchId: string }) => {
-            router.push('/')
+        const onPlayerJoined = ({ fronPlayerId, playerId }: { fronPlayerId: string; playerId: string }) =>
+            dispatch(playerJoined({ fronPlayerId, toPlayerId: playerId }))
+        const onStart = ({ matchId, startedAt, serverNow }: { matchId: string; startedAt: number; serverNow: number }) => {
             dispatch(startMatch(matchId))
+            dispatch(startTest(Date.now() - (serverNow - startedAt)))
+            socket.emit('presence:busy')
         }
-        const onResult = ({ matchId, players, winnerId, timeline }: { matchId: string, players: PlayerStats[], winnerId: string, timeline: TimelinePoint[] }) => {
-            const selection = featuresSelectionRef.current
-            dispatch(setMatchResult({
-                matchId,
-                players,
-                winnerId,
-                timeline,
-                selection: { time: selection?.time || '', difficulty: selection?.difficulty || '', category: selection?.category || '' },
-            }))
-        }
+        const onResult = (result: ChallengeResult) => dispatch(setMatchResult(result))
 
         const listeners: [string, (...args: any[]) => void][] = [
             ['match:rejected', onRejected], ['match:incoming', onIncoming],

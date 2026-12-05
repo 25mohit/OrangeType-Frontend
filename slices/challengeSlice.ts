@@ -3,6 +3,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 type ChallengeState = {
   incomingMatch: string | null
   matchId: string | null
+  lines: string[]
   countdown: number | null
   matchStarted: boolean
   challengeActive: boolean
@@ -14,6 +15,7 @@ type ChallengeState = {
 const initialState: ChallengeState = {
   incomingMatch: null,
   matchId: null,
+  lines: [],
   countdown: null,
   matchStarted: false,
   challengeActive: false,
@@ -28,20 +30,20 @@ const matchSlice = createSlice({
   reducers: {
     setIncomingMatch(state, action: PayloadAction<string | null>) {
       state.incomingMatch = action.payload
-      state.challengeActive = !!action.payload
     },
     clearIncomingMatch(state) {
       state.incomingMatch = null
-      state.challengeActive = false
     },
     setChallengeSelectionData(state, action: PayloadAction<{ time: string, difficulty: string, category: string }>) {
       state.challengeSelectionData = action.payload
     },
     matchAccepted(
       state,
-      action: PayloadAction<{ matchId: string; countdown: number }>
+      action: PayloadAction<{ matchId: string; countdown: number; lines: string[] }>
     ) {
+      state.incomingMatch = null
       state.matchId = action.payload.matchId
+      state.lines = action.payload.lines
       state.countdown = action.payload.countdown
       state.matchStarted = false
       state.challengeActive = true
