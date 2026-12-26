@@ -42,4 +42,8 @@ The repository includes regression tests covering typing features, challenge tim
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and review guidance. This public repository is being prepared for contributions. The maintainers must confirm the license and verify independent setup before broad recruitment.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and review guidance. This public repository is being prepared for contributions. The maintainer must verify independent setup before broad recruitment.
+
+## License
+
+Original frontend software and documentation are licensed under [MIT](LICENSE). See [license scope](LICENSE-SCOPE.md) for branding, assets, third-party materials and backend exclusions.

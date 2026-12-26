@@ -6,7 +6,7 @@ Thanks for your interest in improving OrangeType. We want contributions to solve
 
 - Check existing issues and pull requests for the same problem.
 - Understand the behavior and scope; use local or demo data. Do not use real accounts, production credentials, or private data.
-- If licensing has not yet been finalized, wait for the maintainer to confirm that the proposed contribution can be accepted under the project's license.
+- Read [LICENSE](LICENSE) and [LICENSE-SCOPE.md](LICENSE-SCOPE.md). Only contribute material you have the right to license; original software contributions are intended to be included under MIT.
 - For changes requiring a private backend, describe the dependency instead of assuming external contributors have access.
 
 ## Development and review
