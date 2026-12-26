@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OrangeType Frontend
 
-## Getting Started
+[OrangeType](https://orangetype.in) is a typing-practice platform with live speed and accuracy feedback, test results, practice modes and social challenges. This repository contains the web frontend, built with Next.js, React, TypeScript, Tailwind CSS and Redux Toolkit.
 
-First, run the development server:
+## Status
+
+The application code lives on the `develop` branch. The backend and production infrastructure are maintained separately. Independent local development for all authenticated and connected features is not yet supported; a demo/mock API is a planned improvement.
+
+## Getting started
+
+Use a maintained Node.js version compatible with Next.js and the project's test runner (Node.js 22 LTS or later recommended), plus npm.
 
 ```bash
+git clone https://github.com/25mohit/OrangeType-Frontend.git
+cd OrangeType-Frontend
+git switch develop
+npm ci
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Edit `.env.local` to point to a local or authorized development API before exercising API-dependent features. Never use real user data, a production credential, or an unauthorized production endpoint for development. Open http://localhost:3000 to view the local frontend.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
 
-## Learn More
+The repository includes regression tests covering typing features, challenge timing, security configuration, and static pages. Some UI flows need the backend.
 
-To learn more about Next.js, take a look at the following resources:
+## Project layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `app/` — Next.js routes, layouts and interface components.
+- `app/components/EngineV1/Thanos/` — typing-engine code and utilities.
+- `slices/` — Redux state.
+- `lib/` — API and other shared services.
+- `test/` — regression tests.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Contributing
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and review guidance. This public repository is being prepared for contributions. The maintainers must confirm the license and verify independent setup before broad recruitment.
