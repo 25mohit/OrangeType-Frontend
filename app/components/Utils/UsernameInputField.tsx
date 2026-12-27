@@ -43,7 +43,7 @@ const UsernameInputField: React.FC<UsernameInputFieldProps> = ({
     }
 
     return (
-        <div id={id} className={`h-11 shadow-lg rounded-lg relative ${className}`}>
+        <div className={`h-11 shadow-lg rounded-lg relative ${className}`}>
             <input id={id}
                 type={type}
                 value={value}
