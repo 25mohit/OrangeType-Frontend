@@ -42,7 +42,17 @@ The repository includes regression tests covering typing features, challenge tim
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and review guidance. This public repository is being prepared for contributions. The maintainer must verify independent setup before broad recruitment.
+First-time and experienced contributors are welcome. Start with the [open issues](https://github.com/25mohit/OrangeType-Frontend/issues) and [open pull requests](https://github.com/25mohit/OrangeType-Frontend/pulls) to avoid duplicating work. Issues marked **good first issue** or **help wanted** are useful starting points when available.
+
+**Where to help:** Keyboard and screen-reader accessibility in typing and results screens; deterministic engine tests; UI reliability; local/demo API fixtures and documentation.
+
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md) and fork the repository from `develop`.
+2. Reproduce the issue locally, or explain your proposed improvement and how to test it. For larger changes, discuss the scope first.
+3. Open a focused PR targeting `develop`, with relevant tests and concise verification evidence. Note any limitations and disclose material AI assistance.
+
+If you would like to collaborate on a task, describe the part you can contribute in the relevant issue. Agree on the scope with your collaborator, credit actual shared work using GitHub's [co-author guidance](https://docs.github.com/en/pull-requests/how-tos/commit-changes/creating-a-commit-with-multiple-authors), and keep reviews constructive. Use local or authorized demo data and do not access production accounts or credentials.
+
+A complete independent demo backend is still a planned improvement; please focus on work you can reproduce without private services, or document the dependency.
 
 ## License
 
