@@ -17,10 +17,12 @@ const InputField: React.FC<InputFieldProps> = ({
   disabled,
   loading,
   error,
+  id: providedId,
   ...props
 
 }) => {
-  const id = useId()
+  const generatedId = useId()
+  const id = providedId || generatedId
   const hasError = Boolean(error)
   const isPassword = type === 'password'
   const [showPassword, setShowPassword] = useState(false)
@@ -29,10 +31,10 @@ const InputField: React.FC<InputFieldProps> = ({
     isPassword ? (showPassword ? 'text' : 'password') : type
 
   return (
-    <div id={id} className={`${small ? 'h-9' : 'h-11'} shadow-lg rounded-lg relative ${className}`}>
+    <div className={`${small ? 'h-9' : 'h-11'} shadow-lg rounded-lg relative ${className}`}>
       {/* <span className='absolute text-black'>Email</span> */}
-      <input id={id}
-        {...props}
+      <input {...props}
+        id={id}
         type={inputType}
         disabled={disabled || loading}
         placeholder=" "
