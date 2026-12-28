@@ -21,20 +21,21 @@ function readComponent(name) {
 
 const InputField = readComponent('InputField')
 const UsernameInputField = readComponent('UsernameInputField')
+const TextareaField = readComponent('TextareaField')
 
-function checkLabels(markup, expected) {
+function checkLabels(markup, expected, control = 'input') {
   const ids = [...markup.matchAll(/ id="([^"]+)"/g)].map((match) => match[1])
-  const inputs = [...markup.matchAll(/<input\b[^>]* id="([^"]+)"[^>]*>/g)]
+  const controls = [...markup.matchAll(new RegExp(`<${control}\\b[^>]* id="([^"]+)"[^>]*>`, 'g'))]
   const labels = [...markup.matchAll(/<label\b[^>]* for="([^"]+)"[^>]*>([^<]+)<\/label>/g)]
   assert.equal(new Set(ids).size, ids.length, 'Each rendered ID must be unique')
   assert.equal(labels.length, expected.length)
-  assert.equal(inputs.length, expected.length)
+  assert.equal(controls.length, expected.length)
 
   labels.forEach(([, targetId, label], index) => {
     assert.equal(label, expected[index].label)
-    assert.equal(targetId, inputs[index][1], `${label} must label its own input`)
+    assert.equal(targetId, controls[index][1], `${label} must label its own control`)
     if (expected[index].id) assert.equal(targetId, expected[index].id)
-    assert.equal(/\sdisabled=""/.test(inputs[index][0]), Boolean(expected[index].disabled))
+    assert.equal(/\sdisabled=""/.test(controls[index][0]), Boolean(expected[index].disabled))
   })
 }
 
@@ -59,4 +60,14 @@ test('username fields have distinct labels, including a loading input', () => {
   ))
 
   checkLabels(markup, [{ label: 'User name' }, { label: 'Other user name', disabled: true }])
+})
+
+test('each textarea is the unique target of its label', () => {
+  const markup = renderToStaticMarkup(createElement('form', null,
+    createElement(TextareaField, { label: 'Message', rows: 4, maxLength: 500 }),
+    createElement(TextareaField, { label: 'Custom text', disabled: true }),
+  ))
+
+  checkLabels(markup, [{ label: 'Message' }, { label: 'Custom text', disabled: true }], 'textarea')
+  assert.match(markup, /<textarea[^>]*rows="4"[^>]*maxLength="500"/i)
 })
