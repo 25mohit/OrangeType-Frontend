@@ -4,7 +4,7 @@ import { OrangeTypeLogo } from '../../icons'
 import { Dropdown, MenuProps, Tooltip } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { decryptData, encryptData } from '@/lib/encryption.server'
-import { redirect } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { TestState } from '@/slices/testSlice'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
@@ -26,6 +26,7 @@ type HtmlToImageOptions =
     }
 
 const TestResult = () => {
+    const router = useRouter()
     const screenshotRef = useRef<HTMLDivElement>(null)
     // const [isCapturing, setIsCapturing] = useState(false)
 
@@ -330,10 +331,19 @@ const TestResult = () => {
                     </div>
                     <div className='h-full max-sm:mb-6 my-4 flex flex-col items-center justify-center gap-3'>
 
-                        <Tooltip title="Test Again" placement='top'>
-                            <FaRedoAlt onClick={() => redirect('/')} className='text-lg text-secondary hover:text-white cursor-pointer' />
-                            {/* <RefreshIcon onClick={() => redirect('/')} className='w-8 h-8 cursor-pointer' /> */}
-                        </Tooltip>
+                            <Tooltip title="Test Again" placement="top">
+                             <button
+                                type="button"
+                                aria-label="Test Again"
+                                onClick={() => router.push('/')}
+                                className="rounded-sm text-secondary hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                            >
+                                <FaRedoAlt
+                                    aria-hidden="true"
+                                    className="text-lg"
+                                />
+                             </button>
+                            </Tooltip>
                         <div className='text-sm max-sm:text-xs max-sm:flex-col max-sm:gap-1 flex gap-4 text-disabled'>
                             <Dropdown menu={{
                                 items: exportMenu, onClick: ({ key }) => {
