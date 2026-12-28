@@ -26,7 +26,7 @@ const TextareaField: React.FC<TextareaFieldProps> = ({
     const hasError = Boolean(error)
 
     return (
-        <div id={id} className={`shadow-lg rounded-lg relative ${className}`}>
+        <div className={`shadow-lg rounded-lg relative ${className}`}>
             <textarea
                 id={id}
                 value={value}
