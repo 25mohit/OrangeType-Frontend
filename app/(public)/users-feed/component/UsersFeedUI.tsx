@@ -7,7 +7,7 @@ import PageLayout from '@/app/Layout/PageLayout'
 import { decryptData } from '@/lib/encryption.server'
 import { Image, message, Pagination, Tooltip } from 'antd'
 import moment from 'moment'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import ResultLoading from '../../test-result/loading'
 import { FaUserCircle } from 'react-icons/fa'
 import { clearFindFriends, clearFollowUserResponse, followUser, sendFriendRequest, unfollowUser } from '@/slices/friendsSlice'
@@ -17,6 +17,7 @@ import { showNotification } from '@/slices/notificationSlice'
 import axiosInstance from '@/lib/axios'
 import { checkLoginStatus, LoginStatus } from '@/lib/function'
 import { getStoredUser } from '@/lib/authStorage'
+import { loadUsersFeed } from './usersFeedRequest'
 
 const sortByOptions = [
   { label: 'Newest', value: 'newest' },
@@ -144,7 +145,6 @@ const UsersFeedUI = () => {
       // }))
       if (followUserRes.success) {
         message.success(followUserRes.message)
-        // fetchUsers();
       } else {
         message.error(followUserRes.message)
       }
@@ -166,7 +166,6 @@ const UsersFeedUI = () => {
     if (unfollowUserRes && Object.keys(unfollowUserRes).length > 0) {
       message.error(unfollowUserRes.message)
       dispatch(clearFollowUserResponse())
-      // fetchUsers();
     }
     if (unfollowUserErr && unfollowUserErr?.length && unfollowUserErr !== null) {
       message.error(unfollowUserErr)
@@ -184,7 +183,8 @@ const UsersFeedUI = () => {
   }, [searchInput])
 
 
-  const fetchUsers = useCallback(async () => {
+  useEffect(() => {
+    const controller = new AbortController()
     setLoading(true)
     const params = new URLSearchParams({
       page: page.toString(),
@@ -193,28 +193,29 @@ const UsersFeedUI = () => {
       wpm: wpm === 'all' ? '' : wpm,
       achievements: achievements === 'all' ? '' : achievements,
       sort
-    });
+    })
 
-    try {
-      const res = await axiosInstance.get(`/api/user/public-users?${params}`);
-      // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}api/user/public-users?${params}`);
-      const dec = await decryptData(res.data) as PublicUsersResponse;
+    void loadUsersFeed(
+      async signal => {
+        const res = await axiosInstance.get(`/api/user/public-users?${params}`, { signal })
+        return decryptData(res.data) as PublicUsersResponse
+      },
+      controller.signal,
+      result => {
+        setUsers(result?.data)
+        setPagination(result?.pagination)
+        setLoading(false)
+      },
+      () => {
+        setUsers([])
+        setPagination(null)
+        setLoading(false)
+      }
+    )
 
-      setUsers(dec?.data);
-      setPagination(dec?.pagination);
-      setLoading(false)
-    } catch {
-      setLoading(false)
-      setUsers([])
-      setPagination(null)
-    }
-
-  }, [achievements, limit, page, search, sort, wpm])
-
-  useEffect(() => {
-    fetchUsers()
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [fetchUsers])
+    return () => controller.abort()
+  }, [achievements, limit, page, search, sort, wpm])
 
   const handleFollow = async (userId: string) => {
     if (!isLoggedIn.user?._id) {
