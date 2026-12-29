@@ -71,3 +71,18 @@ test('each textarea is the unique target of its label', () => {
   checkLabels(markup, [{ label: 'Message' }, { label: 'Custom text', disabled: true }], 'textarea')
   assert.match(markup, /<textarea[^>]*rows="4"[^>]*maxLength="500"/i)
 })
+
+test('verified usernames have a non-submit Update button that respects form locks', () => {
+  const isValidUserName = { available: true, message: 'Available' }
+  for (const state of [{}, { loading: true }, { disabled: true }]) {
+    const markup = renderToStaticMarkup(createElement(UsernameInputField, {
+      label: 'User name', value: 'sample', onChange() {}, isValidUserName, ...state,
+    }))
+
+    checkLabels(markup, [{ label: 'User name', disabled: true }])
+    const button = markup.match(/<button\b([^>]*)>Update<\/button>/)
+    assert.ok(button, 'Update must be a native button')
+    assert.match(button[1], /\btype="button"/)
+    assert.equal(/\sdisabled=""/.test(button[1]), Boolean(state.loading || state.disabled))
+  }
+})

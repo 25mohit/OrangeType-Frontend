@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 type UsernameInputFieldProps = {
     label: string
@@ -27,7 +28,8 @@ const UsernameInputField: React.FC<UsernameInputFieldProps> = ({
     error,
     isValidUserName
 }) => {
-    const [isEditable, setIsEditable] = useState(true)
+    const [isEditable, setIsEditable] = useState(!isValidUserName?.available)
+    const inputRef = useRef<HTMLInputElement>(null)
 
     const id = useId()
     const hasError = Boolean(error)
@@ -39,12 +41,15 @@ const UsernameInputField: React.FC<UsernameInputFieldProps> = ({
     }, [isValidUserName])
 
     const onUpdateHandler = () => {
-        setIsEditable(true)
+        // Enable the input before focusing it, while the Update button is being removed.
+        flushSync(() => setIsEditable(true))
+        inputRef.current?.focus()
     }
 
     return (
         <div className={`h-11 shadow-lg rounded-lg relative ${className}`}>
             <input id={id}
+                ref={inputRef}
                 type={type}
                 value={value}
                 onChange={onChange}
@@ -99,7 +104,14 @@ const UsernameInputField: React.FC<UsernameInputFieldProps> = ({
             </label>
             {
                 (!isEditable && isValidUserName && Object.keys(isValidUserName).length > 0) && <div className='flex absolute right-3 top-1/2 -translate-y-1/2 items-center gap-4 text-xs'>
-                    <span onClick={onUpdateHandler} className='cursor-pointer text-gray-400 hover:text-gray-200'>Update</span>
+                    <button
+                        type="button"
+                        disabled={loading || disabled}
+                        onClick={onUpdateHandler}
+                        className="cursor-pointer rounded-sm text-gray-400 hover:text-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 disabled:cursor-not-allowed"
+                    >
+                        Update
+                    </button>
                     {
                         isValidUserName.available ?
                             <span className='text-success font-bold'>Available</span>
