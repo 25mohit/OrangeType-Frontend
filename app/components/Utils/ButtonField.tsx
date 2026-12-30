@@ -34,6 +34,8 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
             type={type}
             onClick={onClick}
             disabled={disabled || loading}
+            aria-label={loading ? label : undefined}
+            aria-busy={loading || undefined}
             className={`
         ${small ? 'h-7 px-3 text-[12px]' : 'h-11 px-6 text-md'}
         flex items-center justify-center ${label ? 'gap-2' : ''}
@@ -52,7 +54,7 @@ const ButtonField: React.FC<ButtonFieldProps> = ({
       `}
         >
             {loading ? (
-                <span className="flex items-center gap-2">
+                <span className="flex items-center gap-2" aria-hidden="true">
                     <span className="h-4 w-4 rounded-full border-2 border-black border-t-transparent animate-spin" />
                 </span>
             ) : (
