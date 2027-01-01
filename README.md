@@ -12,3 +12,7 @@
 First-time and experienced contributors are welcome. Good starting areas include keyboard and screen-reader support, typing-engine regression tests, reliable UI behavior and independent local-development fixtures. Some features need a separately maintained backend; do not use production data or credentials for local work.
 
 Fork from `develop` and open focused PRs targeting `develop`, with relevant tests and honest verification evidence. Before starting, check for existing work. If you want to collaborate on a specific issue, discuss the scope and use GitHub's [co-author guidance](https://docs.github.com/en/pull-requests/how-tos/commit-changes/creating-a-commit-with-multiple-authors) to credit genuine shared work.
+
+## Contributors
+
+[See contributor avatars and merged contributions on the active develop branch](https://github.com/25mohit/OrangeType-Frontend/blob/develop/README.md#contributors).
