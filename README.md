@@ -54,6 +54,14 @@ If you would like to collaborate on a task, describe the part you can contribute
 
 A complete independent demo backend is still a planned improvement; please focus on work you can reproduce without private services, or document the dependency.
 
+## Contributors
+
+Thank you to everyone who has contributed to this project! These are the external contributors with merged pull requests on the active `develop` branch.
+
+<a href="https://github.com/sidhantsingla0-gif"><img src="https://avatars.githubusercontent.com/u/228046178?v=4&amp;s=80" width="56" height="56" alt="sidhantsingla0-gif" title="sidhantsingla0-gif" /></a> <a href="https://github.com/Murtuza-Chawala"><img src="https://avatars.githubusercontent.com/u/53729366?v=4&amp;s=80" width="56" height="56" alt="Murtuza-Chawala" title="Murtuza-Chawala" /></a> <a href="https://github.com/ihprokinguni2042-crypto"><img src="https://avatars.githubusercontent.com/u/266506768?v=4&amp;s=80" width="56" height="56" alt="ihprokinguni2042-crypto" title="ihprokinguni2042-crypto" /></a> <a href="https://github.com/shi1720"><img src="https://avatars.githubusercontent.com/u/162955781?v=4&amp;s=80" width="56" height="56" alt="shi1720" title="shi1720" /></a>
+
+[View merged pull requests](https://github.com/25mohit/OrangeType-Frontend/pulls?q=is%3Apr+is%3Amerged+base%3Adevelop) · [Open issues](https://github.com/25mohit/OrangeType-Frontend/issues) · [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 Original frontend software and documentation are licensed under [MIT](LICENSE). See [license scope](LICENSE-SCOPE.md) for branding, assets, third-party materials and backend exclusions.
