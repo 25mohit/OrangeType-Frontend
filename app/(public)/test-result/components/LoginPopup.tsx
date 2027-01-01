@@ -42,9 +42,14 @@ const LoginPopup = ({ onClose, label = 'result' }: { onClose: any, label?: strin
   rounded-lg z-50
   shadow-[0_0_10px_0px_rgba(255,136,0,0.2),0_0_150px_50px_rgba(255,136,0,0.35)]"
         >
-            <span className='absolute -top-3 bg-surface p-2 rounded-full -left-3 cursor-pointer'>
-                <CrossIcon onClick={onClose} />
-            </span>
+            <button
+                type='button'
+                aria-label='Close login reminder'
+                onClick={onClose}
+                className='absolute -top-3 bg-surface p-2 rounded-full -left-3 cursor-pointer'
+            >
+                <CrossIcon aria-hidden='true' />
+            </button>
             <h3 className='text-sm select-none'>Login to Save your {label}.</h3>
             <div className='flex gap-3'>
                 <ButtonField onClick={() => router.push('/sign-up')} className='w-1/2 select-none' small label='Signup' />
