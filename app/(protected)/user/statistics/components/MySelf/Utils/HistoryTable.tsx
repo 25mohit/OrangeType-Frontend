@@ -11,7 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
 
     const dispatch = useDispatch<AppDispatch>();
-    const { testResults, resultsLoading } = useSelector((state: RootState) => state.testThunk);
+    const { testResults, resultsLoading, resultsError } = useSelector((state: RootState) => state.testThunk);
 
     useEffect(() => {
         dispatch(getTestResults({ page: 1, limit: 12 }))
@@ -21,7 +21,15 @@ const HistoryTable = ({ isSplit }: { isSplit: boolean }) => {
         <div className="flex flex-col items-center gap-4">
             {
                 resultsLoading ? <ApiWaitLoader />
-                    : testResults?.length > 0 ?
+                    : resultsError ? (
+                        <div className="min-h-40 flex flex-col items-center justify-center gap-3">
+                            <p role="alert">Unable to load test history. Please try again.</p>
+                            <button type="button" onClick={() => dispatch(getTestResults({ page: 1, limit: 12 }))}
+                                className="rounded-md border border-current px-4 py-2 text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                                Retry
+                            </button>
+                        </div>
+                    ) : testResults?.length > 0 ?
                     <>
                         <table className="w-full border border-collapse table-fixed">
                             <thead>
