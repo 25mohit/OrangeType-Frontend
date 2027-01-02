@@ -3,7 +3,7 @@ import ReactPaginate from 'react-paginate'
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '@/store/store'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import moment from 'moment'
 import { Dropdown, MenuProps, Tag } from 'antd'
 import ApiWaitLoader from '@/app/components/Loaders/ApiWaitLoader'
@@ -28,16 +28,19 @@ const FullHistoryTable = () => {
         { label: 'Action', width: '15%' },
     ]
     const [limit, setLimit] = useState(15);
+    const requestedPage = useRef(1);
 
 
     const dispatch = useDispatch<AppDispatch>();
-    const { testResults, resultsLoading, pagination } = useSelector((state: RootState) => state.testThunk);
+    const { testResults, resultsLoading, resultsError, pagination } = useSelector((state: RootState) => state.testThunk);
 
     useEffect(() => {
+        requestedPage.current = 1
         dispatch(getTestResults({ page: 1, limit }))
     }, [dispatch, limit])
 
     const onPageChange = (page: number) => {
+        requestedPage.current = page
         dispatch(getTestResults({ page, limit }))
     }
 
@@ -220,7 +223,15 @@ const FullHistoryTable = () => {
                     <div className='flex items-center justify-center'>
                         <ApiWaitLoader />
                     </div> :
-                    testResults?.length > 0 ?
+                    resultsError ? (
+                        <div className="min-h-40 flex flex-col items-center justify-center gap-3">
+                            <p role="alert">Unable to load test history. Please try again.</p>
+                            <button type="button" onClick={() => onPageChange(requestedPage.current)}
+                                className="rounded-md border border-current px-4 py-2 text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                                Retry
+                            </button>
+                        </div>
+                    ) : testResults?.length > 0 ?
                         <>
                             <div className='w-full overflow-x-auto'>
                                 <table className="min-w-full border border-collapse table-fixed">
